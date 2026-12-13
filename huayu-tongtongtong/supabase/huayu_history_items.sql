@@ -92,7 +92,9 @@ begin
  ), oral as (
   select i.idx,count(*) attempts,count(distinct w.student) participants,
       count(*) filter (where r.published_at is null) pending,
-      count(*) filter (where r.published_at is not null) published
+      count(*) filter (where r.published_at is not null) published,
+      count(*) filter (where r.published_at is not null and r.published_score between 0 and 3) scored,
+      sum(r.published_score) filter (where r.published_at is not null and r.published_score between 0 and 3) score_sum
   from items i cross join attempts w left join huayu_launch.item_reviews r on r.work_id=w.id and r.item_idx=i.idx
   where i.skill='speaking' and huayu_launch.audio(w.voice->>(i.idx::text))
   group by i.idx
@@ -102,7 +104,7 @@ begin
   'items',coalesce(jsonb_agg(jsonb_build_object(
    'index',i.idx,'type',i.skill,'prompt',i.prompt,'goal_index',i.goal_idx,'goal',case when i.goal_idx is not null then left(goals->>i.goal_idx,300) end,
    'attempted',coalesce(s.attempts,o.attempts,0),'participants',coalesce(s.participants,o.participants,0),
-   'correct',s.correct,'oral_pending',o.pending,'oral_published',o.published,
+   'correct',s.correct,'oral_pending',o.pending,'oral_published',o.published,'oral_scored',o.scored,'oral_score_sum',o.score_sum,
    'distractors',case when s.participants>=5 then
     (select coalesce(jsonb_agg(jsonb_build_object('label',left(i.options->>d.choice,140),'n',d.n) order by d.n desc,d.choice),'[]'::jsonb)
      from (select c.choice,count(*) n from choices c where c.idx=i.idx and c.choice<>i.correct_idx group by c.choice) d)
