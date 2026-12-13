@@ -103,7 +103,7 @@ begin
   ) bits;
   return jsonb_build_object('ok',true,'work',payload);
  end if;
- if p_action not in ('teacher_items','teacher_clip','teacher_draft','teacher_publish') then
+ if p_action is null or p_action not in ('teacher_items','teacher_clip','teacher_draft','teacher_publish') then
   raise exception 'Unknown assessment action' using errcode='22023';end if;
  select z.* into w from huayu_launch.work z join huayu_launch.links a on a.id=z.link and a.owner=me
  join huayu_launch.units u on u.id=a.unit and u.owner=me
