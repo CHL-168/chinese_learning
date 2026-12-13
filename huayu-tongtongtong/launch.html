@@ -521,7 +521,7 @@ function grammarShortlist(catalog,goals,material,level){
   const label=r[1].replace(/[「」『』]/g,'');if(label.length>1&&material.includes(label))v+=1;
   return v;
  };
- return catalog.grammar.filter(r=>Number(r[2][0])<=level).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,125).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
+ return catalog.grammar.filter(r=>Number(r[2][0])<=level).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,72).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
 }
 function verifiedTBCL(reply,catalog,level,source,allowed){
  const index=new Map(),g=new Map(catalog.grammar.map(r=>[r[0],r])),seen=new Set(),items=[];
