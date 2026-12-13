@@ -17,6 +17,10 @@ declare
  sl jsonb;
  voice text;
  opts jsonb := '[]'::jsonb;
+ annotation jsonb;
+ visible_guide jsonb := null;
+ exact_prompt text;
+ guide_terms jsonb := '[]'::jsonb;
  is_configured boolean := false;
  is_enabled boolean := false;
 begin
@@ -31,6 +35,27 @@ begin
  item:=d->'study'->p_index;
  if jsonb_typeof(item) is distinct from 'object' then return jsonb_build_object('ok',false);end if;
  m:=item->'media';
+ -- Only literal, teacher-prepared support for this student's current study prompt.
+ -- No answer, solution, teacher note, exam content or original JSON is returned.
+ annotation:=item->'guide';
+ exact_prompt:=left(btrim(item->>'prompt'),800);
+ if exact_prompt<>'' and jsonb_typeof(annotation)='object' and annotation->>'base'=exact_prompt then
+   if jsonb_typeof(annotation->'terms')='array' then
+     select coalesce(jsonb_agg(jsonb_build_object(
+       'zh',left(r.value->>'zh',90),'py',left(r.value->>'py',240),'tr',left(r.value->>'tr',500)
+     ) order by r.n),'[]'::jsonb) into guide_terms
+     from jsonb_array_elements(annotation->'terms') with ordinality as r(value,n)
+     where r.n<=8 and jsonb_typeof(r.value->'zh')='string' and btrim(r.value->>'zh')<>''
+       and length(r.value->>'zh')<=90 and strpos(exact_prompt,r.value->>'zh')>0
+       and (jsonb_typeof(r.value->'py') is null or jsonb_typeof(r.value->'py')='string')
+       and (jsonb_typeof(r.value->'tr') is null or jsonb_typeof(r.value->'tr')='string');
+   end if;
+   visible_guide:=jsonb_build_object(
+     'base',exact_prompt,
+     'py',case when jsonb_typeof(annotation->'py')='string' then left(annotation->>'py',1200) else '' end,
+     'tr',case when jsonb_typeof(annotation->'tr')='string' then left(annotation->>'tr',1600) else '' end,
+     'terms',guide_terms);
+ end if;
  if jsonb_typeof(item->'options')='array' then
   select coalesce(jsonb_agg(left(value #>> '{}',300) order by n),'[]'::jsonb) into opts
   from jsonb_array_elements(item->'options') with ordinality as o(value,n)
@@ -59,9 +84,10 @@ begin
  return jsonb_build_object('ok',true,'configured',is_configured,'enabled',is_enabled,
    'audio',voice,
    'stimulus',case when jsonb_typeof(item->'stimulus')='string' then left(item->>'stimulus',2500) else '' end,
-   'options',opts);
+   'options',opts,'guide',visible_guide);
 end
 $fn$;
 revoke all on function public.huayu_launch_study_media(text,integer) from public,anon,authenticated;
 grant execute on function public.huayu_launch_study_media(text,integer) to authenticated;
 commit;
+notify pgrst,'reload schema';
