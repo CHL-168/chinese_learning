@@ -1763,7 +1763,23 @@ async function previouslyVerifiedSpeech(d,text){
  for(const [p,a] of candidates)if(await studyAudioHash(a)===p.hash)unique.add(a);
  return unique.size===1?[...unique][0]:null;
 }
-async function approvedSpeechSegment(d,raw,{synth=t=>ai('tts',{text:t}),sleep=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>Date.now()}={}){
+function azureDialogueTurns(text){
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length<2||lines.length>14)return null;
+ const turns=lines.map(l=>l.match(/^([\p{Script=Han}A-Za-z]{1,6})[：:]\s*(.+)$/u));
+ if(turns.some(x=>!x||/^(選項|練習|語法|詞語|例句|說明|答案|第一|第二|課文|問題|提問|角色|旁白|情境|題幹|標題)/u.test(x[1])))return null;
+ const names=[...new Set(turns.map(x=>x[1]))];if(names.length!==2)return null;
+ const male=s=>/^(男|男生|男性|男同學|男學生)$/u.test(s),female=s=>/^(女|女生|女性|女同學|女學生)$/u.test(s);
+ let a='female',b='male';if(male(names[0])||female(names[1])){a='male';b='female'}
+ if(male(names[0])&&male(names[1]))a=b='male';
+ if(female(names[0])&&female(names[1]))a=b='female';
+ return turns.map(t=>({text:t[2].trim(),voice:t[1]===names[0]?a:b}));
+}
+async function azureSynthesizeTeacherText(text){
+ const turns=azureDialogueTurns(text);
+ return req('/functions/v1/huayu-azure-tts',turns?{turns}:{text,voice:'female'},true,AbortSignal.timeout(32000));
+}
+async function approvedSpeechSegment(d,raw,{synth=azureSynthesizeTeacherText,sleep=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>Date.now()}={}){
  const text=normalizeSpeechText(raw);
  if(!text)throw Error('請先填寫要朗讀的文字。');
  const existing=await previouslyVerifiedSpeech(d,text);
@@ -1855,7 +1871,7 @@ function studyMediaEditor(v,wrap){
  const panel=document.createElement('fieldset');panel.className='goal-block study-audio-editor';
  const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
  panel.append(make('legend','學生會聽到的內容'));
- const p=make('p','實際播放只使用一份核准音檔，慢速也用同一份。系統依序沿用同一草稿內文字相同、已有來源對照的片段，只生成缺的片段。上傳完整音檔時，請確認與勾選內容一致。');p.className='small';panel.append(p);
+ const p=make('p','實際播放只使用一份核准音檔，慢速也用同一份。新合成使用 Azure 臺灣華語；既有音檔不變。系統依序沿用同一草稿內文字相同、已有來源對照的片段，只生成缺的片段。上傳完整音檔時，請確認與勾選內容一致。');p.className='small';panel.append(p);
  const enabled=make('input');enabled.type='checkbox';enabled.checked=v.media?.enabled===true;
  const enabledLabel=make('label');enabledLabel.className='inline';enabledLabel.append(enabled,' 提供本題核准音檔（取消後不朗讀）');panel.append(enabledLabel);
  const read={stimulus:v.media?.read?.stimulus===true,prompt:v.media?.read?.prompt!==false,options:v.media?.read?.options===true};
@@ -2150,7 +2166,7 @@ function examAudioEditor(v,wrap){
  v.audioRead={stimulus:v.audioRead?.stimulus!==false,prompt:v.audioRead?.prompt===true,options:v.audioRead?.options===true};
  const panel=document.createElement('fieldset');panel.className='goal-block exam-audio-parts';
  const legend=document.createElement('legend');legend.textContent='學生實際會聽到的內容';panel.append(legend);
- const tip=document.createElement('p');tip.className='small';tip.textContent='依題型勾選。可逐段試聽；組合時沿用同一草稿內文字相同、已有來源對照的片段，只生成缺的片段。依「情境／對話 → 提問 → 選項」組成一段正式聽力。教師解析、參考答案不會加入。';panel.append(tip);
+ const tip=document.createElement('p');tip.className='small';tip.textContent='依題型勾選。新合成使用 Azure 臺灣華語。可逐段試聽；組合時沿用同一草稿內文字相同、已有來源對照的片段，只生成缺的片段。依「情境／對話 → 提問 → 選項」組成一段正式聽力。教師解析、參考答案不會加入。';panel.append(tip);
  const make=(tag,label)=>{const n=document.createElement(tag);if(label)n.textContent=label;return n};
  const play=(a,label)=>{const el=make('audio');el.controls=true;el.preload='metadata';el.setAttribute('aria-label',label);el.src=a;return el};
  const optText=()=>readChoiceSpeech(v.options);
