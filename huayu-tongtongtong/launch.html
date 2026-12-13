@@ -78,7 +78,7 @@ body.staff{background:#f3f5ef}
 .staff .material-card-remove{color:#923f33 !important}
 .staff .material-card-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff7e6;border:1px solid #e9d5a0;border-radius:9px;padding:7px 9px;margin:7px 0 10px;font-size:.85rem}
 @media(max-width:520px){.staff .material-card-actions{gap:6px}.staff .material-card-actions button{padding-inline:8px}.staff .unit-list .material-card-nav{grid-template-columns:1.7rem minmax(0,1fr);gap:5px}.staff .material-card-index{min-width:1.6rem}.staff .material-table-scroll td,.staff .material-table-scroll th{padding:6px 8px}}
-</style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="logo" aria-hidden="true"></span><b>華語通通通</b></span><small>華語教學平台</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer">華語通通通 · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
+ .staff .tbcl-action{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 10px;margin:8px 0;padding:9px 10px;border-radius:8px;background:#f2f8f3;font-size:.86rem;line-height:1.45}.staff .tbcl-action dt{font-weight:700;color:#1f5a44}.staff .tbcl-action dd{margin:0;overflow-wrap:anywhere}@media(max-width:425px){.staff .tbcl-action{grid-template-columns:1fr;gap:2px}.staff .tbcl-action dd{margin-bottom:5px}} </style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="logo" aria-hidden="true"></span><b>華語通通通</b></span><small>華語教學平台</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer">華語通通通 · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
@@ -593,54 +593,83 @@ function aliasesFor(row){
 }
 function grammarShortlist(catalog,goals,material,level){
  const tokens=x=>x.match(/[\p{Script=Han}]{2,}/gu)?.flatMap(s=>Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)))||[];
- const g=new Set(tokens(goals.join('\n')));const m=new Set(tokens(material));
+ const goal=goals.join('\n'),g=new Set(tokens(goal)),m=new Set(tokens(material));
  const noise=new Set(['學生','教材','一個','可以','能夠','簡單','說明','使用','句子','表示','內容','進行']);
+ const functions=[
+  [/比較|差異|優缺點|優劣|更適合|哪.*方便|哪.*便宜/u,/A比B|A沒有B|A跟B一樣|比起|不如|比.+更|越.+越/u],
+  [/選擇|兩種|兩個方案|二選一|決定|挑選/u,/還是|或者|或是|與其.+不如|要不是/u],
+  [/理由|原因|解釋|解說|說服|為什麼|合理化/u,/因為.+所以|由於|為了|既然|是因為/u],
+  [/行程|步驟|順序|規劃|安排|先後/u,/先.+再|一.+就|之後|以後|完.+就/u],
+  [/條件|備案|下雨|遇到|更改|改變|如果/u,/如果|要是|萬一|除非|只要/u],
+  [/看法|推薦|建議|協商|提議|邀請/u,/還是.+吧|不妨|何不|不如|要不要|吧|可不可以/u],
+  [/詢問|問路|需要|距離|多久|多少|地點/u,/哪|怎麼|多久|多遠|多少|有沒有/u]
+ ];
+ const active=functions.filter(([cue])=>cue.test(goal)).map(([,forms])=>forms);
  const score=r=>{
-  let v=Number(r[2][0])===level?1.3:0;
-  for(const t of new Set(tokens(r[1]+' '+r[3]))){if(noise.has(t))continue;if(g.has(t))v+=5;if(m.has(t))v+=1;}
-  const label=r[1].replace(/[「」『』]/g,'');if(label.length>1&&material.includes(label))v+=1;
+  const form=normalizeWord(r[1]);let v=Number(r[2][0])===level?1.3:0;
+  for(const rx of active)if(rx.test(form))v+=16;
+  for(const t of new Set(tokens(r[1]+' '+r[3]))){if(noise.has(t))continue;if(g.has(t))v+=4;if(m.has(t))v+=1;}
   return v;
  };
  return catalog.grammar.filter(r=>Number(r[2][0])<=level).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,72).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
 }
+// Situational candidate recall, not an invented TBCL list: only official in-level matches survive.
+const tbclSituations=[
+ {goal:/旅遊|旅行|觀光|遊玩|行程|車票|景點|目的地|交通|出遊|出國|安排路線/u,mat:/旅遊|旅行|觀光|行程|景點|交通|飯店|機票|車票|車站|捷運/u,
+  groups:['捷運 火車 公車 客運 地鐵 高鐵 計程車 飛機 船 車站 月台 機場 站 票 車票 班次 車程 班 車 轉車 轉乘 直達 坐 搭 搭車 到 經過','遠 近 快 慢 方便 便宜 貴 早 晚 遠一點 近一點 時間 小時 分鐘 半天 早上 下午 晚上 遲到 提前 提早 出發 到達 等 一趟 來回 單程 往返','旅館 飯店 房間 住 門票 景點 參觀 玩 地圖 地點 路線 位置 附近 地址 市區 走路 步行 騎 腳踏車 天氣 下雨','錢 價錢 花 花費 費用 票價 預算 要花 省 適合 安全 輕鬆 累 滿 多 少 簡單 麻煩 取消 改天 延後']},
+ {goal:/市場|購物|商品|付款|買東西|價錢|退貨|搭配衣服/u,mat:/市場|購物|商品|付款|價錢|超市|買菜|退貨|百貨/u,
+  groups:['價錢 便宜 貴 現金 找錢 找零 試穿 合適 大小 顏色 打折 折扣 包裝 發票 刷卡 種類 斤 公斤 尺寸 付款','尋找 一共 退貨 換 付 袋 盒 份 裝 用 少 多 更 換錢']},
+ {goal:/飲食|餐廳|吃飯|菜單|點餐|飲料|口味/u,mat:/餐廳|菜單|點餐|口味|吃飯|食材|上菜|餐點/u,
+  groups:['口味 菜單 推薦 點餐 菜 飯 麵 果汁 份 辣 甜 清淡 過敏 加 不加 少 趁熱 外帶 內用 訂位 預約 飲料','一碗 一盤 水 杯 個 好吃 飽 錢 桌 位子 等 便宜 熱 冷 菜市場']},
+ {goal:/上課|作業|課程|學期|考試|請假|小組報告/u,mat:/學校|上課|作業|課程|學期|考試|講義|課本/u,
+  groups:['練習 完成 準備 反覆 作業 報告 檢查 合作 請教 辦法 遇到 複習 請假 計畫 課本 交 繳 讀 懂 不懂','教室 圖書館 老師 同學 時間 下課 學期 課程 分 整理 改 遲到']},
+ {goal:/身體|醫院|醫生|看病|不舒服|健康/u,mat:/醫院|醫生|看病|不舒服|症狀|健康|診所/u,
+  groups:['休息 疼痛 頭痛 肚子 發燒 咳嗽 症狀 藥 照顧 量 體溫 醫師 掛號 健康 飲食 運動','痛 睡 冷 熱 口罩 多 少 回診 預約 受傷 吃藥 打針']},
+ {goal:/邀請|約朋友|聚餐|見面|寫.*訊息|相約/u,mat:/邀請|朋友|聚餐|見面|訊息|有空|約定/u,
+  groups:['改天 有空 剛好 一起 附近 約定 時間 地點 方便 臨時 取消 提早 晚點 遲到 同意 確定 期待 地址 回覆','幾點 哪裡 等 見面 到來 家 門口 走路 遠 近 包廂 參加']},
+ {goal:/找路|問路|方向|描述位置|地圖/u,mat:/問路|方向|地圖|怎麼走|路口|左轉|右轉/u,
+  groups:['左 右 前 後 左邊 右邊 前面 後面 旁邊 對面 中間 過 轉 直 走 路口 紅綠燈 街 附近 地址 地圖 樓 橋','遠 近 當中 經過 到 往 朝 走路 步行 車站 搭車 過馬路']},
+ {goal:/工作|求職|自我介紹|興趣|面試|個人資料/u,mat:/工作|求職|自我介紹|興趣|面試|個人資料/u,
+  groups:['姓名 名字 年齡 認識 興趣 喜歡 會 公司 職位 工作 應徵 聯絡 電話 地址 工資 以前 以後 打工 擅長 經驗','時間 放假 休息 平常 週末 每天 通知 詢問 地點 忙 附近']}
+];
+const tbclMetaTaskTerms=new Set(['比較','原因','理由','建議','選擇','說明','表示','目的','內容','方式','討論','結果','差異','說法','意見','優缺點','任務','活動','方案','決定']);
 function vocabShortlist(catalog,goals,source,level){
- const context=goals.join(' ')+' '+source, norm=normalizeWord(source), scores=new Map();
- const themes=[
-  [/(旅遊|旅行|寒假|出發|行程|車票|目的地|交通)/u,'方便 便宜 出發 抵達 預算 時間 安全 遠 近 快 慢 轉車 車站 地圖 路線 景點 參觀 訂位 訂票 找路 旅館 費用 適合 來回 延後 改天 取消 提早 決定 建議 例外 交通'],
-  [/(比較|理由|選擇|方案|建議|意見|決定|優缺點|討論)/u,'比較 理由 方便 費用 適合 選擇 決定 意見 建議 討論 同意 反對 其他 都 也 其實 不如 但是 因此 考慮 先 再 便宜 麻煩 時間 重要 比較 喜歡 不同 相同 原因 另外 可能 改天'],
-  [/(市場|購物|買|價錢|賣|商品|付款|點餐)/u,'價錢 便宜 熱門 一共 合計 現金 找錢 找零 試穿 合適 大小 顏色 打折 折扣 包裝 發票 刷卡 種類 斤 公斤 購買 另外 改 需要 付款'],
-  [/(飲食|吃|餐廳|菜|點餐|飲料|口味)/u,'口味 菜單 推薦 點餐 份 辣 甜 清淡 過敏 加 不加 少 趁熱 外帶 內用 訂位 預約 飲料 特別 選擇 附近'],
-  [/(學校|學習|上課|作業|課程|學期|考試)/u,'練習 完成 準備 反覆 作業 報告 說明 檢查 合作 請教 需要 辦法 遇到 問題 複習 請假 計畫 課本'],
-  [/(身體|醫院|醫生|看病|不舒服|健康)/u,'休息 疼痛 頭痛 肚子 發燒 咳嗽 症狀 藥 照顧 量 體溫 醫師 掛號 健康 飲食 運動'],
-  [/(邀請|朋友|約|聚餐|見面|信|訊息)/u,'改天 有空 剛好 一起 附近 約定 時間 地點 方便 臨時 取消 提早 晚點 遲到 同意 確定 期待 地址 回覆']
- ];
- for(const [rx,list] of themes)if(rx.test(context))for(const w of list.split(' '))scores.set(w,(scores.get(w)||0)+8);
- const goalChars=new Set(goals.join('').match(/\p{Script=Han}/gu)||[]);
- const sourceChars=new Set(source.slice(0,6500).match(/\p{Script=Han}/gu)||[]);
+ const goal=goals.join(' '),norm=normalizeWord(source), scores=new Map();
+ const active=tbclSituations.filter(x=>x.goal.test(goal));
+ const material=tbclSituations.filter(x=>!active.includes(x)&&x.mat.test(source)).slice(0,2);
+ const seed=(x,weight)=>{for(const list of x.groups)for(const w of list.split(' '))scores.set(w,Math.max(weight,scores.get(w)||0));};
+ for(const x of active)seed(x,26);
+ for(const x of material)seed(x,active.length?6:18);
+ if(/比較|差異|優缺點|理由|理由|原因|選擇|評估|哪.*合適|哪.*方便/u.test(goal)){
+  for(const w of '快 慢 遠 近 早 晚 多 少 大 小 高 低 貴 便宜 短 長 輕 重 安全 方便 適合 累 輕鬆 合適 一樣 不同 時間 價錢'.split(' '))scores.set(w,Math.max(active.length?21:17,scores.get(w)||0));
+ }
+ const goalChars=new Set(goal.match(/\p{Script=Han}/gu)||[]), sourceChars=new Set(source.slice(0,6500).match(/\p{Script=Han}/gu)||[]);
  const byName=new Map();
  for(const r of catalog.words){
   if(Number(r[2][0])>level)continue;
   for(const name of aliasesFor(r).filter(w=>w.length<=8&&!norm.includes(w))){
-   const cs=[...new Set(name)];
-   if(!scores.has(name)&&name.length===1)continue;
-   const score=(scores.get(name)||0)+cs.reduce((n,v)=>n+(goalChars.has(v)?2:0)+(sourceChars.has(v)?.6:0),0)+(Number(r[2][0])===level?.35:0);
+   const seed=scores.get(name)||0, cs=[...new Set(name)];
+   // Generic task labels are poor choices in a recognizable situation; don't let overlap dominate.
+   if(tbclMetaTaskTerms.has(name)&&active.length)continue;
+   if(!seed&&(name.length===1||!cs.some(v=>goalChars.has(v)||sourceChars.has(v))))continue;
+   const score=seed+cs.reduce((n,v)=>n+(goalChars.has(v)?1.25:0)+(sourceChars.has(v)?.2:0),0)+(Number(r[2][0])===level?.45:0);
    const prev=byName.get(name);if(!prev||prev.score<score)byName.set(name,{name,score,level:r[2],id:r[0]});
   }
  }
  return [...byName.values()].sort((a,b)=>b.score-a.score||a.name.length-b.name.length||a.id-b.id).slice(0,105).map(x=>[x.name,x.level]);
 }
-
-function verifiedTBCL(reply,catalog,level,source,allowed){
+function verifiedTBCL(reply,catalog,level,source,allowed,allowedWords=null,goalCount=20){
  const index=new Map(),g=new Map(catalog.grammar.map(r=>[r[0],r])),seen=new Set(),items=[];
  const normalized=normalizeWord(source);
  for(const r of catalog.words)for(const key of aliasesFor(r)){if(!index.has(key))index.set(key,[]);index.get(key).push(r)}
  function push(kind,r,name,a){
+  if(!Number.isInteger(a.goal)||a.goal<1||a.goal>goalCount||!T(a.example,110))return;
   const uniq=kind+':'+r[0];if(seen.has(uniq))return;seen.add(uniq);
-  items.push({kind,id:r[0],name,level:r[2],official:r[1],officialExample:kind==='g'?r[3]:'',goal:a.goal,why:T(a.why,100),example:T(a.example,110),assessment:T(a.assessment,90),use:false,assess:false});
+  items.push({kind,id:r[0],name,level:r[2],official:r[1],officialExample:kind==='g'?r[3]:'',goal:a.goal,situation:T(a.situation,80),learnerAction:T(a.learnerAction,100),why:T(a.why,100),example:T(a.example,110),assessment:T(a.assessment,90),use:false,assess:false});
  }
  for(const a of A(reply.words)){
   const x=normalizeWord(a.word),matches=index.get(x)||[];
-  if(!x||normalized.includes(x)||!matches.length||new Set(matches.map(r=>r[2])).size!==1)continue;
+  if(!x||normalized.includes(x)||!matches.length||(allowedWords&&!allowedWords.has(x))||!normalizeWord(a.example).includes(x)||new Set(matches.map(r=>r[2])).size!==1)continue;
   const r=matches.find(y=>y[1]===x)||matches[0];if(Number(r[2][0])<=level)push('w',r,x,a);
   if(items.filter(r=>r.kind==='w').length>=8)break;
  }
@@ -669,7 +698,13 @@ function syncTBCL(){
    const tag=document.createElement('span');tag.className='tbcl-level';tag.textContent='TBCL '+x.level+' 級 · '+(k==='w'?'詞表':'語法點表')+' #'+x.id;
    const name=document.createElement('strong');name.textContent=x.name;li.append(name,tag);
    if(k==='w'&&x.name!==x.official){const v=document.createElement('p');v.textContent='詞表對應：'+x.official;li.append(v)}
-   const why=document.createElement('p');why.textContent='目標 '+x.goal+'｜'+x.why;li.append(why);
+   const links=document.createElement('dl');links.className='tbcl-action';
+   function pair(key,value){if(!value)return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;links.append(dt,dd)}
+   pair('教學目標 '+x.goal,goalRows()[x.goal-1]?.trim()||'沿用已核准的教學目標');
+   pair('使用情境',x.situation);
+   pair('學生可以做什麼',x.learnerAction);
+   pair('為什麼值得加入',x.why);
+   li.append(links);
    const ex=document.createElement('p');ex.textContent='本課例句（AI 草擬）：'+x.example;li.append(ex);
    if(k==='g'&&x.officialExample){const e=document.createElement('p');e.textContent='語法點表例句：'+x.officialExample;li.append(e)}
    const test=document.createElement('p');test.textContent='評量建議：'+x.assessment;li.append(test);
@@ -683,7 +718,7 @@ function syncTBCL(){
  }
 }
 async function requestTBCL(){
- takeHeader();verifiedSetup();if(!planOK)throw Error('請先核對教材與教學目標。');
+ if(!planOK)throw Error('請先核對教材與教學目標。');takeHeader();verifiedSetup();if(!unit.sourceChecked)throw Error('請先逐區確認教材，再確認教學目標。');
  const key=tbclKey(),lv=Number(unit.tbcl),source=sourceForAI(),goals=unit.goals;
  const catalog=await tbclCatalog();
  // Give each teacher-verified material section a share of the excerpt instead of cutting off later sections.
@@ -692,8 +727,8 @@ async function requestTBCL(){
  const grammar=grammarShortlist(catalog,goals,excerpt,lv),wordCandidates=vocabShortlist(catalog,goals,source,lv);
  const data=await req('/functions/v1/huayu-tbcl',{level:lv,goals,source:excerpt,grammar,wordCandidates});
  if(!planOK||key!==tbclKey())return;
- tbclReview={key,items:verifiedTBCL(data,catalog,lv,source,new Set(grammar.map(g=>g[0]))),approved:false};
- unit.tbclExtras=[];syncTBCL();status(tbclReview.items.length?'補充建議已依官方表核對，請勾選。':'沒有通過查表的建議；可不加補充。');
+ tbclReview={key,items:verifiedTBCL(data,catalog,lv,source,new Set(grammar.map(g=>g[0])),new Set(wordCandidates.map(w=>w[0])),goals.length),approved:false};
+ unit.tbclExtras=[];syncTBCL();status(tbclReview.items.length?'補充建議已依官方表核對，請按情境和學生要完成的任務勾選。':'沒有通過查表的建議；可不加補充。');
 }
 function approveTBCL(skip=false){
  if(!planOK)return;
@@ -701,13 +736,13 @@ function approveTBCL(skip=false){
  else{
   if(tbclReview?.key!==tbclKey()||!tbclReview.items.some(x=>x.use))return;
   tbclReview.approved=true;
-  unit.tbclExtras=tbclReview.items.filter(x=>x.use).map(({kind,id,name,level,goal,example,assessment,assess,why,official,officialExample})=>({kind,id,name,level,goal,example,assessment,assess,why,official,officialExample}));
+  unit.tbclExtras=tbclReview.items.filter(x=>x.use).map(({kind,id,name,level,goal,situation,learnerAction,example,assessment,assess,why,official,officialExample})=>({kind,id,name,level,goal,situation,learnerAction,example,assessment,assess,why,official,officialExample}));
  }
  $('reviewed').checked=false;syncTBCL();
 }
 function tbclDraftSource(source,extras){
  if(!extras.length)return source;
- const x=extras.map(v=>(v.kind==='w'?'詞彙':'語法點')+' #'+v.id+'｜'+v.name+'（TBCL '+v.level+'級；教學目標'+v.goal+'）｜本課例句：'+v.example+(v.assess?'｜列為評量目標：'+v.assessment:'｜僅教學與自學，不作為評量目標')).join('\n');
+ const x=extras.map(v=>(v.kind==='w'?'詞彙':'語法點')+' #'+v.id+'｜'+v.name+'（TBCL '+v.level+'級；教學目標'+v.goal+'）'+(v.situation?'｜情境：'+v.situation:'')+(v.learnerAction?'｜學生要完成：'+v.learnerAction:'')+'｜本課例句：'+v.example+(v.assess?'｜列為評量目標：'+v.assessment:'｜僅教學與自學，不作為評量目標')).join('\n');
  const combined='【教師已核准的 TBCL 補充】\n簡報與自學請按教學目標自然納入。只有標明列為評量目標的補充，可據此直接命題；其餘不單獨當測點。用語維持原選級別。原教材與補充請勿混為同一出處。\n'+x+'\n\n【原教材】\n'+source;
  if(combined.length>40000)throw Error('教材加補充超過生成單次文字容量，請縮小備課頁段。完整教材仍保留。');
  return combined;
@@ -742,7 +777,7 @@ function teacher(d){
  '<details class="advanced"><summary>進階：貼上或調整全部文字</summary>'+ta('source','教材文字')+'<p class="small">另起一行輸入 <code>---</code> 可以手動分區。</p><div class="flexrow">'+button('organize-paste','請 AI 分析貼上內容','')+button('split-unit','在游標處插入 ---','')+'</div></details>'+
  '<div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div>'+
  '<section class="goal-block"><h3>教學目標</h3>'+button('analyze','AI 擬定教學目標')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+'</section>'+
- '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認目標，AI 才能建議可教、可測的詞與句型。每項對照國教院官方表後才顯示。<br>來源：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
+ '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。每項附使用情境、可完成的任務，並對照國教院官方表。<br>來源：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-recs"></div><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+button('generate','生成教案、自學與評量草稿')+'</div></section></section>'+
  '<section class="pane" id="materials">'+stageHead('02','互動簡報與題庫','在同一份教材上編修課堂簡報、自學活動與學習評量。')+'<h3>可編輯簡報</h3><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('download-slides','匯出互動 HTML','')+'</div><div id="deck" class="slide"></div><div id="edits"></div><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學題、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</section>'+
  '<section class="pane" id="publish">'+stageHead('03','發放與歷程','用連結或 QR Code 發放自學及評量，查看學生繳交和回饋。')+'<div class="grid"><section class="tile"><h2>學生帳號</h2>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'<div id="credential"></div><div id="learner-list"></div></section><section class="tile"><h2>發放</h2><label class="field">已核准單元<select id="units"></select></label><div class="flexrow">'+button('reopen','讀回已存單元','')+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量','')+'</div><div id="qr-result"></div><div id="links"></div></section></div><h2>學習歷程、口語錄音與回評</h2>'+button('refresh','更新歷程','')+'<div id="works"></div></section></div></div>','staff');
