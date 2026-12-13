@@ -73,6 +73,7 @@ const ta=(id,t)=>'<label class="field">'+t+'<textarea id="'+id+'"></textarea></l
 const sel=(id,title,choices)=>'<label class="field">'+title+'<select id="'+id+'">'+choices.map(x=>'<option>'+Q(x)+'</option>').join('')+'</select></label>';
 const on=(i,f)=>$(i).onclick=f;
 function view(title,markup,cls=''){document.body.className=cls;$('app').innerHTML='<article class="card">'+(cls==='staff'?'':('<h1 id="h" tabindex="-1">'+Q(title)+'</h1>'))+markup+'</article>';$('h').focus({preventScroll:true});status('')}
+const publicTitle=s=>String(s??'').replace(/\s*[｜|]\s*(?:發布)?\u5f69\u6392(?:模式)?\s*$/u,'').trim();
 const label=k=>k==='study'?'自學':'評量';
 async function req(path,data,use=true){const headers={apikey:K,'Content-Type':'application/json'};if(use&&jwt)headers.Authorization='Bearer '+jwt;
  const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{})});let j;try{j=await r.json()}catch{}if(!r.ok)throw Error(T(j?.error,70)||'HTTP '+r.status);return j}
@@ -232,10 +233,11 @@ function organizeMaterial(pages){
  function append(s,n){if(!current)enter('共用／待分類');current.lines.push(s);if(n!==null&&current.pages.at(-1)!==n)current.pages.push(n);}
  for(const v of p){
   if(!v.lines.length){if(v.n!==null)append('（此頁無可辨識文字，請核對原檔）',v.n);continue}
+  const hasRunningHead=(edges.get('top|'+key(v.lines[0]))||0)>=2;
   const lines=v.lines.filter((s,i)=>{
    const atEnd=i===v.lines.length-1,atTop=i===0;
    const pageNum=s.normalize('NFKC');
-   const remove=v.n!==null&&((atEnd&&(v.lines.length>1)&&EDGE_NUMBER.test(pageNum))||(atTop&&/^(?:第\s*\d+\s*頁|page\s*\d+)$/i.test(pageNum))||((atTop&&(edges.get('top|'+key(s))||0)>=2)||(atEnd&&(edges.get('end|'+key(s))||0)>=2)));
+   const remove=v.n!==null&&((hasRunningHead&&i===1&&pageNum===String(v.n))||(atEnd&&(v.lines.length>1)&&EDGE_NUMBER.test(pageNum))||(atTop&&/^(?:第\s*\d+\s*頁|page\s*\d+)$/i.test(pageNum))||((atTop&&(edges.get('top|'+key(s))||0)>=2)||(atEnd&&(edges.get('end|'+key(s))||0)>=2)));
    if(remove)removed++;return !remove;
   });
   if(!lines.length)continue;
@@ -398,7 +400,7 @@ function teacher(d){
  on('prev-slide',()=>moveSlide(deckIndex-1));on('next-slide',()=>moveSlide(deckIndex+1));
  on('download-slides',()=>{if(!unit.slides.length)return status('還沒有簡報');const html='<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><title>'+Q(unit.title)+'</title><style>body{font:clamp(19px,4vw,30px) system-ui;max-width:1000px;margin:auto;padding:24px;background:#eef4ef}section{padding:20px 0;border-bottom:1px solid #c2cec5}img{max-width:100%;max-height:350px}p{white-space:pre-wrap}details{padding:12px;background:white;border-radius:8px;margin:8px 0}</style><h1>'+Q(unit.title)+'</h1>'+unit.slides.map(s=>'<section><h2>'+Q(s.title)+'</h2><p>'+Q(s.body)+'</p>'+(okImage(s.image)?'<img src="'+Q(s.image)+'" alt="'+Q(s.alt||'教學插圖')+'">':'')+(okAudio(s.voice)?'<audio controls preload="metadata" src="'+Q(s.voice)+'"></audio>':'')+nativeAssist(s)+A(s.questions).map(q=>'<details><summary>'+Q(q.prompt)+'</summary><p>'+Q(q.answer)+'</p></details>').join('')+'</section>').join('');const u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='互動簡報.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);status('已匯出教師用簡報。')});
  on('save',()=>work('正在儲存核准版本…',async()=>{takeHeader();verifyMaterialLimit();if(mic||mediaPromise)throw Error('請先停止錄音');if(!planOK||!$('reviewed').checked)throw Error('請先核准目標與生成內容');verifiedSetup();if(new TextEncoder().encode(JSON.stringify(unit)).length>1850000)throw Error('本單元的圖音超過目前後台容量；請縮小檔案後再儲存。');if(unit.exam.some(x=>x.type==='listening'&&!okAudio(x.audio)))throw Error('每題聽力都需要音檔');active=await api('save',{p_data:unit});await updateDash();status('已儲存同一個單元版本，可分別發放。');showStage('publish')}));
- on('reopen',()=>work('正在讀回已存的單元與圖音…',async()=>{if(mic||mediaPromise)throw Error('請先停止錄音');const id=$('units').value;if(!id)throw Error('請先選單元');if(unit.slides.length&&!confirm('讀回將取代目前畫面內容，確定繼續？'))return;const d=await api('reload',{p_unit:id});if(!d||!Array.isArray(d.slides))throw Error('單元不可讀取');unit=d;active=id;deckIndex=0;planOK=true;syncHeader(true);$('reviewed').checked=false;renderItems();drawDeck();status('圖音已從後台讀回；再儲存會建立新版本。');showStage('materials')}));
+ on('reopen',()=>work('正在讀回已存的單元與圖音…',async()=>{if(mic||mediaPromise)throw Error('請先停止錄音');const id=$('units').value;if(!id)throw Error('請先選單元');if(unit.slides.length&&!confirm('讀回將取代目前畫面內容，確定繼續？'))return;const d=await api('reload',{p_unit:id});if(!d||!Array.isArray(d.slides))throw Error('單元不可讀取');unit={...d,title:publicTitle(d.title)};active=id;deckIndex=0;planOK=true;syncHeader(true);$('reviewed').checked=false;renderItems();drawDeck();status('圖音已從後台讀回；再儲存會建立新版本。');showStage('materials')}));
  on('student-new',()=>work('建立獨立學習者帳號…',async()=>{const label=T($('student-label').value,40);if(!label)throw Error('請填示範代號');const c=await ai('learner',{label});$('credential').innerHTML='<p class="heroNote">只顯示一次，請個別交給該學生。不要貼進公開教案。</p>'+field('once-code','登入代號')+field('once-pw','一次顯示的密碼','password')+button('reveal-pw','顯示密碼','');$('once-code').value=c.code;$('once-code').readOnly=true;$('once-pw').value=c.password;$('once-pw').readOnly=true;on('reveal-pw',()=>$('once-pw').type=$('once-pw').type==='password'?'text':'password');await updateDash();status('已建立。發放邀請後，學生用這組帳號登入。')}));
  for(const k of ['study','exam'])on('issue-'+k,()=>work('建立活動邀請…',async()=>{const id=$('units').value;if(!id)throw Error('請先選一個已核准單元');const x=await api('publish',{p_unit:id,p_kind:k});drawLink(x.token);await updateDash();status(label(k)+'入口已開放。')}));
  on('refresh',()=>work('讀取歷程…',async()=>{await updateDash();status('歷程已更新。')}));
@@ -442,10 +444,10 @@ function renderItems(){
 function audioData(file,mime){return new Promise((res,rej)=>{if(file.size>345000)return rej(Error('音檔太大，請使用較短的音檔'));const f=new FileReader();f.onerror=()=>rej(Error('無法讀取音檔'));f.onload=()=>{const out='data:'+mime.split(';')[0]+';base64,'+String(f.result).split(',').pop();okAudio(out)?res(out):rej(Error('不支援的音檔格式'))};f.readAsDataURL(file)})}
 async function updateDash(){teacherView=await api('dashboard');renderDashboard(teacherView)}
 function renderDashboard(d){
- const old=active||$('units').value;$('units').replaceChildren();if(!A(d.units).length)$('units').append(new Option('尚無核准單元',''));else for(const u of d.units)$('units').append(new Option(u.title,u.id));if(A(d.units).some(x=>x.id===old))$('units').value=old;
+ const old=active||$('units').value;$('units').replaceChildren();if(!A(d.units).length)$('units').append(new Option('尚無核准單元',''));else for(const u of d.units)$('units').append(new Option(publicTitle(u.title),u.id));if(A(d.units).some(x=>x.id===old))$('units').value=old;
  $('learner-list').textContent=A(d.learners).length?'已建立 '+d.learners.length+' 個學習者帳號。':'還沒有學習者帳號。';
- const list=$('links');list.replaceChildren();for(const l of A(d.links)){const p=document.createElement('div');p.className='lessonrow';p.textContent=l.title+'｜'+label(l.kind)+'｜'+(l.closed?'已關閉':'已開放');if(!l.closed){const b=document.createElement('button');b.textContent='關閉入口';b.onclick=()=>work('關閉中…',async()=>{await api('close',{p_link:l.id});$('qr-result').replaceChildren();await updateDash();status('已關閉。')});p.append(' ',b)}list.append(p)}
- const out=$('works');out.replaceChildren();if(!A(d.work).length)out.textContent='尚無學生紀錄。';for(const w of A(d.work)){const p=document.createElement('div');p.className='lifecycle';const h=document.createElement('b');h.textContent=w.title+'｜'+w.label+'｜'+label(w.kind)+'｜'+(w.done?(w.kind==='exam'?'已交卷 '+w.score+'／'+w.total+' 題':'已完成'):'進行中');p.append(h);
+ const list=$('links');list.replaceChildren();for(const l of A(d.links)){const p=document.createElement('div');p.className='lessonrow';p.textContent=publicTitle(l.title)+'｜'+label(l.kind)+'｜'+(l.closed?'已關閉':'已開放');if(!l.closed){const b=document.createElement('button');b.textContent='關閉入口';b.onclick=()=>work('關閉中…',async()=>{await api('close',{p_link:l.id});$('qr-result').replaceChildren();await updateDash();status('已關閉。')});p.append(' ',b)}list.append(p)}
+ const out=$('works');out.replaceChildren();if(!A(d.work).length)out.textContent='尚無學生紀錄。';for(const w of A(d.work)){const p=document.createElement('div');p.className='lifecycle';const h=document.createElement('b');h.textContent=publicTitle(w.title)+'｜'+w.label+'｜'+label(w.kind)+'｜'+(w.done?(w.kind==='exam'?'已交卷 '+w.score+'／'+w.total+' 題':'已完成'):'進行中');p.append(h);
   if(w.has_voice){const b=document.createElement('button');b.type='button';b.textContent='聽口語並給回饋';p.append(' ',b);b.onclick=()=>work('讀取錄音…',async()=>{const r=await api('review',{p_work:w.id,p_feedback:null});const sub=document.createElement('div');for(const a of Object.values(r.voice||{})){if(okAudio(a)){const au=document.createElement('audio');au.controls=true;au.src=a;sub.append(au)}}const f=document.createElement('textarea');f.setAttribute('aria-label','教師回饋');f.value=r.feedback||'';const k=document.createElement('button');k.type='button';k.textContent='儲存教師回饋';k.onclick=()=>work('儲存回饋…',async()=>{await api('review',{p_work:w.id,p_feedback:f.value});status('已儲存，可由學生重新開啟活動查看。')});sub.append(f,k);b.after(sub);b.remove();status('可以播放錄音。')})}
   out.append(p)}
 }
@@ -460,7 +462,7 @@ function student(data){
  function panelStart(){
  const dialogue=isStudy?A(data.dialogue):[];
  const drill=dialogue.length?'<details open class="pane" id="dialogue-drill"><summary>對話逐句練習</summary><p>點一句聽發音。拼音及翻譯可依需要展開。</p>'+dialogue.map((x,i)=>'<div class="lifecycle">'+(x.sp?'<span>'+Q(x.sp)+'：</span>':'')+'<button type="button" data-play-line="'+i+'">'+Q(x.zh)+'</button>'+((x.py||x.tr)?'<details><summary>拼音／翻譯</summary><p>'+Q(x.py)+'</p><p>'+Q(x.tr)+'</p></details>':'')+'</div>').join('')+'<label><input type="checkbox" id="dialogue-slow"> 慢速播放</label><audio id="dialogue-audio" controls hidden></audio><p id="dialogue-mode" aria-live="polite"></p></details>':'';
- view(data.title,'<p>'+(isStudy?'學生自學':'學習評量')+'</p>'+drill+(!isStudy?'<p class="heroNote">口語題只有你確認送出才會上傳。測試請勿錄姓名或其他個資。</p>':'')+button('begin','開始'));
+ view(publicTitle(data.title),'<p>'+(isStudy?'學生自學':'學習評量')+'</p>'+drill+(!isStudy?'<p class="heroNote">口語題只有你確認送出才會上傳。請勿錄下姓名或其他個資。</p>':'')+button('begin','開始'));
  if(dialogue.length){
   const audio=$('dialogue-audio'),slow=$('dialogue-slow'),label=$('dialogue-mode');
   $('dialogue-drill').querySelectorAll('[data-play-line]').forEach(b=>b.onclick=async()=>{
