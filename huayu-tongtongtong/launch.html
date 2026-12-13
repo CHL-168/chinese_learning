@@ -523,6 +523,33 @@ function grammarShortlist(catalog,goals,material,level){
  };
  return catalog.grammar.filter(r=>Number(r[2][0])<=level).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,72).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
 }
+function vocabShortlist(catalog,goals,source,level){
+ const context=goals.join(' ')+' '+source, norm=normalizeWord(source), scores=new Map();
+ const themes=[
+  [/(旅遊|旅行|寒假|出發|行程|車票|目的地|交通)/u,'方便 便宜 出發 抵達 預算 時間 安全 遠 近 快 慢 轉車 車站 地圖 路線 景點 參觀 訂位 訂票 找路 旅館 費用 適合 來回 延後 改天 取消 提早 決定 建議 例外 交通'],
+  [/(比較|理由|選擇|方案|建議|意見|決定|優缺點|討論)/u,'比較 理由 方便 費用 適合 選擇 決定 意見 建議 討論 同意 反對 其他 都 也 其實 不如 但是 因此 考慮 先 再 便宜 麻煩 時間 重要 比較 喜歡 不同 相同 原因 另外 可能 改天'],
+  [/(市場|購物|買|價錢|賣|商品|付款|點餐)/u,'價錢 便宜 熱門 一共 合計 現金 找錢 找零 試穿 合適 大小 顏色 打折 折扣 包裝 發票 刷卡 種類 斤 公斤 購買 另外 改 需要 付款'],
+  [/(飲食|吃|餐廳|菜|點餐|飲料|口味)/u,'口味 菜單 推薦 點餐 份 辣 甜 清淡 過敏 加 不加 少 趁熱 外帶 內用 訂位 預約 飲料 特別 選擇 附近'],
+  [/(學校|學習|上課|作業|課程|學期|考試)/u,'練習 完成 準備 反覆 作業 報告 說明 檢查 合作 請教 需要 辦法 遇到 問題 複習 請假 計畫 課本'],
+  [/(身體|醫院|醫生|看病|不舒服|健康)/u,'休息 疼痛 頭痛 肚子 發燒 咳嗽 症狀 藥 照顧 量 體溫 醫師 掛號 健康 飲食 運動'],
+  [/(邀請|朋友|約|聚餐|見面|信|訊息)/u,'改天 有空 剛好 一起 附近 約定 時間 地點 方便 臨時 取消 提早 晚點 遲到 同意 確定 期待 地址 回覆']
+ ];
+ for(const [rx,list] of themes)if(rx.test(context))for(const w of list.split(' '))scores.set(w,(scores.get(w)||0)+8);
+ const goalChars=new Set(goals.join('').match(/\p{Script=Han}/gu)||[]);
+ const sourceChars=new Set(source.slice(0,6500).match(/\p{Script=Han}/gu)||[]);
+ const byName=new Map();
+ for(const r of catalog.words){
+  if(Number(r[2][0])>level)continue;
+  for(const name of aliasesFor(r).filter(w=>w.length<=8&&!norm.includes(w))){
+   const cs=[...new Set(name)];
+   if(!scores.has(name)&&name.length===1)continue;
+   const score=(scores.get(name)||0)+cs.reduce((n,v)=>n+(goalChars.has(v)?2:0)+(sourceChars.has(v)?.6:0),0)+(Number(r[2][0])===level?.35:0);
+   const prev=byName.get(name);if(!prev||prev.score<score)byName.set(name,{name,score,level:r[2],id:r[0]});
+  }
+ }
+ return [...byName.values()].sort((a,b)=>b.score-a.score||a.name.length-b.name.length||a.id-b.id).slice(0,105).map(x=>[x.name,x.level]);
+}
+
 function verifiedTBCL(reply,catalog,level,source,allowed){
  const index=new Map(),g=new Map(catalog.grammar.map(r=>[r[0],r])),seen=new Set(),items=[];
  const normalized=normalizeWord(source);
@@ -582,8 +609,8 @@ async function requestTBCL(){
  // Give each teacher-verified material section a share of the excerpt instead of cutting off later sections.
  const parts=splitTeacherUnits(source),fallback=source.length>6800?source.slice(0,4800)+'\n…\n'+source.slice(-1900):source;
  const excerpt=parts.length>1?parts.slice(0,18).map(v=>v.slice(0,Math.floor(6700/Math.min(parts.length,18)))).join('\n\n').slice(0,7100):fallback;
- const grammar=grammarShortlist(catalog,goals,excerpt,lv);
- const data=await req('/functions/v1/huayu-tbcl',{level:lv,goals,source:excerpt,grammar});
+ const grammar=grammarShortlist(catalog,goals,excerpt,lv),wordCandidates=vocabShortlist(catalog,goals,source,lv);
+ const data=await req('/functions/v1/huayu-tbcl',{level:lv,goals,source:excerpt,grammar,wordCandidates});
  if(!planOK||key!==tbclKey())return;
  tbclReview={key,items:verifiedTBCL(data,catalog,lv,source,new Set(grammar.map(g=>g[0]))),approved:false};
  unit.tbclExtras=[];syncTBCL();status(tbclReview.items.length?'補充建議已依官方表核對，請勾選。':'沒有通過查表的建議；可不加補充。');
