@@ -40,7 +40,7 @@ body.staff{background:#f3f5ef}
 .staff .unit-list button[aria-current=true]{border-color:#366750;background:#ddebdc}.staff .unit-list small{display:block;color:#4a6152;font-size:.73rem;margin-top:3px}
 .staff .unit-sheet{min-width:0;padding:12px;border:1px solid #d4ded2;border-radius:10px;background:white}.staff .unit-sheet h4{font-size:1.08rem;margin:0 0 4px}
 .staff .unit-sheet textarea{min-height:175px;max-height:420px;resize:vertical;line-height:1.7}.staff .unit-sheet pre{margin:8px 0;padding:9px;background:#f5f7f2;max-height:340px;min-height:82px}.staff .unit-sheet .small{margin:0}
-.material-rationale{margin:8px 0;color:#3c5749;font-size:.87rem}.material-rationale summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.material-rationale p{margin:.35rem 0;line-height:1.6}.staff .unit-mark{background:#245744;color:white;border:0;min-height:42px;padding:7px 12px;border-radius:8px}
+.ocr-issue{background:#fff4e4;color:#713e25;border:1px solid #e2c495;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.88rem}.ocr-issue ul{margin:5px 0;padding-left:22px}.material-rationale{margin:8px 0;color:#3c5749;font-size:.87rem}.material-rationale summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.material-rationale p{margin:.35rem 0;line-height:1.6}.staff .unit-mark{background:#245744;color:white;border:0;min-height:42px;padding:7px 12px;border-radius:8px}
 .staff .advanced{margin:10px 0 16px;color:#405749}.staff .advanced summary{min-height:42px;align-content:center}
 .staff .goal-block{background:#fcf8ef;border:1px solid #e7dac3;padding:14px;border-radius:12px;margin-top:18px}.staff .goal-block h3{margin:0 0 7px}.staff .goal-block .inline{margin-top:12px}
 .staff button:not(.primary,.link,.unit-mark){min-height:39px;border:1px solid #b3c5b7;border-radius:8px;background:#fff;color:#274438;padding:6px 9px}.staff .unit-list button[aria-current=true]{background:#ddebdc;border-color:#366750}
@@ -106,8 +106,8 @@ const on=(i,f)=>$(i).onclick=f;
 function view(title,markup,cls=''){document.body.className=cls;$('app').innerHTML='<article class="card">'+(cls==='staff'?'':('<h1 id="h" tabindex="-1">'+Q(title)+'</h1>'))+markup+'</article>';$('h').focus({preventScroll:true});status('')}
 const publicTitle=s=>String(s??'').replace(/\s*[｜|]\s*(?:發布)?\u5f69\u6392(?:模式)?\s*$/u,'').trim();
 const label=k=>k==='study'?'自學':'評量';
-async function req(path,data,use=true){const headers={apikey:K,'Content-Type':'application/json'};if(use&&jwt)headers.Authorization='Bearer '+jwt;
- const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{})});let j;try{j=await r.json()}catch{}if(!r.ok)throw Error(T(j?.error,70)||'HTTP '+r.status);return j}
+async function req(path,data,use=true,signal){const headers={apikey:K,'Content-Type':'application/json'};if(use&&jwt)headers.Authorization='Bearer '+jwt;
+ const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal});let j;try{j=await r.json()}catch{}if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;throw e}return j}
 const api=(n,a)=>req('/rest/v1/rpc/huayu_launch_'+n,a), ai=(mode,extra={})=>req('/functions/v1/huayu-launch',{mode,...extra});
 async function work(msg,f){if(busy)return;busy=true;status(msg);try{await f()}catch(e){status('未完成：'+T(e?.message,110))}finally{busy=false}}
 const invite=new URLSearchParams(location.hash.slice(1)).get('a');
@@ -259,44 +259,120 @@ function cleanedOCR(pages){
  }
  return {rows,removed};
 }
-async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status){
+function ocrRange(rows){
+ const p=[...new Set(rows.map(r=>r[1]).filter(Number.isInteger))];
+ if(p.length)return p.length===1?'PDF 第 '+p[0]+' 頁':'PDF 第 '+p[0]+'–'+p.at(-1)+' 頁';
+ return '辨識稿第 '+rows[0][0]+(rows.length>1?'–'+rows.at(-1)[0]:'')+' 行';
+}
+class OCRAlignmentError extends Error{}
+function validateOCRJob(job,result){
+ const received=result?.sections;
+ if(!Array.isArray(received)||!received.length||received.length>35)throw new OCRAlignmentError('未收到可核對的分區');
+ let next=job[0][0],end=job.at(-1)[0];
+ const entries=received.map(x=>{
+  const label=T(x?.title,48).replace(/[【】\r\n]/g,' ').trim();
+  if(x?.from!==next||!Number.isSafeInteger(x?.to)||x.to<x.from||x.to>end||!label||!T(x.why,120))throw new OCRAlignmentError('分區不完整或重複涵蓋原文');
+  next=x.to+1;
+  return {from:x.from,to:x.to,label,why:T(x.why,120),unsure:x.unsure===true,refs:A(x.related),continues:x.continues===true};
+ });
+ if(next!==end+1)throw new OCRAlignmentError('分區未涵蓋完整原文');
+ return entries;
+}
+function ocrProblem(e){
+ if(e instanceof OCRAlignmentError||/對應原文|分區格式/.test(String(e?.message)))return {step:'原文對齊',why:'AI 分區未能完整對應原文',retry:true};
+ if(e?.status===429)return {step:'AI 分區',why:'服務用量暫達上限',retry:false,stop:true};
+ if(e?.status===401||e?.status===403)return {step:'AI 分區',why:'教師登入或權限未能通過驗證',retry:false,stop:true};
+ if(e?.status===503)return {step:'AI 分區',why:'分析服務暫未就緒',retry:false,stop:true};
+ if(e?.name==='AbortError'||e?.name==='TimeoutError'||e?.status===504)return {step:'AI 分區',why:'分析服務回應逾時',retry:true};
+ if(e instanceof TypeError&&!e?.status)return {step:'AI 分區',why:'連線中斷或未能連上分析服務',retry:true};
+ return {step:'AI 分區',why:'分析服務未產出可用結果',retry:e?.status!==404&&e?.status!==405&&e?.status!==400,stop:e?.status===404||e?.status===405};
+}
+function smallerOCRJobs(job){
+ // Prefer an actual page boundary near the midpoint; otherwise split between source lines.
+ if(job.length<2)return [];
+ const middle=Math.floor(job.length/2);
+ const candidates=job.map((r,i)=>i&&r[1]!==job[i-1][1]?i:0).filter(i=>i>=Math.ceil(job.length/4)&&i<=Math.floor(3*job.length/4));
+ const cut=candidates.sort((a,b)=>Math.abs(a-middle)-Math.abs(b-middle))[0]||middle;
+ return [job.slice(0,cut),job.slice(cut)];
+}
+async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options={}){
  const {rows,removed}=cleanedOCR(pages);
  if(!rows.length)throw Error('沒有可核對的教材文字。');
  const jobs=[];let buf=[],chars=0;
- for(const r of rows){if(buf.length&&(buf.length===320||chars+r[2].length>16500)){jobs.push(buf);buf=[];chars=0}buf.push(r);chars+=r[2].length}if(buf.length)jobs.push(buf);
- const sections=[],aliases=new Map();let tail=[];
- for(const [i,job] of jobs.entries()){
-  notify('AI 正在依前後文分析教材（'+(i+1)+'／'+jobs.length+'）…');
-  const data={rows:job.map(r=>r.slice(0,3)),prior:sections.slice(-18).map(x=>[x.from,x.label.slice(0,48),x.why.slice(0,120)]),tail};
-  const result=await request(data);
-  const received=result?.sections;
-  if(!Array.isArray(received)||!received.length)throw Error('沒有收到完整的教材分析。');
-  let next=job[0][0],end=job.at(-1)[0];
-  for(const [index,x] of received.entries()){
-   if(x?.from!==next||!Number.isSafeInteger(x.to)||x.to<x.from||x.to>end||!T(x.title,48)||!T(x.why,120))throw Error('分區沒有完整對應原文；請重試分析。');
-   next=x.to+1;
-   const entry={from:x.from,to:x.to,label:T(x.title,48).replace(/[【】\r\n]/g,' '),why:T(x.why,120),unsure:x.unsure===true,refs:A(x.related)};
-   if(index===0&&x.continues===true&&sections.length){
-    const previous=sections.at(-1);previous.to=x.to;previous.why=entry.why;previous.unsure||=entry.unsure;previous.refs.push(...entry.refs);aliases.set(x.from,previous.from);
+ const limit=options.maxRows??115, maxChars=options.maxChars??7800;
+ for(const r of rows){if(buf.length&&(buf.length>=limit||chars+r[2].length>maxChars)){jobs.push(buf);buf=[];chars=0}buf.push(r);chars+=r[2].length}if(buf.length)jobs.push(buf);
+ const sections=[],issues=[],aliases=new Map(),pause=options.pause??(ms=>new Promise(r=>setTimeout(r,ms)));
+ const now=options.now??Date.now,started=now(),deadline=options.deadline??48000;
+ const elapsed=()=>now()-started, intoReview={step:'AI 分區',why:'已達等待上限，先開放核對',retry:false};
+ let stop=null,available=options.extraCalls??7,lastStart=null,retries=0,done=0;
+ function retain(job,problem){
+  const range=ocrRange(job);
+  const issue={from:job[0][0],to:job.at(-1)[0],range,step:problem.step,why:problem.why};
+  issues.push(issue);
+  const previous=sections.at(-1);
+  if(previous?.issue&&previous.to+1===issue.from&&previous.issue.why===issue.why&&previous.issue.step===issue.step&&previous.to-previous.from<160){
+   previous.to=issue.to;previous.issue={...previous.issue,to:issue.to,range:ocrRange(rows.slice(previous.from-1,previous.to))};
+   previous.label=T(previous.issue.range+' · 保留辨識原文',48);
+  }else sections.push({from:issue.from,to:issue.to,label:T(range+' · 保留辨識原文',48),why:problem.why+'。這段未套用 AI 分類，文字已保留。',unsure:true,refs:[],issue});
+ }
+ async function run(job,depth=0){
+  if(stop){retain(job,stop);return}
+  if(elapsed()>=deadline-1500){stop=intoReview;retain(job,stop);return;}
+  if(depth&&available<=0){
+   retain(job,{step:'AI 分區',why:'已達自動續跑上限',retry:false});return;
+  }
+  if(depth){available--;retries++}
+  const range=ocrRange(job);
+  notify((depth?'系統正在縮小批次續跑：':'AI 正在分析：')+range+'（已整理 '+done+'／'+rows.length+' 行）…');
+  if(lastStart!==null)await pause(Math.max(0,2300-(now()-lastStart)));
+  const timeLeft=deadline-elapsed();
+  if(timeLeft<1500){stop=intoReview;retain(job,stop);return;}
+  lastStart=now();
+  const cursor=job[0][0]-1;
+  const prior=sections.filter(x=>!x.issue).slice(-18).map(x=>[x.from,x.label.slice(0,48),x.why.slice(0,120)]);
+  const allowContinuation=!sections.at(-1)?.issue;
+  // Do not imply a model-inferred connection through an unclassified source block.
+  const tail=allowContinuation?rows.slice(Math.max(0,cursor-6),cursor).map(r=>r.slice(0,3)):[];
+  let entries;
+  try{entries=validateOCRJob(job,await request({rows:job.map(r=>r.slice(0,3)),prior,tail},Math.min(timeLeft,depth?12500:19000)));}
+  catch(e){
+   const problem=ocrProblem(e);
+   if(problem.stop)stop=problem;
+   const can=problem.retry&&depth<2&&elapsed()<deadline-3500;
+   if(can&&job.length>1&&available>=2){
+    const parts=smallerOCRJobs(job);
+    for(const part of parts)await run(part,depth+1);
+    return;
+   }
+   if(can&&depth===0&&available>0){await run(job,1);return;}
+   retain(job,problem);return;
+  }
+  for(const [i,entry] of entries.entries()){
+   const last=sections.at(-1);
+   if(i===0&&entry.continues&&last&&!last.issue&&last.to+1===entry.from){
+    last.to=entry.to;last.unsure||=entry.unsure;last.refs.push(...entry.refs);aliases.set(entry.from,last.from);
    }else sections.push(entry);
   }
-  if(next!==end+1)throw Error('有原文未被分配；請重試分析。');
-  tail=job.slice(-6).map(r=>r.slice(0,3));
-  if(i<jobs.length-1)await new Promise(r=>setTimeout(r,2100));
+  done+=job.length;
  }
+ for(const job of jobs)await run(job);
  const byStart=new Map(sections.map(x=>[x.from,x]));
- return {removed,sections:sections.map(x=>{
+ return {removed,retries,done,issues,sections:sections.map(x=>{
   const slice=rows.slice(x.from-1,x.to);
   const pages=[...new Set(slice.map(v=>v[1]).filter(Number.isInteger))];
   const relations=[], seen=new Set();
-  for(const r of x.refs){const id=aliases.get(r?.from)||r?.from, t=byStart.get(id), why=T(r?.why,100);if(t&&id!==x.from&&why&&!seen.has(id)){seen.add(id);relations.push({label:t.label,why})}}
-  return {label:x.label,why:x.why,unsure:x.unsure,pages,relations:relations.slice(0,5),text:slice.map((r,i)=>(i&&!r[3]?'\n':'')+r[2]).join('')};
+  for(const r of x.refs){const id=aliases.get(r?.from)||r?.from, t=byStart.get(id), why=T(r?.why,100);if(t&&!t.issue&&id!==x.from&&why&&!seen.has(id)){seen.add(id);relations.push({label:t.label,why})}}
+  return {label:x.label,why:x.why,unsure:x.unsure,pages,relations:relations.slice(0,5),issue:x.issue||null,text:slice.map((r,i)=>(i&&!r[3]?'\n':'')+r[2]).join('')};
  })};
 }
-async function ocrAnalysisRequest(data){
- return req('/functions/v1/huayu-materials',data);
+async function ocrAnalysisRequest(data,timeout){
+ return req('/functions/v1/huayu-materials',data,true,AbortSignal.timeout(timeout));
 }
-const toSourceMeta=sections=>sections.map(({label,pages,why,unsure,relations})=>({label,pages,why,unsure,relations}));
+const toSourceMeta=sections=>sections.map(({label,pages,why,unsure,relations,issue})=>({label,pages,why,unsure,relations,issue}));
+function semanticReviewStatus(x){
+ if(x.issues.length)return x.done?'已保留完成的分區；少數範圍的 AI 分區未完成，已附頁碼和原文供核對。':'已保留辨識原文。AI 分區暫未完成，請見教材區的範圍與原因。';
+ return x.retries?'系統已自動續跑，分區完成。現在可以直接核對。':'AI 已依原文脈絡整理。可查看每區依據與跨區關聯，再逐區核對。';
+}
 function formatMaterialSections(sections){return sections.map(x=>'【'+x.label+'】\n'+x.text.replace(/^[\t ]*---[\t ]*$/gm,line=>line+'　')).join('\n\n---\n\n')}
 function readMaterialUnit(s){const m=s.match(/^【([^】\n]{1,48})】\n/);return {label:m?.[1]||'',text:m?s.slice(m[0].length):s}}
 
@@ -447,10 +523,14 @@ function drawSourceReview(){
  const type=document.createElement('p');type.className='material-card-tag';type.textContent=typed(x.kind);
  const title=document.createElement('h4');title.textContent=x.title;
  heading.append(type,title);sheet.append(heading);
+ if(x.meta?.issue){
+  const alert=document.createElement('p');alert.className='ocr-issue';
+  alert.textContent=x.meta.issue.range+'｜'+x.meta.issue.step+'未完成：'+x.meta.issue.why+'。以下顯示辨識原文，不是 AI 分區結果。';sheet.append(alert);
+ }
  if(x.page){const p=document.createElement('p');p.className='small';p.textContent=x.page;sheet.append(p)}
  const box=materialTextCard(x,x.kind);sheet.append(box);
  if(x.meta?.why){
-  const note=document.createElement('details');note.className='material-rationale';const summary=document.createElement('summary');summary.textContent=x.meta.unsure?'AI 判讀有疑，請核對':'查看分區依據與前後文關聯';note.append(summary);
+  const note=document.createElement('details');note.className='material-rationale';const summary=document.createElement('summary');summary.textContent=x.meta.issue?'查看保留原文說明':x.meta.unsure?'AI 判讀有疑，請核對':'查看分區依據與前後文關聯';note.append(summary);
   const detail=document.createElement('p');detail.textContent=x.meta.why;note.append(detail);
   for(const r of A(x.meta.relations)){
    const related=document.createElement('p'), matches=itemList.filter(y=>y.label===r.label);
@@ -675,7 +755,7 @@ function teacher(d){
  on('organize-paste',()=>work('AI 正在分析貼上的文字…',async()=>{
   const box=$('source');if(!box.value.trim())throw Error('請先貼上教材文字。');
   if(A(unit.sourceMeta).some(x=>x.pages?.length))throw Error('這份 PDF 已整理；若需調整，請直接修改各區。');
-  const x=await analyzeOCR([{n:null,text:box.value}]);box.value=formatMaterialSections(x.sections);unit.sourceMeta=toSourceMeta(x.sections);unapprove();reviewSourceSections();status('已依上下文整理，請核對各區。');
+  const x=await analyzeOCR([{n:null,text:box.value}]);box.value=formatMaterialSections(x.sections);unit.sourceMeta=toSourceMeta(x.sections);unapprove();reviewSourceSections();status(semanticReviewStatus(x));
  }));
  on('split-unit',()=>{
    if(busy)return;const box=$('source'),at=box.selectionStart??box.value.length;
@@ -709,14 +789,17 @@ function teacher(d){
  $('upload').onchange=()=>{const file=$('upload').files[0];if(!file||busy)return;upload=file;$('file-name').textContent=file.name;work('正在處理整份教材…',()=>importMaterial())};
  async function applySemanticAnalysis(m,name){
   const x=await analyzeOCR(m.pageTexts);m.prepared=x;newSource(formatMaterialSections(x.sections),name,x.sections);
-  $('file-name').textContent=name;showMaterialSummary();status('AI 已依原文脈絡整理。可查看每區依據與跨區關聯，再逐區核對。');
+  $('file-name').textContent=name;showMaterialSummary();status(semanticReviewStatus(x));
  }
  function showMaterialSummary(){
   const m=materialResult;if(!m)return;
-  const e=$('material-info');e.replaceChildren(document.createTextNode((m.total?'已讀取 '+m.total+' 頁（掃描辨識 '+m.ocr+' 頁）。':'已讀取文字。')+(m.prepared?' AI 建議 '+m.prepared.sections.length+' 區。':' AI 分區尚未完成。')+(m.blanks.length?' 無文字頁（請核對）：'+m.blanks.slice(0,30).join('、')+'。':'')));
+  const e=$('material-info');e.replaceChildren(document.createTextNode((m.total?'已讀取 '+m.total+' 頁（掃描辨識 '+m.ocr+' 頁）。':'已讀取文字。')+(m.prepared?' AI 完成 '+m.prepared.sections.filter(y=>!y.issue).length+' 區。':' 系統正在分析，不需另外操作。')+(m.blanks.length?' 無文字頁（請核對）：'+m.blanks.slice(0,30).join('、')+'。':'')));
   const dl=document.createElement('button');dl.type='button';dl.textContent='下載原始辨識文字';dl.onclick=()=>{const href=URL.createObjectURL(new Blob([m.text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=href;a.download='完整教材辨識.txt';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000)};e.append(' ',dl);
-  if(!m.prepared){
-   const retry=document.createElement('button');retry.type='button';retry.textContent='重試 AI 分區（無須重新 OCR）';retry.onclick=()=>work('重新分析已辨識文字…',()=>applySemanticAnalysis(m,upload.name));e.append(' ',retry);return;
+  if(!m.prepared)return;
+  if(m.prepared.issues.length){
+   const details=document.createElement('details');details.open=true;details.className='ocr-issue';
+   const summary=document.createElement('summary');summary.textContent='保留原文的範圍（不須重新上傳或重跑 OCR）';details.append(summary);
+   const list=document.createElement('ul');for(const u of m.prepared.sections.filter(y=>y.issue)){const item=u.issue;const li=document.createElement('li');li.textContent=item.range+'：'+item.step+'未完成，'+item.why+'。';list.append(li)}details.append(list);e.append(details);
   }
   if(formatMaterialSections(m.prepared.sections).length>39000){
    const lab=document.createElement('label');lab.className='field';lab.textContent='完整教材已整理。後續備課每次可讀約 4 萬字，可選要備課的段落：';
