@@ -173,6 +173,32 @@ body.staff{background:#f3f5ef}
 .slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}
 .slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}
 .slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}.teacher-study-guide{border:1px solid #d4ded7;border-radius:.75rem;padding:.6rem .8rem;margin-top:.8rem;background:#f8faf6}.teacher-study-guide summary{cursor:pointer;font-weight:650;color:#20594c}.teacher-study-guide textarea{min-height:3rem}.guide-teacher-terms{display:grid;gap:.55rem;margin:.5rem 0}.guide-teacher-term{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.35rem}.guide-teacher-term button{justify-self:start}.teacher-study-guide>.flexrow{margin-top:.65rem}
+
+/* OCR review: reading layout is not a new source classification. */
+.staff .material-reading-note{font-size:.78rem;color:#53685e;margin:5px 0 7px;font-weight:600;}
+.staff .material-reading-sheet{min-width:0;max-height:min(65vh,32rem);overflow:auto;padding:11px 13px;border:1px solid #d6e2da;border-radius:9px;background:#fff;line-height:1.68;overflow-wrap:anywhere;overscroll-behavior:contain;}
+.staff .material-reading-sheet:focus-visible{outline:2px solid #2f7558;outline-offset:2px;}
+.staff .material-reading-heading{font-size:.93rem;color:#164d3a;border-left:3px solid #75ab91;padding-left:8px;margin:8px 0 6px;white-space:pre-wrap;}
+.staff .material-reading-prose{font-size:.88rem;line-height:1.72;white-space:pre-wrap;margin:4px 0;color:#253e35;}
+.staff .material-reading-gap{height:7px;}
+.staff .material-reading-list{list-style:none;padding:0;margin:6px 0;}
+.staff .material-reading-row{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:start;padding:5px 7px;margin:2px 0;border-radius:6px;}
+.staff .material-reading-turn .material-reading-row:nth-child(odd){background:#eef6f1;}
+.staff .material-reading-turn .material-reading-row:nth-child(even){background:#f8faf8;}
+.staff .material-reading-key{font-weight:700;color:#1a5442;max-width:10rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+.staff .material-reading-body{font-size:.87rem;white-space:pre-wrap;min-width:0;}
+.staff .material-reading-field{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:8px;align-items:start;background:#eef5f1;margin:5px 0;padding:6px 8px;border-radius:6px;font-size:.86rem;}
+.staff .material-reading-field dt{font-weight:700;color:#1a5442;white-space:pre-wrap;overflow-wrap:anywhere;max-width:10rem;}
+.staff .material-reading-field dd{margin:0;min-width:0;white-space:pre-wrap;}
+.staff .material-reading-example .material-reading-row{border-left:2px solid #b4cdbf;}
+.staff .material-reading-question .material-reading-row{background:#eff4fb;border-left:3px solid #a7c2db;}
+.staff .material-reading-option{margin-left:9px;}
+.staff .material-reading-option .material-reading-row{padding-block:3px;border-bottom:1px solid #ecf1ee;border-radius:0;}
+.staff .material-reading-instruction,.staff .material-reading-answer{font-size:.83rem;white-space:pre-wrap;padding:5px 8px;border-radius:5px;margin:4px 0;}
+.staff .material-reading-instruction{background:#f0f5fa;color:#2d5271;}
+.staff .material-reading-answer{background:#f8f3e8;color:#654d28;}
+.staff .material-reading-original{margin-top:8px;}
+@media(max-width:520px){.staff .material-reading-sheet{padding:8px 9px;max-height:54vh}.staff .material-reading-row,.staff .material-reading-field{gap:6px;padding-inline:5px}.staff .material-reading-key,.staff .material-reading-field dt{max-width:6.2rem}}
 </style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#20594c"/><path d="M12 14.5h24v15H24l-7 5v-5h-5z" fill="none" stroke="#fff8e9" stroke-width="2" stroke-linejoin="round"/><circle cx="18" cy="22" r="1.45" fill="#eab86a"/><circle cx="24" cy="22" r="1.45" fill="#eab86a"/><circle cx="30" cy="22" r="1.45" fill="#eab86a"/></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -555,6 +581,78 @@ function vocabularyReview(raw){
  const labels=['原編號','詞語','拼音','註音','詞性','釋義','例句','其他'].filter(k=>rows.some(r=>r[k]));
  return {labels,rows,other};
 }
+// Presentation only: classify explicit line shapes without changing section assignment or source.
+function materialReadingPlan(raw,kind='',title=''){
+ const lines=String(raw??'').split('\n');
+ const compact=t=>t.normalize('NFKC').replace(/\s+/g,'');
+ const nonSpeaker=/^(?:主題|作者|整理|姓名|教材|編者|講師|來源|說明|提示|注意|請注意|答案|參考答案|解答|例|例句|用法|語境|補充|情境|提醒|翻譯|英文|中文|漢語拼音|拼音|詞性|句型|語法|詞表|正文|課文|對話|練習|生詞|詞彙|問題\d*|題目\d*|instructions?|answers?|example|notes?)$/iu;
+ const exercise=/練習|測驗|題目|作答|填空|選擇題|exercise|quiz/iu.test(title)||lines.some(l=>/^(?:【\s*參考答案|問題\s*[\d０-９]|作答說明)/u.test(l.trim()));
+ const turn=line=>{
+  const m=line.trim().match(/^([\p{Script=Han}]{1,5}(?:[A-DＡ-Ｄ甲乙丙丁])?|[A-DＡ-Ｄ]|[A-Za-z][A-Za-z0-9' ’-]{0,17})(\s*[:：]\s*)(\S.*)$/u);
+  return m&&!nonSpeaker.test(compact(m[1]))&&!(exercise&&/^[A-Z]$/i.test(compact(m[1])))?{name:m[1],key:m[1]+m[2].trimEnd(),body:m[3]}:null;
+ };
+ const speakers=new Set(lines.map(turn).filter(Boolean).map(x=>compact(x.name).toLowerCase()));
+ const dialogue=speakers.size>=2;
+ const grammar=kind==='grammar'||/語法|句型|grammar/iu.test(title)||lines.some(l=>/^(?:漢語拼音|用法或語境|英文翻譯)\s*[:：]/u.test(l.trim()));
+ const answerLex=/^(?:[【\[]\s*)?(?:參考答案|答案|解答|Answer)\s*[:：]/iu;
+ const instructionLex=/^(?:作答說明|練習說明|說明|Instruction(?:s)?|提示)\s*[:：]/iu;
+ const grammarLex=/^(?:漢語拼音|漢語拼音參考|拼音|英文翻譯|英文釋義|中文釋義|字面意思|用法或語境|用法與語境|句型結構|結構|用法|語境|語義|例句|示例|例\s+句|對照|Translation|Usage|Example)(?:\s*[:：]\s*|\s*$)/iu;
+ const headingLex=/^(?:[一二三四五六七八九十百]+[、.．]\s*)?(?:課文(?:對話|篇章)?|閱讀課文|對話(?:文本|範例)?|生詞(?:詞彙|表)?|詞彙表?|語法點(?:表)?|語法(?:說明)?|課後練習|延伸練習|閱讀練習|聽力練習|口語練習|作答練習)\s*$/u;
+ return lines.map(rawLine=>{
+  const t=rawLine.trim(),packed=compact(t),plain={raw:rawLine,mode:'prose',text:rawLine};
+  if(!t)return {...plain,mode:'gap'};
+  if(headingLex.test(packed))return {...plain,mode:'heading'};
+  if((grammar||exercise)&&/^[（(]\s*[一二三四五六七八九十]+\s*[）)]\s*[\p{L}\p{N}「『][^。！？!?]{0,55}$/u.test(t))return {...plain,mode:'heading'};
+  if(exercise&&answerLex.test(t))return {...plain,mode:'answer'};
+  if(exercise&&instructionLex.test(t))return {...plain,mode:'instruction'};
+  const named=grammar&&t.match(grammarLex);
+  if(named){
+   const key=named[0].trim(),body=t.slice(named[0].length);
+   if(!body)return {...plain,mode:'heading'};
+   return {...plain,mode:'grammar-field',key,body};
+  }
+  const q=exercise&&t.match(/^((?:問\s*題|題)\s*[\d０-９]{1,3}\s*[:：.]|[（(]\s*[）)]\s*[\d０-９]{1,3}\s*[.．、]|[\d０-９]{1,3}\s*[.．、])\s*(.+)$/u);
+  if(q)return {...plain,mode:'question',key:q[1],body:q[2]};
+  const option=exercise&&t.match(/^([A-ZＡ-Ｚ]\s*[.．、:：]|[（(]\s*[A-ZＡ-Ｚ]\s*[）)])\s+(.+)$/u);
+  if(option)return {...plain,mode:'option',key:option[1],body:option[2]};
+  const ex=grammar&&t.match(/^([\d０-９]{1,3}\s*[.．、]|[•●])\s*(\S.*)$/u);
+  if(ex)return {...plain,mode:'example',key:ex[1],body:ex[2]};
+  const speaker=dialogue&&turn(rawLine);
+  if(speaker)return {...plain,mode:'turn',key:speaker.key,body:speaker.body};
+  return plain;
+ });
+}
+function appendMaterialReadingView(wrap,x,kind,rawView){
+ const blocks=materialReadingPlan(x.text,kind,x.title||x.label||'');
+ const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(typeof text==='string')n.textContent=text;return n};
+ const surface=make('div','material-reading-sheet');surface.tabIndex=0;surface.setAttribute('aria-label','教材閱讀排版');
+ let prose=[],list=null,listKind='';
+ function flush(){if(!prose.length)return;surface.append(make('p','material-reading-prose',prose.join('\n')));prose=[];}
+ for(const item of blocks){
+  if(item.mode==='prose'){list=null;listKind='';prose.push(item.text);continue;}
+  flush();
+  if(item.mode==='gap'){list=null;listKind='';surface.append(make('div','material-reading-gap'));continue;}
+  if(['turn','option','example','question'].includes(item.mode)){
+   if(!list||listKind!==item.mode){
+    listKind=item.mode;list=make('ul','material-reading-list material-reading-'+item.mode);
+    list.setAttribute('aria-label',({turn:'對話輪次',option:'原文選項',example:'原文例句',question:'原文題目'})[item.mode]);surface.append(list);
+   }
+   const line=make('li','material-reading-row');line.append(make('span','material-reading-key',item.key),make('span','material-reading-body',item.body));list.append(line);continue;
+  }
+  list=null;listKind='';
+  if(item.mode==='grammar-field'){
+   const field=make('dl','material-reading-field');field.append(make('dt',null,item.key),make('dd',null,item.body));surface.append(field);
+  }else{
+   const n=make(item.mode==='heading'?'h5':'p','material-reading-'+item.mode,item.text);surface.append(n);
+  }
+ }
+ flush();
+ if(!surface.children.length)return wrap.append(rawView());
+ const hint=make('p','material-reading-note','閱讀排版 · 僅整理呈現，不改教材文字。');
+ const original=make('details','material-reading-original');original.append(make('summary',null,'查看此區原始辨識文字'),rawView());
+ wrap.append(hint,surface,original);
+}
+
 function materialTextCard(x,kind){
  const wrap=document.createElement('div');wrap.className='material-content-card';
  const raw=()=>{const el=document.createElement('pre');el.className='source-unit-preview';el.tabIndex=0;el.textContent=x.text;return el};
@@ -571,8 +669,8 @@ function materialTextCard(x,kind){
   }
   const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent='查看此區原始辨識文字';detail.append(summary,raw());wrap.append(detail);
  }else{
-  if(kind==='vocab'){const note=document.createElement('p');note.className='material-table-note';note.textContent='未能可靠對欄，保留原文供核對。';wrap.append(note);}
-  wrap.append(raw());
+  if(kind==='vocab'){const note=document.createElement('p');note.className='material-table-note';note.textContent='未能可靠對欄，保留原文供核對。';wrap.append(note,raw());}
+  else appendMaterialReadingView(wrap,x,kind,raw);
  }
  return wrap;
 }
