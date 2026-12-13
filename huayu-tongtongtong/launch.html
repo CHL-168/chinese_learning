@@ -95,7 +95,7 @@ async function readMaterial(file,forceOCR=false){
    let page,c;
    try{
     page=await doc.getPage(i);
-    let tx=forceOCR?'':(await page.getTextContent()).items.map(z=>typeof z.str==='string'?z.str+(z.hasEOL?'\n':' '):'').join('').trim();
+    let tx=forceOCR?'':await page.getTextContent().then(r=>r.items.map(z=>typeof z.str==='string'?z.str+(z.hasEOL?'\n':' '):'').join('').trim()).catch(()=>'');
     let ocr=forceOCR||!tx.replace(/[\s\p{P}\p{N}\p{S}]/gu,'');
     if(ocr){
      status('本機 OCR：第 '+i+'／'+total+' 頁（首次需下載辨識模型）…');
@@ -106,13 +106,27 @@ async function readMaterial(file,forceOCR=false){
      try{tx=await recognize(c)}catch(e){if(!worker)throw e;await worker.terminate().catch(()=>{});worker=null;tx=await recognize(c)}
     }
     state.pages[i-1]={text:tx,ocr};
-   }catch(e){state.failed.push(i);if(!worker&&/OCR 元件|worker|traineddata|fetch|NetworkError|Cannot load|Failed to load/i.test(String(e)))throw Error('OCR 尚未完成（第 '+i+'／'+total+' 頁）；請檢查網路，再按「續跑未完成頁」');}
+   }catch(e){state.failed.push(i);if(!worker&&/OCR 元件|worker|traineddata|fetch|NetworkError|Cannot load|Failed to load/i.test(String(e)))throw Error('OCR 尚未完成（第 '+i+'／'+total+' 頁）');}
    finally{if(c){c.width=0;c.height=0}page?.cleanup()}
    if(i%4===0)await new Promise(r=>setTimeout(r,0));
   }
-  if(state.failed.length)throw Error('未完成頁：'+state.failed.slice(0,12).join('、')+(state.failed.length>12?' 等 '+state.failed.length+' 頁':'')+'。已完成頁保留在此分頁，請按「續跑未完成頁」。');
+  if(state.failed.length)throw Error('未完成頁：'+state.failed.slice(0,12).join('、')+(state.failed.length>12?' 等 '+state.failed.length+' 頁':'')+'。');
   return packaged();
  }finally{if(worker)await worker.terminate().catch(()=>{});if(doc)await doc.destroy().catch(()=>{});if(url)URL.revokeObjectURL(url)}
+}
+async function readMaterialAuto(file,read=readMaterial,wait=ms=>new Promise(r=>setTimeout(r,ms)),notify=status){
+ let last;
+ for(let i=0;i<3;i++){
+  try{return await read(file)}
+  catch(e){
+   last=e;const msg=String(e?.message||e||'');
+   if(/請上傳 PDF|invalid pdf|password|encrypted|密碼/i.test(msg))break;
+   if(i<2){notify('有頁面暫時無法辨識，系統正在自動補跑（第 '+(i+1)+'／2 次）…');await wait(i===0?650:1600)}
+  }
+ }
+ const msg=String(last?.message||last||'');
+ if(/invalid pdf|password|encrypted|密碼/i.test(msg))throw Error('這份 PDF 無法讀取或有密碼保護；沒有匯入不完整的教材。');
+ throw Error('未能完成整份教材的辨識。'+(msg?' '+msg:''));
 }
 async function imageInput(file,max){const img=await createImageBitmap(file);const scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();return c.toDataURL('image/jpeg',.78)}
 const LEVELS={'1':'A1','2':'A1','3':'A2','4':'B1','5':'B2'};
@@ -195,14 +209,14 @@ function cleanDraft(d){if(!unit.fromOriginal)unit.slides=A(d.slides).slice(0,16)
 function teacher(d){
  teacherView=d;
  view('教師備課、發放與回收','<p class="heroNote">彩排模式。PDF 逐頁擷取；遇到掃描頁就在瀏覽器內辨識，核對後再送文字給後台 AI。師生帳號、活動和紀錄在 chinese-pilot。</p><nav class="flexrow navjump"><a href="#prepare">教師備課</a><a href="#materials">互動簡報與題庫</a><a href="#publish">發放與歷程</a>'+button('exit','登出','link')+'</nav>'+
- '<section class="pane" id="prepare"><p class="step">01｜教材與目標</p><label class="field">選擇教材檔<input id="upload" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"></label><p id="file-name" class="small"></p>'+button('ocr','重新 OCR 全部頁面','')+button('resume-ocr','續跑未完成頁','')+'<div id="material-info" class="small" aria-live="polite"></div>'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+ta('source','教材文字')+'<p class="small">在教材文字另起一行輸入 <code>---</code>，即可切成不同文本單元；不要把分隔線放在句子裡。</p>'+button('split-unit','在游標處插入 ---','')+'<details open class="source-review"><summary>逐單元核對教材</summary><div id="source-sections"></div></details>'+button('analyze','AI 擬定教學目標')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+button('generate','生成教案、自學與評量草稿')+'</section>'+
+ '<section class="pane" id="prepare"><p class="step">01｜教材與目標</p><label class="field">選擇教材檔<input id="upload" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"></label><p id="file-name" class="small"></p>'+'<p class="small">選檔後會自動讀取全部頁面、辨識掃描並依頁序合併。</p>'+'<div id="material-info" class="small" aria-live="polite"></div>'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+ta('source','教材文字')+'<p class="small">在教材文字另起一行輸入 <code>---</code>，即可切成不同文本單元；不要把分隔線放在句子裡。</p>'+button('split-unit','在游標處插入 ---','')+'<details open class="source-review"><summary>逐單元核對教材</summary><div id="source-sections"></div></details>'+button('analyze','AI 擬定教學目標')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+button('generate','生成教案、自學與評量草稿')+'</section>'+
  '<section class="pane" id="materials"><p class="step">02｜互動簡報與活動</p><h2>可編輯簡報</h2><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('download-slides','匯出互動 HTML','')+'</div><div id="deck" class="slide"></div><div id="edits"></div><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學題、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</section>'+
  '<section class="pane" id="publish"><p class="step">03｜學生登入、發放與歷程</p><div class="grid"><section class="tile"><h2>學生帳號</h2>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'<div id="credential"></div><div id="learner-list"></div></section><section class="tile"><h2>發放</h2><label class="field">已核准單元<select id="units"></select></label><div class="flexrow">'+button('reopen','讀回已存單元','')+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量','')+'</div><div id="qr-result"></div><div id="links"></div></section></div><h2>學習歷程、口語錄音與回評</h2>'+button('refresh','更新歷程','')+'<div id="works"></div></section>');
  syncHeader();renderItems();drawDeck();renderDashboard(d);
  document.querySelectorAll('.navjump a').forEach(a=>a.onclick=e=>{e.preventDefault();if(!busy&&!mic&&!mediaPromise)showStage(a.hash.slice(1))});
  showStage(['#prepare','#materials','#publish'].includes(location.hash)?location.hash.slice(1):'prepare');
  on('add-goal',()=>{adjustGoals([...goalRows(),'']);unapprove();$('goal-list').querySelector('.goal-row:last-child textarea')?.focus()});
- on('exit',()=>{jwt='';teacherView=null;active='';planOK=false;upload=null;materialRun=null;materialResult=null;materialPending=false;deckIndex=0;sourceReview={text:null,parts:[],checked:[],at:0};unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};login()});
+ on('exit',()=>{if(busy||mic||mediaPromise){status('作業尚在處理中，完成後再登出。');return}jwt='';teacherView=null;active='';planOK=false;upload=null;materialRun=null;materialResult=null;materialPending=false;deckIndex=0;sourceReview={text:null,parts:[],checked:[],at:0};unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};login()});
  for(const k of ['title','source','tbcl','minutes','method'])$(k).oninput=()=>{unapprove();if(k==='source')reviewSourceSections()};
  on('split-unit',()=>{
    if(busy)return;const box=$('source'),at=box.selectionStart??box.value.length;
@@ -212,19 +226,20 @@ function teacher(d){
    unapprove();reviewSourceSections();
  });
  $('approval').onchange=()=>{planOK=$('approval').checked;if(!planOK)$('reviewed').checked=false};
- async function importMaterial(force=false,continuing=false){
+ async function importMaterial(){
   if(!upload)throw Error('請先選擇教材。');
-  materialPending=true;$('upload').disabled=true;
-  if(!continuing){materialRun=null;materialResult=null;$('material-info').textContent='';newSource('',upload.name);}
+  const file=upload, currentName=file.name;
+  materialPending=true;$('upload').disabled=true;materialRun=null;
   try{
-   const result=await readMaterial(upload,force);materialResult=result;
-   newSource(result.text,upload.name);
-   materialPending=false;showMaterialSummary();status('教材已依原順序合併。請先核對文字，再進行備課。');
-  }finally{$('upload').disabled=false;}
+   const result=await readMaterialAuto(file);
+   materialResult=result;newSource(result.text,currentName);
+   showMaterialSummary();status('教材已自動辨識並依頁序合併。請核對文字後再備課。');
+  }catch(e){
+   $('file-name').textContent=currentName+'（匯入未完成）';
+   throw e;
+  }finally{$('upload').disabled=false;materialPending=false;}
  }
- $('upload').onchange=()=>{const file=$('upload').files[0];if(!file||busy)return;upload=file;$('file-name').textContent=file.name;work('正在讀取整份教材…',()=>importMaterial())};
- on('ocr',()=>work('正逐頁辨識整份教材…',()=>importMaterial(true)));
- on('resume-ocr',()=>work('正在續跑未完成頁…',async()=>{if(!materialPending||!materialRun)throw Error('沒有待續跑的頁面');await importMaterial(materialRun.force,true)}));
+ $('upload').onchange=()=>{const file=$('upload').files[0];if(!file||busy)return;upload=file;$('file-name').textContent=file.name;work('正在處理整份教材…',()=>importMaterial())};
  function showMaterialSummary(){
   const m=materialResult;if(!m)return;
   const e=$('material-info');e.replaceChildren(document.createTextNode((m.total?'已合併 '+m.total+' 頁（掃描辨識 '+m.ocr+' 頁）。':'純文字已匯入。')+(m.blanks.length?' 無文字頁（請核對）：'+m.blanks.slice(0,30).join('、')+(m.blanks.length>30?' 等 '+m.blanks.length+' 頁':'')+'。':'')));
@@ -236,7 +251,7 @@ function teacher(d){
    select.onchange=()=>{if(busy)return;const selected=select.value;newSource(selected===''?m.text:m.chunks[+selected].text,upload.name);status(selected===''?'已顯示完整教材。':'已載入指定段落，完整教材仍可下載。')};lab.append(select);e.append(lab);
   }
  }
- function verifyMaterialLimit(){if(materialPending)throw Error('辨識尚未完成，請續跑未完成頁');if(sourceForAI().length>40000||unit.source.length>40000)throw Error('教材已完整讀取。請從教材區選一個分析段落，或保留需要備課的文字。');}
+ function verifyMaterialLimit(){if(materialPending)throw Error('系統正在處理教材；完成後再核對。');if(sourceForAI().length>40000||unit.source.length>40000)throw Error('教材已完整讀取。請從教材區選一個分析段落，或保留需要備課的文字。');}
  on('analyze',()=>work('AI 正在讀教材與擬定目標…',async()=>{takeHeader();verifyMaterialLimit();if(unit.source.length<50)throw Error('請先上傳或貼上教材文字');const r=(await ai('analyse',{source:sourceForAI(),level:unit.level})).draft;unit.title=unit.title||T(r.title,120);unit.goal=T(r.goal,500);unit.goals=Array.isArray(r.goals)?r.goals.map(x=>T(x,300)).filter(Boolean):unit.goal.split(/\n+/).map(x=>x.replace(/^\s*(?:[-•]|\d+[.、])\s*/, '').trim()).filter(Boolean);unit.evidence=COMPAT;planOK=false;syncHeader();status('目標草稿已完成，請先核對再勾選。')}));
  on('generate',()=>work('後台正在生成可編修草稿…',async()=>{takeHeader();verifyMaterialLimit();if(!planOK)throw Error('請先核對教材與教學目標');verifiedSetup();const r=(await ai('draft',{source:sourceForAI(),level:unit.level,tbcl:unit.tbcl,minutes:unit.minutes,method:unit.method,goal:unit.goal,evidence:'控管 TBCL 第 '+unit.tbcl+' 級詞彙語法；授課 '+unit.minutes+' 分鐘，活動與簡報份量須與授課時數相符。',approved:true})).draft;cleanDraft(r);$('reviewed').checked=false;status('草稿已生成。請審題，並先生成或上傳聽力音檔。');showStage('materials')}));
  on('prev-slide',()=>moveSlide(deckIndex-1));on('next-slide',()=>moveSlide(deckIndex+1));
