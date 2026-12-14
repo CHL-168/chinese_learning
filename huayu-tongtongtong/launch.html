@@ -257,6 +257,13 @@ body.staff{background:#f3f5ef}
 #dialogue-drill button[data-play-line]{text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 
 #independent-release-dialog{width:min(32rem,calc(100vw - 2rem));padding:1.25rem;border:1px solid #adbfb2;border-radius:.8rem;color:#182d2a;background:#fff;max-height:calc(100dvh - 2rem);overflow:auto}#independent-release-dialog::backdrop{background:#172d25b5}#independent-release-dialog button{min-height:44px}
+
+.fixed-scene{margin:.75rem 0;padding:.8rem;border:1px solid #c7dcd3;border-radius:1rem;background:#f5fbf8;color:#173a36;overflow-wrap:anywhere;max-width:100%;min-width:0}
+.fixed-scene summary{cursor:pointer;font-weight:650;padding:.6rem 0}
+.fixed-scene details,.fixed-edit{border-top:1px solid #ccded9;padding:.4rem 0}
+.fixed-scene :is(select,input){display:block;width:100%;min-width:0;max-width:100%;margin:.4rem 0}
+.fixed-terms{display:flex;flex-wrap:wrap;gap:.5rem;padding:.4rem 0}
+.fixed-terms span{background:#dcefe9;color:#15483b;border-radius:.65rem;padding:.4rem .75rem;font-weight:600;max-width:100%}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -4223,16 +4230,145 @@ const STUDY_MATERIAL_FIELDS={focus:'先注意：本題的語言重點',practice:
 function studyMaterialFields(x){
  return Object.fromEntries(Object.keys(STUDY_MATERIAL_FIELDS).filter(k=>T(x?.[k],1200)).map(k=>[k,T(x[k],1200)]));
 }
+// The study-media RPC whitelists 1200 characters of focus. Keep a readable
+// appendix, never put recommendation rationale or administrative fields here.
+const fixedSceneLabel=/^[^：｜\r\n【】]{1,28}$/u, fixedSceneWord=/^[^：｜\r\n【】]{1,65}$/u;
+function fixedSceneRead(raw){
+ const text=typeof raw==='string'?raw:'',plain={note:text,goal:0,groups:[]};
+ const m=text.match(/(?:^|\n)【情境詞彙圖 ([1-9]\d?)】\n([^【】]+)$/u);
+ if(!m||text.length>1200)return plain;
+ const groups=m[2].split('\n').map(line=>{
+  const [label,parts,extra]=line.split('：'),terms=(parts||'').split('｜');
+  if(extra!==undefined||!fixedSceneLabel.test(label)||!label.trim()||terms.length<2||terms.length>6||terms.some(x=>!fixedSceneWord.test(x)||!x.trim()))return null;
+  return {label,terms};
+ });
+ return groups.length<=4&&groups.every(Boolean)?{note:text.slice(0,m.index),goal:Number(m[1]),groups}:plain;
+}
+function fixedSceneWrite(note,goal,groups){
+ if(!groups.length)return note;
+ const s=(note?note+'\n':'')+'【情境詞彙圖 '+goal+'】\n'+groups.map(g=>g.label+'：'+g.terms.join('｜')).join('\n');
+ if(s.length>1200||!fixedSceneRead(s).groups.length)throw Error('請縮短重點或詞組，關係名稱請勿包含「：」「｜」或換行。原內容未變。');
+ return s;
+}
+function fixedScenePool(d,goal){
+ const core=new Set(),extras=new Map();
+ const add=x=>{const w=studyReaderVocabulary(x).w;if(w&&fixedSceneWord.test(w))core.add(w)};
+ A(activeStudyReader(d)?.vocab).forEach(add);
+ if(d.sourceChecked===true)A(d.vocab).forEach(x=>{if(String(d.source||'').includes(studyReaderVocabulary(x).w))add(x)});
+ if(d.tbclConfirmed===true)for(const x of A(d.tbclExtras)){
+  if(!x||Number(x.goal)!==goal||!['w','g'].includes(x.kind)||x.id==null||x.use===false)continue;
+  const w=T(x.name,100),a=T(x.sourceAnchor,80);
+  if(a&&d.sourceChecked===true&&String(d.source||'').includes(a))add(a);
+  if(w&&fixedSceneWord.test(w))extras.set(w,x);
+ }
+ return {core,extras};
+}
+function fixedSceneIssue(d,v){
+ const map=fixedSceneRead(v.material?.focus);if(!map.goal)return '';
+ const {core,extras}=fixedScenePool(d,map.goal);
+ if(!A(d.goals)[map.goal-1]||!T(v.stimulus)||map.groups.some(g=>!g.terms.some(x=>core.has(x))||g.terms.some(x=>!core.has(x)&&!extras.has(x))))return '情境詞彙圖的情境、目標或詞句已變更，請更新分組或移除詞彙圖。';
+ return '';
+}
+function fixedSceneShow(host,map){
+ if(!host||!map.groups.length)return;
+ const box=srNode('section','','fixed-scene');
+ box.append(srNode('strong','情境詞彙圖'),srNode('p','點開提示，想想怎麼說。','small'));
+ map.groups.forEach(({label,terms})=>{
+  const d=srNode('details'),row=srNode('div','','fixed-terms');
+  d.append(srNode('summary',label),row);
+  for(const w of terms)row.append(srNode('span',w));
+  box.append(d);
+ });
+ host.append(box);
+}
+function fixedSceneEditor(host,v,noteInput){
+ const fold=srNode('details','','fixed-scene'),body=srNode('div'),summary=srNode('summary','情境詞彙圖 · 搭配課文與已選補充詞句');
+ fold.append(summary,body);host.append(fold);
+ function draw(){
+  body.replaceChildren();
+  const map=fixedSceneRead(v.material?.focus),goals=A(unit.goals);
+  if(!goals.length&&!map.goal){body.append(srNode('p','請先確認教學目標。'));return}
+  const pick=srNode('select');pick.setAttribute('aria-label','詞彙圖教學目標');
+  goals.forEach((g,i)=>pick.append(new Option((i+1)+' · '+g,String(i+1))));
+  pick.value=String(map.goal||1);
+  const cards=srNode('div'),msg=srNode('p','','small');msg.setAttribute('role','status');
+  body.append(srNode('p','上方「情境或對話」是固定場景。從教材與本目標已採用的詞句組合提示，學生只看到你選的詞句與小標。下方「換個情境」可加第二個固定情境。','small'),pick,cards,msg);
+  let rows=[];
+  function build(restore){
+   cards.replaceChildren();rows=[];
+   const goal=Number(pick.value),{core,extras}=fixedScenePool(unit,goal);
+   const pool=[...new Set([...core,...extras.keys()])];
+   if(!core.size)cards.append(srNode('p','請先帶入已核對教材的生詞。'));
+   if(extras.size){
+    const refs=srNode('details');refs.append(srNode('summary','核對補充來源與建議理由'));
+    for(const [w,x] of extras)refs.append(srNode('p',[w,'TBCL '+x.id,x.level,x.sourceAnchor?'搭配 '+x.sourceAnchor:'',x.why,x.jointUse,x.example].filter(Boolean).join(' · '),'small'));
+    cards.append(refs);
+   }
+   const bar=srNode('div','','flexrow');
+   function add(row){
+    if(rows.length>=4){msg.textContent='每個情境最多四組提示。';return}
+    const line=srNode('div','','fixed-edit'),title=srNode('input'),terms=srNode('div','','fixed-terms');
+    title.maxLength=28;title.placeholder='學生看到的提示，例如：一起去哪裡？';title.setAttribute('aria-label','提示小標');title.value=row?.label||'';
+    const members=new Set(row?.terms||[]),state={title,members};rows.push(state);
+    function paint(){
+     terms.replaceChildren();
+     for(const w of members)terms.append(srButton(w+' ×',()=>{members.delete(w);paint()}));
+    }
+    paint();
+    const choose=srNode('select');choose.setAttribute('aria-label','加入詞句');
+    choose.append(new Option('加入詞句…',''));
+    for(const w of pool)choose.append(new Option((extras.has(w)?'補充':'教材')+' · '+w,w));
+    choose.onchange=()=>{if(choose.value&&members.size<6)members.add(choose.value);choose.value='';paint()};
+    line.append(title,terms,choose,srButton('移除此組',()=>{rows=rows.filter(x=>x!==state);line.remove()}));cards.insertBefore(line,bar);
+   }
+   cards.append(bar);
+   if(restore&&map.groups.length)map.groups.forEach(add);
+   else{
+    const byAnchor=new Map();
+    for(const [w,x] of extras){
+     const a=T(x.sourceAnchor,80);if(!core.has(a)||a===w)continue;
+     if(!byAnchor.has(a))byAnchor.set(a,new Set([a]));
+     if(byAnchor.get(a).size<6)byAnchor.get(a).add(w);
+    }
+    for(const [a,set] of [...byAnchor].slice(0,4))add({label:'談談「'+a+'」'.slice(0,28),terms:[...set]});
+    if(!rows.length)add();
+   }
+   bar.append(srButton('＋ 新增一組',()=>add()),srButton('套用到自學草稿',()=>{
+    if(busy||!host.isConnected)return;
+    try{
+     if(!rows.length||rows.some(r=>!r.title.value.trim()||r.members.size<2))throw Error('每組請填一個提示，至少選兩個詞句，其中一個是教材詞。');
+     const focus=fixedSceneWrite(noteInput.value,goal,rows.map(r=>({label:r.title.value.trim(),terms:[...r.members]})));
+     const issue=fixedSceneIssue(unit,{...v,material:{focus}});if(issue)throw Error(issue);
+     v.material={...v.material,focus};srModified('詞彙圖已套用到自學草稿。');draw();
+    }catch(e){msg.textContent=e.message}
+   },'scene-apply'));
+   if(map.goal)bar.append(srButton('移除詞彙圖',()=>{if(!busy){v.material.focus=map.note;srModified('已保留原有學習重點。');draw()}}));
+   msg.textContent=map.goal&&restore?(fixedSceneIssue(unit,v)||'已套用的提示如下。修改分組後請再按套用。'):'依原文搭配整理候選，請核對小標與關聯後按套用。每組 2 至 6 個詞句，至少一個教材詞。';
+   if(restore&&map.goal)fixedSceneShow(cards,map);
+  }
+  build(true);pick.onchange=()=>build(false);
+ }
+ fold.addEventListener('toggle',()=>{if(fold.open&&!body.children.length)draw()});
+}
+
 function studyRichEditor(v,host){
+ let noteInput;
  const d=document.createElement('details');d.className='goal-block';
  const title=document.createElement('summary');title.textContent='編輯自學教材與學習順序';d.append(title);
  const tip=document.createElement('p');tip.className='small';tip.textContent='學生先看學習重點，再依提示練習，最後換情境應用。空白的段落不會顯示。';d.append(tip);
  for(const [k,text] of Object.entries(STUDY_MATERIAL_FIELDS)){
   const label=document.createElement('label'),input=document.createElement('textarea');label.className='field';label.textContent=text;
   input.rows=2;input.maxLength=1200;input.value=T(v.material?.[k],1200);label.append(input);d.append(label);
-  input.oninput=()=>{v.material=studyMaterialFields({...v.material,[k]:input.value});$('reviewed').checked=false;};
+  if(k==='focus'){noteInput=input;input.value=fixedSceneRead(v.material?.focus).note}
+  input.oninput=()=>{let text=input.value;
+    if(k==='focus'){
+     const map=fixedSceneRead(v.material?.focus);
+     try{text=fixedSceneWrite(text,map.goal,map.groups)}
+     catch(e){input.value=map.note;status(e.message);return}
+    }
+    v.material=studyMaterialFields({...v.material,[k]:text});srModified();};
  }
- host.append(d);
+ fixedSceneEditor(host,v,noteInput);host.append(d);
 }
 function studyNewActivity(){
  return {prompt:'',hint:'',example:'',stimulus:'',options:[],material:{},media:{enabled:false,read:{stimulus:false,prompt:true,options:false}}};
@@ -4437,6 +4573,7 @@ function independentBlocked(kind,d){
  if(kind==='study'){
   if(!A(d.study).length)return '請先新增自學活動。';
   const n=d.study.findIndex(x=>!T(x?.prompt,800));if(n>=0)return '第 '+(n+1)+' 項活動缺少提問。';
+  for(const [i,item] of d.study.entries()){const issue=fixedSceneIssue(d,item);if(issue)return '第 '+(i+1)+' 項：'+issue}
   const rd=d.study[0]?.reader;
   if(rd){
    if(A(rd.lines).length>120||A(rd.vocab).length>120||A(rd.grammar).length>40)return '已超過單份自學教材可帶入的上限。';
@@ -5339,7 +5476,9 @@ function student(data,{preview=false,onClose=null}={}){
    const para=(host,s)=>{if(!host||!s)return;const p=document.createElement('p');p.textContent=s;host.append(p)};
    const disclosure=(host,name,value)=>{if(!host||!value)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent=name;d.append(s);para(d,value);host.append(d)};
    para($('study-context'),scene);
-   disclosure($('study-context'),'想先看重點？',m.focus);
+   const fixedMap=fixedSceneRead(m.focus);
+   fixedSceneShow($('study-context'),fixedMap);
+   disclosure($('study-context'),'想先看重點？',fixedMap.note);
    para($('study-practice'),m.practice);
    if(opts.length){const d=document.createElement('details'),h=document.createElement('summary'),l=document.createElement('ul');h.textContent='看可練習的回應選項';for(const x of opts){const p=document.createElement('li');p.textContent=x;l.append(p)}d.append(h,l);extra.append(d)}
    disclosure($('study-transfer'),'4. 換個情境，再說一次',m.transfer);
