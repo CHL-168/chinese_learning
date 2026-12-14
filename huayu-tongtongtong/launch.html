@@ -1485,6 +1485,36 @@ const normalizeWord=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').trim()
 function aliasesFor(row){
  return [...new Set([row[1],row[3]].filter(Boolean).flatMap(x=>String(x).split(/[\/／、；;，,]/)).map(normalizeWord).filter(x=>x&&!/[()（）～~…＝=]/.test(x)))];
 }
+// Compare explicit taught form labels, not ordinary usage examples.
+function grammarPatternLabel(label){
+ const text=normalizeWord(label).toLowerCase().replace(/^[「『【“"'：:]+|[」』】”"'：:]+$/g,'');
+ if(!text||text.length>80)return [];
+ return text.split(/(?:\.{2,}|[…⋯～~＿_]+)/u).map(part=>part.split(/[／/]/u).map(grammarFormKey).filter(Boolean)).filter(x=>x.length);
+}
+function lessonAlreadyTeachesGrammar(name,source){
+ const target=grammarPatternLabel(name);
+ if(!target.length)return false;
+ const key=grammarFormKey(name);
+ const labels=[];
+ for(const line of String(source||'').split(/\r?\n/u)){
+  const raw=line.trim().normalize('NFKC');
+  if(!raw)continue;
+  const numbered=/^(?:\([一二三四五六七八九十0-9]{1,3}\)|[一二三四五六七八九十0-9]{1,3}[、.])\s*(.{1,80})$/u.exec(raw);
+  if(numbered)labels.push(numbered[1]);
+  const prefixed=/^(?:語法點|句型結構|語法|句型|構式)\s*(?:\d{1,2})?\s*[:：]\s*(.{1,80})$/u.exec(raw);
+  if(prefixed)labels.push(prefixed[1]);
+  const classified=/^(?:【|\[)(.{1,80})(?:】|\])$/u.exec(raw);
+  if(classified)labels.push(classified[1]);
+  if(/^(?:用法(?:或|與)語境|句型結構|用法|結構)\s*[:：]/u.test(raw)){
+    for(const m of raw.matchAll(/[「『“](.{1,80}?)[」』”]/gu))labels.push(m[1]);
+  }
+ }
+ return labels.some(label=>{
+  if(grammarFormKey(label)===key)return true;
+  const other=grammarPatternLabel(label);
+  return other.length===target.length&&target.every((variants,i)=>variants.some(x=>other[i].includes(x)));
+ });
+}
 function grammarShortlist(catalog,goals,material,level){
  const tokens=x=>x.match(/[\p{Script=Han}]{2,}/gu)?.flatMap(s=>Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)))||[];
  const goal=goals.join('\n'),g=new Set(tokens(goal)),m=new Set(tokens(material));
@@ -1505,7 +1535,7 @@ function grammarShortlist(catalog,goals,material,level){
   for(const t of new Set(tokens(r[1]+' '+r[3]))){if(noise.has(t))continue;if(g.has(t))v+=4;if(m.has(t))v+=1;}
   return v;
  };
- return catalog.grammar.filter(r=>Number(r[2][0])<=level).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,72).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
+ return catalog.grammar.filter(r=>Number(r[2][0])<=level&&!lessonAlreadyTeachesGrammar(r[1],material)).map(r=>[score(r),r]).sort((a,b)=>b[0]-a[0]||a[1][0]-b[1][0]).slice(0,72).map(([,r])=>[r[0],r[1].slice(0,100),r[2],r[3].slice(0,200)]);
 }
 // Situational candidate recall, not an invented TBCL list: only official in-level matches survive.
 const tbclSituations=[
@@ -1569,7 +1599,7 @@ function verifiedTBCL(reply,catalog,level,source,allowed,allowedWords=null,goalC
  }
  for(const a of A(reply.grammar)){
   const r=g.get(a.id);
-  if(!r||!allowed.has(a.id)||Number(r[2][0])>level||source.includes(r[1])||!r[1])continue;
+  if(!r||!allowed.has(a.id)||Number(r[2][0])>level||!r[1]||lessonAlreadyTeachesGrammar(r[1],source)||source.includes(r[1]))continue;
   const key=grammarFormKey(r[1]);if(!key||forms.has(key))continue;
   push('g',r,r[1],a);if(items.at(-1)?.id===r[0]&&items.at(-1)?.kind==='g')forms.add(key);
  }
@@ -1983,7 +2013,7 @@ const SLIDE_METHOD_PHASES={
  ]
 };
 const PPP_DOMAINS=[
- ['lex','情境詞彙',['在教材的具體情境示範同一語意群：列至少三個共同完成一項生活行動的詞，放進自然詞組或短句，詞表與例子要相互對應。','在同一情境，以詞彙辨認、選詞或搭配完成有明確限制的回合，提供具體題目與參考答案。','更換物件或對象，讓學生從已學詞群自己選詞說出符合真實目的的回應；給可能示範而不是要求背答案。']],
+ ['lex','情境詞彙',['在教材的具體情境示範同一語意群：列至少三個共同完成一項生活行動的詞，同頁 vocab 至少三個教材可追溯的相關詞，lines 至少一個 zh 完整句要逐字含兩個該頁 vocab 詞（不是在不同句各出現一個），例如同一行動的地點和物件。不可只列標題或抽象解釋。','在同一情境以圖或短句給學生明確線索，再提供兩個實際可做的看圖配詞、選擇或搭配提問及參考回答；題幹不可只說「填空」但沒有要填的句子。','更換物件或對象，讓學生從已學詞群自己選詞說出符合真實目的的回應；給可能示範而不是要求背答案。']],
  ['form','句型與構式',['在教材情境呈現至少兩個完整句例，比較形式、意義與功能，說明何時用。','保留情境，讓學生替換詞槽、對比語意或在有線索的情況下選句；提供參考答案。','給新情境，學生自己做句型選擇；用這個句型說出有效的請求或理由。']],
  ['dialog','對話與互動',['用兩位不同說話者示範至少三個相連回合，回收教材用語；明確呈現提問、回應或確認。','從示範對話抽掉部分訊息，分角色、有提示地交換資訊；呈現至少兩個角色的多回合框架。','改變對象、地點或限制，提供不同於示範的平行對話：至少兩角色、三個不重複的回合；不直接重播原對話，要求學生先做再看例子。']],
  ['text','篇章與表達',['用一段有關聯且保留教材重點的短文示範：至少三個連貫句子；不以對話框架代替。','引導找主旨、排列訊息、用連接詞或根據篇章回答；文本與提問應可重讀，附教師核對參考。','給另一個情境的同型短文與學生表達任務，至少三個連貫新句，不把原文改少數詞就算遷移。']]
@@ -2002,14 +2032,14 @@ function pppBlueprint(method,minutes,goals){
   if(n>3)acts.splice(2,0,{action:'以'+title+'為主，提供難度略升的第二輪有提示練習；更換具體條件與問題，不能重複上一頁。',kind:1});
   if(n>4)acts.push({action:'針對'+title+'的成果，根據同伴回饋，在另一個限制之下修訂成果並說明改動。',kind:2});
   const selected=acts.slice(0,Math.max(3,Math.min(n,duration[i])));
-  const weights=selected.map(x=>[.23,.33,.44][x.kind]),d=weights.map(()=>1),sum=weights.reduce((a,b)=>a+b,0);
-  for(let k=d.length;k<duration[i];k++){const j=weights.map((w,i)=>[duration[i]*w/sum-d[i],i]).sort((a,b)=>b[0]-a[0])[0][1];d[j]++;}
-  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' 每組必須有連續、可投影的呈現→練習→產出，不能只寫教學描述或替內容加一張標題。篇章用無說話者的連貫句，對話須標角色。若原教材沒有該類文本，以教材情境和已核准用語設計同級練習；在教師備註標明「依教材改編」，不可稱為原文，也不可把該組省略。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
+  const minutesForDomain=duration[i],weights=selected.map(x=>[.23,.33,.44][x.kind]),d=weights.map(()=>1),sum=weights.reduce((a,b)=>a+b,0);
+  for(let k=d.length;k<minutesForDomain;k++){const j=weights.map((w,i)=>[minutesForDomain*w/sum-d[i],i]).sort((a,b)=>b[0]-a[0])[0][1];d[j]++;}
+  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' 學生畫面的 title 是自然短句或具體問題，例如「你想去哪裡？」；不要用「詞彙示範」「語法教學」「教學策略」。studentTask 是對學生直接說的一項可做的動作。學生要看的例句、課文、對話或線索一律放在 lines，不能只寫進 body；body 留教師備課。每組必須有連續、可投影的呈現→練習→產出，不能只寫教學描述或替內容加一張標題。篇章用無說話者的連貫句，對話須標角色。若原教材沒有該類文本，以教材情境和已核准用語設計同級練習；在教師備註標明「依教材改編」，不可稱為原文，也不可把該組省略。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
  });
 }
 function pppCheck(phase,slides){
  // Guard known cases of professional notes leaking into a student slide.
- const staff=/(?:教師(?:須|應|先|請|操作|備註|播放)|引導(?:學生|學習者)|教學(?:策略|目標|演示|操練|運用)|理解示範與互動策略|活動時間|參考教案|(?:構式型|任務型|溝通型)教學|(?:^|[^A-Za-z])PPP(?:[^A-Za-z]|$)|語言練習：用語法與詞彙)/u;
+ const staff=/(?:詞彙示範|語法教學|句型教學|篇章教學|教師(?:須|應|先|請|操作|備註|播放)|引導(?:學生|學習者)|教學(?:策略|目標|演示|操練|運用)|理解示範與互動策略|活動時間|參考教案|(?:構式型|任務型|溝通型)教學|(?:^|[^A-Za-z])PPP(?:[^A-Za-z]|$)|語言練習：用語法與詞彙)/u;
  if(slides.some(v=>staff.test(T(v?.studentTitle||v?.title,120))||staff.test(T(v?.studentTask,400))||A(v?.questions).some(q=>staff.test(T(q?.prompt,800)))))return '學生畫面混入教師註記';
 
  const words=x=>A(x?.vocab).map(v=>T(v?.w??v,120)).filter(Boolean);
@@ -2081,7 +2111,7 @@ async function generateMethodSlides(u,source){
  const phases=slideMethodBlueprint(method,minutes,goals);const minuteError=prepMinuteProblem(phases,minutes);if(minuteError)throw Error(minuteError);
  const language=T(u.translationLanguage,20)||'en';
  const key=JSON.stringify([oldId,method,minutes,u.level,u.tbcl,goals,raw,language,phases.map(p=>p.slots.map(s=>s.minutes))]);
- // Reuse only already validated stages of the same exact lesson/configuration; never auto-retry an AI charge.
+ // Reuse validated stages; one targeted re-generation may repair an incomplete returned activity, never a network or quota error.
  const cache=methodDraftCache?.owner===u&&methodDraftCache.key===key?methodDraftCache:{owner:u,key,stages:[],lastRequest:0};methodDraftCache=cache;
  const p=$('slide-plan-progress'),b=$('cancel-slide-plan'),control=new AbortController();
  const same=()=>unit===oldUnit&&active===oldId&&$('method').value===method&&Number($('minutes').value)===minutes&&$('tbcl').value===u.tbcl&&JSON.stringify(goalRows().map(x=>x.trim()).filter(Boolean))===JSON.stringify(goals)&&$('source').value.trim()===u.source;
@@ -2095,22 +2125,30 @@ async function generateMethodSlides(u,source){
    if(old){ctx=old.map(x=>x.title);continue;}
    p.textContent='第 '+(i+1)+'／'+phases.length+' 段：'+phase.title+'（'+phase.minutes+' 分鐘）。完成全部階段才會更新簡報。';
    const slots=phase.slots.map(({kind,...v},j)=>({...v,id:phase.id+'-s'+(j+1)}));
-   const delay=Math.max(0,2300-(Date.now()-(cache.lastRequest||0)));
-   if(delay)await new Promise(resolve=>{const timer=setTimeout(done,delay);function done(){clearTimeout(timer);control.signal.removeEventListener('abort',done);resolve()}control.signal.addEventListener('abort',done,{once:true})});
-   if(control.signal.aborted)return null;
-   if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
-   cache.lastRequest=Date.now();
-   const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
-   let res;
-   try{res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:phase.minutes,goals:[...new Set(slots.map(x=>x.goalIndex))],instruction:phase.instruction,slots},translationLanguage:language,previousTitles:ctx},true,signal);}
-   catch(e){if(control.signal.aborted)return null;if(e?.status===429)throw Error('生成額度暫時不足。已完成 '+cache.stages.length+' 段保留，原簡報不變。');if(e?.status===404)throw Error('教案分段生成服務尚未上線，已保留原簡報。');throw Error('「'+phase.title+'」未完成，原簡報不變；可從未完成段接續。');}
-   if(control.signal.aborted)return null;
-   if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
-   const incoming=A(res?.slides),map=new Map(incoming.map(x=>[x?.slotId,x]));
-   if(incoming.length!==slots.length||map.size!==incoming.length||!slots.every(x=>map.has(x.id)))throw Error('「'+phase.title+'」未完整對應活動；已保留原簡報。');
-   const batch=slots.map(x=>map.get(x.id));
-   const norm=normalizedSlides(batch,[]);const pppProblem=pppCheck(phase,norm);if(pppProblem)throw Error(phase.title+'：'+pppProblem+'。已保留原簡報；重試只會續跑此段。');
-   if(batch.length!==phase.slots.length||norm.length!==batch.length||batch.some(v=>!T(v.title,120)||!T(v.studentTask,400)||!(T(v.teacherNotes,2000)||T(v.body,2000)))||new Set(batch.map(x=>T(x.title,120)+'\0'+T(x.studentTask,400))).size!==batch.length)throw Error('「'+phase.title+'」的活動不完整；已完成的分段保留，原簡報不變。');
+   let batch=[],norm=[],problem='';
+   for(let attempt=0;attempt<2;attempt++){
+    const delay=Math.max(0,2300-(Date.now()-(cache.lastRequest||0)));
+    if(delay)await new Promise(resolve=>{const timer=setTimeout(done,delay);function done(){clearTimeout(timer);control.signal.removeEventListener('abort',done);resolve()}control.signal.addEventListener('abort',done,{once:true})});
+    if(control.signal.aborted)return null;
+    if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
+    cache.lastRequest=Date.now();
+    const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
+    let res;
+    const reminder=attempt?' 本次只重做這一組，上一份未通過就緒檢查：「'+problem+'」。逐張回應每個活動 ID，範例須實際在學生資料欄位呈現。特別檢查學生標題不可出現教學術語、詞群的同一完整句應包含至少兩個本頁詞、操練有完整提問和答案。':'';
+    try{res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:phase.minutes,goals:[...new Set(slots.map(x=>x.goalIndex))],instruction:phase.instruction+reminder,slots},translationLanguage:language,previousTitles:ctx},true,signal);}
+    catch(e){if(control.signal.aborted)return null;if(e?.status===429)throw Error('生成額度暫時不足。已完成 '+cache.stages.length+' 段保留，原簡報不變。');if(e?.status===404)throw Error('教案分段生成服務尚未上線，已保留原簡報。');throw Error('「'+phase.title+'」未完成，原簡報不變；可從未完成段接續。');}
+    if(control.signal.aborted)return null;
+    if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
+    const incoming=A(res?.slides),map=new Map(incoming.map(x=>[x?.slotId,x]));
+    if(incoming.length!==slots.length||map.size!==incoming.length||!slots.every(x=>map.has(x.id)))throw Error('「'+phase.title+'」未完整對應活動；已保留原簡報。');
+    batch=slots.map(x=>map.get(x.id));
+    norm=normalizedSlides(batch,[]);
+    if(batch.length!==phase.slots.length||norm.length!==batch.length||batch.some(v=>!T(v.title,120)||!T(v.studentTask,400)||!(T(v.teacherNotes,2000)||T(v.body,2000)))||new Set(batch.map(x=>T(x.title,120)+'\0'+T(x.studentTask,400))).size!==batch.length)throw Error('「'+phase.title+'」的活動不完整；已完成的分段保留，原簡報不變。');
+    problem=pppCheck(phase,norm);
+    if(!problem)break;
+    p.textContent=phase.title+'需要補強：'+problem+'。'+(attempt?'已保留原簡報。':'正在只重做這一組…');
+   }
+   if(problem)throw Error(phase.title+'：'+problem+'。已保留原簡報；重試只會續跑此段。');
    const earlier=new Set(cache.stages.flat().map(x=>x.title+'\0'+x.studentTask));
    const ready=batch.map((v,j)=>{
     const x=phase.slots[j],task=T(v.studentTask,400);
