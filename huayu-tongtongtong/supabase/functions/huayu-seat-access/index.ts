@@ -26,7 +26,7 @@ Deno.serve(async (request:Request)=>{
   if(!/^h[0-9a-f]{15}@students\.pilot\.test$/.test(match.email)||!(/^[0-9a-f]{64}$/.test(match.activity)))throw Error("scope");
   stage="generate";
   const link=await post("/auth/v1/admin/generate_link",{type:"magiclink",email:match.email});
-  if(!/^[0-9a-f]{64}$/.test(link?.hashed_token))throw Error("missing");
+  if(!/^(?:[0-9a-f]{56}|[0-9a-f]{64})$/.test(link?.hashed_token))throw Error("missing");
   stage="verify";
   const session=await post("/auth/v1/verify",{type:"magiclink",token_hash:link.hashed_token},false);
   if(session?.user?.id!==match.student||typeof session?.access_token!=="string"||typeof session?.refresh_token!=="string")throw Error("scope");
