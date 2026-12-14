@@ -717,9 +717,9 @@ async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options
  const limit=options.maxRows??115, maxChars=options.maxChars??7800;
  for(const r of rows){if(buf.length&&(buf.length>=limit||chars+r[2].length>maxChars)){jobs.push(buf);buf=[];chars=0}buf.push(r);chars+=r[2].length}if(buf.length)jobs.push(buf);
  const sections=[],issues=[],aliases=new Map(),pause=options.pause??(ms=>new Promise(r=>setTimeout(r,ms)));
- const now=options.now??Date.now,started=now(),deadline=options.deadline??48000;
+ const now=options.now??Date.now,started=now(),deadline=options.deadline??120000;
  const elapsed=()=>now()-started, intoReview={step:'AI 分區',why:'已達等待上限，先開放核對',retry:false};
- let stop=null,available=options.extraCalls??7,lastStart=null,retries=0,done=0;
+ let stop=null,available=options.extraCalls??12,lastStart=null,retries=0,done=0;
  function retain(job,problem){
   const range=ocrRange(job);
   const issue={from:job[0][0],to:job.at(-1)[0],range,step:problem.step,why:problem.why,code:problem.code||null};
@@ -749,17 +749,18 @@ async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options
   // Do not imply a model-inferred connection through an unclassified source block.
   const tail=allowContinuation?rows.slice(Math.max(0,cursor-6),cursor).map(r=>r.slice(0,3)):[];
   let entries;
-  try{entries=validateOCRJob(job,await request({rows:job.map(r=>r.slice(0,3)),prior,tail},Math.min(timeLeft,depth?12500:19000)));}
+  try{entries=validateOCRJob(job,await request({rows:job.map(r=>r.slice(0,3)),prior,tail},Math.min(timeLeft,depth?18000:25000)));}
   catch(e){
    const problem=ocrProblem(e);
    if(problem.stop)stop=problem;
-   const can=problem.retry&&depth<2&&elapsed()<deadline-3500;
+   const can=problem.retry&&depth<3&&elapsed()<deadline-4500;
    if(can&&job.length>1&&available>=2){
     const parts=smallerOCRJobs(job);
     for(const part of parts)await run(part,depth+1);
     return;
    }
    if(can&&depth===0&&available>0){await run(job,1);return;}
+   if(can&&available<=0){retain(job,{...problem,why:'已達自動續跑上限',retry:false});return;}
    retain(job,problem);return;
   }
   for(const [i,entry] of entries.entries()){
