@@ -233,6 +233,15 @@ body.staff{background:#f3f5ef}
 .class-q-links{display:flex;flex-wrap:wrap;gap:.65rem .95rem}.class-q-links details{flex:1 1 16rem}
 .class-q-links .qr{max-width:160px}.class-q-row{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:.55rem;align-items:center;margin:.35rem 0}.class-q-row meter{width:100%}
 #classroom-question button,#live-answer-form button{min-height:44px}#live-answer-form textarea{min-height:5rem;width:100%}
+.classroom-timer{position:relative;color:inherit}.classroom-timer summary{cursor:pointer;font-weight:700;white-space:nowrap;padding:.3rem .4rem}.classroom-timer-tools{position:absolute;top:100%;right:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;width:min(23em,83vw);padding:10px;background:#fff;border:1px solid #aec8bb;border-radius:9px;box-shadow:0 5px 16px #20352a33}.classroom-timer-tools output{font-variant-numeric:tabular-nums;width:100%;font-weight:750}.classroom-timer:not([open]) .classroom-timer-tools{display:none}.classroom-timer-notice{position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden}
+</style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
+#works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
+#works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
+#works .hh-bars button{background:#fff;color:#153e37;border:1px solid #759b92;padding:.65rem;border-radius:.55rem;font-size:.94rem;white-space:normal;min-width:0}
+#works .hh-bars button[aria-pressed=true]{color:#fff;background:#14584e;font-weight:bold}
+#works .hh-bars progress{accent-color:#d58a33;width:100%;height:.6rem;display:block;margin-top:.4rem}
+#works .hh-detail textarea{box-sizing:border-box;width:100%;display:block;resize:vertical;line-height:1.55;margin:.65rem auto}
+#works .hh-detail h4{margin:.9rem 0 .3rem}
 </style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -612,10 +621,33 @@ async function imageInput(file,max){const img=await createImageBitmap(file);cons
 const LEVELS={'1':'A1','2':'A1','3':'A2','4':'B1','5':'B2'};
 const DEFAULT_TBCL={A1:'2',A2:'3',B1:'4',B2:'5'};
 const COMPAT='教學目標由教師逐項核對。';
+// Teacher material order is a view, never an edit to the lesson input.
+let reviewOrder=[];
+function materialOrder(m){
+ if(reviewOrder.length!==m.parts.length||new Set(reviewOrder).size!==m.parts.length||!reviewOrder.every(n=>Number.isInteger(n)&&n>=0&&n<m.parts.length))reviewOrder=m.parts.map((_,j)=>j);
+ return reviewOrder;
+}
+function materialMove(m,delta,root){
+ if(busy||m!==sourceReview||root.querySelector('.unit-editor,.material-structure-form'))return;
+ const order=materialOrder(m),i=order.indexOf(m.at),j=i+delta;
+ if(j<0||j>=order.length)return;
+ order.splice(j,0,order.splice(i,1)[0]);drawSourceReview();$('material-part-'+m.at)?.focus();
+ status('只調整這次核對的顯示順序，不改教材或授課順序。');
+}
+function quickCheck(root,m,count){
+ const block=i=>!!(unit.sourceMeta?.[i]?.issue||unit.sourceMeta?.[i]?.unsure||/保留辨識原文/.test(readMaterialUnit(m.parts[i]).label));
+ const all=liveBtn('⚡ 一鍵全部核對分區',()=>{
+  if(busy||materialPending||m!==sourceReview||root.querySelector('.unit-editor,.material-structure-form'))return status('請先完成目前的編輯。');
+  m.checked=m.checked.map((v,i)=>v||!block(i));const next=materialOrder(m).find(j=>!m.checked[j])??-1;
+  if(next>=0)m.at=next;drawSourceReview();
+  status(next>=0?'已核對可確認的分區。辨識未完成或有疑義的部分，仍需個別確認。':'所有分區已核對，請按「確認教材」繼續。');
+ });
+ all.id='material-check-all';all.disabled=!m.checked.some((v,i)=>!v&&!block(i));count.append(all);
+}
 function goalRows(){return [...$('goal-list').querySelectorAll('textarea')].map(e=>e.value)}
 function adjustGoals(rows){
  const root=$('goal-list');root.replaceChildren();
- const vals=rows.length?rows:[''];
+ const vals=rows.length?rows:['','',''];
  vals.forEach((v,i)=>{
   const line=document.createElement('div');line.className='goal-row';const lab=document.createElement('label');lab.className='field';lab.textContent='教學目標 '+(i+1);
   const t=document.createElement('textarea');t.rows=1;t.maxLength=300;t.value=v;lab.append(t);line.append(lab);t.oninput=unapprove;
@@ -813,7 +845,7 @@ function readMaterialUnit(s){const m=s.match(/^【([^】\n]{1,48})】\n/);if(m&&
 function reviewSourceSections(restore=false){
  const root=$('source-sections'),source=$('source');if(!root||!source)return;
  const text=source.value.trim();
- if(restore||text!==sourceReview.text){materialCardUndo=null;materialStructureUndo=null;materialStructureNote='';}
+ if(restore||text!==sourceReview.text){reviewOrder=[];materialCardUndo=null;materialStructureUndo=null;materialStructureNote='';}
  if(text!==sourceReview.text||restore){
   const parts=splitTeacherUnits(text), old=sourceReview;
   sourceReview={text,parts,checked:parts.map((v,i)=>restore?unit.sourceChecked===true:old.parts[i]===v&&old.checked[i]===true),at:Math.min(old.at,Math.max(0,parts.length-1))};
@@ -1262,9 +1294,9 @@ function appendMaterialStructureTools(root,m){
 function focusPendingMaterialReview(m,root){
  if(busy)return;
  if(root.querySelector('.unit-editor,.material-structure-form')){status('請先套用或取消目前編輯，再切換核對區。');return;}
- const pending=m.checked.map((checked,i)=>!checked?i:-1).filter(i=>i>=0);
+ const order=materialOrder(m),pending=order.filter(i=>!m.checked[i]);
  if(!pending.length)return;
- const next=pending.find(i=>i>m.at)??pending[0];
+ const next=pending.find(i=>order.indexOf(i)>order.indexOf(m.at))??pending[0];
  if(next===m.at){root.querySelector('.unit-mark')?.focus();return;}
  m.at=next;drawSourceReview();$('material-part-'+next)?.focus();
 }
@@ -1275,8 +1307,8 @@ function appendMaterialReviewNext(root,m,reviewed,total){
  box.dataset.state=remaining?'pending':'complete';strong.textContent=remaining?'還有 '+remaining+' 區待核對':'教材分區已全部核對';
  hint.textContent=remaining?(rawCount?rawCount+' 區仍顯示原文；可閱讀、拆分或修正後再確認。':'先核對原文、頁碼及區名；確認後會帶到下一個待核對區。'):'下一步：檢查或擬定教學目標，再開啟 TBCL 補充建議。';
  line.append(strong,hint);box.append(line);
- const next=document.createElement('button');next.type='button';next.textContent=remaining?'前往待核對區':'前往教學目標';
- next.onclick=()=>{if(busy)return;if(remaining)focusPendingMaterialReview(m,root);else $('analyze')?.focus();};
+ const next=document.createElement('button');next.type='button';next.textContent=remaining?'前往待核對區':'確認教材，前往教學目標';
+ next.onclick=()=>{if(busy)return;if(remaining)focusPendingMaterialReview(m,root);else prepShow(2);};
  box.append(next);root.append(box);
 }
 
@@ -1299,7 +1331,7 @@ function drawSourceReview(){
  if(!total){const p=document.createElement('p');p.className='small';p.textContent=undo?'沒有保留的分區。可復原上次移除，或另行檢視辨識原文。':'上傳教材後，系統會先整理內容，再列出可核對的分區。';root.append(p);return}
  appendMaterialStructureTools(root,m);
  const reviewed=m.checked.filter(Boolean).length, count=document.createElement('div');count.className='material-review-meter';count.dataset.state=reviewed<total?'pending':'complete';
- const p=document.createElement('p');p.className='small';p.textContent='已核對 '+reviewed+'／'+total+' 區';const bar=document.createElement('progress');bar.max=total;bar.value=reviewed;bar.setAttribute('aria-label','教材核對進度');count.append(p,bar);root.append(count);
+ const p=document.createElement('p');p.className='small';p.textContent='已核對 '+reviewed+'／'+total+' 區';const bar=document.createElement('progress');bar.max=total;bar.value=reviewed;bar.setAttribute('aria-label','教材核對進度');count.append(p,bar);root.append(count);quickCheck(root,m,count);
  appendMaterialReviewNext(root,m,reviewed,total);
  const grid=document.createElement('div');grid.className='review-columns';const nav=document.createElement('div');nav.className='unit-list';nav.setAttribute('aria-label','教材分區');
  const sheet=document.createElement('section');sheet.className='unit-sheet material-review-sheet';grid.append(nav,sheet);root.append(grid);
@@ -1315,11 +1347,14 @@ function drawSourceReview(){
  }
  const itemList=m.parts.map(describe);
  function typed(k){return ({vocab:'生詞',grammar:'語法點',meta:'標題／作者'})[k]||'教材內容'}
- itemList.forEach((x,i)=>{
+ const displayOrder=materialOrder(m);displayOrder.forEach((i,slot)=>{const x=itemList[i];
   const b=document.createElement('button'),sub=document.createElement('small'), id=document.createElement('span'), name=document.createElement('span');
-  b.type='button';b.id='material-part-'+i;b.setAttribute('aria-current',String(m.at===i));b.classList.add('material-card-nav');id.className='material-card-index';id.textContent=String(i+1).padStart(2,'0');id.setAttribute('aria-hidden','true');
+  b.type='button';b.id='material-part-'+i;b.setAttribute('aria-current',String(m.at===i));b.classList.add('material-card-nav');id.className='material-card-index';id.textContent=String(slot+1).padStart(2,'0');id.setAttribute('aria-hidden','true');
   name.className='material-card-name';name.textContent=x.title;sub.dataset.reviewState=m.checked[i]?'complete':'pending';sub.textContent=(m.checked[i]?'已核對':'待核對')+(x.page?' · '+x.page:'');name.append(sub);b.append(id,name);
-  b.onclick=()=>{if(busy)return;m.at=i;drawSourceReview();$('material-part-'+i)?.focus()};nav.append(b);
+  b.draggable=true;
+ b.ondragstart=e=>{e.dataTransfer.setData('text/x-huayu-position',String(i))};
+ b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();const a=e.dataTransfer.getData('text/x-huayu-position');if(!/^\d+$/.test(a)||!displayOrder.includes(+a)||busy||root.querySelector('.unit-editor,.material-structure-form'))return;m.at=+a;materialMove(m,slot-displayOrder.indexOf(+a),root)};
+ b.onclick=()=>{if(busy||root.querySelector('.unit-editor,.material-structure-form'))return;m.at=i;drawSourceReview();$('material-part-'+i)?.focus()};nav.append(b);
  });
  const x=itemList[m.at], heading=document.createElement('header');heading.className='material-card-heading';
  const type=document.createElement('p');type.className='material-card-tag';type.textContent=typed(x.kind);
@@ -1342,13 +1377,13 @@ function drawSourceReview(){
  const structural=document.createElement('div');structural.className='flexrow material-structure-controls';sheet.append(structural);
  const split=document.createElement('button');split.type='button';split.textContent='拆分這一區';
  split.onclick=()=>{if(!sheet.querySelector('.unit-editor'))openMaterialStructureForm('split',m,x,sheet);};
- const merge=document.createElement('button');merge.type='button';merge.textContent='與相鄰區合併';merge.disabled=m.parts.length<2;
+ const merge=document.createElement('button');merge.type='button';merge.textContent='與原文相鄰區合併';merge.disabled=m.parts.length<2;
  merge.onclick=()=>{if(!sheet.querySelector('.unit-editor'))openMaterialStructureForm('merge',m,x,sheet);};structural.append(split,merge);
  const orderTools=document.createElement('div');orderTools.className='material-order-controls';orderTools.setAttribute('role','group');orderTools.setAttribute('aria-label','調整目前分區順序');
- const orderCaption=document.createElement('p');orderCaption.className='material-order-caption';orderCaption.textContent='調整順序';orderTools.append(orderCaption);
+ const orderCaption=document.createElement('p');orderCaption.className='material-order-caption';orderCaption.textContent='本次核對順序（不改授課內容）';orderTools.append(orderCaption);
  for(const [delta,id,text] of [[-1,'up','向上移動'],[1,'down','向下移動']]){
   const move=document.createElement('button');move.type='button';move.id='move-material-'+id;move.textContent=text;move.setAttribute('aria-label',text+'「'+x.title+'」');
-  move.disabled=m.at+delta<0||m.at+delta>=total;move.onclick=()=>moveMaterialSection(m,delta,root);orderTools.append(move);
+  move.disabled=displayOrder.indexOf(m.at)+delta<0||displayOrder.indexOf(m.at)+delta>=total;move.onclick=()=>materialMove(m,delta,root);orderTools.append(move);
  }
  sheet.append(orderTools);
  const row=document.createElement('div');row.className='flexrow material-card-actions';sheet.append(row);
@@ -1390,7 +1425,7 @@ function drawSourceReview(){
  row.append(remove);
  const mark=document.createElement('button');mark.type='button';mark.textContent=m.checked[m.at]?'取消本區核對':'確認這區';
  mark.onclick=()=>{if(busy)return;const i=m.at;m.checked[i]=!m.checked[i];unapprove();
-  if(m.checked[i]){let next=m.checked.findIndex((v,j)=>j>i&&!v);if(next<0)next=m.checked.findIndex(v=>!v);if(next>=0)m.at=next}
+  if(m.checked[i]){const order=materialOrder(m),next=order.slice(order.indexOf(i)+1).find(j=>!m.checked[j])??order.find(j=>!m.checked[j]);if(next!==undefined)m.at=next}
   drawSourceReview();$('material-part-'+m.at)?.focus()};
  mark.className='unit-mark';row.append(mark);
 }
@@ -1583,6 +1618,7 @@ const stageHead=(n,t,d)=>'<div class="stage-head"><p class="step">'+n+'／04</p>
 const PREP_LABELS=['教材核對','目標與程度','時間與策略','教案與簡報'];
 let prepAt=1;
 function pregate(n){
+ if(n>=2&&document.querySelector('#source-sections .unit-editor,#source-sections .material-structure-form'))return '請先完成分區編輯。';
  if(n>=2&&(!sourceReview.parts.length||!sourceReview.checked.every(Boolean)))return '請先完成所有教材分區核對。';
  if(n>=3&&(!planOK||$('approval')?.checked!==true))return '請先核對並確認教學目標。';
  if(n>=4){
@@ -1810,11 +1846,11 @@ function teacher(d){
  '<div class="import-zone"><label class="field">上傳教材<input id="upload" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"></label><p id="file-name" class="small"></p><div id="material-info" class="small" aria-live="polite"></div></div>'+
  '<section class="source-review"><h3>教材分區核對</h3><div id="source-sections"></div></section>'+
  '<details class="advanced"><summary>進階：貼上或調整全部文字</summary>'+ta('source','教材文字')+'<p class="small">另起一行輸入 <code>---</code> 可以手動分區。</p><div class="flexrow">'+button('organize-paste','請 AI 分析貼上內容','')+button('split-unit','在游標處插入 ---','')+'</div></details>'+
- '<div class="prep-step-actions"><button type="button" data-prep-next="2">確認分區，前往教學目標</button></div></section>'+
+ '<div class="prep-step-actions"><button type="button" data-prep-next="2">確認教材，前往教學目標</button></div></section>'+
  '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">2. 目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
  '<section class="goal-block"><h3>教學目標</h3>'+button('analyze','AI 擬定教學目標')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+'</section>'+
- '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。每項附使用情境、可完成的任務，並對照國教院官方表。<br>來源：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
- '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-recs"></div><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">返回教材</button><button type="button" data-prep-next="3">前往授課安排</button></div></section>'+
+ '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。每項附使用情境、可完成的任務，並對照國教院官方表。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
+ '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-recs"></div><p class="small">資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">返回教材</button><button type="button" data-prep-next="3">前往授課安排</button></div></section>'+
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">3. 授課時間與教學策略</h3><p class="small">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">返回目標與 TBCL</button><button type="button" data-prep-next="4">前往教案與簡報</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">4. 教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">調整授課安排</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><p id="slide-plan-progress" class="small" aria-live="polite"></p><div id="prep-lesson-plan"></div>'+
  '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><p class="small">直接在畫面上編輯或按「開始上課」投影。已發放的活動不會跟著改變。</p><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('start-classroom','開始上課')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><details id="slide-thumbnails"><summary>縮圖導覽</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="slide-composer"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details id="classroom-question"><summary>班級簡報 QR Code 與即時作答</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section>'+
@@ -2016,6 +2052,27 @@ function mountSlideQA(root){
   render();
  });
 }
+function createClassroomCountdown(nav,before){
+ const group=document.createElement('details');group.className='classroom-timer';
+ const summary=document.createElement('summary');summary.textContent='作答計時';group.append(summary);
+ const row=document.createElement('div');row.className='classroom-timer-tools';row.setAttribute('aria-label','作答計時工具');
+ const output=document.createElement('output');output.setAttribute('aria-label','剩餘作答時間');output.textContent='尚未開始';
+ const notice=document.createElement('span');notice.className='classroom-timer-notice';notice.setAttribute('role','status');
+ function button(label,fn){const e=document.createElement('button');e.type='button';e.textContent=label;e.onclick=fn;row.append(e);return e;}
+ let ends=0,left=0,active=false,used=false;
+ function refresh(){if(active){left=Math.max(0,ends-performance.now());if(!left){active=false;notice.textContent='作答時間到。';}}
+  const sec=Math.ceil(left/1e3),text=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  output.textContent=used?text:'尚未開始';summary.textContent=used?'作答計時 · '+text+(active?'':sec?'（暫停）':''):'作答計時';pause.textContent=active?'暫停':'繼續';pause.disabled=!left;
+ }
+ function set(seconds){notice.textContent='';used=true;left=seconds*1e3;ends=performance.now()+left;active=true;refresh();}
+ button('30 秒',()=>set(30));button('60 秒',()=>set(60));
+ const pause=button('暫停',()=>{refresh();if(active)active=false;else if(left){ends=performance.now()+left;active=true;}refresh();});
+ button('+15 秒',()=>{refresh();if(!used){set(15);return;}left+=15000;if(active)ends=performance.now()+left;else if(left===15000){active=true;ends=performance.now()+left;}notice.textContent='';refresh();});
+ button('清除',()=>{active=false;used=false;left=0;notice.textContent='';refresh();});
+ row.prepend(output);group.append(row,notice);nav.insertBefore(group,before);
+ const timer=setInterval(refresh,200);refresh();
+ return ()=>clearInterval(timer);
+}
 function openClassroom(){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
  if($('classroom-presenter'))return;
@@ -2030,6 +2087,7 @@ function openClassroom(){
   slide.scrollTop=0;modal.scrollTop=0;
  }
  const shell=modal.querySelector('.classroom-shell'),full=modal.querySelector('[data-class-full]');
+ const countdown=createClassroomCountdown(modal.querySelector('.classroom-shell nav'),full);
  full.hidden=!document.fullscreenEnabled||typeof shell.requestFullscreen!=='function';
  const fullState=()=>{full.textContent=document.fullscreenElement===shell?'離開全螢幕':'全螢幕';};
  document.addEventListener('fullscreenchange',fullState);
@@ -2037,7 +2095,7 @@ function openClassroom(){
   try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}
   catch{full.textContent='此瀏覽器無法全螢幕';full.disabled=true;}
  };
- const cleanup=()=>{modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$('start-classroom')?.focus();};
+ const cleanup=()=>{countdown();modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$('start-classroom')?.focus();};
  function close(){if(typeof modal.close==='function'&&modal.open)modal.close();else cleanup()}
  modal.addEventListener('close',cleanup,{once:true});
  modal.querySelector('[data-class-close]').onclick=close;
@@ -3230,8 +3288,57 @@ function historyClassOverview(host,rows,{known,voice,isPending,el}){
  else host.append(el('p','口語待回饋：逐題回饋狀態目前未能確認，不以有無總分推算。','sub'));
  if(rows.some(x=>!x.learner_id))host.append(el('p','少數舊紀錄沒有學生識別碼，仍列在活動筆數，不納入人數。','sub'));
 }
+// Teacher-only summary of existing authorized metrics. No new fetches; all drafts
+// live inside this view and are discarded when the activity or scope changes.
+function drawHistoryRemedy(parent,rows,{el,btn},drafts){
+ const valid=rows.filter(q=>(q.type==='reading'||q.type==='listening')&&
+  Number.isSafeInteger(q.participants)&&q.participants>=5&&
+  Number.isSafeInteger(q.attempted)&&q.attempted>=q.participants&&
+  Number.isSafeInteger(q.correct)&&q.correct>=0&&q.correct<q.attempted);
+ if(!valid.length)return;
+ const misses=q=>q.attempted-q.correct;
+ valid.sort((a,b)=>misses(b)-misses(a)||a.index-b.index);
+ const box=el('section',null,'hh-remedy'),list=el('div',null,'hh-bars'),detail=el('div',null,'hh-detail');
+ box.setAttribute('aria-label','目前範圍常錯題');
+ box.append(el('h3','目前範圍常錯題'),el('p','依班級、單元及評量分析範圍，列出錯答次數最多的前 6 題。依作答次數統計，並非學生人數。學生篩選僅影響個人紀錄。','sub'),list,detail);
+ const buttons=[];
+ function select(q){
+  for(const [b,item] of buttons)b.setAttribute('aria-pressed',String(item===q));
+  const wrong=misses(q),raw=Array.isArray(q.distractors)?q.distractors:[];
+  let dist=raw.filter(x=>typeof x?.label==='string'&&x.label.trim()&&Number.isSafeInteger(x.n)&&x.n>0).sort((a,b)=>b.n-a.n);
+  if(dist.reduce((sum,x)=>sum+x.n,0)>wrong)dist=[];
+  detail.replaceChildren(el('h4','第 '+(q.index+1)+' 題 · '+(q.prompt||'題目未提供')),
+   el('p',q.goal?'教學目標：'+q.goal:'尚未標記教學目標','sub'),
+   el('p',q.participants+' 位學生 · 有效作答 '+q.attempted+' 次，錯答 '+wrong+' 次。'));
+  if(dist.length){
+   const ul=el('ul',null);for(const x of dist)ul.append(el('li',x.label+'：'+x.n+' 次'));
+   detail.append(el('strong','錯誤選項分布'),ul);
+  }else detail.append(el('p','這筆統計沒有可核對的錯項分布。','sub'));
+  detail.append(el('p','先核對原題和媒體是否清楚，再比較同一目標的其他題目。','sub'));
+  const open=()=>{let f=detail.querySelector('textarea');if(f){f.focus();return}
+   const seed=(q.goal||q.prompt||'本題')+'\n2 分鐘｜重看或重聽材料，指出決定答案的線索。\n3 分鐘｜對照「'+(dist[0]?.label||'常見誤解')+'」與原文證據，請學生說明差異。\n3 分鐘｜更換情境，用新題確認學生能否運用。';
+   f=el('textarea',null);f.rows=6;f.maxLength=1800;f.setAttribute('aria-label','補強草稿');
+   f.value=drafts.get(q)??seed;drafts.set(q,f.value);f.oninput=()=>drafts.set(q,f.value);
+   const msg=el('span','','sub');msg.setAttribute('role','status');
+   const copy=btn('複製活動',async()=>{try{await navigator.clipboard.writeText(f.value);msg.textContent='已複製。'}catch{f.focus();f.select();msg.textContent='請複製選取內容。'}});
+   detail.append(el('p','僅在此頁暫存，不會發放。改班級、單元或作答範圍前請先複製。','sub'),f,copy,msg);
+  };
+  detail.append(btn('規劃 8 分鐘補強',()=>{open();detail.querySelector('textarea').focus()}));
+  if(drafts.has(q))open();
+ }
+ for(const q of valid.slice(0,6)){
+  const label='第 '+(q.index+1)+' 題 · 錯 '+misses(q)+' / '+q.attempted;
+  const b=btn(label,()=>select(q));b.setAttribute('aria-label',label);
+  const bar=el('progress',null);bar.max=q.attempted;bar.value=misses(q);bar.setAttribute('aria-hidden','true');
+  b.append(bar);buttons.push([b,q]);list.append(b);
+ }
+ parent.append(box);select(valid[0]);
+}
+
+
 function historyItemOverview(host,data,{el,btn,previous={},onFilter=()=>{}}){
  const list=v=>Array.isArray(v)?v:[], num=x=>Number.isInteger(x)&&x>=0?x:0;
+ const remedyDrafts=new WeakMap();
  const items=list(data.items).filter(i=>Number.isInteger(i.index)&&i.index>=0&&['reading','listening','speaking'].includes(i.type));
  host.replaceChildren(el('h3','按能力與題目看結果'),el('p',num(data.submitted_participants)+' 位學生｜'+num(data.submitted_attempts)+' 筆已交卷紀錄。逐題統計只使用有可驗證作答的紀錄。','sub'));
  if(!items.length){host.append(el('p','此版評量沒有可分析的題型資料。','notice'));return;}
@@ -3256,6 +3363,7 @@ function historyItemOverview(host,data,{el,btn,previous={},onFilter=()=>{}}){
   const scoped=items.filter(x=>(!type||x.type===type)&&(!goal||String(x.goal_index)===goal));
   results.replaceChildren(el('p','顯示 '+scoped.length+' 題；少於 5 位有可驗證作答的學生時，不顯示答對率或常見干擾選項。','sub'));
   if(!scoped.length)results.append(el('p','目前沒有符合這個能力／目標的題目。','notice'));
+  if(num(data.submitted_participants)>=5&&num(data.submitted_attempts)>=5)drawHistoryRemedy(results,scoped,{el,btn},remedyDrafts);
   for(const q of scoped){
    const d=el('details',null,'record');d.append(el('summary','第 '+(q.index+1)+' 題｜'+skills[q.type]+'｜'+(q.prompt||'題目未提供')));
    if(q.goal)d.append(el('p','已確認目標：'+q.goal,'sub'));
