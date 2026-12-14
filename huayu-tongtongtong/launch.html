@@ -2881,13 +2881,13 @@ function bandGoalIndex(u,item){
 window.huayuBandGoalIndex=bandGoalIndex;
 window.huayuBandDraftContext=function(u){
  const band=bandSelected(u),bp=BAND_BLUEPRINT[band],level=bandChosenLevel(u,band);
- if(examPaperPlan(u)!=='lesson')throw Error('縮編／完整目前只可規劃及儲存草稿；若要使用目前 AI 產生可發放的單元短評量，請切回單元短評量。');
+ if(examPaperPlan(u)!=='lesson')throw Error('課堂合卷只供教師編修及試做；若要使用目前 AI 產生可發放的單元短評量，請切回單元短評量。');
  if(!level)throw Error('評量 Band '+band+' 與單元級別 '+u.level+' 不一致。請在學習評量調整參照 Band，或回備課重新核定級別。');
  const skills=Object.fromEntries(Object.entries(bp.parts).map(([k,rows])=>[k,rows.filter(r=>BAND_TEXT_ITEMS.has(r[0])).map(([tocflType,label,constraint])=>({tocflType,label,constraint}))]));
  return {band,level,mode:'classroom_short',maxItems:12,skills,goals:bandGoals(u).map((text,goalIndex)=>({goalIndex,text})),constraints:'依核准教材命題，勿引用未選作評量的 TBCL 補充。閱讀理解須提供材料與有唯一文本依據的答案。聽力須給對話或獨白講稿與四個不同的文字選項，每題僅一個正解；先不生成音檔。口語為短答（非正式作答時間）。每題回傳對應的 tocflType 與 0 起算的 goalIndex；沒有適切目標時省略。題目、選項及解析使用臺灣正體中文。'};
 };
 function bandBlueprintPanel(){
- const el=document.createElement('section');el.className='goal-block';el.dataset.examBlueprint='';el.innerHTML='<h3>評量藍圖與目標對照</h3><label class="field">參照 Band<select data-exam-band aria-label="參照 Band"><option value="A">Band A／A1–A2</option><option value="B">Band B／B1–B2</option></select></label><p class="small" data-band-status role="status"></p><p class="small">目前可編修、發放的是單元短評量；以下題數是命題參照，並非此份試卷已達規格。</p><div data-band-spec></div><div data-exam-goals></div>';
+ const el=document.createElement('section');el.className='goal-block';el.dataset.examBlueprint='';el.innerHTML='<h3>評量藍圖與目標對照</h3><label class="field">參照 Band<select data-exam-band aria-label="參照 Band"><option value="A">Band A／A1–A2</option><option value="B">Band B／B1–B2</option></select></label><p class="small" data-band-status role="status"></p><p class="small">僅單元短評量可以發放。以下分科題數供備課參考，與課堂合卷不同。</p><div data-band-spec></div><div data-exam-goals></div>';
  const select=el.querySelector('[data-exam-band]');select.value=bandSelected(unit);
  select.onchange=()=>{if(busy){select.value=bandSelected(unit);return;}unit.examBand=select.value;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-band]')?.focus();};
  const b=bandSelected(unit),p=BAND_BLUEPRINT[b],opt=el.querySelector('[data-band-status]');
@@ -3174,7 +3174,7 @@ function markAssessmentAudio(item){
  if(okAudio(item.audio))assessmentPendingAudio.set(item,item.audio);
 }
 // Private authoring only. Tests and classroom preview cannot create attempts or publish.
-const EXAM_PAPER={lesson:'單元短評量',half:'縮編草稿 · 合卷 20 或分科 25 題',full:'完整草稿 · 合卷或分科 50 題'};
+const EXAM_PAPER={lesson:'單元短評量',half:'課堂合卷 · 20 題（草稿）',full:'課堂合卷 · 50 題（草稿）'};
 const examPaperPlan=u=>Object.hasOwn(EXAM_PAPER,u?.examPaper)?u.examPaper:'lesson';
 const examDraftRevision=new WeakMap();
 const draftAuthVersion=()=>active&&releaseEditorSnapshot?.id===active?active:null;
@@ -3184,7 +3184,7 @@ const EXAM_GROUP=new Set(['a-read-cloze','a-read-complete','b-read-cloze']);
 const examMediaAlt=(m,label)=>String(m?.alt||'').trim()||label;
 const examNewId=()=>globalThis.crypto?.randomUUID?.()||'i-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 function assertExamReleaseReady(u){
- if(examPaperPlan(u)!=='lesson'||A(u.exam).length>12)throw Error('此評量目前只能儲存為草稿。縮編／完整卷尚需長卷作答與後台提交支援。');
+ if(examPaperPlan(u)!=='lesson'||A(u.exam).length>12)throw Error('此評量目前只能儲存為草稿。課堂合卷只供教師編修及試做。');
  if(A(u.exam).some(v=>v.imageMedia||A(v.choiceMedia).some(Boolean)||v.videoUrl||EXAM_PROMPT_IMG.has(v.tocflType)||EXAM_CHOICE_IMG.has(v.tocflType)||EXAM_GROUP.has(v.tocflType)||v.tocflType==='a-speak-video'))
   throw Error('圖像、影片及題組題尚不可用既有短評量發放，請儲存評量草稿。');
  if(A(u.exam).some(v=>!T(v.prompt,800)||(v.type!=='speaking'&&(A(v.options).length<2||new Set(v.options).size!==v.options.length||!Number.isInteger(v.answer)||v.answer<0||v.answer>=v.options.length))))throw Error('請先核對題幹、不同的選項及正確選項。未完成的題目可先存草稿。');
@@ -3197,10 +3197,10 @@ const mountLocalPaperPreview=(()=>{
 // Curriculum assessments. Pure rules also run under Node. Units, class activities,
 // attempts and answers have different identities; never infer identity from a label.
 const ExamRules=(()=>{
- const kinds={quick:[9,9,2],whole:[23,23,4],read25:[25,0,0],listen25:[0,25,0],reading:[50,0,0],listening:[0,50,0],speaking:[0,0,5]};
+ const kinds={quick:[9,9,2],whole:[23,23,4],reading:[50,0,0],listening:[0,50,0],speaking:[0,0,5]};
  const skills=['reading','listening','speaking'];
  const targets=(mode,band)=>mode==='speaking'&&band==='B'?[0,0,6]:kinds[mode].slice();
- const official=mode=>[...skills,'read25','listen25'].includes(mode);
+ const official=mode=>skills.includes(mode);
  const types={
  A:[['sentence','picture','cloze','complete','comprehension'],['picture','qa','dialogue-picture','dialogue-text'],['answer','answer','experience','experience','video']],
  B:[['cloze','comprehension'],['dialogue','monologue'],['experience','experience','picture','opinion','opinion','opinion']]};
@@ -3608,116 +3608,19 @@ async function quick20Student(call,trial){
  await intro();
 }
 
-// Local teacher-only timed attempt for the two objective sections; no RPC or storage.
-function separateTrial(p){
- const skill=({read25:'reading',listen25:'listening',reading:'reading',listening:'listening'})[p.mode];
- const report=ExamRules.verify(p);if(!report.ok||!skill){status('請先完成審題：'+(report.errors[0]||'此卷不適用'));return}
- const items=structuredClone(p.items),size=items.length,read=skill==='reading';
- const el=(tag,t)=>{const node=document.createElement(tag);node.textContent=t||'';return node};
- const dlg=el('dialog');dlg.className='exam-theatre';dlg.setAttribute('aria-label','分科整卷試做');
- const label=el('strong','教師試做 · 不發放、不計入學習歷程'),header=el('div'),body=el('div'),clock=el('p');
- const counter=el('strong'),close=examDraftButton('結束試做',()=>dlg.close());
- header.className='flexrow';header.append(counter,close);dlg.append(label,header,clock,body);document.body.append(dlg);
- const answers=new Map();let position=0,done=false,timer,started=false,due=0,epoch=0,audio=null,wait;
- function tidy(){epoch++;clearInterval(wait);if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio=null}}
- function finish(abort=false){
-  if(done)return;
-  done=true;tidy();clearInterval(timer);clock.textContent='';counter.textContent='';body.replaceChildren();
-  if(abort){body.append(el('h3','試做已中斷'),el('p','未儲存答案。可回到試卷重新試做。'));return}
-  const hits=items.filter((q,i)=>answers.get(i)===q.answer).length;
-  const letter=n=>Number.isInteger(n)?String.fromCharCode(n+65):'未作答';
-  body.append(el('h2','答對 '+hits+'／'+size+' 題'),el('p','這是答對題數，不是華測會量尺分數。'));
-  for(const [i,q] of items.entries()){
-   const d=el('details');d.append(el('summary','第 '+(i+1)+' 題 · 作答 '+letter(answers.get(i))+'／正解 '+letter(q.answer)),el('p',q.prompt),el('p',q.reason),el('p',q.evidence));body.append(d);
-  }
- }
- const stop=()=>{if(started)finish(true)};
- const visibility=()=>{if(started&&document.hidden)finish(true)};
- document.addEventListener('visibilitychange',visibility);window.addEventListener('offline',stop);
- dlg.onclose=()=>{tidy();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('offline',stop);dlg.remove()};
- function render(){
-  tidy();body.replaceChildren();dlg.scrollTop=0;
-  const current=epoch,q=items[position],pace=ExamRules.pace(q.tocflType),feedback=el('p');
-  feedback.setAttribute('role','status');counter.textContent='第 '+(position+1)+'／'+size+' 題';
-  const pics=[],image=(target,m,label)=>{if(!m?.src)return;const img=el('img');img.alt=label;img.src=m.src;target.append(img);pics.push(img)};
-  image(body,q.imageMedia,'情境圖');
-  if(read)body.append(el('p',q.stimulus),el('h2',q.prompt));
-  else body.append(el('h2','請聽錄音，選出答案。'));
-  const opts=el('fieldset');opts.append(el('legend','請選一項'));
-  const hidden=['a-list-picture','a-list-qa','a-list-dialogue-picture','a-read-sentence'].includes(q.tocflType);
-  q.options.forEach((t,j)=>{
-    const label=el('label'),x=el('input');x.type='radio';x.name='section-choice';x.value=j;x.checked=answers.get(position)===j;
-    x.onchange=()=>{if(!done&&current===epoch){answers.set(position,j);update()}};
-    label.style.cssText='display:flex;gap:.6rem;padding:.6rem;align-items:center';
-    label.append(x,hidden?String.fromCharCode(65+j):t);image(label,q.choiceMedia?.[j],'選項 '+(j+1));opts.append(label)
-  });
-  const next=examDraftButton(position===size-1?'交卷試算':'下一題',()=>{
-   if(done||epoch!==current||!answers.has(position))return;
-   if(position===size-1)finish();else{position++;render()}
-  });
-  const prev=examDraftButton('上一題',()=>{if(!done&&position>0){position--;render()}});
-  let ready=false,played=0,ended=read;
-  const update=()=>{next.disabled=!ready||!ended||!answers.has(position);opts.disabled=!ready||!ended};
-  if(!read){
-   const play=examDraftButton('播放聽力',async()=>{
-    if(!ready||play.disabled||done)return;
-    play.disabled=true;
-    const hear=async()=>{
-     if(epoch!==current||done)return;feedback.textContent='播放中 · 第 '+(played+1)+' 遍';
-     try{await audio.play()}catch{if(epoch===current){play.disabled=false;feedback.textContent='請再按播放，或回到編輯器確認音檔。'}}
-    };
-    audio=el('audio');audio.src=q.audio;
-    audio.onended=()=>{
-     if(epoch!==current)return;
-     played++;const until=Date.now()+(q.gapEmbedded?0:5000);
-     const tick=()=>{
-      if(epoch!==current)return;
-      const seconds=Math.ceil((until-Date.now())/1000);
-      if(seconds>0){feedback.textContent='停頓 '+seconds+' 秒';return}
-      clearInterval(wait);
-      if(played<pace.plays){audio.currentTime=0;hear()}
-      else{feedback.textContent='播放完畢，請選擇答案。';ended=true;update()}
-     };
-     wait=setInterval(tick,200);tick()
-    };
-    await hear()
-   });body.append(play)
-  }
-  body.append(feedback,opts);if(read&&position)body.append(prev);body.append(next);update();
-  Promise.all(pics.map(x=>x.decode())).then(()=>{if(current===epoch){ready=true;update()}}).catch(()=>{feedback.textContent='圖片無法顯示，請先結束試做並修正題目。'})
- }
- const minutes=size===25?30:60;
- body.append(el('h2',(read?'閱讀':'聽力')+' · '+size+' 題'),el('p',(size===25?'課堂縮編，非正式規格。':'分科練習。')+(read?'試做計時 '+minutes+' 分鐘。':'依試題播放，逐題作答。')+'離開頁面將停止。'),
-  examDraftButton('開始試做',()=>{
-   started=true;
-   if(read){
-    due=Date.now()+minutes*60000;
-    const tick=()=>{const s=Math.ceil((due-Date.now())/1000);if(s<=0)finish();else clock.textContent='剩餘 '+Math.floor(s/60)+'：'+String(s%60).padStart(2,'0')};
-    timer=setInterval(tick,250);tick()
-   }
-   render()
-  }));
- dlg.showModal()
-}
 
 return (area,paper,u)=>{
- const isFull=paper==='full',size=isFull?50:25;
- const modes=isFull?['whole','reading','listening']:['quick','read25','listen25'];
+ const mode=paper==='full'?'whole':'quick';
  const ctl=document.createElement('div');ctl.dataset.localPaper='';ctl.className='flexrow';
- const skill=document.createElement('select');skill.setAttribute('aria-label','試做卷型');
- const options=[isFull?'合卷 50 題（23＋23＋4）':'合卷 20 題（9＋9＋2）','閱讀 '+size+' 題','聽力 '+size+' 題'];
- modes.forEach((key,i)=>skill.add(new Option(options[i],key)));
- const questions=A(u.exam),state=document.createElement('p');state.setAttribute('role','status');state.className='small';
- const modeIndex=questions.length&&questions.every(x=>x.type==='reading')?1:questions.length&&questions.every(x=>x.type==='listening')?2:0;
- skill.selectedIndex=modeIndex;
+ const state=document.createElement('p');state.setAttribute('role','status');state.className='small';
  const current=()=>{
-   const plan={mode:skill.value,band:bandSelected(u),weights:u.assessmentCfg?.weights||[35,35,30],policy:u.assessmentCfg?.policy||'first'};
+   const plan={mode,band:bandSelected(u),weights:u.assessmentCfg?.weights||[35,35,30],policy:u.assessmentCfg?.policy||'first'};
    plan.items=A(u.exam).map(q=>({...q,source:q.source||draftAuthVersion(),reviewKey:assessmentPendingChoice.has(q)||!!q.reviewKey,reviewAudio:pendingAssessmentAudio(q)||!!q.reviewAudio}));
    return plan;
  };
  function show(){
   const p=current(),r=ExamRules.verify(p),target=ExamRules.profile(p.band,p.mode);
-  state.textContent=target.counts.map((n,i)=>n?BAND_SKILLS[ExamRules.skills[i]]+' '+r.counts[i]+'／'+n:'').filter(Boolean).join(' · ')+(target.formal?' · '+r.units+' 個來源（分科需三課）':'')+(r.ok?'。可試做。':'。'+(r.errors[0]||'請核對題目。'));
+  state.textContent=target.counts.map((n,i)=>n?BAND_SKILLS[ExamRules.skills[i]]+' '+r.counts[i]+'／'+n:'').filter(Boolean).join(' · ')+(r.ok?'。可試做。':'。'+(r.errors[0]||'請核對題目。'));
   return {p,r}
  }
  const inspect=examDraftButton('整卷檢視',()=>{
@@ -3727,9 +3630,9 @@ return (area,paper,u)=>{
  const tryout=examDraftButton('整卷試做',()=>{
   if(mic||mediaPromise||busy){state.textContent='請先完成錄音或儲存工作。';return}
   const {p,r}=show();if(!r.ok)return;
-  if(['quick','whole'].includes(p.mode))examTry(p);else separateTrial(p)
+  examTry(p)
  });
- ctl.append(skill,inspect,tryout);area.append(ctl,state);skill.onchange=show;show()
+ ctl.append(inspect,tryout);area.append(state,ctl);show()
 };
 
 })();
@@ -3740,7 +3643,7 @@ function mountExamAuthorTools(host){
  pick.onchange=()=>{if(busy){pick.value=examPaperPlan(unit);return;}unit.examPaper=pick.value;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-authors] select')?.focus();};label.append(pick);area.append(label);
  const band=bandSelected(unit),paper=examPaperPlan(unit),b=BAND_BLUEPRINT[band],counts={reading:0,listening:0,speaking:0};A(unit.exam).forEach(x=>{if(Object.hasOwn(counts,x.type))counts[x.type]++;});
  const info=document.createElement('p');info.className='small';if(paper==='lesson')info.textContent='目前可發放的單元評量最多 12 題。圖像、影片與正式題組目前僅可儲存草稿。';
- else{info.textContent='長卷只供教師檢視與試做，不發放、不留存成績。要發放短評量，請切回「單元短評量」。';}
+ else{info.textContent='請按閱讀、聽力、口語的順序新增試題，或讀回已存的合卷草稿。課堂合卷供教師試做，不是正式分科模擬卷，不自動出題、發放或登記成績。';}
  area.append(info);
  if(paper!=='lesson')mountLocalPaperPreview(area,paper,unit);
  const add=document.createElement('select');add.setAttribute('aria-label','新增題目類型');for(const k of Object.keys(BAND_SKILLS))add.append(new Option(BAND_SKILLS[k],k));
