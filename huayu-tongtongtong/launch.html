@@ -2390,7 +2390,7 @@ function drawDeck(){
  $('next-slide').disabled=deckIndex>=unit.slides.length-1;
  $('download-slides').disabled=!s;$('start-classroom').disabled=!s;
  deck.querySelectorAll('audio').forEach(a=>a.pause());
- deck.innerHTML=s?'<div class="slide-canvas-meta"><div class="slide-canvas-count"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+(s.lessonTiming?'｜'+Q(s.lessonTiming.phase)+' · '+s.lessonTiming.minutes+' 分鐘':'')+'</small><span class="class-guide-anchor" data-teacher-slide-guide></span></div><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'完成本頁編輯':'編輯本頁')+'</button></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
+ deck.innerHTML=s?'<div class="slide-canvas-meta"><div class="slide-canvas-count"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+'</small><span class="class-guide-anchor" data-teacher-slide-guide></span></div><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'完成本頁編輯':'編輯本頁')+'</button></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
  if(s){
   const guide=deck.querySelector('.slide-guide');if(guide)deck.querySelector('[data-teacher-slide-guide]').append(guide);
   $('toggle-slide-edit').onclick=()=>{if(busy||mic||mediaPromise)return;slideEditMode=!slideEditMode;renderItems();drawDeck();(slideEditMode?$('slide-edit-title'):$('toggle-slide-edit'))?.focus()};
