@@ -2385,6 +2385,7 @@ function teacher(d,authenticatedTeacher){
   if(!cls||!id||!teacherView?.classPublishReady)throw Error('請先選班級與已核准課程。');
   if(A(teacherView.links).some(l=>l.class_id===cls&&l.unit_id===id&&l.kind===k&&!l.closed))throw Error('本班同一課程的'+label(k)+'入口已開放。');
   let x;try{x=await api('publish_class',{p_class:cls,p_unit:id,p_kind:k})}catch(e){if(e?.status===404)throw Error('班級發放服務尚未啟用，沒有另外建立未分班活動。');throw e}
+  if(x?.rosterRequired===true){const d=$('seat-issuer')?.querySelector('details');if(d){d.open=true;d.scrollIntoView({block:'start'});$('seat-issue-input')?.focus({preventScroll:true});}status('此班尚未綁定學生，未發放。請先建立個別座號入口。');return;}
   if(!x?.id||(!x.existing&&!x.token))throw Error('班級活動的建立結果無法確認。請先重新讀取本班活動。');
   if(x.token)classInviteCache.set(x.id,x.token);
   await updateDash();
