@@ -12,9 +12,9 @@ Deno.serve(async (request:Request)=>{
  const post=async(path:string,body:unknown,admin=true)=>{
   const key=admin?service:pub;
   const res=await fetch(url+path,{method:"POST",headers:{authorization:"Bearer "+key,apikey:key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
-  const data=await res.json().catch(()=>null);if(!res.ok)throw Error("upstream");return data;
+  const data=await res.json().catch(()=>null);if(!res.ok){const code=String(data?.error_code||data?.code||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,36);throw Error(String(res.status)+" "+code);}return data;
  };
- let proof="",seat="",claim="";
+ let proof="",seat="",claim="",stage="claim";
  try{const body=await limited();proof=typeof body?.proof==="string"?body.proof:"";seat=typeof body?.seat==="string"?body.seat:"";}catch{return reply({error:"請確認個人連結和座號。"},400);}
  if(!/^[0-9a-f]{64}$/.test(proof)||!/^\d{1,4}$/.test(seat)||!Number(seat))return reply({error:"請確認個人連結和座號。"},400);
  const unavailable={error:"座號不符、連結已用過或已失效。請向老師確認或請老師補發。"};
@@ -24,13 +24,18 @@ Deno.serve(async (request:Request)=>{
   if(!/^[0-9a-f-]{36}$/.test(match.hold))return reply(unavailable,403);
   claim=match.hold;
   if(!/^h[0-9a-f]{15}@students\.pilot\.test$/.test(match.email)||!(/^[0-9a-f]{64}$/.test(match.activity)))throw Error("scope");
+  stage="generate";
   const link=await post("/auth/v1/admin/generate_link",{type:"magiclink",email:match.email});
   if(!/^[0-9a-f]{64}$/.test(link?.hashed_token))throw Error("missing");
+  stage="verify";
   const session=await post("/auth/v1/verify",{type:"magiclink",token_hash:link.hashed_token},false);
   if(session?.user?.id!==match.student||typeof session?.access_token!=="string"||typeof session?.refresh_token!=="string")throw Error("scope");
+  stage="finish";
   if(await post("/rest/v1/rpc/huayu_launch_seat_finish",{p_claim:claim,p_ok:true})!==true)throw Error("expired");
   return reply({activity:match.activity,access_token:session.access_token,refresh_token:session.refresh_token,expires_in:session.expires_in});
- }catch{
+ }catch(error){
+  const message=error instanceof Error&&/^([0-9]{3} [a-zA-Z0-9_-]*|scope|missing|expired)$/.test(error.message)?error.message:"network";
+  console.warn("seat_activation_failed",stage,message);
   if(claim)await post("/rest/v1/rpc/huayu_launch_seat_finish",{p_claim:claim,p_ok:false}).catch(()=>{});
   return reply({error:"暫時無法啟用。請稍後再試；如果仍無法進入，請老師補發。"},503);
  }
