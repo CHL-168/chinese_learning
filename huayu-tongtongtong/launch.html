@@ -129,6 +129,11 @@ body.staff{background:#f3f5ef}
 .slide-thumb-title{font-size:.84rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .slide-composer{border:1px solid #c5d9cd;border-radius:1rem;overflow:hidden;background:white}
 .slide-composer #deck{margin:0;border:0;border-radius:0;min-width:0;box-shadow:none}
+.class-guide-anchor{display:inline-flex;position:relative;align-items:center;min-width:0}
+.class-guide-anchor>.slide-guide{border:0;padding:0;margin:0;background:transparent}
+.class-guide-anchor>.slide-guide>summary{margin:0;padding:.4rem .55rem;border:1px solid #9ab5a6;border-radius:.4rem;background:#f1f8f3}
+.class-guide-anchor .slide-guide-controls{position:absolute;z-index:20;top:100%;left:0;width:min(18rem,72vw);margin:.3rem 0 0;padding:.75rem;box-sizing:border-box;border:1px solid #b4c9bb;background:#fff;border-radius:.55rem;box-shadow:0 5px 17px #1437272b}
+.slide-canvas-count{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .slide-canvas-meta{display:flex;align-items:center;justify-content:space-between;gap:.55rem;margin-bottom:.65rem}
 .slide-canvas-meta button,#slide-edits button{min-height:44px}
 .slide-inline-title{display:block;font-size:.88rem;font-weight:700;color:#24513b}
@@ -456,8 +461,8 @@ function classReadSlides(data){
  if(!slides.length)throw Error('這個連結沒有可觀看的簡報。');
  function draw(i){
   at=Math.max(0,Math.min(i,slides.length-1));
-  view('學生版簡報','<p>'+Q(publicTitle(data.title))+'｜第 '+(at+1)+'／'+slides.length+' 張</p><div id="class-read-deck" class="slide">'+slideMarkup(slides[at])+'</div><div class="flexrow">'+button('class-read-prev','上一張','')+button('class-read-next','下一張','')+'</div>','student-study');
-  const deck=$('class-read-deck');mountSlideQA(deck);mountSlideGuide(deck,prefs);
+  view('學生版簡報','<div class="slide-canvas-count"><p>'+Q(publicTitle(data.title))+'｜第 '+(at+1)+'／'+slides.length+' 張</p><span class="class-guide-anchor" id="class-read-guide"></span></div><div id="class-read-deck" class="slide">'+slideMarkup(slides[at])+'</div><div class="flexrow">'+button('class-read-prev','上一張','')+button('class-read-next','下一張','')+'</div>','student-study');
+  const deck=$('class-read-deck'),guide=deck.querySelector('.slide-guide');if(guide)$('class-read-guide').append(guide);mountSlideQA(deck);mountSlideGuide($('app'),prefs);
   $('class-read-prev').disabled=at===0;$('class-read-next').disabled=at===slides.length-1;
   on('class-read-prev',()=>draw(at-1));on('class-read-next',()=>draw(at+1));
  }
@@ -2084,12 +2089,13 @@ function openClassroom(){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
  if($('classroom-presenter'))return;
  const modal=document.createElement('dialog');modal.id='classroom-presenter';modal.className='classroom-presenter';modal.setAttribute('aria-label','上課簡報');
- modal.innerHTML='<div class="classroom-shell"><nav aria-label="簡報導覽"><button type="button" data-class-prev>上一張</button><span data-class-pos aria-live="polite"></span><button type="button" data-class-next>下一張</button><button type="button" data-class-full>全螢幕</button><button type="button" data-class-close>結束上課模式</button></nav><div class="classroom-slide"></div></div>';
+ modal.innerHTML='<div class="classroom-shell"><nav aria-label="簡報導覽"><button type="button" data-class-prev>上一張</button><span data-class-pos aria-live="polite"></span><span class="class-guide-anchor" data-class-guide></span><button type="button" data-class-next>下一張</button><button type="button" data-class-full>全螢幕</button><button type="button" data-class-close>結束上課模式</button></nav><div class="classroom-slide"></div></div>';
  document.body.append(modal);
  const slide=modal.querySelector('.classroom-slide'),previous=modal.querySelector('[data-class-prev]'),next=modal.querySelector('[data-class-next]'),position=modal.querySelector('[data-class-pos]');let at=deckIndex;const guideState={};
  function show(i){
   countdown.hide();at=Math.max(0,Math.min(i,unit.slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
-  slide.innerHTML=slideMarkup(unit.slides[at]);mountSlideQA(slide);mountSlideGuide(slide,guideState);
+  slide.innerHTML=slideMarkup(unit.slides[at]);const guide=slide.querySelector('.slide-guide');
+  modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);mountSlideGuide(modal,guideState);
   position.textContent=(at+1)+'／'+unit.slides.length;previous.disabled=at===0;next.disabled=at===unit.slides.length-1;
   slide.scrollTop=0;modal.scrollTop=0;
  }
@@ -2156,7 +2162,6 @@ function editSlideInline(host,s){
  }
  function repaint(){markSlideEdited();renderItems();drawDeck()}
  const imgTools=el('details');imgTools.append(el('summary','情境圖設定'));
- imgTools.append(el('p','預設：白底黑色線條圖，留白清楚，可搭配看圖提問。'));
  const [sceneLabel,scene]=field('情境描述（僅教師可見）',s.sceneDescription||'依「'+T(slideDirectTitle(s),115)+'」設計支持提問的生活情境，不出現文字或答案。',450,v=>{s.sceneDescription=v});imgTools.append(sceneLabel);
  const media=el('div');media.className='flexrow';imgTools.append(media);
  media.append(btn(okImage(s.image)?'重新生成情境圖':'確認情境並生成圖片',()=>work('正在生成情境圖…',async()=>{
@@ -2238,10 +2243,18 @@ function slideGuideText(s,zh,py,tr){
  const gloss=k=>terms.filter(v=>v[k]).map(v=>v.w+'：'+v[k]).join('；');
  return slideGuideAid('py','keyword',gloss('py'))+slideGuideAid('tr','keyword',gloss('tr'))+slideGuideAid('py','full',py)+slideGuideAid('tr','full',tr);
 }
+function lessonVocabulary(s){
+ const terms=A(s.vocab).filter(Boolean).map(slideGuideVocab).filter(v=>v.w);
+ if(!terms.length)return '';
+ const hasOther=A(s.lines).some(l=>T(l?.zh))||A(s.questions).some(q=>T(q?.prompt));
+ const distinct=[...new Map(terms.map(v=>[v.w,v])).values()];
+ const rows=distinct.map(v=>'<li><span>'+Q(v.w)+'</span>'+slideGuideAid('py','keyword full',v.py)+slideGuideAid('tr','keyword full',v.tr)+'</li>').join('');
+ const list='<ul class="study-words">'+rows+'</ul>';
+ return hasOther?'<details class="deck-lesson-vocabulary"><summary>查看本頁詞彙</summary>'+list+'</details>':'<section class="deck-lesson-vocabulary"><h3>本頁詞彙</h3>'+list+'</section>';
+}
 function nativeAssist(s){
  return A(s.lines).filter(Boolean).map(l=>'<div class="deck-dialogue"><p>'+Q(l.sp?l.sp+'：':'')+Q(l.zh)+'</p>'+
- slideGuideText(s,l.zh,l.py??l.pinyin,l.tr??l.translation)+(okAudio(l.voice)?'<audio controls preload="none" src="'+Q(l.voice)+'" aria-label="對話示範"></audio>':'')+'</div>').join('')+
- A(s.vocab).filter(Boolean).map(slideGuideVocab).filter(v=>v.w).map(v=>'<div class="deck-vocab"><p>'+Q(v.w)+'</p>'+slideGuideAid('py','keyword full',v.py)+slideGuideAid('tr','keyword full',v.tr)+'</div>').join('');
+ slideGuideText(s,l.zh,l.py??l.pinyin,l.tr??l.translation)+(okAudio(l.voice)?'<audio controls preload="none" src="'+Q(l.voice)+'" aria-label="對話示範"></audio>':'')+'</div>').join('')+lessonVocabulary(s);
 }
 function slideLanguageCandidates(s){
  const rows=[], clean=t=>typeof t==='string'?t.trim():'';
@@ -2376,8 +2389,9 @@ function drawDeck(){
  $('next-slide').disabled=deckIndex>=unit.slides.length-1;
  $('download-slides').disabled=!s;$('start-classroom').disabled=!s;
  deck.querySelectorAll('audio').forEach(a=>a.pause());
- deck.innerHTML=s?'<div class="slide-canvas-meta"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+(s.lessonTiming?'｜'+Q(s.lessonTiming.phase)+' · '+s.lessonTiming.minutes+' 分鐘':'')+'</small><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'完成本頁編輯':'編輯本頁')+'</button></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
+ deck.innerHTML=s?'<div class="slide-canvas-meta"><div class="slide-canvas-count"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+(s.lessonTiming?'｜'+Q(s.lessonTiming.phase)+' · '+s.lessonTiming.minutes+' 分鐘':'')+'</small><span class="class-guide-anchor" data-teacher-slide-guide></span></div><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'完成本頁編輯':'編輯本頁')+'</button></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
  if(s){
+  const guide=deck.querySelector('.slide-guide');if(guide)deck.querySelector('[data-teacher-slide-guide]').append(guide);
   $('toggle-slide-edit').onclick=()=>{if(busy||mic||mediaPromise)return;slideEditMode=!slideEditMode;renderItems();drawDeck();(slideEditMode?$('slide-edit-title'):$('toggle-slide-edit'))?.focus()};
   if(slideEditMode){
    const h=deck.querySelector('h2');h.hidden=true;
