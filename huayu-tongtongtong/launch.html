@@ -257,7 +257,20 @@ body.staff{background:#f3f5ef}
 .staff .material-reading-prose,.staff .material-reading-body,.staff .material-reading-field,.staff .material-table-scroll table{font-size:1rem;line-height:1.8}
 .staff .tbcl-topic select{max-inline-size:24rem;width:100%}
 </style>
-</head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
+<style>
+#note.fixedStatus{position:static;inset:auto;overflow-wrap:anywhere}
+.staff-main .course-paths{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 1rem}
+.course-paths button{min-height:44px;margin:0;flex:1 1 10rem}
+.course-paths #prep-accounts{flex:0 1 auto;background:transparent;color:#355c51;border-color:transparent;text-decoration:underline}
+#prepare .source-review:has(#source-sections:empty){display:none}
+#learner-list details{margin:.6rem 0;overflow-wrap:anywhere}
+#learner-list ul{padding-left:1.3em}
+#learner-list summary{cursor:pointer;font-weight:600}
+#panel-distribution select,#works select{max-width:100%;min-width:0;text-overflow:ellipsis}
+#panel-distribution .field,#works .filters label{min-width:0}
+#prepare .hub-course>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:580px){.course-paths button{flex:1 1 8rem;font-size:.95rem;padding:.65rem .4rem}.course-paths #prep-accounts{flex:1 1 100%}}
+</style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
@@ -2192,8 +2205,8 @@ function cleanDraft(d,scope='all'){
 function teacher(d,authenticatedTeacher){
  classInviteCache.clear();savedCourseTarget='';releaseEditorSnapshot=null;explicitReleaseVersion='';teacherView=d;
  const rail='<aside class="staff-rail"><p>工作流程</p><nav class="navjump" aria-label="教師工作流程">'+STAFF_STAGES.map(([id,t,tag,icon])=>'<a href="#'+id+'"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg></span><span><b>'+t+'</b><small>'+tag+'</small></span></a>').join('')+'</nav><div class="rail-exit">'+button('exit','登出','link')+'</div></aside>';
- view('教師工作台','<header class="staff-banner"><p class="kicker">備課 · 自學 · 評量</p><h1 id="h" tabindex="-1">教師工作台</h1><p>從一份教材開始，先定目標，再設計課堂、自學和評量。</p></header><div class="staff-layout">'+rail+'<div class="staff-main">'+
- '<section class="pane" id="prepare">'+stageHead('01','教師備課','上傳後自動辨識，AI 依文意建議分區並指出彼此關聯。核對後，再訂定教學目標。')+'<div class="flexrow">'+button('prep-library','開啟課程庫','')+button('prep-accounts','管理班級與學生帳號','')+'</div>'+
+ view('教師工作台','<header class="staff-banner"><p class="kicker">備課 · 自學 · 評量</p><h1 id="h" tabindex="-1">教師工作台</h1><p>選教材 → 確認目標 → 產生草稿 → 預覽。要給學生練習時，再選班級發放。</p></header><div class="staff-layout">'+rail+'<div class="staff-main">'+
+ '<section class="pane" id="prepare">'+stageHead('01','教師備課','選擇教材開始備課，或從課程庫接續。')+'<div class="course-paths">'+button('prep-quick','快速建立課程')+button('prep-library','管理既有課程','')+button('prep-accounts','管理班級與學生帳號','')+'</div>'+
  '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><p id="prep-local" class="small" aria-live="polite">此分頁會暫存備課設定。登出或關閉分頁前，請先核准儲存。</p><p id="prep-step-status" class="small" aria-live="polite"></p>'+
  '<section id="prep-step-1" aria-labelledby="prep-h-1"><h3 id="prep-h-1" tabindex="-1">1. 教材與分區核對</h3>'+
  '<div class="import-zone"><label class="field">上傳教材<input id="upload" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"></label><p id="file-name" class="small"></p><div id="material-info" class="small" aria-live="polite"></div></div>'+
@@ -2215,7 +2228,7 @@ function teacher(d,authenticatedTeacher){
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
  '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
  prepAt=1;$('prep-save-host').append($('save-dialog'));bindReleaseEditorStatus();bindPrepStages();bindClassQuestion();
- on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));
+ on('prep-quick',()=>{if(busy||mic||mediaPromise)return;savedCourseTarget='';prepShow(1);$('upload').focus({preventScroll:true});$('upload').scrollIntoView({block:'center'});if(!$('source').value.trim()&&!active)$('upload').click();else $('prep-step-status').textContent='目前的內容已保留。選擇其他教材前，請先儲存需要的草稿。'});on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));
  $('course-search').oninput=()=>drawCourseLibrary(teacherView);
  document.querySelectorAll('[data-course-save]').forEach(b=>b.onclick=()=>{const box=$('save-dialog');b.after(box);box.open=true;box.scrollIntoView({block:'nearest'});$('reviewed').focus()});
  on('study-new-activity',()=>{if(busy||mic||mediaPromise)return;if(unit.study.length>=50)return status('本單元已有 50 項活動。');unit.study.push(studyNewActivity());studyAuthorList=unit.study;studyAuthorIndex=unit.study.length-1;$('reviewed').checked=false;renderItems();$('study-edits').querySelector('[data-study-author-prompt]')?.focus()});
@@ -3593,7 +3606,7 @@ function paintReleaseEditorState(host,state,selected){
  tag.textContent=state==='draft'?'目前有未儲存稿':state==='saved'?'目前編輯的是已核准版':'目前未開啟編輯稿';
  text.textContent=state==='draft'?'學生看不到未儲存稿。要發放剛修改的內容，先核准並儲存新版本。':'發放只使用下方選定的已核准儲存版本。';
  top.append(tag,text);host.append(top);
- const selectedLine=document.createElement('p');selectedLine.className='small';selectedLine.textContent=title?'選定發放版本：'+title+(savedAt(selected.created)?'｜'+savedAt(selected.created):'')+'。':'尚未選定要發放的版本。';host.append(selectedLine);
+ const selectedLine=document.createElement('p');selectedLine.className='small';selectedLine.textContent=title?'選定發放版本：'+title+'｜'+conciseVersion(selected,A(teacherView?.units))+'。':'尚未選定要發放的版本。';host.append(selectedLine);
  if(state==='draft'){
   const save=document.createElement('button');save.type='button';save.textContent='前往核准與儲存';
   save.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$(teacherStage)?.querySelector('[data-course-save]')?.click();};host.append(save);
@@ -3606,7 +3619,7 @@ function renderClassDistribution(d){
  const defaultVersion=editorState==='saved'?active:'';
  cls.replaceChildren(new Option(d.historyReady?'請選班級':'班級服務尚未就緒',''),...A(d.classes).map(c=>new Option(c.label,c.id)));
  if(A(d.classes).some(c=>c.id===previousClass))cls.value=previousClass;
- unit.replaceChildren(new Option(A(d.units).length?'請選已核准課程':'尚無核准課程',''),...A(d.units).map(u=>new Option(publicTitle(u.title)+(u.level?'（'+u.level+'）':''),u.id)));
+ unit.replaceChildren(new Option(A(d.units).length?'請選已核准課程':'尚無核准課程',''),...A(d.units).map(u=>new Option(issueTitle(u,A(d.units)),u.id)));
  unit.value=A(d.units).some(u=>u.id===(previousUnit||defaultVersion))?(previousUnit||defaultVersion):'';
  const viewKind=teacherStage==='study'||teacherStage==='exam'?teacherStage:null;
  const prevSeat=$('seat-issuer');
@@ -3615,7 +3628,7 @@ function renderClassDistribution(d){
    $('panel-distribution').querySelector('.hub-steps').after(holder);seatIssuer(holder,viewKind);
  }}
  
- const known=new Map(A(d.classes).map(c=>[c.id,c.label])),groups=new Map(A(d.units).map(u=>[u.id,u.title]));
+ const known=new Map(A(d.classes).map(c=>[c.id,c.label])),groups=new Map(A(d.units).map(u=>[u.id,issueTitle(u,A(d.units))]));
  const h=(tag,t)=>{const x=document.createElement(tag);x.textContent=t;return x};
  const addButton=(parent,t,fn)=>{const x=h('button',t);x.type='button';x.onclick=fn;parent.append(x);return x};
  function linkRow(l,old=false){
@@ -3676,7 +3689,16 @@ function wirePublishTabs(){
  $('course-search').oninput=()=>drawCourseLibrary(teacherView);
 }
 function savedAt(date){
- const d=new Date(date||'');return Number.isFinite(d.valueOf())?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'';
+ const d=new Date(date||'');return Number.isFinite(d.valueOf())?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'';
+}
+function conciseVersion(u,units){
+ const id=String(u.id||'');let n=6;
+ while(n<id.length&&units.some(x=>x.id!==u.id&&String(x.id||'').slice(0,n)===id.slice(0,n)))n++;
+ const when=savedAt(u.created||u.created_at);
+ return ['版本 '+id.slice(0,n),when||'日期未提供'].join(' · ');
+}
+function issueTitle(u,units){
+ return publicTitle(u.title)+(u.level?'（'+u.level+'）':'')+'｜'+conciseVersion(u,units);
 }
 function drawCourseLibrary(d){
  const courses=$('saved-courses');courses.replaceChildren();
@@ -3688,21 +3710,47 @@ function drawCourseLibrary(d){
   const row=make('article');row.className='hub-course';
   const info=make('div'),title=make('h4',publicTitle(u.title));info.append(title);
   const activities=A(d.links).filter(l=>l.unit_id===u.id&&!l.closed);
-  const repeated=units.filter(x=>x.title===u.title).length>1;
-  info.append(make('p',[savedAt(u.created)?'儲存 '+savedAt(u.created):'已核准儲存',u.level,activities.length?'開放中 '+activities.length+' 項':null,repeated?'版本 '+u.id.slice(0,6):null].filter(Boolean).join(' · ')));
+  const version=conciseVersion(u,units);
+  info.append(make('p',[version,u.level,activities.length?'開放中 '+activities.length+' 項':null].filter(Boolean).join(' · ')));
   const actions=make('div');actions.className='hub-course-actions';
   const open=make('button','開啟課程');open.type='button';open.onclick=()=>{if(busy||mic||mediaPromise)return;$('units').value=u.id;$('reopen').click()};
   const send=make('button','安排發放');send.type='button';send.onclick=()=>{if(busy||mic||mediaPromise)return;showStage(savedCourseTarget==='exam'?'exam':'study');savedCourseTarget='';$('units').value=u.id;$('units').onchange();$('publish-class').focus()};
   actions.append(open,send);row.append(info,actions);courses.append(row);
  }
 }
+function drawRoster(d){
+ const host=$('learner-list'),learners=A(d.learners),classes=new Map(A(d.classes).map(c=>[c.id,c.label]));
+ const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+ host.replaceChildren(el('p',learners.length?'共 '+learners.length+' 個學習者帳號。':'還沒有學習者帳號。'));
+ const members=new Map(),linked=new Map(A(d.links).map(l=>[l.id,l.class_id]));
+ const place=(c,id,label)=>{if(!members.has(c))members.set(c,new Map());members.get(c).set(id,label)};
+ const assigned=new Set();
+ for(const w of A(d.work)){
+  const id=w.learner_id,c=w.class_id||linked.get(w.link_id);
+  if(!id||!classes.has(c))continue;
+  assigned.add(id);place(c,id,w.label||'未設定顯示代號');
+ }
+ learners.forEach(p=>{
+  const label=p.label||'未設定顯示代號',id=p.id||Symbol();
+  if(classes.has(p.class_id))place(p.class_id,id,label);
+  else if(!assigned.has(id))place('',id,label);
+ });
+ if(!members.size)return;
+ host.append(el('small','依帳號班級及已載入的活動紀錄分組，並非完整點名冊。不顯示登入密碼。'));
+ for(const [c,label] of [...classes,['','未確認班別的帳號']]){
+  const names=members.get(c);if(!names?.size)continue;
+  const fold=el('details',''),ul=el('ul','');fold.append(el('summary',label+'（'+names.size+'）'),ul);
+  for(const name of [...names.values()].sort((a,b)=>String(a).localeCompare(String(b),'zh-TW',{numeric:true})))ul.append(el('li',name));
+  host.append(fold);
+ }
+}
 function renderDashboard(d){
  renderClassDistribution(d);
- historyAdmin($('history-classes'),d);$('learner-list').textContent=A(d.learners).length?'已建立 '+d.learners.length+' 個學習者帳號。':'還沒有學習者帳號。';
+ historyAdmin($('history-classes'),d);drawRoster(d);
  drawCourseLibrary(d);
  learningHistory($('works'),d,{title:publicTitle,okAudio,review:(id,value)=>api('review',{p_work:id,p_feedback:value}),examMetrics:(u,ws)=>api('history_items',{p_unit:u,p_works:ws}),refresh:()=>work('更新中…',async()=>{await updateDash();status('已更新。')})});
 }
-function historyClassOverview(host,rows,{known,voice,isPending,el}){
+function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
  const distinct=xs=>new Set(xs.map(w=>w.learner_id).filter(id=>typeof id==='string'&&id)).size;
  const group=(label,scope,complete)=>{
   const attempted=distinct(scope),done=distinct(complete),row=el('div',null,'history-class-meter');
@@ -3710,10 +3758,17 @@ function historyClassOverview(host,rows,{known,voice,isPending,el}){
   const meter=el('meter',null);meter.min=0;meter.max=Math.max(1,attempted);meter.value=done;
   meter.setAttribute('aria-label',label+'（按學生計）');row.append(meter);return row;
  };
- const study=rows.filter(w=>w.kind==='study'),exams=rows.filter(w=>w.kind==='exam'),submitted=exams.filter(w=>w.done),clips=submitted.filter(voice);
+ const study=rows.filter(w=>w.kind==='study'),exams=rows.filter(w=>w.kind==='exam'),submitted=exams.filter(w=>w.done),clips=rows.filter(w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w));
  host.replaceChildren(el('h3','班級進度一覽'),el('p','目前篩選範圍：'+distinct(rows)+' 位有活動紀錄的學生、'+rows.length+' 筆活動紀錄。同一位學生跨活動只計一次；不等於全班應繳人數。','sub'),
   group('自學已完成',study,study.filter(w=>w.done)),group('評量已交卷',exams,submitted));
- if(known)host.append(group('口語待回饋',clips,clips.filter(isPending)),el('p','口語分母是已交卷且有口語作答錄音的學生與活動。','sub'));
+ if(known){
+  const countable=clips.every(w=>{const r=itemCounts?.get(w.id);return Number.isInteger(r?.clip_count)&&r.clip_count>0&&Number.isInteger(r.pending_count)&&r.pending_count>=0&&r.pending_count<=r.clip_count});
+  const n=k=>clips.reduce((a,w)=>a+itemCounts.get(w.id)[k],0);
+  if(!clips.length)host.append(el('p','目前範圍沒有已上傳的自學錄音或已交卷的口語錄音。','sub'));
+  else if(countable){
+   host.append(group('口語待回饋',clips,clips.filter(isPending)),el('p','待回饋錄音 '+n('pending_count')+'／'+n('clip_count')+' 段。包含已上傳的自學錄音與已交卷的評量錄音，同一學生只計一人。','sub'));
+  }else host.append(el('p','部分錄音尚缺逐題資料，暫不顯示比例。待回饋清單僅列可確認的紀錄。','sub'));
+ }
  else host.append(el('p','口語待回饋：逐題回饋狀態目前未能確認，不以有無總分推算。','sub'));
  if(rows.some(x=>!x.learner_id))host.append(el('p','少數舊紀錄沒有學生識別碼，仍列在活動筆數，不納入人數。','sub'));
 }
@@ -3831,7 +3886,7 @@ function learningHistory(root,data,services){
  const head=el('header',null,'hist-intro');head.append(el('p','教師工作台 ／ 學習歷程','eyebrow'),el('h2','班級學習歷程'),el('p','先看班級進度，再點開學生紀錄、聽口語作答並留下回饋。'));
  const filters=el('div',null,'filters'), stats=el('div',null,'stats'), plot=el('div',null,'hist-panel'), detail=el('div',null,'hist-panel'), live=el('p','','sr'); live.setAttribute('role','status');
  const overview=el('div',null,'hist-panel history-class-overview'), itemsPanel=el('div',null,'hist-panel history-item-overview');
- const filtersBy={}, studentKey=w=>key(w.learner_id)||((key(w.label)&&w.cls!==unknown)?w.cls+':'+key(w.label):''), unitPairs=[...new Map([...list(data.units).filter(u=>key(u?.id)).map(u=>[u.id,services.title(u.title)||'未命名單元']),...rows.map(w=>[w.unit_id||w.title,w.title])])];
+ const filtersBy={}, studentKey=w=>key(w.learner_id)||((key(w.label)&&w.cls!==unknown)?w.cls+':'+key(w.label):''), unitPairs=[...new Map([...rows.map(w=>[w.unit_id||w.title,w.title]),...list(data.units).filter(u=>key(u?.id)).map(u=>[u.id,(services.title(u.title)||'未命名單元')+'｜'+conciseVersion(u,list(data.units))])])];
  function sel(k,name,opts){const l=el('label',name),s=el('select',null);s.setAttribute('aria-label',name);for(const [id,t] of opts)s.append(new Option(t,id));if([...s.options].some(v=>v.value===old[k]))s.value=old[k];s.onchange=()=>{state='all';draw()};l.append(s);filters.append(l);filtersBy[k]=s;}
  sel('class','班級',[['','全部班級'],...classes,...(rows.some(r=>r.cls===unknown)?[[unknown,'未分班']]:[])]);
  sel('unit','單元',[['','全部單元'],...unitPairs]);
@@ -3900,7 +3955,7 @@ function learningHistory(root,data,services){
      draft.disabled=apply.disabled=true;note.disabled=true;if(score)score.disabled=true;
      try{const point=score?.value?Number(score.value):null;const result=await itemsRPC(publish?'teacher_publish':'teacher_draft',{p_work:w.id,p_index:q.index,p_feedback:value,p_score:point});
       if(!result?.ok||Boolean(result.published)!==publish)throw Error('未確認');
-      if(publish){feedback.add(w.id);if(!q.published&&q.has_clip){const c=itemCounts.get(w.id);if(c)c.pending_count=Math.max(0,c.pending_count-1);const pending=plot.querySelector('[data-state=pending]');if(pending){const n=activeCounts.matching.filter(isPending).length;pending.querySelector('strong').textContent=n+' 筆';pending.querySelector('.fill').style.width=(activeCounts.matching.length?100*n/activeCounts.matching.length:0)+'%';}}q.published=true;insightCache.clear();lastInsight='';const f=filtersBy;drawInsights(rows.filter(w=>(!f.class.value||w.cls===f.class.value)&&(!f.unit.value||(w.unit_id||w.title)===f.unit.value)&&(!f.kind.value||w.kind===f.kind.value)),f.unit.value,f.kind.value);oldPublished.textContent='學生目前看到：'+value+(point!==null?'（'+point+'／3）':'');}
+      if(publish){if(state==='pending'&&q.has_clip&&!q.published&&itemCounts.get(w.id)?.pending_count===1){const block=row.closest('.records > *');if(block){block.remove();const n=detail.querySelector('.records').children.length;detail.querySelector('h3').textContent='待回饋 · '+n+' 筆';live.textContent='已發佈回饋，尚有 '+n+' 筆待回饋。'}}feedback.add(w.id);if(!q.published&&q.has_clip){const c=itemCounts.get(w.id);if(c)c.pending_count=Math.max(0,c.pending_count-1);const pending=plot.querySelector('[data-state=pending]');if(pending){const n=activeCounts.matching.filter(isPending).length;pending.querySelector('strong').textContent=n+' 筆';pending.querySelector('.fill').style.width=(activeCounts.matching.length?100*n/activeCounts.matching.length:0)+'%';}}q.published=true;historyClassOverview(overview,activeCounts.matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});insightCache.clear();lastInsight='';const f=filtersBy;drawInsights(rows.filter(w=>(!f.class.value||w.cls===f.class.value)&&(!f.unit.value||(w.unit_id||w.title)===f.unit.value)&&(!f.kind.value||w.kind===f.kind.value)),f.unit.value,f.kind.value);oldPublished.textContent='學生目前看到：'+value+(point!==null?'（'+point+'／3）':'');}
       row.querySelector('summary').textContent='第 '+(q.index+1)+' 題｜'+(key(q.prompt)||'題目')+'｜'+(q.published?'已有已發佈回饋':'只有草稿');
       msg.textContent=publish?'已發佈此題回饋，學生現在可以查看。':'已儲存草稿；學生端沒有變更。';
      }catch{msg.textContent='未完成，編輯內容已保留。'}finally{draft.disabled=apply.disabled=false;note.disabled=false;if(score)score.disabled=false;}
@@ -3912,10 +3967,10 @@ function learningHistory(root,data,services){
  }
  const voice=w=>!!w.has_voice||(itemCounts.get(w.id)?.clip_count||0)>0;
  const reviewed=w=>feedback.has(w.id)||w.has_feedback===true||!!w.feedback_at||(itemCounts.get(w.id)?.published_count||0)>0;
- const isPending=w=>itemReviewsReady?((itemCounts.get(w.id)?.pending_count||0)>0):voice(w)&&!reviewed(w)&&w.has_feedback===false;
+ const isPending=w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w)&&(itemReviewsReady?((itemCounts.get(w.id)?.pending_count||0)>0):!reviewed(w)&&w.has_feedback===false);
  const insightCache=new Map(),insightSelections=new Map();let lastInsight='';
  function drawInsights(scope,u,k){
-  historyClassOverview(overview,scope,{known:itemReviewsReady,voice,isPending,el});
+  
   const heading=()=>el('h3','依題目檢視評量');
   if(k==='study'){itemsPanel.hidden=true;lastInsight='';return;}
   itemsPanel.hidden=false;
@@ -3948,7 +4003,8 @@ function learningHistory(root,data,services){
   filtersBy.examAttempt.parentElement.hidden=k.value==='study';
   const gradedScope=classScope.filter(w=>w.kind!=='exam'||(repeatScope?Number(w.attempt_no)>1:Number(w.attempt_no??1)<=1));
   drawInsights(gradedScope,u.value,k.value);
-  const matching=classScope.filter(w=>!p.value||studentKey(w)===p.value);
+  const matching=gradedScope.filter(w=>!p.value||studentKey(w)===p.value);
+  historyClassOverview(overview,matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});
   activeCounts.matching=matching;
   const counts=[['已完成',matching.filter(w=>w.done).length],['進行中',matching.filter(w=>!w.done).length],['有錄音',matching.filter(voice).length]];
   stats.replaceChildren(...counts.map(([t,n])=>{const a=el('div',null,'stat');a.append(el('b',n+' 筆'),el('span',t));return a}));
@@ -3962,7 +4018,7 @@ function learningHistory(root,data,services){
   const current=matching.filter(which[2]).sort((a,b)=>date(b)-date(a)); const records=el('div',null,'records');
   detail.replaceChildren(el('h3',which[1]+' · '+current.length+' 筆'),records);
   if(c.value&&c.value!==unknown){
-   const order=[...new Map(rows.filter(w=>w.cls===c.value&&(!u.value||(w.unit_id||w.title)===u.value)&&(!k.value||w.kind===k.value)&&which[2](w)).
+   const order=[...new Map(gradedScope.filter(which[2]).
     filter(w=>studentKey(w)&&key(w.label)).map(w=>[studentKey(w),w.label])).entries()].sort((x,y)=>x[1].localeCompare(y[1],'zh-Hant'));
    if(order.length){
     const currentIndex=order.findIndex(([id])=>id===p.value);
