@@ -510,17 +510,38 @@ function localOCR(){
  if(!ocrScript)ocrScript=new Promise((resolve,reject)=>{
   if(window.Tesseract?.createWorker){resolve(window.Tesseract);return}
   const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
-  tag.onload=()=>window.Tesseract?.createWorker?resolve(window.Tesseract):reject(Error('OCR 元件無法啟動'));
-  tag.onerror=()=>{tag.remove();reject(Error('OCR 元件下載失敗；請連線後重試'))};document.head.append(tag);
+  const timer=setTimeout(()=>{tag.remove();reject(Error('OCR 元件下載逾時'));},25000);
+  tag.onload=()=>{clearTimeout(timer);window.Tesseract?.createWorker?resolve(window.Tesseract):reject(Error('OCR 元件無法啟動'));};
+  tag.onerror=()=>{clearTimeout(timer);tag.remove();reject(Error('OCR 元件下載失敗'));};document.head.append(tag);
  }).catch(e=>{ocrScript=null;throw e});
  return ocrScript;
 }
 async function readMaterial(file,forceOCR=false){
  const state=materialRun&&materialRun.file===file&&materialRun.force===forceOCR?materialRun:(materialRun={file,force:forceOCR,pages:[],failed:[]});
- let worker=null,doc=null,url=null,total=1;
+ let worker=null,doc=null,url=null,total=1,ocrPage=1,reportLast='';
+ function ocrProgress(m){
+  const phase=String(m?.status||'');let title='';
+  if(/language.*traineddata/i.test(phase))title='正在載入繁中／英文辨識模型（讀取快取或下載）';
+  else if(/recognizing/i.test(phase))title='正在辨識文字';
+  else if(/loading|initializing/i.test(phase))title='正在啟動網頁文字辨識';
+  if(!title)return;const n=Number(m.progress);
+  const pct=Number.isFinite(n)?' '+Math.max(0,Math.min(100,Math.floor(n*10)*10))+'%':'';
+  const next=title+'｜第 '+ocrPage+'／'+total+' 頁'+pct;
+  if(next!==reportLast){reportLast=next;status(next);}
+ }
+ async function ocrBound(p,ms,message,onLate=()=>{}){
+  let timer,expired=false;
+  const pending=Promise.resolve(p).then(v=>{if(expired)onLate(v);return v;});
+  try{return await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error(message));},ms);})]);}
+  finally{clearTimeout(timer);}
+ }
  async function recognize(input){
-  if(!worker){const t=await localOCR();worker=await t.createWorker(['chi_tra','eng'],1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js'});}
-  const r=await worker.recognize(input);
+  if(!worker){
+   status('正在啟動本機文字辨識｜第 '+ocrPage+'／'+total+' 頁…');
+   const t=await localOCR();
+   worker=await ocrBound(t.createWorker(['chi_tra','eng'],1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',logger:ocrProgress}),80000,'OCR 辨識模型載入逾時',w=>w.terminate().catch(()=>{}));
+  }
+  const r=await ocrBound(worker.recognize(input),70000,'OCR 文字辨識逾時');
   return String(r?.data?.text||'').trim();
  }
  function packaged(){
@@ -557,7 +578,7 @@ async function readMaterial(file,forceOCR=false){
     let tx=forceOCR?'':await page.getTextContent().then(r=>r.items.map(z=>typeof z.str==='string'?z.str+(z.hasEOL?'\n':' '):'').join('').trim()).catch(()=>'');
     let ocr=forceOCR||!tx.replace(/[\s\p{P}\p{N}\p{S}]/gu,'');
     if(ocr){
-     status('本機 OCR：第 '+i+'／'+total+' 頁（首次需下載辨識模型）…');
+     ocrPage=i;status('正在處理掃描頁｜第 '+i+'／'+total+' 頁…');
      const raw=page.getViewport({scale:1});
      const dim=page.getViewport({scale:Math.min(3,2200/Math.max(raw.width,raw.height))});
      c=document.createElement('canvas');c.width=Math.ceil(dim.width);c.height=Math.ceil(dim.height);
@@ -565,7 +586,7 @@ async function readMaterial(file,forceOCR=false){
      try{tx=await recognize(c)}catch(e){if(!worker)throw e;await worker.terminate().catch(()=>{});worker=null;tx=await recognize(c)}
     }
     state.pages[i-1]={text:tx,ocr};
-   }catch(e){state.failed.push(i);if(!worker&&/OCR 元件|worker|traineddata|fetch|NetworkError|Cannot load|Failed to load/i.test(String(e)))throw Error('OCR 尚未完成（第 '+i+'／'+total+' 頁）');}
+   }catch(e){state.failed.push(i);if(!worker&&/OCR 元件|OCR 辨識模型|worker|traineddata|fetch|NetworkError|Cannot load|Failed to load/i.test(String(e)))throw Error('辨識模型未能載入（第 '+i+'／'+total+' 頁）。這是瀏覽器下載問題，與 AI 用量無關。');}
    finally{if(c){c.width=0;c.height=0}page?.cleanup()}
    if(i%4===0)await new Promise(r=>setTimeout(r,0));
   }
@@ -670,7 +691,11 @@ function validateOCRJob(job,result){
 }
 function ocrProblem(e){
  if(e instanceof OCRAlignmentError||/對應原文|分區格式/.test(String(e?.message)))return {step:'原文對齊',why:'AI 分區未能完整對應原文',retry:true};
- if(e?.status===429)return {step:'AI 分區',why:'服務用量暫達上限',retry:false,stop:true};
+ if(e?.status===429){
+  const key=e.ocrLimit||'upstream';
+  const copy={teacher:'教師帳號已達 24 小時 AI 用量上限',site:'全站已達 24 小時 AI 用量上限',cooldown:'同一帳號的 AI 請求太密集，請稍候',upstream:'AI 分析服務暫時忙碌或限制請求'};
+  return {step:'AI 分區',why:copy[key]||copy.upstream,code:key,retry:false,stop:true};
+ }
  if(e?.status===401||e?.status===403)return {step:'AI 分區',why:'教師登入或權限未能通過驗證',retry:false,stop:true};
  if(e?.status===503)return {step:'AI 分區',why:'分析服務暫未就緒',retry:false,stop:true};
  if(e?.name==='AbortError'||e?.name==='TimeoutError'||e?.status===504)return {step:'AI 分區',why:'分析服務回應逾時',retry:true};
@@ -692,12 +717,12 @@ async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options
  const limit=options.maxRows??115, maxChars=options.maxChars??7800;
  for(const r of rows){if(buf.length&&(buf.length>=limit||chars+r[2].length>maxChars)){jobs.push(buf);buf=[];chars=0}buf.push(r);chars+=r[2].length}if(buf.length)jobs.push(buf);
  const sections=[],issues=[],aliases=new Map(),pause=options.pause??(ms=>new Promise(r=>setTimeout(r,ms)));
- const now=options.now??Date.now,started=now(),deadline=options.deadline??48000;
+ const now=options.now??Date.now,started=now(),deadline=options.deadline??120000;
  const elapsed=()=>now()-started, intoReview={step:'AI 分區',why:'已達等待上限，先開放核對',retry:false};
- let stop=null,available=options.extraCalls??7,lastStart=null,retries=0,done=0;
+ let stop=null,available=options.extraCalls??12,lastStart=null,retries=0,done=0;
  function retain(job,problem){
   const range=ocrRange(job);
-  const issue={from:job[0][0],to:job.at(-1)[0],range,step:problem.step,why:problem.why};
+  const issue={from:job[0][0],to:job.at(-1)[0],range,step:problem.step,why:problem.why,code:problem.code||null};
   issues.push(issue);
   const previous=sections.at(-1);
   if(previous?.issue&&previous.to+1===issue.from&&previous.issue.why===issue.why&&previous.issue.step===issue.step&&previous.to-previous.from<160){
@@ -724,17 +749,18 @@ async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options
   // Do not imply a model-inferred connection through an unclassified source block.
   const tail=allowContinuation?rows.slice(Math.max(0,cursor-6),cursor).map(r=>r.slice(0,3)):[];
   let entries;
-  try{entries=validateOCRJob(job,await request({rows:job.map(r=>r.slice(0,3)),prior,tail},Math.min(timeLeft,depth?12500:19000)));}
+  try{entries=validateOCRJob(job,await request({rows:job.map(r=>r.slice(0,3)),prior,tail},Math.min(timeLeft,depth?18000:25000)));}
   catch(e){
    const problem=ocrProblem(e);
    if(problem.stop)stop=problem;
-   const can=problem.retry&&depth<2&&elapsed()<deadline-3500;
+   const can=problem.retry&&depth<3&&elapsed()<deadline-4500;
    if(can&&job.length>1&&available>=2){
     const parts=smallerOCRJobs(job);
     for(const part of parts)await run(part,depth+1);
     return;
    }
    if(can&&depth===0&&available>0){await run(job,1);return;}
+   if(can&&available<=0){retain(job,{...problem,why:'已達自動續跑上限',retry:false});return;}
    retain(job,problem);return;
   }
   for(const [i,entry] of entries.entries()){
@@ -756,7 +782,25 @@ async function analyzeOCR(pages,request=ocrAnalysisRequest,notify=status,options
  })};
 }
 async function ocrAnalysisRequest(data,timeout){
- return req('/functions/v1/huayu-materials',data,true,AbortSignal.timeout(timeout));
+ const start=Date.now();
+ const call=ms=>req('/functions/v1/huayu-materials',data,true,AbortSignal.timeout(ms));
+ function describe(v){if(v?.teacher>=v?.teacher_limit)return 'teacher';if(v?.site>=v?.site_limit)return 'site';if(v?.cooldown_ms>0)return 'cooldown';return 'upstream';}
+ const quota=()=>req('/rest/v1/rpc/huayu_launch_rate_status',{},true,AbortSignal.timeout(3200)).catch(()=>null);
+ try{return await call(timeout);}
+ catch(e){
+  if(e?.status!==429)throw e;
+  const q=await quota();e.ocrLimit=describe(q);
+  if(e.ocrLimit==='cooldown'){
+   const wait=Math.max(300,Math.min(2800,Number(q.cooldown_ms)+350));
+   if(timeout-(Date.now()-start)-wait>2000){
+    status('等候同一帳號的短暫請求間隔，系統會自動再試…');
+    await new Promise(r=>setTimeout(r,wait));
+    try{return await call(Math.max(2000,timeout-(Date.now()-start)));}
+    catch(second){if(second?.status===429)second.ocrLimit=describe(await quota());throw second;}
+   }
+  }
+  throw e;
+ }
 }
 const toSourceMeta=sections=>sections.map(({label,pages,why,unsure,relations,issue})=>({label,pages,why,unsure,relations,issue}));
 function semanticReviewStatus(x){
@@ -1167,23 +1211,23 @@ function rebuildCurrentMaterial(root,notify=status){
   const start=sourceReview;materialStructureNote='';
   const input=materialStructureInput(start.parts,A(unit.sourceMeta));
   if(input.rows.length<2){materialStructureNote='目前沒有足夠的文字可分區。';drawSourceReview();notify(materialStructureNote);return;}
-  let sections=null,mode='ai',rate=false;
+  let sections=null,mode='ai',rateNotice='';
   try{
    const result=await analyzeOCR([],ocrAnalysisRequest,status,{sourceRows:input.rows});
-   rate=A(result.issues).some(x=>/上限|用量/.test(x?.why||''));
+   rateNotice=A(result.issues).find(x=>['teacher','site','cooldown','upstream'].includes(x?.code))?.why||'';
    sections=materialStructureOutput(input,result);
    if(sections.length===1&&start.parts.length===1)sections=null;
-  }catch(e){sections=null;rate=rate||e?.status===429;}
+  }catch(e){sections=null;if(e?.status===429)rateNotice=ocrProblem(e).why;}
   if(sourceReview!==start)return;
   if(!sections){mode='headings';sections=literalMaterialSections(input);}
-  if(!sections){materialStructureNote='目前找不到可靠的分界，原稿未更動。'+(rate?'AI 已達用量上限。':'');drawSourceReview();notify(materialStructureNote);return;}
+  if(!sections){materialStructureNote='目前找不到可靠的分界，原稿未更動。'+(rateNotice?rateNotice+'。':'');drawSourceReview();notify(materialStructureNote);return;}
   const cleaned=setMaterialCleanDraft(sections,input.body,mode,A(unit.materialReviewAudit?.omitted));
   const fresh=cleaned.sections.map(s=>structurePart(s.label,s.text));
   const meta=cleaned.sections.map(({label,pages,why,unsure,relations,issue,joinBefore,pageRange})=>({label,pages,why,unsure,relations,issue,joinBefore,pageRange}));
   commitMaterialStructure(fresh,meta,fresh.map(()=>false),0,'整理教材');
   unit.sourceRawReview=cleaned.audit.raw;
   unit.materialReviewAudit={mode,omitted:cleaned.audit.omitted};
-  materialStructureNote=(mode==='ai'?'AI 已依內容判斷並分成 ':'已依原文標題暫分 ') + fresh.length+' 區。已略過 '+cleaned.audit.omitted.length+' 筆可辨識的頁碼、署名等資訊。'+(mode==='headings'?(rate?'AI 已達用量上限；這不是 AI 分組。':'這不是 AI 分組，請核對。'):'請核對或微調。');
+  materialStructureNote=(mode==='ai'?'AI 已依內容判斷並分成 ':'已依原文標題暫分 ') + fresh.length+' 區。已略過 '+cleaned.audit.omitted.length+' 筆可辨識的頁碼、署名等資訊。'+(mode==='headings'?(rateNotice?rateNotice+'；這不是 AI 分組。':'這不是 AI 分組，請核對。'):'請核對或微調。');
   drawSourceReview();notify(materialStructureNote);
  });
 }
