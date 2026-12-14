@@ -233,7 +233,7 @@ body.staff{background:#f3f5ef}
 .class-q-links{display:flex;flex-wrap:wrap;gap:.65rem .95rem}.class-q-links details{flex:1 1 16rem}
 .class-q-links .qr{max-width:160px}.class-q-row{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:.55rem;align-items:center;margin:.35rem 0}.class-q-row meter{width:100%}
 #classroom-question button,#live-answer-form button{min-height:44px}#live-answer-form textarea{min-height:5rem;width:100%}
-.classroom-timer{position:relative;color:inherit}.classroom-timer summary{cursor:pointer;font-weight:700;white-space:nowrap;padding:.3rem .4rem}.classroom-timer-tools{position:absolute;top:100%;right:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;width:min(23em,83vw);padding:10px;background:#fff;border:1px solid #aec8bb;border-radius:9px;box-shadow:0 5px 16px #20352a33}.classroom-timer-tools output{font-variant-numeric:tabular-nums;width:100%;font-weight:750}.classroom-timer:not([open]) .classroom-timer-tools{display:none}.classroom-timer-notice{position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden}
+.classroom-timer{position:relative;color:inherit}.classroom-timer summary{cursor:pointer;font-weight:700;white-space:nowrap;padding:.3rem .4rem}.classroom-timer-tools{position:absolute;top:100%;right:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;width:min(23em,83vw);padding:10px;background:#fff;border:1px solid #aec8bb;border-radius:9px;box-shadow:0 5px 16px #20352a33}.classroom-timer-tools output{font-variant-numeric:tabular-nums;width:100%;font-weight:750}.classroom-timer:not([open]) .classroom-timer-tools{display:none}@media(max-width:550px){.classroom-shell nav{position:relative}.classroom-shell nav .classroom-timer{position:static}.classroom-timer-tools{left:8px;right:8px;width:auto}}.classroom-timer-notice{position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -2056,22 +2056,29 @@ function createClassroomCountdown(nav,before){
  const group=document.createElement('details');group.className='classroom-timer';
  const summary=document.createElement('summary');summary.textContent='作答計時';group.append(summary);
  const row=document.createElement('div');row.className='classroom-timer-tools';row.setAttribute('aria-label','作答計時工具');
+ function hide(returnFocus=false){if(!group.open)return;group.open=false;if(returnFocus)summary.focus({preventScroll:true});}
+ const outside=e=>{if(group.open&&!group.contains(e.target))hide();};
+ const escape=e=>{if(e.key==='Escape'&&group.open){e.preventDefault();e.stopPropagation();hide(true);}};
+ document.addEventListener('pointerdown',outside,true);
+ const modal=nav.closest('dialog');modal?.addEventListener('keydown',escape,true);
  const output=document.createElement('output');output.setAttribute('aria-label','剩餘作答時間');output.textContent='尚未開始';
  const notice=document.createElement('span');notice.className='classroom-timer-notice';notice.setAttribute('role','status');
  function button(label,fn){const e=document.createElement('button');e.type='button';e.textContent=label;e.onclick=fn;row.append(e);return e;}
  let ends=0,left=0,active=false,used=false;
  function refresh(){if(active){left=Math.max(0,ends-performance.now());if(!left){active=false;notice.textContent='作答時間到。';}}
   const sec=Math.ceil(left/1e3),text=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  output.textContent=used?text:'尚未開始';summary.textContent=used?'作答計時 · '+text+(active?'':sec?'（暫停）':''):'作答計時';pause.textContent=active?'暫停':'繼續';pause.disabled=!left;
+  const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+  setText(output,used?text:'尚未開始');setText(summary,used?'作答計時 · '+text+(active?'':sec?'（暫停）':''):'作答計時');setText(pause,active?'暫停':'繼續');pause.disabled=!left;
  }
  function set(seconds){notice.textContent='';used=true;left=seconds*1e3;ends=performance.now()+left;active=true;refresh();}
- button('30 秒',()=>set(30));button('60 秒',()=>set(60));
+ button('30 秒',()=>{set(30);hide(true);});button('60 秒',()=>{set(60);hide(true);});
  const pause=button('暫停',()=>{refresh();if(active)active=false;else if(left){ends=performance.now()+left;active=true;}refresh();});
  button('+15 秒',()=>{refresh();if(!used){set(15);return;}left+=15000;if(active)ends=performance.now()+left;else if(left===15000){active=true;ends=performance.now()+left;}notice.textContent='';refresh();});
  button('清除',()=>{active=false;used=false;left=0;notice.textContent='';refresh();});
+ button('收合計時工具',()=>hide(true));
  row.prepend(output);group.append(row,notice);nav.insertBefore(group,before);
  const timer=setInterval(refresh,200);refresh();
- return ()=>clearInterval(timer);
+ return {hide,dispose(){clearInterval(timer);document.removeEventListener('pointerdown',outside,true);modal?.removeEventListener('keydown',escape,true);}};
 }
 function openClassroom(){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
@@ -2081,7 +2088,7 @@ function openClassroom(){
  document.body.append(modal);
  const slide=modal.querySelector('.classroom-slide'),previous=modal.querySelector('[data-class-prev]'),next=modal.querySelector('[data-class-next]'),position=modal.querySelector('[data-class-pos]');let at=deckIndex;const guideState={};
  function show(i){
-  at=Math.max(0,Math.min(i,unit.slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
+  countdown.hide();at=Math.max(0,Math.min(i,unit.slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
   slide.innerHTML=slideMarkup(unit.slides[at]);mountSlideQA(slide);mountSlideGuide(slide,guideState);
   position.textContent=(at+1)+'／'+unit.slides.length;previous.disabled=at===0;next.disabled=at===unit.slides.length-1;
   slide.scrollTop=0;modal.scrollTop=0;
@@ -2095,7 +2102,7 @@ function openClassroom(){
   try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}
   catch{full.textContent='此瀏覽器無法全螢幕';full.disabled=true;}
  };
- const cleanup=()=>{countdown();modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$('start-classroom')?.focus();};
+ const cleanup=()=>{countdown.dispose();modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$('start-classroom')?.focus();};
  function close(){if(typeof modal.close==='function'&&modal.open)modal.close();else cleanup()}
  modal.addEventListener('close',cleanup,{once:true});
  modal.querySelector('[data-class-close]').onclick=close;
