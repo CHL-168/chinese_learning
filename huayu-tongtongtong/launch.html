@@ -2037,6 +2037,15 @@ function pppBlueprint(method,minutes,goals){
   return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' 學生畫面的 title 是自然短句或具體問題，例如「你想去哪裡？」；不要用「詞彙示範」「語法教學」「教學策略」。studentTask 是對學生直接說的一項可做的動作。學生要看的例句、課文、對話或線索一律放在 lines，不能只寫進 body；body 留教師備課。每組必須有連續、可投影的呈現→練習→產出，不能只寫教學描述或替內容加一張標題。篇章用無說話者的連貫句，對話須標角色。若原教材沒有該類文本，以教材情境和已核准用語設計同級練習；在教師備註標明「依教材改編」，不可稱為原文，也不可把該組省略。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
  });
 }
+function pppStudentTitle(slide){
+ const original=T(slide.studentTitle,120)||T(slide.title,120);
+ // Strip model-authored teacher genre labels, never edit teacher-authored saved slides.
+ const clean=original.replace(/^(?:語言練習|教師說明|課堂活動|教學演示)\s*[:：]\s*/u,'')
+   .replace(/(?:相關)?(?:詞彙|語法|句型|對話|篇章)?(?:配對|理解|表達|遷移|應用|創新|示範|教學|練習|操練|運用){1,3}\s*$/u,'')
+   .replace(/\s*[:：―–\-]\s*$/u,'').trim();
+ if(clean.length>=3&&clean!=='語言'&&clean!=='學生')return clean;
+ return T(A(slide.questions).find(q=>q?.prompt)?.prompt,80)||(A(slide.vocab).length?'用這些詞說一說':A(slide.lines).length?'讀一讀，說一說':'想一想，說一說');
+}
 function pppCheck(phase,slides){
  // Guard known cases of professional notes leaking into a student slide.
  const staff=/(?:詞彙示範|語法教學|句型教學|篇章教學|教師(?:須|應|先|請|操作|備註|播放)|引導(?:學生|學習者)|教學(?:策略|目標|演示|操練|運用)|理解示範與互動策略|活動時間|參考教案|(?:構式型|任務型|溝通型)教學|(?:^|[^A-Za-z])PPP(?:[^A-Za-z]|$)|語言練習：用語法與詞彙)/u;
@@ -2142,7 +2151,7 @@ async function generateMethodSlides(u,source){
     const incoming=A(res?.slides),map=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==slots.length||map.size!==incoming.length||!slots.every(x=>map.has(x.id)))throw Error('「'+phase.title+'」未完整對應活動；已保留原簡報。');
     batch=slots.map(x=>map.get(x.id));
-    norm=normalizedSlides(batch,[]);
+    norm=normalizedSlides(batch,[]).map(x=>({...x,studentTitle:pppStudentTitle(x)}));
     if(batch.length!==phase.slots.length||norm.length!==batch.length||batch.some(v=>!T(v.title,120)||!T(v.studentTask,400)||!(T(v.teacherNotes,2000)||T(v.body,2000)))||new Set(batch.map(x=>T(x.title,120)+'\0'+T(x.studentTask,400))).size!==batch.length)throw Error('「'+phase.title+'」的活動不完整；已完成的分段保留，原簡報不變。');
     problem=pppCheck(phase,norm);
     if(!problem)break;
