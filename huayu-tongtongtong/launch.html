@@ -345,8 +345,36 @@ function view(title,markup,cls=''){document.body.className=cls;$('app').innerHTM
 const publicTitle=s=>String(s??'').replace(/\s*[｜|]\s*(?:發布)?\u5f69\u6392(?:模式)?\s*$/u,'').trim();
 const label=k=>k==='study'?'自學':'評量';
 async function req(path,data,use=true,signal){const headers={apikey:K,'Content-Type':'application/json'};const session=seatSession?seatBearer:jwt;if(use&&session)headers.Authorization='Bearer '+session;
- const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal});let j;try{j=await r.json()}catch{}if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;throw e}return j}
+ const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal});let j;try{j=await r.json()}catch{}if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);throw e}return j}
 const api=async(n,a)=>{await seatGuard();return req('/rest/v1/rpc/huayu_launch_'+n,a)}, ai=(mode,extra={})=>req('/functions/v1/huayu-launch',{mode,...extra});
+async function assessmentDraft(data){
+ try{return await ai('draft',data);}
+ catch(e){
+  const retained=' 原評量草稿未更動。';
+  const rejected=m=>{const err=Error(m+retained);err.status=e?.status;throw err;};
+  const code=String(e?.code||e?.message||'').trim().toLowerCase();
+  if(e?.status===401)rejected('登入已失效，請重新登入教師工作台後再試。');
+  if(/^(?:insufficient_quota|billing_hard_limit_reached)$/.test(code))rejected('AI 服務回報帳務額度不可用；請由管理員檢查，不需調整教師上限。');
+  if(/^(?:rate_limit_exceeded|upstream_rate_limit|provider_rate_limit)$/.test(code))rejected('AI 服務暫時繁忙，請稍候再試。');
+  if(e?.status===403)rejected('出題服務未接受目前的教師權限，請確認帳號或重新登入。');
+  const limited=e?.status===429;
+  if(limited){
+   let q=null,timer;
+   try{
+    const abort=typeof AbortController==='function'?new AbortController():null;
+    q=await Promise.race([req('/rest/v1/rpc/huayu_launch_rate_status',{},true,abort?.signal),new Promise(resolve=>{timer=setTimeout(()=>{abort?.abort();resolve(null);},3200);})]);
+   }catch{}finally{clearTimeout(timer);}
+   const capped=(n,max)=>Number.isFinite(n)&&Number.isFinite(max)&&max>0&&n>=max;
+   if(capped(q?.teacher,q?.teacher_limit))rejected('這個教師帳號的 24 小時用量已達上限。');
+   if(capped(q?.site,q?.site_limit))rejected('全站 24 小時用量已達上限。');
+   if(code==='teacher_or_rate_limit'&&Number.isFinite(q?.cooldown_ms)&&q.cooldown_ms>0)rejected('同一帳號的 AI 請求間隔過短，請等幾秒再試。');
+   rejected(q?'出題請求暫被限制，但教師與全站用量未達上限；請稍候再試。':'出題請求暫被限制，且目前無法確認原因；請稍候再試。');
+  }
+  if(!e?.status&&e instanceof TypeError)rejected('無法連到出題服務，請確認網路後再試。');
+  if(e?.status>=500)rejected('出題服務暫未完成，請稍候再試。');
+  rejected(T(e?.message,77)||'未能生成試題。');
+ }
+}
 async function work(msg,f){if(busy)return;busy=true;status(msg);try{await f()}catch(e){status('未完成：'+T(e?.message,110))}finally{busy=false;queuePrepDraft()}}
 let invite=new URLSearchParams(location.hash.slice(1)).get('a');
 const seatParams=new URLSearchParams(location.hash.slice(1));
@@ -2473,7 +2501,8 @@ function teacher(d,authenticatedTeacher){
   const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜教學目標編號：'+goalContext}[scope];
   const raw=tbclDraftSource(sourceForAI(),A(unit.tbclExtras));
   if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
-  const result=(await ai('draft',{source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,minutes:unit.minutes,method:unit.method,goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
+  const askDraft=scope==='exam'?assessmentDraft:data=>ai('draft',data);
+  const result=(await askDraft({source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,minutes:unit.minutes,method:unit.method,goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
   if(!result)throw Error('沒有收到草稿。');if(scope==='exam')unit.examBand=band;cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status('此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
  });
  on('generate',()=>generateOne('slides'));on('study-generate',()=>generateOne('study'));on('exam-generate',()=>generateOne('exam'));
