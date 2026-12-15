@@ -3096,6 +3096,127 @@ async function studyAudioHash(s){
  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
  return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
 }
+
+const studyClipId=/^[a-f0-9]{64}$/;
+const studyPlaylist=(x)=>A(x).length>0&&A(x).length<=48&&A(x).every(k=>typeof k==='string'&&studyClipId.test(k))?x:[];
+const studyAudioRuns=new WeakMap(), studyPlayback=new WeakMap();
+function studyClipSegments(parts,voice='female'){
+ const out=[];
+ for(const src of parts){
+  const text=String(src||'').trim();if(!text)continue;
+  const turns=azureDialogueTurns(text);
+  const rows=turns||text.split(/\n+/u).filter(Boolean).map(text=>({text,voice}));
+  for(const row of rows){
+   let chars=[];
+   for(const next of [...row.text.trim()]){
+    chars.push(next);
+    if(chars.length>=90||(chars.length>=38&&/[。！？!?；;]/u.test(next))){out.push({text:chars.join('').trim(),voice:row.voice});chars=[];}
+   }
+   if(chars.length)out.push({text:chars.join('').trim(),voice:row.voice});
+  }
+ }
+ if(out.length>48)throw Error('這段音檔超過可管理的 48 小段，請再拆成兩段活動。');
+ return out.filter(x=>x.text);
+}
+async function studyReadClip(key,token=null){
+ const r=await api('study_audio_asset',{p_action:'read',p_key:key,p_audio:null,p_token:token});
+ return okAudio(r?.audio)?r.audio:null;
+}
+async function playStudyPlaylist(audio,keys,{token=null,rate=1,onError=()=>{}}={}){
+ const list=studyPlaylist(keys);if(!list.length)throw Error('這份音檔沒有可播放的片段。');
+ stopStudyPlaylist(audio);
+ const marker={dead:false};studyPlayback.set(audio,marker);
+ let i=0;
+ const next=async()=>{
+  if(marker.dead||!audio.isConnected||i>=list.length)return;
+  const key=list[i++], data=await studyReadClip(key,token);
+  if(marker.dead||!audio.isConnected)return;
+  if(!data)throw Error('音檔第 '+i+'／'+list.length+' 段還不能播放。');
+  audio.src=data;audio.hidden=false;audio.preload='metadata';audio.load();audio.playbackRate=rate;
+  await audio.play();
+ };
+ audio.onended=()=>{if(i<list.length)next().catch(onError);};
+ await next();
+}
+function stopStudyPlaylist(audio){
+ if(!audio)return;const p=studyPlayback.get(audio);if(p)p.dead=true;
+ audio.onended=null;audio.pause();
+}
+function studyAudioRowState(v){
+ const read={stimulus:v.media?.read?.stimulus===true,prompt:v.media?.read?.prompt!==false,options:v.media?.read?.options===true};
+ return [v.media?.enabled===true,read,studyAudioLines(v,read)];
+}
+function studyAudioBatchItems(d){
+ const tasks=[],reader=activeStudyReader(d), lines=A(reader?.lines), speakers=[...new Set(lines.map(v=>v.sp).filter(Boolean))];
+ for(const [i,v] of lines.entries()){
+  if(!T(v.zh)||okAudio(v.voice)||studyPlaylist(v.playlist).length)continue;
+  const text=T(v.zh,1000),speaker=T(v.sp,80),voice=/^男(生|同學|學生|性)?$/.test(speaker)?'male':/^女(生|同學|學生|性)?$/.test(speaker)?'female':speakers.indexOf(speaker)%2===1?'male':'female';
+  tasks.push({kind:'line',label:'課文第 '+(i+1)+' 句',parts:studyClipSegments([text],voice),
+   current:()=>activeStudyReader(d)===reader&&lines.includes(v)&&T(v.zh,1000)===text&&T(v.sp,80)===speaker&&!okAudio(v.voice),
+   apply:playlist=>{v.playlist=playlist}});
+ }
+ for(const [i,v] of A(d.study).entries()){
+  const [on,read,texts]=studyAudioRowState(v),m=v.media,stamp=JSON.stringify([on,read,texts]);
+  if(on&&texts.length&&!(m&&!m.pending&&(['upload','slide'].includes(m.source)||okAudio(m.audio)||studyPlaylist(m.playlist).length))){
+   tasks.push({kind:'item',item:v,label:'第 '+(i+1)+' 題',parts:studyClipSegments(texts),current:()=>d.study.includes(v)&&JSON.stringify(studyAudioRowState(v))===stamp&&mutationFree(v.media,m),apply:playlist=>{v.media={enabled:true,read,source:'study_playlist',playlist,stamp}}});
+  }
+  const e=T(v.example,1200);
+  if(e&&!(v.referenceVoice?.base===e&&studyPlaylist(v.referenceVoice.playlist).length)){
+   tasks.push({kind:'reference',item:v,label:'第 '+(i+1)+' 題參考說法',parts:studyClipSegments([e]),current:()=>d.study.includes(v)&&T(v.example,1200)===e,apply:playlist=>{v.referenceVoice={base:e,playlist}}});
+  }
+ }
+ return tasks;
+}
+const mutationFree=(a,b)=>a===b;
+async function studyAudioRun(d,tasks,paint=()=>{}){
+ if(studyAudioRuns.has(d))return false;
+ const run={stop:false,done:0};studyAudioRuns.set(d,run);
+ const fingerprint=await studyAudioHash(JSON.stringify([d.title,d.source,d.tbcl]));
+ let next=0, failure=null;
+ try{
+  for(const [i,t] of tasks.entries()){
+   if(run.stop||unit!==d)break;
+   if(!t.current())continue;
+   const list=[];
+   for(const [j,part] of t.parts.entries()){
+    if(run.stop||unit!==d||!t.current())break;
+    paint('合成中 '+(i+1)+'／'+tasks.length+'：'+t.label+' · 片段 '+(j+1)+'／'+t.parts.length);
+    const key=await studyAudioHash(JSON.stringify(['study-v1',fingerprint,part.voice,part.text]));
+    let media=await studyReadClip(key);
+    if(!media){
+     const delay=next-Date.now();if(delay>0)await new Promise(r=>setTimeout(r,delay));
+     if(run.stop||unit!==d||!t.current())break;
+     next=Date.now()+2200;
+     const response=await req('/functions/v1/huayu-azure-tts',part,true,AbortSignal.timeout(32000));
+     if(!okAudio(response?.audio)||response.provider!=='azure')throw Error('未收到可播放的 Azure 音檔。');
+     const save=await api('study_audio_asset',{p_action:'write',p_key:key,p_audio:response.audio,p_token:null});
+     if(!save?.ok||save.key!==key)throw Error('後台未確認音檔已儲存。');
+    }
+    list.push(key);
+   }
+   if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){t.apply(list);run.done++;studyAssistChanged();storePrepDraft();}
+  }
+ }catch(e){failure=e;}finally{studyAudioRuns.delete(d);}
+ paint('已完成 '+run.done+'／'+tasks.length+' 項。'+(failure?' '+T(failure.message,160)+' 已儲存的片段可續跑。':run.stop?' 已停止，可再繼續。':''));
+ return {done:run.done,failure};
+}
+function mountStudyAudioBatch(head,d){
+ const bar=srNode('div','','flexrow'), note=srNode('p','','small');note.setAttribute('role','status');
+ const go=srButton('一鍵合成全部自學音檔',async()=>{
+  if(studyAudioRuns.has(d)||busy)return;
+  let tasks;try{tasks=studyAudioBatchItems(d)}catch(e){note.textContent=e.message;return;}
+  if(!tasks.length){note.textContent='沒有待合成項目；不會重做教師已有的音檔。';return;}
+  const count=tasks.reduce((n,t)=>n+t.parts.length,0);
+  if(!confirm('最多合成 '+count+' 段（共 '+tasks.length+' 項）。已存的相同片段不再扣用量，不會覆蓋教師音檔。繼續？'))return;
+  go.disabled=true;stop.hidden=false;
+  let message='';try{await studyAudioRun(d,tasks,s=>{message=s;note.textContent=s});}
+  catch(e){message=T(e.message,160);note.textContent=message;}
+  finally{go.disabled=false;stop.hidden=true;if(unit===d){renderItems();status(message);}}
+ },'study-audio-batch-all');
+ const stop=srButton('完成這段後暫停',()=>{const r=studyAudioRuns.get(d);if(r){r.stop=true;stop.disabled=true;}},'study-audio-batch-stop');stop.hidden=true;
+ bar.append(go,stop);head.append(bar,note);
+}
+
 function studyMediaEditor(v,wrap){
  const panel=document.createElement('fieldset');panel.className='goal-block study-audio-editor';
  const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
@@ -3115,7 +3236,7 @@ function studyMediaEditor(v,wrap){
   const lines=studyAudioLines(v,read);if(!lines.length)throw Error('請勾選有文字的朗讀內容。');return lines.join('。\n');
  };
  const sig=()=>JSON.stringify([enabled.checked,read,studyAudioLines(v,read)]);
- const confirmed=make('audio');confirmed.controls=true;confirmed.preload='none';confirmed.setAttribute('aria-label','本題核准音檔');
+ const confirmed=make('audio');confirmed.controls=true;confirmed.preload='metadata';confirmed.setAttribute('aria-label','本題核准音檔');
  const message=make('p');message.className='small';message.setAttribute('role','status');
  const file=make('input');file.type='file';file.accept='audio/*,.mp3,.m4a,.wav,.webm';const up=make('label','使用教師既有音檔');up.className='field';up.append(file);
  const pick=make('select');pick.append(new Option('選擇已附在投影片的音檔',''));const selectLabel=make('label','或沿用一份投影片音檔（不會複製檔案）');selectLabel.className='field';selectLabel.append(pick);
@@ -3131,6 +3252,7 @@ function studyMediaEditor(v,wrap){
  const partClips=new Map();let painted='';
  const partRows=()=>studyAudioKeys.filter(k=>read[k]).map(k=>({key:k,text:studyAudioLines(v,{[k]:true})[0]||''})).filter(x=>x.text);
  async function freshPart(text){
+  if(studyAudioRuns.has(unit))throw Error('全課音檔正在依序合成，請完成或暫停後再重做此段。');
   text=normalizeSpeechText(text);
   if(!text||text.length>550)throw Error('每個朗讀片段須為 1 至 550 字，可縮短內容或上傳完整錄音。');
   const r=await azureSynthesizeTeacherText(text);
@@ -3156,7 +3278,7 @@ function studyMediaEditor(v,wrap){
    group.append(btn);
    const recent=partClips.get(key);
    if(recent?.text===text){
-    const a=make('audio');a.controls=true;a.preload='none';a.src=recent.a;a.setAttribute('aria-label',studyAudioTitles[key]+' Azure 試聽');group.append(a);
+    const a=make('audio');a.controls=true;a.preload='metadata';a.src=recent.a;a.setAttribute('aria-label',studyAudioTitles[key]+' Azure 試聽');group.append(a);
    }
    partsPanel.append(group);
   }
@@ -3170,6 +3292,17 @@ function studyMediaEditor(v,wrap){
   v.media={enabled:true,read:{...read},source:'generated',audio,stamp:before};
   $('reviewed').checked=false;refresh();status('已換成本次逐段合成的音檔。請回放核對後儲存。');
  }));
+ const one=b('合成並套用本題音檔',async()=>{
+  if(busy||studyAudioRuns.has(unit))return;
+  try{
+   const d=unit;getText();const tasks=studyAudioBatchItems(d).filter(t=>t.item===v);
+   if(!tasks.length){status('本題已具備音檔，不會自動覆蓋。如需重做請調整朗讀內容。');return;}
+   one.disabled=true;await studyAudioRun(d,tasks,s=>{message.textContent=s;status(s)});if(unit===d)refresh();
+  }catch(e){message.textContent=e.message;status(e.message);}
+  finally{one.disabled=!enabled.checked;}
+ });
+ const listen=b('試聽本題已儲存片段',()=>playStudyPlaylist(confirmed,v.media?.playlist,{onError:e=>status(e.message)}).catch(e=>status(e.message)));
+ const listenRef=b('試聽參考說法',()=>playStudyPlaylist(confirmed,v.referenceVoice?.playlist,{onError:e=>status(e.message)}).catch(e=>status(e.message)));
  const reuse=b('沿用所選音檔',()=>work('核對原音檔…',async()=>{
   getText();if(pick.value==='')throw Error('請先選一份既有音檔。');
   const ref=refs[+pick.value],original=studySlideAudio(unit.slides,ref),before=sig();if(!okAudio(original))throw Error('此音檔已不存在。');
@@ -3187,9 +3320,12 @@ function studyMediaEditor(v,wrap){
  });
  function refresh(){
   const on=enabled.checked,current=v.media?.source==='slide'?studySlideAudio(unit.slides,v.media.ref):v.media?.audio;
-  for(const x of [...inputs,gen,file,pick,reuse])x.disabled=!on;drawParts(on);
+  for(const x of [...inputs,gen,file,pick,reuse,one])x.disabled=!on;drawParts(on);
+  listen.hidden=!on||v.media?.pending===true||!studyPlaylist(v.media?.playlist).length;
+  listenRef.hidden=v.referenceVoice?.base!==T(v.example,1200)||!studyPlaylist(v.referenceVoice?.playlist).length;
+  remove.disabled=!v.media?.source&&!studyPlaylist(v.referenceVoice?.playlist).length;
   reuse.disabled=!on||!refs.length;pick.disabled=!on||!refs.length;confirmed.pause();confirmed.removeAttribute('src');confirmed.hidden=!on||!okAudio(current);
-  if(!confirmed.hidden)confirmed.src=current;
+  if(!confirmed.hidden){confirmed.src=current;confirmed.load();}
   message.textContent=v.media?.pending?'文字或朗讀設定已變更；此處可核對舊音檔，它不會在新版本中播放。請重建或重新選擇。':!on?'本題未提供教師核准音檔。':confirmed.hidden?'此題尚無可用音檔，學生可先讀文字。':'核對下方音檔。正式使用仍需儲存核准課程。';
  }
  function invalidate(){
@@ -3200,7 +3336,7 @@ function studyMediaEditor(v,wrap){
   $('reviewed').checked=false;refresh()
  }
  enabled.onchange=invalidate;
- const remove=b('移除本題音檔',()=>{if(busy)return;v.media={enabled:enabled.checked,read:{...read}};$('reviewed').checked=false;refresh()});
+ const remove=b('移除本題音檔',()=>{if(busy)return;v.media={enabled:enabled.checked,read:{...read}};delete v.referenceVoice;studyAssistChanged();refresh()});
  Object.defineProperty(v,'_invalidateStudyMedia',{value:()=>{if(v.media)invalidate()},configurable:true});
  panel.append(partsPanel,up,selectLabel,actions,message,confirmed);wrap.append(panel);refresh();
 }
@@ -3869,7 +4005,7 @@ const studyReaderKey=v=>String(v||'').normalize('NFKC').replace(/\s+/gu,'');
 function studyReaderLine(x,allowAudio=false){
  if(typeof x==='string')x={zh:x};
  const zh=T(x?.zh??x?.text,1000),sp=T(x?.sp??x?.speaker,80);
- return {sp,zh:studyBookHeading(zh)?'':zh,py:studyReaderPy(x?.py??x?.pinyin),tr:studyReaderEnglish(x?.tr??x?.translation??x?.en,zh),...(allowAudio&&okAudio(x?.voice)?{voice:x.voice}:{})};
+ return {sp,zh:studyBookHeading(zh)?'':zh,py:studyReaderPy(x?.py??x?.pinyin),tr:studyReaderEnglish(x?.tr??x?.translation??x?.en,zh),...(allowAudio&&okAudio(x?.voice)?{voice:x.voice}:{}),...(allowAudio&&studyPlaylist(x?.playlist).length?{playlist:x.playlist}:{})};
 }
 function studyReaderVocabulary(v){
  const w=T(typeof v==='string'?v:v?.w??v?.word??v?.zh,90);
@@ -4057,7 +4193,7 @@ function studyReaderEditor(head,items){
  const d=unit,r=activeStudyReader(d),tab=studyReaderTab.get(items)||{mode:'lines',i:0,open:false};
  studyReaderTab.set(items,tab);
  const panel=srNode('div','','study-reader'),actions=srNode('div','','flexrow');
- const count=()=>r.lines.filter(l=>okAudio(l.voice)).length;
+ const count=()=>r.lines.filter(l=>okAudio(l.voice)||studyPlaylist(l.playlist).length).length;
  const note=srNode('p',r?'課文 '+r.lines.length+' 句 · 已配音 '+count()+' 句 · 生詞 '+r.vocab.length+' 個 · 語法 '+r.grammar.length+' 項':'從核對好的課文帶入對話、生詞、拼音與英譯。','small');
  panel.append(note,actions);head.append(panel);
  const current=()=>unit===d&&unit.study===items&&panel.isConnected;
@@ -4101,7 +4237,7 @@ function studyReaderEditor(head,items){
     if(busy){x.value=l[key]||'';return}
     l[key]=x.value.trim();
     if(key==='zh'||key==='w'){picker.selectedOptions[0].textContent=(tab.i+1)+' · '+T(l[key],30);l.py='';l.tr='';for(const f of ['py','tr'])item.querySelector('#study-reader-'+f).value=''}
-    if(key==='zh'||key==='sp'){delete l.voice;item.querySelector('audio')?.pause();item.querySelector('audio')?.remove();note.textContent='課文 '+r.lines.length+' 句 · 已配音 '+count()+' 句 · 生詞 '+r.vocab.length+' 個';}
+    if(key==='zh'||key==='sp'){delete l.voice;delete l.playlist;item.querySelector('audio')?.pause();item.querySelector('audio')?.remove();note.textContent='課文 '+r.lines.length+' 句 · 已配音 '+count()+' 句 · 生詞 '+r.vocab.length+' 個';}
     feedback.textContent=key==='tr'&&x.value&&!studyReaderEnglish(x.value)?'請輸入英文，中文原句不會作為英譯顯示。':key==='zh'||key==='w'?'中文已變動，請核對拼音與翻譯。':'已修改自學草稿。';
     srModified();
    };lab.append(x);item.append(lab);
@@ -4112,6 +4248,7 @@ function studyReaderEditor(head,items){
   const gender=v=>/^男(生|同學|學生|性)?$/.test(v.sp)?'male':/^女(生|同學|學生|性)?$/.test(v.sp)?'female':speakers.indexOf(v.sp)%2===1?'male':'female';
   const batch=(set,all)=>work('正在準備逐句配音…',async()=>{
    if(!current()||mic||mediaPromise)return;
+   if(studyAudioRuns.has(d))throw Error('全課音檔正在合成，請先完成或暫停。');
    if(!set.length)return status('已配完所有句子。');
    if(all&&!confirm('將用 Azure 合成 '+set.length+' 句，依次使用網站語音額度。已配音的句子不會重新生成。'))return status('已取消。');
    const stop=srButton('完成當句後停止',()=>{cancel=true;stop.disabled=true},'study-reader-stop');let cancel=false;
@@ -4136,15 +4273,19 @@ function studyReaderEditor(head,items){
      const voice=audio.length===1?audio[0]:await composeSpeechSegments(audio);
      if(!current()||v.zh!==original||rows[at]!==v)return;
      if(new TextEncoder().encode(JSON.stringify(items)).length+voice.length-(v.voice?.length||0)>1810000)throw Error('草稿接近後台容量；未替換本句音檔。');
-     v.voice=voice;done++;srModified();storePrepDraft();
+     v.voice=voice;delete v.playlist;done++;srModified();storePrepDraft();
     }
     status(feedback.textContent=(cancel?'已停止，':'')+'已合成 '+done+' 句。請試聽後儲存草稿。');
    }catch(e){feedback.textContent='已保留 '+done+' 句。'+(e.message==='teacher_or_rate_limit'?'請確認教師語音額度後再繼續。':e.message);throw Error(feedback.textContent)}
    finally{if(current()){note.textContent='課文 '+r.lines.length+' 句 · 已配音 '+count()+' 句 · 生詞 '+r.vocab.length+' 個 · 語法 '+r.grammar.length+' 項';draw()}}
   });
   bar.append(srButton(okAudio(l.voice)?'重新合成本句':'合成本句',()=>batch([l],false),'study-reader-synth'));
-  if(count()<rows.length)bar.append(srButton('合成未配音的句子（'+(rows.length-count())+'）',()=>batch(rows.filter(v=>!okAudio(v.voice)),true),'study-reader-batch'));
-  if(okAudio(l.voice)){const a=srNode('audio');a.src=l.voice;a.controls=true;a.preload='none';item.append(a)}
+  if(count()<rows.length)bar.append(srButton('合成未配音的句子（'+(rows.length-count())+'）',()=>batch(rows.filter(v=>!okAudio(v.voice)&&!studyPlaylist(v.playlist).length),true),'study-reader-batch'));
+  if(studyPlaylist(l.playlist).length){
+   const audio=srNode('audio');audio.preload='metadata';audio.controls=true;audio.hidden=true;
+   item.append(srButton('試聽本句片段',()=>playStudyPlaylist(audio,l.playlist,{onError:e=>status(e.message)}).catch(e=>status(e.message))),audio);
+  }
+  if(okAudio(l.voice)){const a=srNode('audio');a.src=l.voice;a.controls=true;a.preload='metadata';item.append(a)}
  }
  if(!r[tab.mode]?.length){tab.mode=r.lines.length?'lines':'vocab';tab.i=0}
  draw();
@@ -4582,7 +4723,7 @@ function previewStudyAsLearner(){
      const src=studySlideAudio(current.slides,m.ref);if(okAudio(src)&&await studyAudioHash(src)===m.hash)audio=src;
     }
    }
-   items.push({prompt,hint:T(v.hint,800),example:T(v.example,1200),media:{ok:true,audio,enabled,configured,stimulus:T(v.stimulus,2500),options:A(v.options).slice(0,5).map(x=>T(x,300)).filter(Boolean),guide:v.guide,material:studyMaterialFields(v.material)}});
+   items.push({prompt,hint:T(v.hint,800),example:T(v.example,1200),media:{ok:true,audio,enabled,configured,stimulus:T(v.stimulus,2500),options:A(v.options).slice(0,5).map(x=>T(x,300)).filter(Boolean),guide:v.guide,material:studyMaterialFields(v.material),playlist:enabled&&!m?.pending?studyPlaylist(m?.playlist):[],reference_playlist:v.referenceVoice?.base===T(v.example,1200)?studyPlaylist(v.referenceVoice?.playlist):[]}});
   }
   if(!items.length)throw Error('至少填寫一項學生提問，才能預覽。');
   if(unit!==current)throw Error('課程已切換。');
@@ -4607,6 +4748,7 @@ async function ownStudyDraft(action){
 let studyAuthorList=null, studyAuthorIndex=0;
 function studyAuthorNavigation(head,items,editRow,holding){
  studyReaderEditor(head,items);
+ if(items.length)mountStudyAudioBatch(head,unit);
  if(items.length)head.append(srButton('一鍵補齊語言輔助',()=>work('正在補齊自學拼音與英譯…',async()=>{
   const d=unit, r=await studyAssistFill(d,[...items],true);
   if(d!==unit)return;
@@ -4782,7 +4924,7 @@ function independentBlocked(kind,d){
    if(A(rd.lines).some(x=>!T(x?.zh,1000)||x.zh.length>1000)||A(rd.vocab).some(x=>!T(x?.w,100)))return '帶入的課文或生詞有空白列，請先核對。';
    if(typeof studyReaderEnglish==='function'&&[...A(rd.lines),...A(rd.vocab)].some(x=>T(x?.tr,1600)&&!studyReaderEnglish(x.tr,x.zh||x.w)))return '有英文欄位不是翻譯，請核對後再發放。';
   }
-  const m=d.study.findIndex(x=>x.media?.enabled===true&&(x.media.pending||!['upload','generated','slide'].includes(x.media.source)||(['upload','generated'].includes(x.media.source)&&!okAudio(x.media.audio))));if(m>=0)return '第 '+(m+1)+' 項活動的語音未確認。請在該活動核對音檔或改為文字練習。';
+  const m=d.study.findIndex(x=>x.media?.enabled===true&&(x.media.pending||!['upload','generated','slide','study_playlist'].includes(x.media.source)||(['upload','generated'].includes(x.media.source)&&!okAudio(x.media.audio))||(x.media.source==='study_playlist'&&!studyPlaylist(x.media.playlist).length)));if(m>=0)return '第 '+(m+1)+' 項活動的語音未確認。請在該活動核對音檔或改為文字練習。';
  }else{
   try{assertExamReleaseReady(d);}catch(e){return e.message;}
   if(!A(d.exam).length)return '請先新增評量題。';
@@ -5640,7 +5782,7 @@ function student(data,{preview=false,onClose=null}={}){
   });
  }
  function clearStudyRecordings(){for(const item of studyRecordings.values())URL.revokeObjectURL(item.url);studyRecordings.clear()}
- function stopStudyAudio(){window.speechSynthesis?.cancel();$('dialogue-audio')?.pause();$('study-replay')?.pause();$('study-model-audio')?.pause()}
+ function stopStudyAudio(){window.speechSynthesis?.cancel();for(const id of ['dialogue-audio','study-model-audio','study-reference-audio'])stopStudyPlaylist($(id));$('study-replay')?.pause()}
  function setupStudyPractice(item,key){
   const play=$('study-replay'),start=$('study-record'),stop=$('study-stop'),remove=$('study-remove'),msg=$('study-record-status');
   const submit=$('study-submit-voice'),load=$('study-load-voice'),badge=$('study-voice-state');
@@ -5692,10 +5834,16 @@ function student(data,{preview=false,onClose=null}={}){
     // Keep the reference wording and its optional aids inside the same disclosure.
     $('study-context').append(scenario);guideSlot.after(main);
     mountStudyHelp(guideSlot,[studyGuideMedia(r.guide,item.prompt),studyGuideMedia(r.guide?.stimulus,r.stimulus),studyGuideMedia(r.guide?.example,item.example)],[main,scenario,modelGuide]);
-   if(okAudio(r.audio)){audio.src=r.audio;audio.hidden=false;notice.textContent='這是教師核准音檔。慢速不會生成新音檔。';}
+   if(studyPlaylist(r.playlist).length){notice.textContent='這是教師核准的分段音檔，可連續播放。';}
+   else if(okAudio(r.audio)){audio.src=r.audio;audio.hidden=false;audio.load();notice.textContent='這是教師核准音檔。慢速不會生成新音檔。';}
    else if(r.configured){playModel.hidden=true;toggle.closest('label').hidden=true;notice.textContent=r.enabled?'這題目前沒有可播放的核准音檔，可讀文字練習。':'老師設定本題為文字練習。';}
    else if(r.unavailable&&!r.legacy){playModel.disabled=true;notice.textContent='現在無法確認本題播放設定，仍可閱讀文字。';}
    else {playModel.hidden=true;toggle.closest('label').hidden=true;notice.textContent='這題沒有音檔，請先看文字練習。';}
+   const holder=$('study-reference-guide');
+   if(holder&&studyPlaylist(r.reference_playlist).length){
+    const ref=srNode('audio');ref.id='study-reference-audio';ref.preload='metadata';ref.controls=true;ref.hidden=true;
+    holder.after(srButton('播放參考說法',async()=>{if(studyRecorder||studyPreparing)return;stopStudyAudio();try{await playStudyPlaylist(ref,r.reference_playlist,{token:preview?null:invite,onError:e=>status(e.message)})}catch(e){status(e.message)}}),ref);
+   }
   }
   playModel.disabled=true;
   ready().then(r=>{if(audio.isConnected){playModel.disabled=false;setup(r)}});
@@ -5704,6 +5852,9 @@ function student(data,{preview=false,onClose=null}={}){
   audio.onplay=()=>{if(studyRecorder||studyPreparing){audio.pause();return;}window.speechSynthesis?.cancel();play.pause();setRate()};
   on('speak-prompt',async()=>{
    if(!model||studyRecorder||studyPreparing)return;
+   if(studyPlaylist(model.playlist).length){
+    stopStudyAudio();try{await playStudyPlaylist(audio,model.playlist,{token:preview?null:invite,rate:toggle.checked?.75:1,onError:e=>status(e.message)})}catch(e){status(e.message)}return;
+   }
    if(!okAudio(model.audio))return;
    stopStudyAudio();audio.currentTime=0;setRate();try{await audio.play()}catch{status('無法播放這份音檔，你仍可讀文字練習。')}
   });
@@ -5757,7 +5908,7 @@ function student(data,{preview=false,onClose=null}={}){
  const reader=isStudy?data.reader:null;
  const dialogue=(reader?A(reader.lines):A(data.dialogue)).map(x=>({...studyReaderLine(x,true),guide:x.guide})).filter(x=>x.zh);
  for(const x of dialogue)if(!x.guide&&reader)x.guide={base:x.zh,py:x.py,tr:x.tr,terms:A(reader.vocab).filter(v=>v?.w&&x.zh.includes(v.w)).map(v=>({zh:v.w,py:v.py,tr:v.tr}))};
- const drill=dialogue.length?'<details open class="pane" id="dialogue-drill"><summary>課文與對話</summary><p>點 ▶ 聽這一句。沒有音檔時可以先讀。</p><div id="dialogue-language-settings"></div>'+dialogue.map((x,i)=>'<div class="lifecycle">'+(x.sp?'<span>'+Q(x.sp)+'：</span>':'')+(okAudio(x.voice)?'<button type="button" data-play-line="'+i+'">▶ '+Q(x.zh)+'</button>':'<span>'+Q(x.zh)+' <small>文字練習</small></span>')+'<div data-language-line="'+i+'"></div></div>').join('')+'<label><input type="checkbox" id="dialogue-slow"> 慢速播放</label><audio id="dialogue-audio" controls hidden></audio><p id="dialogue-mode" aria-live="polite"></p></details>':'';
+ const drill=dialogue.length?'<details open class="pane" id="dialogue-drill"><summary>課文與對話</summary><p>點 ▶ 聽這一句。沒有音檔時可以先讀。</p><div id="dialogue-language-settings"></div>'+dialogue.map((x,i)=>'<div class="lifecycle">'+(x.sp?'<span>'+Q(x.sp)+'：</span>':'')+((okAudio(x.voice)||studyPlaylist(x.playlist).length)?'<button type="button" data-play-line="'+i+'">▶ '+Q(x.zh)+'</button>':'<span>'+Q(x.zh)+' <small>文字練習</small></span>')+'<div data-language-line="'+i+'"></div></div>').join('')+'<label><input type="checkbox" id="dialogue-slow"> 慢速播放</label><audio id="dialogue-audio" controls hidden></audio><p id="dialogue-mode" aria-live="polite"></p></details>':'';
  view(publicTitle(data.title),'<p>'+(isStudy?'學生自學':'學習評量')+'</p><div id="study-grounded"></div>'+drill+(!isStudy?'<p class="heroNote">口語題只有你確認送出才會上傳。請勿錄下姓名或其他個資。</p>':'<p>讀完課文後，試著開口說。你可以錄下自己的練習，回放比較。</p>')+button('begin','開始'),isStudy?'student-study':'');
  if(isStudy)studyNav(true);
  previewBanner();
@@ -5767,7 +5918,11 @@ function student(data,{preview=false,onClose=null}={}){
   mountStudyHelp($('dialogue-language-settings'),guides,Array.from($('dialogue-drill').querySelectorAll('[data-language-line]')));
   const audio=$('dialogue-audio'),slow=$('dialogue-slow'),label=$('dialogue-mode');
   $('dialogue-drill').querySelectorAll('[data-play-line]').forEach(b=>b.onclick=async()=>{
-   const x=dialogue[+b.dataset.playLine];audio.pause();window.speechSynthesis?.cancel();
+   const x=dialogue[+b.dataset.playLine];stopStudyPlaylist(audio);window.speechSynthesis?.cancel();
+   if(studyPlaylist(x.playlist).length){
+    try{await playStudyPlaylist(audio,x.playlist,{token:preview?null:invite,rate:slow.checked?.75:1,onError:e=>{label.textContent=e.message}});label.textContent='使用教師核准的分段音檔。';return;}
+    catch(e){label.textContent=e.message;audio.hidden=true;return;}
+   }
    if(okAudio(x.voice)){
     audio.hidden=false;audio.src=x.voice;audio.playbackRate=slow.checked?.75:1;label.textContent='使用教師教案的逐句音檔。';
     try{await audio.play();return}catch{label.textContent='音檔無法播放，可以先讀文字。'}
@@ -5779,7 +5934,7 @@ function student(data,{preview=false,onClose=null}={}){
  on('begin',()=>work('確認活動…',startLearnerActivity));
  }
  function page(){const x=items[i],last=i===items.length-1;let b='<p class="step">'+(i+1)+'／'+items.length+'</p><h2>'+Q(x.prompt)+'</h2>';
- if(isStudy)b+='<div id="study-item-language"></div><section class="lifecycle"><h3>1. 看情境，聽示範</h3><div id="study-context"></div><div class="flexrow">'+button('speak-prompt','播放／重聽')+'<label><input type="checkbox" id="study-slow"> 慢速</label></div><p id="study-model-state" class="small" role="status">正在確認本題播放設定…</p><audio id="study-model-audio" controls hidden preload="none" aria-label="教師核准音檔"></audio><div id="study-item-extra"></div>'+(x.hint?'<details><summary>看提示</summary><p>'+Q(x.hint)+'</p></details>':'')+(x.example?'<details><summary>看參考說法</summary><p>'+Q(x.example)+'</p><div id="study-reference-guide"></div></details>':'')+'</section><section class="lifecycle"><h3>2. 跟讀或自己回答</h3><div id="study-practice"></div><p>有音檔時可以重播跟讀。也可以先想一想，再自己回答。</p><h3>3. 錄音回放（選用）</h3><p>'+(perItemAvailable?'錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。':'只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。')+'</p><div class="flexrow">'+button('study-record','錄我的練習')+button('study-stop','停止錄音','')+button('study-remove','刪除錄音','')+'</div><p id="study-record-status" class="small" role="status"></p><audio id="study-replay" controls hidden aria-label="我的練習錄音"></audio>'+(perItemAvailable?'<div class="flexrow">'+button('study-submit-voice','確認並上傳給老師','')+button('study-load-voice','回放已上傳版本','')+'</div><p id="study-voice-state" class="small" role="status"></p>':'')+'</section><div id="study-transfer"></div>';
+ if(isStudy)b+='<div id="study-item-language"></div><section class="lifecycle"><h3>1. 看情境，聽示範</h3><div id="study-context"></div><div class="flexrow">'+button('speak-prompt','播放／重聽')+'<label><input type="checkbox" id="study-slow"> 慢速</label></div><p id="study-model-state" class="small" role="status">正在確認本題播放設定…</p><audio id="study-model-audio" controls hidden preload="metadata" aria-label="教師核准音檔"></audio><div id="study-item-extra"></div>'+(x.hint?'<details><summary>看提示</summary><p>'+Q(x.hint)+'</p></details>':'')+(x.example?'<details><summary>看參考說法</summary><p>'+Q(x.example)+'</p><div id="study-reference-guide"></div></details>':'')+'</section><section class="lifecycle"><h3>2. 跟讀或自己回答</h3><div id="study-practice"></div><p>有音檔時可以重播跟讀。也可以先想一想，再自己回答。</p><h3>3. 錄音回放（選用）</h3><p>'+(perItemAvailable?'錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。':'只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。')+'</p><div class="flexrow">'+button('study-record','錄我的練習')+button('study-stop','停止錄音','')+button('study-remove','刪除錄音','')+'</div><p id="study-record-status" class="small" role="status"></p><audio id="study-replay" controls hidden aria-label="我的練習錄音"></audio>'+(perItemAvailable?'<div class="flexrow">'+button('study-submit-voice','確認並上傳給老師','')+button('study-load-voice','回放已上傳版本','')+'</div><p id="study-voice-state" class="small" role="status"></p>':'')+'</section><div id="study-transfer"></div>';
  else if(x.type==='speaking'){b+=x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'';b+='<p class="small">口語短答。站內錄音最長 23 秒；請勿說出姓名或其他個資。</p><div class="flexrow">'+button('record','開始錄音')+button('stop','停止','')+'</div><div id="exam-preview"><audio id="playback" controls hidden></audio><label class="inline"><input id="voice-confirm" type="checkbox" disabled> 確認使用這段錄音</label></div><label class="field">或上傳檔案（最大 345 KB）<input id="voice-file" type="file" accept="audio/*"></label>';}
  else {if(x.type==='listening')b+=button('play-listen','▶ 播放聽力')+'<audio id="listen" preload="metadata" src="'+Q(okAudio(x.audio)?x.audio:'')+'"></audio><p id="play-count" class="small"></p>';else b+='<p class="source">'+Q(x.stimulus)+'</p>';
  b+='<fieldset><legend>請選一個答案</legend>'+A(x.options).map((v,k)=>'<label class="option"><input type="radio" name="choice" value="'+k+'" '+(ans[i]===k?'checked':'')+'>'+Q(v)+'</label>').join('')+'</fieldset>'}
