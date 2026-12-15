@@ -3226,20 +3226,43 @@ function studyAudioBatchItems(d){
  return tasks;
 }
 const mutationFree=(a,b)=>a===b;
+function studyAudioBatchScope(d,create=false){
+ const valid=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
+ let local=valid(d.studyAudioScope)?d.studyAudioScope:A(d.study).find(x=>valid(x?.audioJobScope))?.audioJobScope;
+ if(!local&&create)local=crypto.randomUUID();
+ if(!local)return null;
+ if(create){d.studyAudioScope=local;for(const x of A(d.study))x.audioJobScope=local;storePrepDraft();}
+ return local;
+}
+async function studyBatchState(action,scope,run=null,total=null,done=null,detail=null){
+ return api('study_audio_batch',{p_action:action,p_scope:scope,p_run:run,p_total:total,p_done:done,p_detail:detail});
+}
 async function studyAudioRun(d,tasks,paint=()=>{}){
- if(studyAudioRuns.has(d))return false;
+ if(studyAudioRuns.has(d)||!tasks.length)return false;
  const run={stop:false,done:0};studyAudioRuns.set(d,run);
- const fingerprint=await studyAudioHash(JSON.stringify([d.title,d.source,d.tbcl]));
- let next=0, failure=null;
+ let next=0, failure=null, claimed=false, scope='',lastTick=0,currentLabel='開始合成';
+ const queueId=crypto.randomUUID();
+ const tick=async(force=false)=>{
+   if(!force&&Date.now()-lastTick<15000)return;
+   const r=await studyBatchState('tick',scope,queueId,tasks.length,run.done,T(currentLabel,120));
+   if(!r?.ok)throw Error('合成進度已被另一個工作頁接手。已完成的音檔保留。');
+   lastTick=Date.now();
+ };
  try{
+  const key=studyAudioBatchScope(d,true);
+  scope=await studyAudioHash(JSON.stringify(['study-v2',key,d.title,d.source,d.tbcl]));
+  const r=await studyBatchState('start',scope,queueId,tasks.length,0,currentLabel);
+  if(!r?.ok)throw Error(r?.active?'這份自學仍有另一個合成工作（或上一頁剛關閉）。請等約一分鐘再續跑。':'暫時無法開啟音檔工作。');
+  claimed=true;lastTick=Date.now();
   for(const [i,t] of tasks.entries()){
    if(run.stop||unit!==d)break;
    if(!t.current())continue;
    const list=[];
    for(const [j,part] of t.parts.entries()){
     if(run.stop||unit!==d||!t.current())break;
-    paint('合成中 '+(i+1)+'／'+tasks.length+'：'+t.label+' · 片段 '+(j+1)+'／'+t.parts.length);
-    const key=await studyAudioHash(JSON.stringify(['study-v1',fingerprint,part.voice,part.text]));
+    currentLabel='合成中 '+(i+1)+'／'+tasks.length+'：'+t.label+' · 片段 '+(j+1)+'／'+t.parts.length;
+    paint(currentLabel);await tick();
+    const key=await studyAudioHash(JSON.stringify(['study-v2',scope,part.voice,part.text]));
     let media=await studyReadClip(key);
     if(!media){
      const delay=next-Date.now();if(delay>0)await new Promise(r=>setTimeout(r,delay));
@@ -3252,9 +3275,12 @@ async function studyAudioRun(d,tasks,paint=()=>{}){
     }
     list.push(key);
    }
-   if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){t.apply(list);run.done++;studyAssistChanged();storePrepDraft();}
+   if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){t.apply(list);run.done++;studyAssistChanged();storePrepDraft();currentLabel='已完成 '+run.done+'／'+tasks.length+' 項';await tick(true);}
   }
- }catch(e){failure=e;}finally{studyAudioRuns.delete(d);}
+ }catch(e){failure=e;}finally{
+  if(claimed)try{await studyBatchState(failure||run.stop||run.done<tasks.length?'pause':'done',scope,queueId,tasks.length,run.done,T(currentLabel,120));}catch{}
+  studyAudioRuns.delete(d);
+ }
  paint('已完成 '+run.done+'／'+tasks.length+' 項。'+(failure?' '+T(failure.message,160)+' 已儲存的片段可續跑。':run.stop?' 已停止，可再繼續。':''));
  return {done:run.done,failure};
 }
@@ -3273,6 +3299,14 @@ function mountStudyAudioBatch(head,d){
  },'study-audio-batch-all');
  const stop=srButton('完成這段後暫停',()=>{const r=studyAudioRuns.get(d);if(r){r.stop=true;stop.disabled=true;}},'study-audio-batch-stop');stop.hidden=true;
  bar.append(go,stop);head.append(bar,note);
+ const scope=studyAudioBatchScope(d);
+ if(scope)void (async()=>{
+  try{
+   const id=await studyAudioHash(JSON.stringify(['study-v2',scope,d.title,d.source,d.tbcl])),r=await studyBatchState('inspect',id);
+   if(!note.isConnected||unit!==d||!r?.found||studyAudioRuns.has(d)||note.textContent)return;
+   note.textContent='上次完成 '+r.done+'／'+r.total+' 項。'+(r.active?'上一批仍在執行，或剛關閉工作頁；稍後可續跑。':r.state==='done'?'':'按一鍵合成可繼續；已儲存片段不會重複產生。');
+  }catch{}
+ })();
 }
 
 function studyMediaEditor(v,wrap){
@@ -4265,6 +4299,7 @@ function studyReaderEditor(head,items){
    if(!items.length)items.push(studyNewActivity());
    attachStudyReader(items,reader);tab.open=true;tab.mode=reader.lines.length?'lines':'vocab';tab.i=0;tab.notes=notes;
    srModified('教材已帶入草稿，請核對並預覽。');renderItems();
+   void studyAutoReaderPinyin(d,reader.lines.concat(reader.vocab),()=>{if(unit===d)renderItems()});
   }catch(e){status(e.message)}
  },'study-import-reader'));
  if(!r)return;
@@ -4294,7 +4329,10 @@ function studyReaderEditor(head,items){
    x.oninput=()=>{
     if(busy){x.value=l[key]||'';return}
     l[key]=x.value.trim();
-    if(key==='zh'||key==='w'){picker.selectedOptions[0].textContent=(tab.i+1)+' · '+T(l[key],30);l.py='';l.tr='';for(const f of ['py','tr'])item.querySelector('#study-reader-'+f).value=''}
+    if(key==='zh'||key==='w'){
+     picker.selectedOptions[0].textContent=(tab.i+1)+' · '+T(l[key],30);l.py='';l.tr='';for(const f of ['py','tr'])item.querySelector('#study-reader-'+f).value='';
+     clearTimeout(studyAssistTimers.get(l));studyAssistTimers.set(l,setTimeout(()=>void studyAutoReaderPinyin(d,[l],()=>{const p=item.querySelector('#study-reader-py');if(current()&&rows[tab.i]===l&&p&&p!==document.activeElement)p.value=l.py||'';}),700));
+    }
     if(key==='zh'||key==='sp'){delete l.voice;delete l.playlist;item.querySelector('audio')?.pause();item.querySelector('audio')?.remove();note.textContent='課文 '+r.lines.length+' 句 · 已配音 '+count()+' 句 · 生詞 '+r.vocab.length+' 個';}
     feedback.textContent=key==='tr'&&x.value&&!studyReaderEnglish(x.value)?'請輸入英文，中文原句不會作為英譯顯示。':key==='zh'||key==='w'?'中文已變動，請核對拼音與翻譯。':'已修改自學草稿。';
     srModified();
@@ -4465,11 +4503,24 @@ function studyAssistSegments(s){
 function studyAssistChanged(item){
  $('reviewed').checked=false;queuePrepDraft();
 }
+async function studyAutoReaderPinyin(d,rows,rerender){
+ const reader=activeStudyReader(d), lex=studyAssistLex(d);
+ if(!reader)return;
+ const pinyin=await studyPinyinLoad().catch(()=>null);let changed=0;
+ if(unit!==d||activeStudyReader(d)!==reader)return;
+ for(const row of rows){
+  if(!A(reader.lines).includes(row)&&!A(reader.vocab).includes(row))continue;
+  const text=T(row.w||row.zh,1000);if(!text||row.py)continue;
+  const s=lex.byLine.get(text)?.py||studyLocalPinyin(text,lex.byWord,pinyin);
+  if(s){row.py=T(s,row.w?240:1200);changed++;}
+ }
+ if(changed){studyAssistChanged();rerender?.();}
+}
 function studyAssistQueue(item,field,rerender){
  clearTimeout(studyAssistTimers.get(item));
  const d=unit;
  const timer=setTimeout(()=>{if(unit!==d||!A(d.study).includes(item))return;
-  void studyAssistFill(d,[item],false).then(({changed,unfilled})=>{if(unit===d){status(unfilled?'部分拼音尚待補齊，可用「一鍵補齊語言輔助」。':changed?'拼音已自動暫存，請核對多音字。':'');rerender?.();}}).catch(()=>{if(unit===d)status('拼音暫未產生，教師編輯內容已暫存。');});
+  void studyAssistFill(d,[item],false).then(({changed,unfilled})=>{if(unit===d){if(unfilled||changed)status(unfilled?'部分拼音尚待補齊，請核對多音字。':'拼音已自動暫存，請核對多音字。');rerender?.();}}).catch(()=>{if(unit===d)status('拼音暫未產生，教師編輯內容已暫存。');});
  },1400);
  studyAssistTimers.set(item,timer);
 }
@@ -5012,7 +5063,7 @@ function independentData(kind){
  const u=unit, d={
   title:u.title,source:u.source,sourceChecked:true,goal:u.goal,goals:A(u.goals),level:u.level,tbcl:u.tbcl,
   method:u.method,minutes:u.minutes,evidence:u.evidence,tbclTheme:u.tbclTheme,tbclConfirmed:u.tbclConfirmed===true,tbclExtras:u.tbclConfirmed===true?A(u.tbclExtras):[],translationLanguage:u.translationLanguage,sourceMeta:A(u.sourceMeta),textLines:kind==='study'&&!A(u.study[0]?.reader?.lines).length?A(u.textLines):[],
-  slides:[],study:kind==='study'?A(u.study):[],exam:kind==='exam'?A(u.exam):[],examPaper:'lesson',examBand:u.examBand||bandForLevel(u.level)
+  slides:[],study:kind==='study'?A(u.study).map(({audioJobScope,...v})=>v):[],exam:kind==='exam'?A(u.exam):[],examPaper:'lesson',examBand:u.examBand||bandForLevel(u.level)
  };
  // Explicitly confirmed borrowed sound is copied into the snapshot; no mutable slide reference is left.
  return {u,d};
