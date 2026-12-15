@@ -2255,6 +2255,15 @@ function cleanDraft(d,scope='all'){
   if(!practice.length)throw Error('未回傳可用的自學活動，原活動未更改。');const book=activeStudyReader(unit);
   if(book)attachStudyReader(practice,book);
   else if(unit.sourceChecked){const r=readApprovedStudy(unit).reader;if(r.lines.length||r.vocab.length)attachStudyReader(practice,r)}
+  const reader=activeStudyReader({study:practice});
+  if(A(reader?.lines).length){
+   for(const x of practice.filter(v=>!v.stimulus)){
+    // Avoid pasting the full text for every item; use neighboring original sentences only when a word overlaps.
+    const score=l=>A(reader.vocab).filter(w=>w.w&&x.prompt.includes(w.w)&&l.zh.includes(w.w)).length;
+    const ordered=reader.lines.map((l,i)=>[i,score(l)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+    if(ordered.length){const i=ordered[0][0];x.stimulus=reader.lines.slice(Math.max(0,i-1),i+1+(i===0?1:0)).map(l=>(l.sp?l.sp+'：':'')+l.zh).join('\n');}
+   }
+  }
   unit.study=practice;
  }
  if(scope==='all'||scope==='exam'){
@@ -2403,11 +2412,11 @@ function teacher(d,authenticatedTeacher){
   const band=(unit.examBand==='B'||unit.examBand==='A')?unit.examBand:([ 'B1','B2' ].includes(unit.level)?'B':'A');
   const context=scope==='exam'&&typeof window.huayuBandDraftContext==='function'?window.huayuBandDraftContext(unit):'';const bandContext=T(typeof context==='string'?context:JSON.stringify(context),900);
   const goalContext=A(unit.goals).map((x,i)=>i+':'+T(x,100)).join('；').slice(0,450);
-  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜教學目標編號：'+goalContext}[scope];
+  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜教學目標編號：'+goalContext}[scope];
   const raw=tbclDraftSource(sourceForAI(),A(unit.tbclExtras));
   if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const result=(await ai('draft',{source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,minutes:unit.minutes,method:unit.method,goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
-  if(!result)throw Error('沒有收到草稿。');if(scope==='exam')unit.examBand=band;cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status('此工作區的草稿已生成；其他工作區沒有改動。');
+  if(!result)throw Error('沒有收到草稿。');if(scope==='exam')unit.examBand=band;cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status('此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
  });
  on('generate',()=>generateOne('slides'));on('study-generate',()=>generateOne('study'));on('exam-generate',()=>generateOne('exam'));
  on('prev-slide',()=>moveSlide(deckIndex-1));on('next-slide',()=>moveSlide(deckIndex+1));
@@ -3827,20 +3836,45 @@ function mountAssessmentEditor(host,renderRow){
 // This draft is attached only to an exact source string. Editing the source never silently reuses its translation.
 
 // Student material travels with the first item of this private copy, never with a live attempt.
+function studyBookHeading(raw){
+ const t=T(raw,1000).replace(/^[#*【\s]+/u,'');
+ return /^(?:(?:單元名稱|單元標題|教材名稱|課程名稱|教材標題|作者|主題|出處|編者)\s*[：:]|第\s*\d+\s*[頁页]】?$|\d+$|TBCL\s*第[一二三四五六七八九十\d]+\s*級)/iu.test(t);
+}
+const STUDY_POS=/^(?:n|v|vs|vi|vt|adj|adv|conj|prep|pron|num|m|aux|det|part|int|p|va|vc|vst)\.?$/i;
+function studyCleanGloss(raw){
+ return T(raw,1600).replace(/^[\[(（]\s*([A-Za-z.]+)\s*[\])）]\s*/u,(all,pos)=>STUDY_POS.test(pos)?'':all)
+ .replace(/\s+[-–—]\s*$/u,'').trim();
+}
+function studyVocabularyFields(py,tr){
+ let pronunciation=studyReaderPy(py),gloss=T(tr,1600);
+ const mixed=gloss.match(/^[（(]([^()（）]{1,100})[）)]\s*(.*)$/su);
+ if(mixed&&studyReaderPy(mixed[1])&&(/\p{M}/u.test(mixed[1].normalize('NFD'))||/[\düv]/iu.test(mixed[1])||/^\s*[\[(（][A-Za-z.]+[\])）]/u.test(mixed[2]))){
+  pronunciation ||= studyReaderPy(mixed[1]);gloss=mixed[2];
+ }
+ return {py:pronunciation,tr:studyCleanGloss(gloss)};
+}
+function studyGrammarHeading(raw){
+ const text=T(raw,100).replace(/^\s*(?:#{1,6}\s*|\|)/u,'').replace(/\s*\|\s*$/u,'');
+ const m=text.match(/^(?:[（(][一二三四五六七八九十\d]+[）)]|[一二三四五六七八九十\d]+[、．.)]|\d{1,2}\s+(?=\p{Script=Han})|(?:語法點?|文法|句型)\s*[一二三四五六七八九十\d]*\s*[：:、．.])\s*(.+)$/u);
+ let value=m?.[1]||(/[…～]|\.{3}/u.test(text)?text:'');
+ value=value.replace(/\s*[|｜]\s*.+$/u,'').replace(/\s*[：:]\s*(?:說明|例句).*/u,'').trim();
+ return value&&value.length<=50&&/\p{Script=Han}/u.test(value)&&!/[。！？！?]/u.test(value)&&!/^共\s*\d+/u.test(value)?value:'';
+}
 function studyReaderEnglish(value,base=''){
  const v=T(value,1600).normalize('NFC');
  return /[A-Za-z]/.test(v)&&!/\p{Script=Han}/u.test(v)&&v!==String(base||'').trim()?v:'';
 }
-function studyReaderPy(value){const p=T(value,1200);return /[A-Za-zÀ-žǍ-ǜ]/u.test(p)&&!/\p{Script=Han}/u.test(p)?p:''}
+function studyReaderPy(value){const p=T(value,1200).normalize('NFC').replace(/^[（(]\s*([^()（）]+)\s*[）)]$/u,'$1').trim();return /[A-Za-zÀ-žǍ-ǜ]/u.test(p)&&!/\p{Script=Han}/u.test(p)?p:''}
 const studyReaderKey=v=>String(v||'').normalize('NFKC').replace(/\s+/gu,'');
 function studyReaderLine(x,allowAudio=false){
  if(typeof x==='string')x={zh:x};
  const zh=T(x?.zh??x?.text,1000),sp=T(x?.sp??x?.speaker,80);
- return {sp,zh,py:studyReaderPy(x?.py??x?.pinyin),tr:studyReaderEnglish(x?.tr??x?.translation??x?.en,zh),...(allowAudio&&okAudio(x?.voice)?{voice:x.voice}:{})};
+ return {sp,zh:studyBookHeading(zh)?'':zh,py:studyReaderPy(x?.py??x?.pinyin),tr:studyReaderEnglish(x?.tr??x?.translation??x?.en,zh),...(allowAudio&&okAudio(x?.voice)?{voice:x.voice}:{})};
 }
 function studyReaderVocabulary(v){
  const w=T(typeof v==='string'?v:v?.w??v?.word??v?.zh,90);
- return {w,py:studyReaderPy(v?.py??v?.pinyin).slice(0,240),tr:studyReaderEnglish(v?.tr??v?.translation??v?.en,w).slice(0,500)};
+ const parsed=studyVocabularyFields(v?.py??v?.pinyin,v?.tr??v?.translation??v?.en);
+ return {w,py:parsed.py.slice(0,240),tr:studyReaderEnglish(parsed.tr,w).slice(0,500)};
 }
 function readApprovedStudy(d){
  const lineSources=[],words=new Map(),grammar=new Set(),notes=new Set(),blocks=new Set(),lines=[];
@@ -3904,6 +3938,8 @@ function readApprovedStudy(d){
      word({w:r.詞語,py:r.拼音,tr:meaning})};
     if(parsed)parsed.rows.forEach(put);
     for(const row of group){
+     const embedded=row.match(/^\s*(?:\d{1,4}[.)、．]?\s*)?([\p{Script=Han}]{1,15})\s*([（(][^()（）]{1,100}[）)]\s*(?:.*))$/u);
+     if(embedded)word({w:embedded[1],tr:embedded[2]});
      const cols=row.replace(/^\||\|$/g,'').split(/\s*[|｜\t]\s*| {2,}/u).map(v=>v.trim()).filter(Boolean);
      if(/^\d+[.)、．]?$/.test(cols[0]))cols.shift();
      if(cols.length>=3&&/^[\p{Script=Han}]{1,15}$/u.test(cols[0])&&studyReaderPy(cols[1])&& !/^(詞語|生詞|詞彙)$/.test(cols[0])){
@@ -3914,13 +3950,12 @@ function readApprovedStudy(d){
     if(!parsed&&group.some(v=>/\p{Script=Han}/u.test(v)))notes.add('請比對生詞欄位與原文');
    }else if(groupKind==='grammar'){
     for(const row of group){
-     const m=row.match(/^(?:[（(][一二三四五六七八九十\d]+[）)]|[一二三四五六七八九十\d]+[、．.])\s*([^。！？：:]{1,70})$/u);
-     const term=(m?.[1]||(/[…]{1,}|\.{3}/.test(row)&&row.length<42&&!/[。！？：:]/.test(row)?row:'')).trim();
-     if(term&&term.length<=36&&!/[，,]/.test(term)&&/\p{Script=Han}/u.test(term))grammar.add(term);
+     const term=studyGrammarHeading(row);
+     if(term)grammar.add(term);
     }
    }else if(groupKind==='text'||(!groupKind&&group.filter(x=>dialogueLine.test(x)).length>=2)){
     for(const row of group){
-     if(!row||/^【第\s*\d+\s*頁】$|^\d+$|^T\s*BCL\s*第|^(?:作者|主題|出處|編者)\s*[：:]/i.test(row))continue;
+     if(!row||studyBookHeading(row))continue;
      const key=row.replace(/^(?:(?:漢語)?拼音|Pinyin)\s*[:：]\s*/i,'');
      if(last&&key!==row){last.py=studyReaderPy(key);continue}
      const trans=row.replace(/^(?:英譯|英文翻譯|English|翻譯)\s*[:：]\s*/i,'');
@@ -3946,7 +3981,7 @@ function readApprovedStudy(d){
     consume();groupKind=m?classify(m[1]):'vocab';vocabOpen=!m;
     if(m)continue;
    }
-   group.push(row);
+   if(row&&!studyBookHeading(row))group.push(row);
   }
   consume();
  }
@@ -4055,7 +4090,7 @@ function studyReaderEditor(head,items){
   const k=tab.mode,rows=r[k],l=rows[tab.i];
   for(const btn of controls.children)btn.setAttribute('aria-pressed',String(btn.id==='study-reader-'+k));
   if(!rows?.length)return;
-  if(k==='grammar'){for(const g of rows)item.append(srNode('p',g));return}
+  if(k==='grammar'){const list=srNode('ol');for(const g of rows)list.append(srNode('li',g));item.append(list);return}
   const nav=srNode('div','','flexrow'),picker=srNode('select');picker.id='study-reader-pick';picker.setAttribute('aria-label','選擇'+modes[k]);
   rows.forEach((x,n)=>picker.add(new Option((n+1)+' · '+T(x.w||x.zh,30),String(n))));
   picker.value=String(tab.i);picker.onchange=()=>{if(!busy){tab.i=Number(picker.value);draw()}else picker.value=String(tab.i)};
@@ -4162,68 +4197,200 @@ function studyReaderPractice(host,reader,dialogue){
 }
 
 
-function editStudyGuide(item,host){
- const d=document.createElement('details');d.className='teacher-study-guide';
- const node=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
- d.append(node('summary','語言輔助：拼音與翻譯'));
- const note=node('p','學生按「語言輔助」才會看到這些內容。只填需要的欄位，評量不顯示。');note.className='small';d.append(note);
- const message=node('p');message.className='small';message.setAttribute('role','status');
- const old=item.guide&&typeof item.guide==='object'?item.guide:{};
- const source=()=>T(item.prompt,800);
- const matches=()=>old.base===source();
- const label=(name,value,max,placeholder)=>{
-  const label=node('label',name);label.className='field';
-  const input=node('textarea');input.value=value||'';input.maxLength=max;input.rows=2;input.placeholder=placeholder;label.append(input);d.append(label);return input;
- };
- const phonetic=label('整句漢語拼音',matches()?old.py:'',1200,'Wǒ dǎsuàn qù Táinán.');
- const meaning=label('整句翻譯',matches()?old.tr:'',1600,'I plan to visit Tainan.');
- const terms=node('div');terms.className='guide-teacher-terms';d.append(terms);
- const shortInput=(wrap,title,v,max)=>{const l=node('label',title),x=node('input');l.className='field';x.type='text';x.maxLength=max;x.value=v||'';l.append(x);wrap.append(l);return x};
- function addTerm(v={},focus=false){
-  if(terms.children.length>=8){message.textContent='每題最多設 8 個關鍵詞。';return}
-  const row=node('fieldset');row.className='guide-teacher-term';row.append(node('legend','關鍵詞'));
-  const zh=shortInput(row,'詞語',T(v.zh,90),90),py=shortInput(row,'拼音',T(v.py,240),240),tr=shortInput(row,'翻譯',T(v.tr,500),500);
-  const remove=node('button','移除此詞');remove.type='button';remove.onclick=()=>{if(!busy){row.remove();add.focus()}};
-  row.append(remove);terms.append(row);if(focus)zh.focus();
+
+const studyAssistTimers=new WeakMap(), studyAssistJobs=new WeakMap();
+const studyAssistMax={prompt:800,stimulus:2500,example:1200};
+const studyAssistTitle={stimulus:'情境或對話',prompt:'學生提問',example:'參考說法'};
+function studyAssistText(item,key){return T(item?.[key],studyAssistMax[key])}
+function studyAssistBase(item){return ['stimulus','prompt','example'].map(k=>studyAssistText(item,k)).filter(Boolean).join('\n')}
+function studyAssistValue(item,key){
+ const src=studyAssistText(item,key), g=key==='prompt'?item.guide:item.guide?.[key];
+ return g?.base===src?{base:src,py:studyReaderPy(g.py),tr:studyReaderEnglish(g.tr,src)}:{base:src,py:'',tr:''};
+}
+function studyAssistPut(item,key,field,value){
+ const a=studyAssistValue(item,key);
+ if(!a.base||!['py','tr'].includes(field))return;
+ a[field]=field==='py'?studyReaderPy(value):studyReaderEnglish(value,a.base);
+ const g=item.guide&&typeof item.guide==='object'?item.guide:{};
+ item.guide=key==='prompt'?{...g,...a}:{...g,[key]:a};
+}
+function studyAssistLex(d){
+ const reader=activeStudyReader(d);
+ const byWord=new Map(),byLine=new Map();
+ for(const row of A(reader?.vocab).concat(A(d.vocab),A(d.slides).flatMap(x=>A(x?.vocab)))){
+  const w=studyReaderVocabulary(row);if(!w.w)continue;const v=byWord.get(w.w)||{w:w.w};
+  for(const k of ['py','tr'])if(!v[k]&&w[k])v[k]=w[k];
+  byWord.set(w.w,v);
  }
- const add=node('button','新增關鍵詞');add.type='button';add.onclick=()=>{if(!busy)addTerm({},true);};d.append(add);
- if(matches())A(old.terms).slice(0,8).forEach(x=>addTerm(x));
- const actions=node('div');actions.className='flexrow';
- const reuse=node('button','帶入已核對的簡報詞句');reuse.type='button';
- const save=node('button','套用語言輔助');save.type='button';save.className='primary';
- actions.append(reuse,save);d.append(actions,message);host.append(d);
- if(old.base&&!matches())message.textContent='提問已改字，舊拼音和翻譯已保留，但不會顯示給學生。請重新核對。';
- reuse.onclick=()=>{
-  if(busy)return;
-  const text=source();
-  if(!text){message.textContent='請先填寫本題提問。';return}
-  const lines=A(unit.slides).flatMap(x=>A(x.lines).concat(A(x.questions).map(q=>({zh:q.prompt,py:q.promptPy,tr:q.promptTr})))).concat(A(unit.textLines),A(activeStudyReader(unit)?.lines));
-  const rows=lines.filter(x=>T(x?.zh,1000)===text && (T(x.py)||T(x.tr)));
-  const values=[...new Map(rows.map(x=>[JSON.stringify([T(x.py,1200),T(x.tr,1600)]),x])).values()];
-  if(values.length===1){if(!phonetic.value)phonetic.value=T(values[0].py,1200);if(!meaning.value)meaning.value=studyReaderEnglish(values[0].tr,text)}
-  const vocab=A(activeStudyReader(unit)?.vocab).concat(A(unit.slides).flatMap(s=>A(s.vocab))).filter(x=>T(x?.w,90)&&text.includes(T(x.w,90))&&(T(x.py)||T(x.tr)));
-  const unique=new Map(),conflict=new Set();
-  for(const w of vocab){const zh=T(w.w,90),entry={zh,py:T(w.py,240),tr:T(w.tr,500)};if(unique.has(zh)&&JSON.stringify(unique.get(zh))!==JSON.stringify(entry))conflict.add(zh);unique.set(zh,entry)}
-  const found=[...unique].filter(([k])=>!conflict.has(k)).slice(0,8).map(([,v])=>v);if(!terms.children.length&&found.length)found.forEach(x=>addTerm(x));
-  message.textContent=(values.length===1||found.length)?'已帶入相同的詞句，請核對後套用。':'目前找不到文字完全相符的已標註詞句。可只填想要提示的欄位。';
- };
- save.onclick=()=>{
-  if(busy)return;
-  const base=source();if(!base){message.textContent='請先填寫本題提問。';return;}
-  const entries=[],seen=new Set();
-  for(const row of terms.children){
-   const [zh,py,tr]=[...row.querySelectorAll('input')].map((x,i)=>T(x.value,[90,240,500][i]));
-   if(!zh&&!py&&!tr)continue;
-   if(!zh||(!py&&!tr)||!base.includes(zh)||seen.has(zh)){message.textContent='關鍵詞須出現在提問中，至少填拼音或翻譯，並且不可重複。';row.querySelector('input').focus();return}
-   entries.push({zh,py,tr});seen.add(zh);
+ const rawLines=A(reader?.lines).concat(A(d.textLines),A(d.slides).flatMap(s=>A(s?.lines).concat(A(s?.questions).map(q=>({zh:q.prompt,py:q.promptPy,tr:q.promptTr})))));
+ for(const r of rawLines){const x=studyReaderLine(r);if(!x.zh)continue;const existing=byLine.get(x.zh)||{zh:x.zh};
+  for(const k of ['py','tr'])if(!existing[k]&&x[k])existing[k]=x[k];
+  byLine.set(x.zh,existing);
+ }
+ return {byWord,byLine};
+}
+function studyAssistSegments(s){
+ const matches=s.match(/[^。！？!?\n]+[。！？!?]*[」』”）]?|[。！？!?\n]+/gu)||[];
+ const rows=[];for(const raw of matches){const t=raw.trim();if(t)rows.push(...(t.match(/[\s\S]{1,499}/gu)||[]));}
+ return rows;
+}
+function studyAssistChanged(item){
+ $('reviewed').checked=false;queuePrepDraft();
+}
+function studyAssistQueue(item,field,rerender){
+ clearTimeout(studyAssistTimers.get(item));
+ if(studyAssistJobs.has(unit))return; // The current worker reads only its own exact input revision.
+ const d=unit;
+ const timer=setTimeout(()=>{if(unit!==d||!A(d.study).includes(item)||busy||studyAssistJobs.has(d))return;
+  void studyAssistFill(d,[item],false).then(({changed,unfilled})=>{if(unit===d){status(unfilled?'部分拼音尚待補齊，可用「一鍵補齊語言輔助」。':changed?'拼音已自動暫存，請核對多音字。':'');rerender?.();}}).catch(()=>{if(unit===d)status('拼音暫未產生，教師編輯內容已暫存。');});
+ },1400);
+ studyAssistTimers.set(item,timer);
+}
+async function studyAssistFill(d,items,all){
+ if(studyAssistJobs.has(d))return await studyAssistJobs.get(d);
+ const run=(async()=>{
+  const {byLine,byWord}=studyAssistLex(d), tasks=[], projections=[];
+  function add(key,source,current,put){
+   const needs=['py','tr'].filter(k=>(all||k==='py')&&!current(k));if(!needs.length||!/\p{Script=Han}/u.test(source))return;
+   const parts=studyAssistSegments(source);if(!parts.length)return;
+   const originals=parts.map(t=>{const x=byLine.get(t)||byWord.get(t)||{},lex=[...byWord.values()].filter(w=>w.py&&t.includes(w.w));
+    const task={id:'study_'+tasks.length,text:t,needPy:needs.includes('py')&&!x.py,needTr:needs.includes('tr')&&!x.tr,lex};
+    if(task.needPy||task.needTr)tasks.push(task);return {x,task};});
+   projections.push({source,needs,originals,current,put});
   }
-  const py=T(phonetic.value,1200),tr=T(meaning.value,1600);
-  if(tr&&!studyReaderEnglish(tr,base)){message.textContent='這裡請填英文翻譯，不要重複中文原文。';return}
-  if(py||tr||entries.length)item.guide={base,py,tr,terms:entries};else delete item.guide;
-  $('reviewed').checked=false;
-  message.textContent=py||tr||entries.length?'已套用到自學草稿；儲存後可發放新版本。':'已移除此題的語言輔助草稿。';
-  status(message.textContent);if(typeof renderClassDistribution==='function'&&teacherView)renderClassDistribution(teacherView);
- };
+  for(const item of items){
+   for(const key of Object.keys(studyAssistMax)){
+    const source=studyAssistText(item,key);
+    add(key,source,k=>studyAssistValue(item,key)[k],(k,v)=>{if(unit!==d||!d.study.includes(item)||studyAssistText(item,key)!==source)return false;studyAssistPut(item,key,k,v);return true;});
+   }
+   const base=studyAssistBase(item), g=item.guide;
+   for(const term of A(g?.terms)){
+    const t=T(term.zh,90);
+    if(!t||!base.includes(t))continue;
+    add('term',t,k=>k==='py'?studyReaderPy(term[k]):studyReaderEnglish(term[k],t),(k,v)=>{if(unit!==d||!d.study.includes(item)||!A(item.guide?.terms).includes(term)||term.zh!==t||!studyAssistBase(item).includes(t))return false;term[k]=v;return true;});
+   }
+  }
+  const found=new Map();let failure=null;
+  for(let i=0;i<tasks.length;i+=12){
+   const group=tasks.slice(i,i+12);
+   // Batch, but never fire repeated calls into the existing two-second quota gate.
+   if(i)await new Promise(resolve=>setTimeout(resolve,2100));
+   if(unit!==d)break;
+   try{
+    const labels=[...new Map(group.flatMap(f=>f.lex).map(w=>[w.w,w])).values()].map(w=>w.w+' = '+w.py).join('；');
+    const r=await req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:T(d.title,160)||'自學語言輔助',
+     body:'使用臺灣華語。請優先採用本課已核對拼音：'+labels.slice(0,6500),goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000));
+    for(const f of group){const candidates=A(r?.fields).filter(x=>x.id===f.id&&x.text===f.text);if(candidates.length===1)found.set(f.id,candidates[0]);}
+   }catch(e){failure=e;break;}
+  }
+  let changed=0,unfilled=0;
+  if(unit===d)for(const p of projections)for(const k of p.needs){
+   if(p.current(k))continue;
+   const values=p.originals.map(({x,task})=>k==='py'?studyReaderPy(x.py||found.get(task.id)?.py):studyReaderEnglish(x.tr||found.get(task.id)?.tr,task.text));
+   if(values.some(v=>!v)){unfilled++;continue;}
+   if(p.put(k,T(values.join(' '),k==='py'?1200:1600)))changed++;
+  }
+  if(changed&&unit===d)studyAssistChanged();
+  return {changed,unfilled,failure};
+ })();
+ studyAssistJobs.set(d,run);try{return await run;}finally{if(studyAssistJobs.get(d)===run)studyAssistJobs.delete(d);}
+}
+function studyContextControls(item,host,inp){
+ const d=unit, bar=srNode('div','','flexrow');
+ const set=text=>{if(unit!==d||!d.study.includes(item))return;inp.value=text;inp.dispatchEvent(new Event('input',{bubbles:true}));};
+ bar.append(srButton('從本課課文勾選句子帶入',()=>{
+  const rows=A(activeStudyReader(d)?.lines);if(!rows.length)return status('請先帶入已核對課文。');
+  const dialog=srNode('dialog');dialog.className='study-context-picker';
+  const form=srNode('form');form.method='dialog';form.append(srNode('h3','從本課勾選原句'));
+  const list=srNode('fieldset');const choices=rows.map(x=>(x.sp?x.sp+'：':'')+x.zh);
+  choices.forEach((value,i)=>{const label=srNode('label','','option'),c=srNode('input');c.type='checkbox';c.value=String(i);label.append(c,document.createTextNode(value));list.append(label);});
+  const add=srButton('帶入勾選句子',()=>{const text=[...list.querySelectorAll('input:checked')].map(x=>choices[Number(x.value)]).join('\n');
+   if(!text){note.textContent='請至少勾選一句。';return;}
+   if(text.length>2500){note.textContent='勾選內容超過 2,500 字，請減少句數。';return;}
+   set(text);dialog.close();});
+  const note=srNode('p','','small');form.append(list,note,add,srButton('取消',()=>dialog.close()));dialog.append(form);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ }),srButton('AI 依本題生成情境對話',()=>work('正在擬定本題情境…',async()=>{
+  const question=T(item.prompt);if(!question)throw Error('請先填寫學生提問。');
+  if(!d.sourceChecked||!planOK)throw Error('請先核對教材與教學目標。');
+  const original=item.stimulus;
+  const base=T(sourceForAI(),36000);
+  const generated=await ai('draft',{source:base+'\n\n【自學情境】僅為這題擬一個符合目標和級別的短情境，放在 study[0].stimulus。2～4 句、以臺灣華語撰寫，不公布答案，不新增教材事實。問題：'+question,level:d.level,tbcl:d.tbcl,minutes:d.minutes,method:d.method,goal:d.goal,evidence:'教師擬稿，不是教材原文',approved:true});
+  const text=T(generated?.draft?.study?.[0]?.stimulus,2500);
+  if(!text||text===question||studyBookHeading(text))throw Error('未收到可用情境，原內容已保留。');
+  if(unit!==d||T(item.prompt)!==question||item.stimulus!==original)throw Error('本題已更動，未覆蓋情境。');
+  set(text);status('AI 擬稿已放入本題，請核對後才發放。');
+ })));
+ host.append(bar);
+}
+function editStudyGuide(item,host){
+ const d=srNode('details','','teacher-study-guide');
+ d.append(srNode('summary','語言輔助：拼音與翻譯'),srNode('p','改字即暫存。拼音自動產生；教師可修正多音字。無效英譯會標示但不會給學生看到。','small'));
+ const message=srNode('p','','small');message.setAttribute('role','status');
+ const fields={};
+ for(const key of Object.keys(studyAssistTitle)){
+  const row=srNode('fieldset'), h=srNode('legend',studyAssistTitle[key]);
+  const v=studyAssistValue(item,key);row.append(h);
+  for(const [field,name] of [['py','漢語拼音'],['tr','英文翻譯']]){
+   const lab=srNode('label',name,'field'), x=srNode('textarea');x.rows=2;x.maxLength=field==='py'?1200:1600;
+   x.value=v[field];x.dataset.studyAssistField=key+'-'+field;
+   x.oninput=()=>{
+    if(!studyAssistText(item,key)){message.textContent='請先填寫「'+studyAssistTitle[key]+'」。';return;}
+    const raw=T(x.value,x.maxLength), invalid=field==='tr'&&raw&&!studyReaderEnglish(raw,studyAssistText(item,key));
+    studyAssistPut(item,key,field,raw);studyAssistChanged(item);
+    message.textContent=invalid?'請填英文；這段翻譯暫不會顯示給學生。':'已暫存到自學草稿。';
+   };lab.append(x);row.append(lab);fields[key+'-'+field]=x;
+  }d.append(row);
+ }
+ const terms=srNode('div','','guide-teacher-terms');d.append(terms);
+ function renderTerms(){
+  terms.replaceChildren();
+  for(const [i,t] of A(item.guide?.terms).slice(0,8).entries()){
+   const wrap=srNode('fieldset','','guide-teacher-term');wrap.append(srNode('legend','關鍵詞 '+(i+1)));
+   for(const [k,label,max] of [['zh','詞語',90],['py','拼音',240],['tr','英文翻譯',500]]){
+    const l=srNode('label',label,'field'),x=srNode('input');x.maxLength=max;x.value=T(t[k],max);l.append(x);wrap.append(l);
+    x.oninput=()=>{const raw=T(x.value,max);
+     if(k==='zh'&&raw!==t.zh){t.py='';t.tr='';for(const p of [...wrap.querySelectorAll('input')].slice(1))p.value='';}
+     t[k]=k==='tr'?studyReaderEnglish(raw,t.zh):k==='py'?studyReaderPy(raw):raw;
+     const issue=T(t.zh)&&!studyAssistBase(item).includes(t.zh);
+     message.textContent=issue?'關鍵詞須出現在情境、提問或參考說法中。':k==='tr'&&raw&&!t.tr?'請填英文；無效翻譯不會顯示。':'已暫存到自學草稿。';
+     studyAssistChanged(item);if(k==='zh'&&!issue){item.guide.base=studyAssistText(item,'prompt');studyAssistQueue(item,k,sync);}
+    };
+   }
+   wrap.append(srButton('移除此詞',()=>{if(busy)return;item.guide.terms.splice(i,1);studyAssistChanged(item);renderTerms()}));terms.append(wrap);
+  }
+ }
+ function sync(){
+  if(!d.isConnected)return;
+  for(const key of Object.keys(studyAssistTitle)){
+   const v=studyAssistValue(item,key);
+   for(const k of ['py','tr'])if(fields[key+'-'+k]!==document.activeElement)fields[key+'-'+k].value=v[k]||'';
+  }
+  if(!terms.contains(document.activeElement))renderTerms();
+ }
+ const syncMap=item._studyAssistSync;
+ if(!syncMap)Object.defineProperty(item,'_studyAssistSync',{value:sync,writable:true,configurable:true,enumerable:false});
+ else item._studyAssistSync=sync;
+ d.append(srButton('新增關鍵詞',()=>{
+  if(busy)return;const g=item.guide||={};g.base=studyAssistText(item,'prompt');g.terms||=[];
+  if(g.terms.length>=8){message.textContent='每題最多 8 個關鍵詞。';return;}
+  g.terms.push({zh:'',py:'',tr:''});studyAssistChanged(item);renderTerms();terms.lastChild?.querySelector('input')?.focus();
+ }));
+ d.append(srButton('帶入已核對的詞句',()=>{
+  if(busy)return;
+  const {byLine,byWord}=studyAssistLex(unit), g=item.guide||={};
+  const base=studyAssistBase(item), previous=studyAssistValue(item,'prompt');let count=0;
+  if(g.base!==previous.base){g.base=previous.base;g.py=previous.py;g.tr=previous.tr;}
+  for(const key of Object.keys(studyAssistTitle)){
+   const current=studyAssistValue(item,key), x=byLine.get(current.base);
+   if(!x)continue;
+   for(const k of ['py','tr'])if(x[k]&&!current[k]){studyAssistPut(item,key,k,x[k]);count++;}
+  }
+  const live=item.guide||g, existing=new Set(A(live.terms).map(x=>x.zh)), arr=live.terms||=[];
+  for(const x of byWord.values())if(arr.length<8&&base.includes(x.w)&&!existing.has(x.w)&&(x.py||x.tr)){arr.push({zh:x.w,py:x.py||'',tr:x.tr||''});existing.add(x.w);count++;}
+  if(count)studyAssistChanged(item);sync();message.textContent=count?'已帶入並暫存，可直接微調。':'沒有更多可以確認帶入的詞句。';
+ }));
+ d.append(message);host.append(d);renderTerms();
 }
 
 const STUDY_MATERIAL_FIELDS={focus:'先注意：本題的語言重點',practice:'自己練習：一步一步說',transfer:'換個情境：再試一次'};
@@ -4411,6 +4578,12 @@ async function ownStudyDraft(action){
 let studyAuthorList=null, studyAuthorIndex=0;
 function studyAuthorNavigation(head,items,editRow,holding){
  studyReaderEditor(head,items);
+ if(items.length)head.append(srButton('一鍵補齊語言輔助',()=>work('正在補齊自學拼音與英譯…',async()=>{
+  const d=unit, r=await studyAssistFill(d,[...items],true);
+  if(d!==unit)return;
+  renderItems();
+  status(r.unfilled?'已補 '+r.changed+' 欄；'+r.unfilled+' 欄未完成，原內容保留。'+(r.failure?' '+T(r.failure.message,110):''):r.changed?'已補齊 '+r.changed+' 欄，請核對多音字。':'沒有尚待補齊的欄位。');
+ }),'study-assist-all'));
  if(studyAuthorList!==items){studyAuthorList=items;studyAuthorIndex=0}
  if(!items.length){studyOrderPanel(head,items);const empty=document.createElement('p');empty.textContent='還沒有自學活動。先準備簡報，再用上方按鈕生成自學內容。';head.append(empty);return}
  studyAuthorIndex=Math.max(0,Math.min(items.length-1,studyAuthorIndex));
@@ -4437,7 +4610,7 @@ function renderItems(){
  const h=$('edits');h.innerHTML='';
  function editRow(group,v,i,destination=h){const wrap=document.createElement('div');wrap.className='lifecycle';const prefix=group+'-'+i;const title=document.createElement('strong');title.textContent=(group==='study'?'自學':({reading:'閱讀',listening:'聽力',speaking:'口語'})[v.type])+' '+(i+1);wrap.append(title);
  const fields=group==='study'?[['stimulus','情境或對話（選填）'],['prompt','學生提問'],['hint','提示'],['example','參考說法']]:[['prompt','題幹'],['stimulus',v.type==='listening'?'情境／對話講稿（學生是否會聽到由下方設定）':'題材或情境'],['reason','解析或口語參考說法']];
- for(const [k,t] of fields){const lab=document.createElement('label');lab.className='field';lab.textContent=t;const inp=document.createElement('textarea');if(group==='study'&&k==='prompt')inp.dataset.studyAuthorPrompt='';inp.value=v[k]||'';if(group==='exam')inp.dataset.examNextSource=k;inp.oninput=()=>{v[k]=inp.value;examAudioChanged(v,k,wrap);if(group==='study'&&['stimulus','prompt'].includes(k))v._invalidateStudyMedia?.();$('reviewed').checked=false};lab.append(inp);wrap.append(lab)}
+ for(const [k,t] of fields){const lab=document.createElement('label');lab.className='field';lab.textContent=t;const inp=document.createElement('textarea');if(group==='study'&&k==='prompt')inp.dataset.studyAuthorPrompt='';inp.value=v[k]||'';if(group==='exam')inp.dataset.examNextSource=k;inp.oninput=()=>{v[k]=inp.value;examAudioChanged(v,k,wrap);if(group==='study'&&['stimulus','prompt','example'].includes(k)){if(k!=='example')v._invalidateStudyMedia?.();studyAssistChanged(v);v._studyAssistSync?.();studyAssistQueue(v,k,v._studyAssistSync);}$('reviewed').checked=false};lab.append(inp);wrap.append(lab);if(group==='study'&&k==='stimulus')studyContextControls(v,wrap,inp)}
  if(group==='study'){
   const lab=document.createElement('label');lab.className='field';lab.textContent='可供練習的選項（一行一個，不計分）';const a=document.createElement('textarea');a.value=A(v.options).join('\n');
   a.oninput=()=>{v.options=a.value.split('\n').map(t=>T(t,300)).filter(Boolean).slice(0,5);v._invalidateStudyMedia?.();$('reviewed').checked=false;};
@@ -5373,7 +5546,7 @@ function student(data,{preview=false,onClose=null}={}){
   panel.ontoggle=()=>{if(panel.isConnected)studyHelpOpen=panel.open};
   const summary=document.createElement('summary');summary.textContent='語言輔助（選用）';panel.append(summary);
   const controls=document.createElement('div');controls.className='flexrow';panel.append(controls);slot.append(panel);
-  const rows=targets||[slot.appendChild(document.createElement('div'))];
+  const rows=targets||guides.map(()=>slot.appendChild(document.createElement('div')));
   for(const x of fields){
    const label=document.createElement('label');label.className='field';label.textContent=x.label;
    const selector=document.createElement('select');selector.id='study-guide-'+x.key;
@@ -5394,7 +5567,7 @@ function student(data,{preview=false,onClose=null}={}){
      const chunks=mode==='full'?(g[key]?[g[key]]:[]):mode==='terms'?g.terms.filter(t=>t[key]).map(t=>t.zh+'：'+t[key]):[];
      if(!chunks.length)continue;
      const value=document.createElement('p');value.className='small study-language-content';
-     const title=document.createElement('strong');title.textContent=label+'：';value.append(title,document.createTextNode(chunks.join('；')));
+     const title=document.createElement('strong');title.textContent=(g.caption?g.caption+' · ':'')+label+'：';value.append(title,document.createTextNode(chunks.join('；')));
      row.append(value);
     }
    });
@@ -5485,7 +5658,11 @@ function student(data,{preview=false,onClose=null}={}){
   }
   function setup(r){
    if(!audio.isConnected)return;
-   model=r;textExtra(r);mountStudyHelp($('study-item-language'),[studyGuideMedia(r.guide,item.prompt)]);
+   model=r;textExtra(r);
+    const guideSlot=$('study-item-language'), main=srNode('div'), scenario=srNode('div'), modelGuide=$('study-reference-guide');
+    // Keep the reference wording and its optional aids inside the same disclosure.
+    $('study-context').append(scenario);guideSlot.after(main);
+    mountStudyHelp(guideSlot,[studyGuideMedia(r.guide,item.prompt),studyGuideMedia(r.guide?.stimulus,r.stimulus),studyGuideMedia(r.guide?.example,item.example)],[main,scenario,modelGuide]);
    if(okAudio(r.audio)){audio.src=r.audio;audio.hidden=false;notice.textContent='這是教師核准音檔。慢速不會生成新音檔。';}
    else if(r.configured){playModel.hidden=true;toggle.closest('label').hidden=true;notice.textContent=r.enabled?'這題目前沒有可播放的核准音檔，可讀文字練習。':'老師設定本題為文字練習。';}
    else if(r.unavailable&&!r.legacy){playModel.disabled=true;notice.textContent='現在無法確認本題播放設定，仍可閱讀文字。';}
@@ -5573,7 +5750,7 @@ function student(data,{preview=false,onClose=null}={}){
  on('begin',()=>work('確認活動…',startLearnerActivity));
  }
  function page(){const x=items[i],last=i===items.length-1;let b='<p class="step">'+(i+1)+'／'+items.length+'</p><h2>'+Q(x.prompt)+'</h2>';
- if(isStudy)b+='<div id="study-item-language"></div><section class="lifecycle"><h3>1. 看情境，聽示範</h3><div id="study-context"></div><div class="flexrow">'+button('speak-prompt','播放／重聽')+'<label><input type="checkbox" id="study-slow"> 慢速</label></div><p id="study-model-state" class="small" role="status">正在確認本題播放設定…</p><audio id="study-model-audio" controls hidden preload="none" aria-label="教師核准音檔"></audio><div id="study-item-extra"></div>'+(x.hint?'<details><summary>看提示</summary><p>'+Q(x.hint)+'</p></details>':'')+(x.example?'<details><summary>看參考說法</summary><p>'+Q(x.example)+'</p>'+'</details>':'')+'</section><section class="lifecycle"><h3>2. 跟讀或自己回答</h3><div id="study-practice"></div><p>有音檔時可以重播跟讀。也可以先想一想，再自己回答。</p><h3>3. 錄音回放（選用）</h3><p>'+(perItemAvailable?'錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。':'只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。')+'</p><div class="flexrow">'+button('study-record','錄我的練習')+button('study-stop','停止錄音','')+button('study-remove','刪除錄音','')+'</div><p id="study-record-status" class="small" role="status"></p><audio id="study-replay" controls hidden aria-label="我的練習錄音"></audio>'+(perItemAvailable?'<div class="flexrow">'+button('study-submit-voice','確認並上傳給老師','')+button('study-load-voice','回放已上傳版本','')+'</div><p id="study-voice-state" class="small" role="status"></p>':'')+'</section><div id="study-transfer"></div>';
+ if(isStudy)b+='<div id="study-item-language"></div><section class="lifecycle"><h3>1. 看情境，聽示範</h3><div id="study-context"></div><div class="flexrow">'+button('speak-prompt','播放／重聽')+'<label><input type="checkbox" id="study-slow"> 慢速</label></div><p id="study-model-state" class="small" role="status">正在確認本題播放設定…</p><audio id="study-model-audio" controls hidden preload="none" aria-label="教師核准音檔"></audio><div id="study-item-extra"></div>'+(x.hint?'<details><summary>看提示</summary><p>'+Q(x.hint)+'</p></details>':'')+(x.example?'<details><summary>看參考說法</summary><p>'+Q(x.example)+'</p><div id="study-reference-guide"></div></details>':'')+'</section><section class="lifecycle"><h3>2. 跟讀或自己回答</h3><div id="study-practice"></div><p>有音檔時可以重播跟讀。也可以先想一想，再自己回答。</p><h3>3. 錄音回放（選用）</h3><p>'+(perItemAvailable?'錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。':'只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。')+'</p><div class="flexrow">'+button('study-record','錄我的練習')+button('study-stop','停止錄音','')+button('study-remove','刪除錄音','')+'</div><p id="study-record-status" class="small" role="status"></p><audio id="study-replay" controls hidden aria-label="我的練習錄音"></audio>'+(perItemAvailable?'<div class="flexrow">'+button('study-submit-voice','確認並上傳給老師','')+button('study-load-voice','回放已上傳版本','')+'</div><p id="study-voice-state" class="small" role="status"></p>':'')+'</section><div id="study-transfer"></div>';
  else if(x.type==='speaking'){b+=x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'';b+='<p class="small">口語短答。站內錄音最長 23 秒；請勿說出姓名或其他個資。</p><div class="flexrow">'+button('record','開始錄音')+button('stop','停止','')+'</div><div id="exam-preview"><audio id="playback" controls hidden></audio><label class="inline"><input id="voice-confirm" type="checkbox" disabled> 確認使用這段錄音</label></div><label class="field">或上傳檔案（最大 345 KB）<input id="voice-file" type="file" accept="audio/*"></label>';}
  else {if(x.type==='listening')b+=button('play-listen','▶ 播放聽力')+'<audio id="listen" preload="metadata" src="'+Q(okAudio(x.audio)?x.audio:'')+'"></audio><p id="play-count" class="small"></p>';else b+='<p class="source">'+Q(x.stimulus)+'</p>';
  b+='<fieldset><legend>請選一個答案</legend>'+A(x.options).map((v,k)=>'<label class="option"><input type="radio" name="choice" value="'+k+'" '+(ans[i]===k?'checked':'')+'>'+Q(v)+'</label>').join('')+'</fieldset>'}
