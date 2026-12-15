@@ -268,7 +268,7 @@ body.staff{background:#f3f5ef}
 .study-question-list,.study-option-list{display:flex;flex-wrap:wrap;gap:.45rem}.study-question-list button{min-height:44px;min-width:44px}
 .study-option-list button[aria-pressed="true"],.study-question-list button[aria-current="step"],.study-input-mode button[aria-pressed="true"]{outline:2px solid #08786a;background:#d5f2ec;color:#143a36}
 .study-question-list button[data-state="sent"]::after{content:" ✓"}.study-question-list button[data-state="local"]::after{content:" ·"}
-.study-jump-widget progress{display:block;inline-size:100%;margin:.3rem 0 .5rem}
+.learner-tools .study-jump-widget{flex:1 0 100%;max-width:100%;min-width:0}.study-jump-widget progress{display:block;inline-size:100%;margin:.3rem 0 .5rem}
 .study-reference-drawer{padding:.6rem 0}.study-reference-drawer summary{font-weight:700}.study-written-answer{background:#f5faf8;padding:.6rem}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
@@ -5762,7 +5762,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   const link=document.createElement('a');
   link.href='https://dlearnm.naer.edu.tw/';link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
   link.title='華語文學習型辭典（另開分頁）';link.setAttribute('aria-label',link.title);link.textContent='查辭典 ↗';
-  nav.append(link);$('h').after(nav);window.scrollTo(0,0);
+  nav.append(link);$('h').after(nav);if(!entry)paintStudyJump?.();window.scrollTo(0,0);
  }
 
  function previewBanner(){
@@ -6117,8 +6117,8 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  async function progress(done=false,step=i+1){if(preview)return {ok:true,done};const payload={p_token:invite,p_step:step,p_done:done,p_answers:!isStudy&&done?ans:null,p_voice:!isStudy&&done?clips:null};let r;if(currentAttempt?.id){r=await api('attempt_progress',{...payload,p_work:currentAttempt.id});if(r?.ok&&r.work_id!==currentAttempt.id)throw Error('未確認本次紀錄，請重新開啟活動。')}else if(!isStudy&&done){try{r=await api('progress_with_choices',payload)}catch(e){if(e?.status!==404)throw e;r=await api('progress',payload)}}else r=await api('progress',payload);if(!r?.ok)throw Error('活動已關閉、帳號不符或作答尚未完成。');return r}
  function result(r,state=null){
   const viewingId=r.work_id||currentAttempt?.id||null;
-  if(isStudy){stopStudyAudio();clearStudyRecordings()}
-  const studyMessage=preview?'這是教師預覽，未儲存任何學生紀錄。':perItemAvailable?'已儲存自學進度。只有你曾按確認並上傳的錄音會留給老師；其他錄音已從本頁清除。':'已儲存自學進度。練習錄音未上傳，已從本頁清除。';
+  if(isStudy){stopStudyAudio();clearStudyRecordings();studyText.clear()}
+  const studyMessage=preview?'這是教師預覽，未儲存任何學生紀錄。':perItemAvailable?'已儲存自學進度。只有你確認送出的文字或錄音會留給老師；未送出的作答不會上傳。':'已儲存自學進度。未送出的作答已從本頁清除。';
   view(isStudy?'自學完成':'已交卷',(isStudy?'<p>'+Q(studyMessage)+'</p>':'<p>閱讀／聽力：答對 '+Q(r.score)+'／'+Q(r.total)+' 題。口語由教師回評。</p><ol>'+A(r.notes).map(x=>'<li>'+Q(x.correct?x.correct+'：':'')+Q(x.reason)+'</li>').join('')+'</ol><p>先前整份回饋：'+Q(r.feedback||'尚未回評')+'</p>')+(Number.isInteger(r.attempt_no)?'<p class="small">第 '+Q(r.attempt_no)+' 次'+(isStudy?'自學':r.attempt_no>1?'評量（複習練習）':'評量')+'。</p>':'')+'<section id="student-item-feedback"></section>'+((!isStudy||perItemAvailable||viewingId)?button('check-feedback','更新本次回饋',''):'')+'<section id="student-attempts" class="learner-attempt-history"></section>',isStudy?'student-study':'exam');
   previewBanner();
   const feedbackHost=$('student-item-feedback');
