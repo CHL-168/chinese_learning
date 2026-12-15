@@ -4199,6 +4199,35 @@ function studyReaderPractice(host,reader,dialogue){
 
 
 const studyAssistTimers=new WeakMap(), studyAssistJobs=new WeakMap();
+let studyPinyinLoader=null;
+function studyPinyinLoad(){
+ if(window.pinyinPro?.pinyin)return Promise.resolve(window.pinyinPro.pinyin);
+ if(studyPinyinLoader)return studyPinyinLoader;
+ studyPinyinLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='./vendor/pinyin-pro-3.29.5.js';script.async=true;
+  script.onload=()=>{if(window.pinyinPro?.pinyin)resolve(window.pinyinPro.pinyin);else reject(Error('本機拼音工具未就緒。'));};
+  script.onerror=()=>{script.remove();reject(Error('本機拼音工具無法載入。'));};
+  document.head.append(script);
+ }).catch(e=>{studyPinyinLoader=null;throw e;});
+ return studyPinyinLoader;
+}
+function studyLocalPinyin(text,byWord,pinyin){
+ const exact=byWord.get(text)?.py;if(exact)return exact;
+ if(typeof pinyin!=='function')return '';
+ // Read the full line first for context; then override the longest approved book terms.
+ const source=[...text], results=A(pinyin(text,{type:'all',toneType:'symbol'}));
+ if(results.length!==source.length||results.some((x,i)=>x.origin!==source[i]))return '';
+ const words=[...byWord.values()].filter(x=>x.py&&text.includes(x.w)).map(x=>({...x,chars:[...x.w]})).sort((a,b)=>b.chars.length-a.chars.length);
+ const out=[];
+ for(let i=0;i<source.length;){
+  const known=words.find(w=>w.chars.every((c,j)=>source[i+j]===c));
+  if(known){out.push(known.py);i+=known.chars.length;continue;}
+  const row=results[i++];
+  if(/\p{Script=Han}/u.test(row.origin)&&(!row.isZh||!studyReaderPy(row.pinyin)))return '';
+  out.push(row.isZh?row.pinyin:row.origin);
+ }
+ return studyReaderPy(out.join(' ').replace(/\s+([，。！？、：；,.:;!?）])/gu,'$1').replace(/\s{2,}/g,' '));
+}
 const studyAssistMax={prompt:800,stimulus:2500,example:1200};
 const studyAssistTitle={stimulus:'情境或對話',prompt:'學生提問',example:'參考說法'};
 function studyAssistText(item,key){return T(item?.[key],studyAssistMax[key])}
@@ -4239,22 +4268,22 @@ function studyAssistChanged(item){
 }
 function studyAssistQueue(item,field,rerender){
  clearTimeout(studyAssistTimers.get(item));
- if(studyAssistJobs.has(unit))return; // The current worker reads only its own exact input revision.
  const d=unit;
- const timer=setTimeout(()=>{if(unit!==d||!A(d.study).includes(item)||busy||studyAssistJobs.has(d))return;
+ const timer=setTimeout(()=>{if(unit!==d||!A(d.study).includes(item))return;
   void studyAssistFill(d,[item],false).then(({changed,unfilled})=>{if(unit===d){status(unfilled?'部分拼音尚待補齊，可用「一鍵補齊語言輔助」。':changed?'拼音已自動暫存，請核對多音字。':'');rerender?.();}}).catch(()=>{if(unit===d)status('拼音暫未產生，教師編輯內容已暫存。');});
  },1400);
  studyAssistTimers.set(item,timer);
 }
 async function studyAssistFill(d,items,all){
- if(studyAssistJobs.has(d))return await studyAssistJobs.get(d);
+ if(all&&studyAssistJobs.has(d))return await studyAssistJobs.get(d);
  const run=(async()=>{
   const {byLine,byWord}=studyAssistLex(d), tasks=[], projections=[];
+  const transcribe=await studyPinyinLoad().catch(()=>null);
   function add(key,source,current,put){
    const needs=['py','tr'].filter(k=>(all||k==='py')&&!current(k));if(!needs.length||!/\p{Script=Han}/u.test(source))return;
    const parts=studyAssistSegments(source);if(!parts.length)return;
-   const originals=parts.map(t=>{const x=byLine.get(t)||byWord.get(t)||{},lex=[...byWord.values()].filter(w=>w.py&&t.includes(w.w));
-    const task={id:'study_'+tasks.length,text:t,needPy:needs.includes('py')&&!x.py,needTr:needs.includes('tr')&&!x.tr,lex};
+   const originals=parts.map(t=>{const x={...(byLine.get(t)||byWord.get(t)||{})};if(needs.includes('py')&&!x.py)x.py=studyLocalPinyin(t,byWord,transcribe);
+    const task={id:'study_'+tasks.length,text:t,needPy:false,needTr:needs.includes('tr')&&!x.tr};
     if(task.needPy||task.needTr)tasks.push(task);return {x,task};});
    projections.push({source,needs,originals,current,put});
   }
@@ -4277,9 +4306,8 @@ async function studyAssistFill(d,items,all){
    if(i)await new Promise(resolve=>setTimeout(resolve,2100));
    if(unit!==d)break;
    try{
-    const labels=[...new Map(group.flatMap(f=>f.lex).map(w=>[w.w,w])).values()].map(w=>w.w+' = '+w.py).join('；');
     const r=await req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:T(d.title,160)||'自學語言輔助',
-     body:'使用臺灣華語。請優先採用本課已核對拼音：'+labels.slice(0,6500),goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000));
+     body:'翻譯是給華語第二語言自學者看的自然英文。僅翻譯提供的字詞／句子，不新增例句。',goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000));
     for(const f of group){const candidates=A(r?.fields).filter(x=>x.id===f.id&&x.text===f.text);if(candidates.length===1)found.set(f.id,candidates[0]);}
    }catch(e){failure=e;break;}
   }
@@ -4293,6 +4321,7 @@ async function studyAssistFill(d,items,all){
   if(changed&&unit===d)studyAssistChanged();
   return {changed,unfilled,failure};
  })();
+ if(!all)return await run;
  studyAssistJobs.set(d,run);try{return await run;}finally{if(studyAssistJobs.get(d)===run)studyAssistJobs.delete(d);}
 }
 function studyContextControls(item,host,inp){
