@@ -394,9 +394,52 @@ function seatStorage(write){const key='huayu-learning-session-v1';try{if(write==
 function seatEnded(message='登入已結束，請向老師索取新的個人連結。'){
  const e=Error(message);e.seatEnded=true;return e;
 }
-function seatSetSession(k,saved){
+// A next-day bookmark requires this device AND the original private link.
+// Never persist bearer tokens, the original proof, or a decryption key in localStorage.
+const seatPrefix='huayu-study-bookmark-v1:';
+async function seatDevice(seat){
+ if(!crypto.subtle)return null;
+ const digest=async text=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))));
+ return {key:seatPrefix+await digest('index:'+seatProof),secret:await digest('unlock:'+seatProof+':'+Number(seat))};
+}
+async function seatCipher(device){
+ return crypto.subtle.importKey('raw',Uint8Array.from(atob(device.secret),x=>x.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
+}
+let seatRevision=0;
+async function seatRemember(saved){
+ const device=saved?.device;
+ if(!device)return;
+ const rev=++seatRevision;
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const focus=JSON.parse(sessionStorage.getItem('huayu-learning-focus-v1')||'null');
+  const bytes=new TextEncoder().encode(JSON.stringify({activity:saved.activity,until:saved.until,refresh:saved.refresh,focus:focus?.activity===saved.activity?focus:null}));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await seatCipher(device),bytes);
+  if(rev===seatRevision)localStorage.setItem(device.key,JSON.stringify({until:saved.until,iv:[...iv],data:[...new Uint8Array(data)]}));
+ }catch{if(rev===seatRevision)alert('無法在這台裝置保留跨日連線，請先在這個分頁完成練習。');}
+}
+async function seatRecall(device){
+ if(!device)return false;
+ let item;
+ try{
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(seatPrefix))){
+   try{if(JSON.parse(localStorage.getItem(key)).until<=Date.now())localStorage.removeItem(key);}catch{}
+  }
+  item=JSON.parse(localStorage.getItem(device.key)||'null');
+ }catch{return false;}
+ if(!item)return false;
+ try{
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(item.iv)},await seatCipher(device),new Uint8Array(item.data));
+  const {focus,...saved}=JSON.parse(new TextDecoder().decode(bytes));
+  if(saved.until<=Date.now())return false;
+  if(!seatStorage({...saved,device}))throw Error();
+  if(focus)sessionStorage.setItem('huayu-learning-focus-v1',JSON.stringify(focus));
+  return true;
+ }catch{throw Error('無法接續，請確認座號及個人連結。');}
+}
+async function seatSetSession(k,saved){
  seatBearer=k.access_token;invite=saved.activity;seatSession=true;seatExpires=seatLifetime(k.expires_in);
- seatStorage({...saved,refresh:k.refresh_token});
+ const next={...saved,refresh:k.refresh_token};seatStorage(next);await seatRemember(next);
 }
 async function seatRefresh(){
  const saved=seatStorage();
@@ -410,9 +453,12 @@ async function seatRefresh(){
   throw e;
  }
  if(!s?.access_token||!s?.refresh_token)throw Error('暫時無法更新學習連線，原有進度保留。');
- seatSetSession(s,saved);
+ await seatSetSession(s,saved);
 }
 function seatClear(){
+ ++seatRevision;
+ const key=seatStorage()?.device?.key;
+ try{if(key?.startsWith(seatPrefix))localStorage.removeItem(key);}catch{}
  seatStorage(null);seatBearer='';invite=null;seatSession=false;seatExpires=0;
  try{sessionStorage.removeItem('huayu-learning-focus-v1');}catch{}
 }
@@ -446,13 +492,21 @@ function seatResumeView(){
 function seatLogin(){
  if(seatResume&&!seatMode){seatResumeView();return;}
  if(!/^[0-9a-f]{64}$/.test(seatProof||'')){view('個人連結不完整','<p>請再掃一次老師給你的個人 QR Code。</p>');return;}
- view('輸入座號開始','<p>請輸入老師分配的座號。不用輸入電子郵件或密碼。</p><form id="seat-entry-form">'+field('seat-input','你的座號')+'<button class="primary">開始活動</button></form>');
+ view('輸入座號開始','<p>請輸入老師分配的座號。不用輸入電子郵件或密碼。</p><form id="seat-entry-form">'+field('seat-input','你的座號')+(crypto.subtle?'<label><input id="seat-keep" type="checkbox"> 私人裝置保留自學連線（最長 7 天，活動結束即失效）。下次用原個人連結及座號接續。共用裝置請勿勾選。</label>':'')+'<button class="primary">開始活動</button></form>');
  const inp=$('seat-input');inp.inputMode='numeric';inp.maxLength=4;inp.autocomplete='off';inp.required=true;
  $('seat-entry-form').onsubmit=e=>{e.preventDefault();work('正在核對座號…',async()=>{
   const seat=inp.value.normalize('NFKC').trim();if(!/^\d{1,4}$/.test(seat)||!Number(seat))throw Error('請輸入 1 至 4 位數字座號。');
-  const k=await req('/functions/v1/huayu-seat-access',{proof:seatProof,seat},false);
+  const device=await seatDevice(seat);
+  if(await seatRecall(device)){
+   history.replaceState(null,'',location.pathname+location.search+'#learn=1');
+   setTimeout(seatResumeView,0);return;
+  }
+  const keep=Boolean(device&&$('seat-keep')?.checked);
+  const k=await req('/functions/v1/huayu-seat-access',{proof:seatProof,seat,...(keep?{keep:true}:{})},false);
   if(!k?.access_token||!k?.refresh_token||!(/^[0-9a-f]{64}$/.test(k.activity)))throw Error('無法啟用，請老師補發個人連結。');
-  seatSetSession(k,{activity:k.activity,until:Date.now()+8*3600000});
+  const remember=keep&&k.kind==='study'&&Date.parse(k.until_at)>Date.now();
+  const until=Math.min(Date.parse(k.until_at)||Infinity,Date.now()+(remember?168:8)*3600000);
+  await seatSetSession(k,{activity:k.activity,until,...(remember?{device}:{})});
   history.replaceState(null,'',location.pathname+location.search+'#learn=1');
   try{await seatOpen();}catch(e){if(e?.seatEnded){seatClear();throw e;}setTimeout(seatResumeView,0);}
  });};
@@ -6252,7 +6306,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  on('begin',()=>work('確認活動…',startLearnerActivity));
  }
  function page(){const x=items[i],last=i===items.length-1;
-  if(isStudy){studyVisited.add(i);if(seatSession&&currentAttempt?.id)try{sessionStorage.setItem('huayu-learning-focus-v1',JSON.stringify({activity:invite,attempt:currentAttempt.id,index:i,seen:[...studyVisited]}));}catch{}}let b='<p class="step">'+(i+1)+'／'+items.length+'</p><h2>'+Q(x.prompt)+'</h2>';
+  if(isStudy){studyVisited.add(i);if(seatSession&&currentAttempt?.id)try{sessionStorage.setItem('huayu-learning-focus-v1',JSON.stringify({activity:invite,attempt:currentAttempt.id,index:i,seen:[...studyVisited]}));void seatRemember(seatStorage());}catch{}}let b='<p class="step">'+(i+1)+'／'+items.length+'</p><h2>'+Q(x.prompt)+'</h2>';
  if(isStudy)b+='<div id="study-item-language"></div><section class="lifecycle"><h3>1. 看情境，聽示範</h3><div id="study-context"></div><div class="flexrow">'+button('speak-prompt','播放／重聽')+'<label><input type="checkbox" id="study-slow"> 慢速</label></div><p id="study-model-state" class="small" role="status">正在確認本題播放設定…</p><audio id="study-model-audio" controls hidden preload="metadata" aria-label="教師核准音檔"></audio><div id="study-item-extra"></div>'+(x.hint?'<details><summary>看提示</summary><p>'+Q(x.hint)+'</p></details>':'')+(x.example?'<details><summary>看參考說法</summary><p>'+Q(x.example)+'</p><div id="study-reference-guide"></div></details>':'')+'</section><section class="lifecycle"><h3>2. 跟讀或自己回答</h3><div id="study-practice"></div><p>有音檔時可以重播跟讀。也可以先想一想，再自己回答。</p><div id="study-input-control"><h3>3. 試著回答</h3><div id="study-input-mode" class="flexrow study-input-mode"><button type="button" data-mode="voice">口說錄音</button><button type="button" data-mode="text">打字作答</button></div><div id="study-text-wrap" hidden><label class="field">寫下你的回答（不計入口說）<textarea id="study-written" rows="3" maxlength="1800"></textarea></label><button type="button" id="study-send-text">確認送出文字</button><p id="study-written-status" role="status"></p></div><div id="study-voice-wrap"><p>'+(perItemAvailable?'錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。':'只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。')+'</p><div class="flexrow">'+button('study-record','錄我的練習')+button('study-stop','停止錄音','')+button('study-remove','刪除錄音','')+'</div><p id="study-record-status" class="small" role="status"></p><audio id="study-replay" controls hidden aria-label="我的練習錄音"></audio>'+(perItemAvailable?'<div class="flexrow">'+button('study-submit-voice','確認並上傳給老師','')+button('study-load-voice','回放已上傳版本','')+'</div><p id="study-voice-state" class="small" role="status"></p>':'')+'</div></div></section><div id="study-transfer"></div>';
  else if(x.type==='speaking'){b+=x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'';b+='<p class="small">口語短答。站內錄音最長 23 秒；請勿說出姓名或其他個資。</p><div class="flexrow">'+button('record','開始錄音')+button('stop','停止','')+'</div><div id="exam-preview"><audio id="playback" controls hidden></audio><label class="inline"><input id="voice-confirm" type="checkbox" disabled> 確認使用這段錄音</label></div><label class="field">或上傳檔案（最大 345 KB）<input id="voice-file" type="file" accept="audio/*"></label>';}
  else {if(x.type==='listening')b+='<p class="small">本題音檔可能使用 AI 合成語音。</p>'+button('play-listen','▶ 播放聽力')+'<audio id="listen" preload="metadata" src="'+Q(okAudio(x.audio)?x.audio:'')+'"></audio><p id="play-count" class="small"></p>';else b+='<p class="source">'+Q(x.stimulus)+'</p>';
