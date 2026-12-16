@@ -1,5 +1,9 @@
 -- After phase 2 audio and phase 4 responses.
 begin;
+
+-- Serialize with the other site migrations that replace the same function.
+select pg_catalog.pg_advisory_xact_lock(138131821, 20261216);
+
 create or replace function public.huayu_launch_study_media(p_token text,p_index integer)
 returns jsonb
 language plpgsql stable security definer
