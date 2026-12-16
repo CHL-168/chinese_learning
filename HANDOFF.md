@@ -46,3 +46,39 @@ git log --oneline 2a6279b33235..HEAD
 git diff 2a6279b33235...HEAD -- huayu-tongtongtong
 ```
 若本機已有同名分支，直接切分支再根據 `git status` 更新。不需重複建立分支。不要挾帶無關工作樹修改、不要 squash 丟掉本階段提交脈絡。
+
+## 2026-12-16 Claude 審查後續｜fix/huayu-dec16-post-review
+
+**範圍**：在原交接版 `e6184ce86c7e` 之上分項修正。評量音檔預設 OpenAI，自學仍由教師使用 Azure。這不是部署紀錄：正式站、正式資料庫和舊素材不變，沒有呼叫正式付費 API。
+
+### 修了什麼、為什麼
+- **標準化評量音檔**：`launch.html` 的教師評量編輯改用 `supabase/functions/huayu-assessment-tts/`；評量可依配置朗讀情境、題幹和選項，不送答案或解析。教師完整試聽後才核准；修改出聲的文字須重新核對，不偷偷替換已核准音檔。學生只播核准音檔，合成不由學生觸發；教師也能上傳自己的錄音。OpenAI 舊 Speech API 模型有停用時間，選 Realtime 路徑，在後台驗證轉寫符合文字，再組成有固定角色間隔的 MP3；仍須人耳核對聲調、重音與是否漏讀。評量音檔仍受每題 345 KB 和原整卷容量限制，較長素材的儲存方式尚未重做。
+- **額度分類**：評量語音走 `supabase/huayu_assessment_speech_meter.sql`，以合成輪次保留獨立的 24 小時計數（教師 100／全站 500，2 秒帳號間隔），不扣既有文字或 Azure 計數。為控制成本，已對供應商發送的失敗不自動重送。Azure 和教材草稿 Edge 函式會區分登入、權限、冷卻、已確認的個人／全站限制與額度服務異常；前台不把不明 429 判定為上限已滿，批量翻譯送出前先明示最多幾次，取消不呼叫 API。**Azure 和文字舊額度是否共用仍未證實，也未更動其上限。**
+- **遷移不倒退**：第一、二、四階段共用事務鎖；偵測到較新音檔函式合約時，舊腳本明確失敗，避免覆蓋分段音檔／作答秒數。重跑目前階段不視為倒退。
+- **續練與歷程**：`huayu_study_resume_phase5.sql`、`huayu-seat-access` 和前台只為個人自學連結提供同裝置選用的加密書籤；學生再次開原個人連結並輸入座號，在活動未關閉且沒有超過 7 日時回原練習。共用裝置可不勾選；補發時只使該活動的舊個人連線失效，不影響其他活動或教師。這不是共用 QR、跨裝置登入或永久登入。換發回應疑似遺失時只重試一次，不調全站 Auth 設定。教師顯示已提交題數，不用最遠跳題。自學音檔預讀下一段，失敗可按鍵重試，參考說法和本題音檔可獨立移除。錄音超量時保留在本頁並提示求助；未提高容量，也不把文字替代口說。
+
+### 隔離驗證與重跑方式
+在測試工作區裝 Playwright（含 Chromium）與 PGlite；測試採合成資料，攔截所有服務呼叫，不用正式憑證。可設 `CHROMIUM_PATH` 與 `HUAYU_TEST_CHROMIUM` 指向已裝 Chromium。
+```bash
+cd huayu-tongtongtong
+node --test tests/assessment-speech.test.mjs tests/assessment-speech-meter.cjs tests/gate-edge.test.mjs tests/study-migration-order.cjs tests/study-pass-scope.cjs
+node tests/ai-generation-errors.cjs
+node tests/assessment-openai-ui.cjs
+node tests/study-next-day.cjs
+```
+- Edge／PGlite：老師才能領取評量語音配額、冷卻、24 小時到期、教師與全站上限、原計數未減；轉寫偏差不出音檔；門檻與供應商或服務故障有區別。已以固定 MP3 編碼器把兩段合成聲波和間隔編成可由 ffmpeg 解碼的音檔。
+- 瀏覽器：教師評量合成、完整試聽、核准、保留舊音檔與學生固定播放；各種出題錯誤保留原稿。個人座號可重整、暫時斷線後恢復、模擬隔天以原連結續練、不把明文憑證存入長期儲存；SQL 驗證活動關閉、逾期、補發以及不影響另一個活動。
+- 靜態入口不需打包；內嵌 JS 由 Node 檢查，瀏覽器使用合成教材與音檔。
+
+### 尚未解決／正式上架前
+1. **正式額度實況**：已嘗試兩台 Mac 的 Supabase 瀏覽器，均要求登入。待在 `chinese-pilot` 唯讀核對實際 `public.huayu_launch_gate` 的 `tts`、文字與冷卻行為，以及正式 `huayu-launch` Edge 原始碼／日誌；不索取帳密，不把可能含密鑰的原始資料直接提交。teacher3 當時失敗原因未確定。
+2. **部署順序**：隔離環境先備妥既有 `huayu_seat_access`、`huayu_independent_activity_snapshot` 與可還原的 SQL 定義；自學依「guide → audio assets → audio snapshot → ledger → seat roster → responses → media → resume phase5」。套用獨立評量語音計數遷移；再部署 `huayu-assessment-tts`、`huayu-seat-access` 和版本化的 Azure／teaching-draft。先在伺服器機密設定 `HUAYU_ASSESSMENT_OPENAI_API_KEY`，建議專用 OpenAI 專案與預算，再驗前台。勿把密鑰放前台或聊天。正式換站前須用隔離專案證明舊課程、舊錄音及舊活動仍可播放和回讀。
+3. **真實音檔與手機**：尚未以真實 OpenAI 或 Azure 生成本版音檔；用《寒假計畫》Band A 短問答和 Band B 多輪對話校聽臺灣華語聲調、漏讀、音量、角色及提示公平。尚未做 iPhone Safari／LINE 真機的翌日接續、慢速分段、多題 90 秒上傳、教師回讀，不據模擬結果提高錄音上限。較長聽力先使用已壓縮且經教師核對的音檔；學生端不會在考試中由 AI 即時補音。
+4. 沒改完整模擬卷的題型、可發放題數及計時；上線規格仍沿用前一階段。錄音的長期容量、逾期清理和舊的未綁定個人連線仍應現場驗證。
+
+```bash
+git fetch origin
+git switch fix/huayu-dec16-post-review
+git log --oneline e6184ce86c7e..HEAD
+git diff e6184ce86c7e...HEAD
+```
