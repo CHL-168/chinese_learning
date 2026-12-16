@@ -347,34 +347,41 @@ const label=k=>k==='study'?'自學':'評量';
 async function req(path,data,use=true,signal){const headers={apikey:K,'Content-Type':'application/json'};const session=seatSession?seatBearer:jwt;if(use&&session)headers.Authorization='Bearer '+session;
  const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal});let j;try{j=await r.json()}catch{}if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);throw e}return j}
 const api=async(n,a)=>{await seatGuard();return req('/rest/v1/rpc/huayu_launch_'+n,a)}, ai=(mode,extra={})=>req('/functions/v1/huayu-launch',{mode,...extra});
-async function assessmentDraft(data){
- try{return await ai('draft',data);}
+async function guardedGeneration(run,scope,{retained=' 原內容未更動。',signal}={}){
+ try{return await run();}
  catch(e){
-  const retained=' 原評量草稿未更動。';
-  const rejected=m=>{const err=Error(m+retained);err.status=e?.status;throw err;};
+  if(signal?.aborted)throw e;
+  const rejected=m=>{const err=Error(m+retained);err.status=e?.status;err.code=e?.code;throw err;};
   const code=String(e?.code||e?.message||'').trim().toLowerCase();
   if(e?.status===401)rejected('登入已失效，請重新登入教師工作台後再試。');
   if(/^(?:insufficient_quota|billing_hard_limit_reached)$/.test(code))rejected('AI 服務回報帳務額度不可用；請由管理員檢查，不需調整教師上限。');
   if(/^(?:rate_limit_exceeded|upstream_rate_limit|provider_rate_limit)$/.test(code))rejected('AI 服務暫時繁忙，請稍候再試。');
-  if(e?.status===403)rejected('出題服務未接受目前的教師權限，請確認帳號或重新登入。');
-  const limited=e?.status===429;
-  if(limited){
+  if(code==='gate_unavailable'||e?.status===503)rejected(scope+'服務暫時異常，請稍後再試。');
+  if(e?.status===403)rejected(scope+'服務未接受目前的教師權限，請確認帳號或重新登入。');
+  if(e?.status===429){
+   if(code==='teacher_limit')rejected('這個教師帳號的 24 小時用量已達上限。');
+   if(code==='site_limit')rejected('全站 24 小時用量已達上限。');
+   if(code==='cooldown')rejected('同一帳號的 AI 請求間隔過短，請等幾秒再試。');
    let q=null,timer;
    try{
-    const abort=typeof AbortController==='function'?new AbortController():null;
-    q=await Promise.race([req('/rest/v1/rpc/huayu_launch_rate_status',{},true,abort?.signal),new Promise(resolve=>{timer=setTimeout(()=>{abort?.abort();resolve(null);},3200);})]);
+    const abort=new AbortController();
+    q=await Promise.race([req('/rest/v1/rpc/huayu_launch_rate_status',{},true,abort.signal),new Promise(resolve=>{timer=setTimeout(()=>{abort.abort();resolve(null);},3200);})]);
    }catch{}finally{clearTimeout(timer);}
-   const capped=(n,max)=>Number.isFinite(n)&&Number.isFinite(max)&&max>0&&n>=max;
-   if(capped(q?.teacher,q?.teacher_limit))rejected('這個教師帳號的 24 小時用量已達上限。');
-   if(capped(q?.site,q?.site_limit))rejected('全站 24 小時用量已達上限。');
-   if(code==='teacher_or_rate_limit'&&Number.isFinite(q?.cooldown_ms)&&q.cooldown_ms>0)rejected('同一帳號的 AI 請求間隔過短，請等幾秒再試。');
-   rejected(q?'出題請求暫被限制，但教師與全站用量未達上限；請稍候再試。':'出題請求暫被限制，且目前無法確認原因；請稍候再試。');
+   const measured=(n,max)=>Number.isFinite(n)&&Number.isFinite(max)&&max>0;
+   // Older RPCs hard-wire limits; those figures are observations, not proof of the gate's current rules.
+   if(q?.limits_authoritative===true){
+    if(measured(q.teacher,q.teacher_limit)&&q.teacher>=q.teacher_limit)rejected('這個教師帳號的 24 小時用量已達上限。');
+    if(measured(q.site,q.site_limit)&&q.site>=q.site_limit)rejected('全站 24 小時用量已達上限。');
+   }
+   const below=measured(q?.teacher,q?.teacher_limit)&&measured(q?.site,q?.site_limit)&&q.teacher<q.teacher_limit&&q.site<q.site_limit;
+   rejected(below?scope+'請求暫被限制，但目前查到的教師與全站用量未達上限；請稍候重試。':scope+'請求暫被限制，目前無法確認是額度或請求間隔；請稍候重試。');
   }
-  if(!e?.status&&e instanceof TypeError)rejected('無法連到出題服務，請確認網路後再試。');
-  if(e?.status>=500)rejected('出題服務暫未完成，請稍候再試。');
-  rejected(T(e?.message,77)||'未能生成試題。');
+  if(!e?.status&&e instanceof TypeError)rejected('無法連到'+scope+'服務，請確認網路後再試。');
+  if(e?.status>=500)rejected(scope+'服務暫未完成，請稍候再試。');
+  rejected(T(e?.message,70)||scope+'未完成。');
  }
 }
+const assessmentDraft=data=>guardedGeneration(()=>ai('draft',data),'出題',{retained:' 原評量草稿未更動。'});
 async function work(msg,f){if(busy)return;busy=true;status(msg);try{await f()}catch(e){status('未完成：'+T(e?.message,110))}finally{busy=false;queuePrepDraft()}}
 let invite=new URLSearchParams(location.hash.slice(1)).get('a');
 const seatParams=new URLSearchParams(location.hash.slice(1));
@@ -2302,7 +2309,7 @@ async function generateMethodSlides(u,source){
     let res;
     const reminder=attempt?' 本次只重做這一組，上一份未通過就緒檢查：「'+problem+'」。逐張回應每個活動 ID，範例須實際在學生資料欄位呈現。特別檢查學生標題不可出現教學術語、詞群的同一完整句應包含至少兩個本頁詞、操練有完整提問和答案。':'';
     try{res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:phase.minutes,goals:[...new Set(slots.map(x=>x.goalIndex))],instruction:phase.instruction+reminder,slots},translationLanguage:language,previousTitles:ctx},true,signal);}
-    catch(e){if(control.signal.aborted)return null;if(e?.status===429)throw Error('生成額度暫時不足。已完成 '+cache.stages.length+' 段保留，原簡報不變。');if(e?.status===404)throw Error('教案分段生成服務尚未上線，已保留原簡報。');throw Error('「'+phase.title+'」未完成，原簡報不變；可從未完成段接續。');}
+    catch(e){if(control.signal.aborted)return null;if([401,403,429,503].includes(e?.status)||!e?.status&&e instanceof TypeError)await guardedGeneration(()=>Promise.reject(e),'簡報生成',{retained:' 原簡報及已完成的分段已保留。',signal:control.signal});if(e?.status===404)throw Error('教案分段生成服務尚未上線，已保留原簡報。');throw Error('「'+phase.title+'」未完成，原簡報不變；可從未完成段接續。');}
     if(control.signal.aborted)return null;
     if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
     const incoming=A(res?.slides),map=new Map(incoming.map(x=>[x?.slotId,x]));
@@ -2501,7 +2508,7 @@ function teacher(d,authenticatedTeacher){
   const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜教學目標編號：'+goalContext}[scope];
   const raw=tbclDraftSource(sourceForAI(),A(unit.tbclExtras));
   if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
-  const askDraft=scope==='exam'?assessmentDraft:data=>ai('draft',data);
+  const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
   const result=(await askDraft({source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,minutes:unit.minutes,method:unit.method,goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
   if(!result)throw Error('沒有收到草稿。');if(scope==='exam')unit.examBand=band;cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status('此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
  });
@@ -4578,6 +4585,8 @@ async function studyAssistFill(d,items,all){
     add('term',t,k=>k==='py'?studyReaderPy(term[k]):studyReaderEnglish(term[k],t),(k,v)=>{if(unit!==d||!d.study.includes(item)||!A(item.guide?.terms).includes(term)||term.zh!==t||!studyAssistBase(item).includes(t))return false;term[k]=v;return true;});
    }
   }
+  const requests=Math.ceil(tasks.length/12);
+  if(all&&requests&&!confirm('這次需翻譯 '+tasks.length+' 段，最多送出 '+requests+' 次 AI 請求。拼音在本機處理。要繼續嗎？'))return {changed:0,unfilled:0,cancelled:true};
   const found=new Map();let failure=null;
   for(let i=0;i<tasks.length;i+=12){
    const group=tasks.slice(i,i+12);
@@ -4585,8 +4594,8 @@ async function studyAssistFill(d,items,all){
    if(i)await new Promise(resolve=>setTimeout(resolve,2100));
    if(unit!==d)break;
    try{
-    const r=await req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:T(d.title,160)||'自學語言輔助',
-     body:'翻譯是給華語第二語言自學者看的自然英文。僅翻譯提供的字詞／句子，不新增例句。',goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000));
+    const r=await guardedGeneration(()=>req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:T(d.title,160)||'自學語言輔助',
+     body:'翻譯是給華語第二語言自學者看的自然英文。僅翻譯提供的字詞／句子，不新增例句。',goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000)),'語言輔助');
     for(const f of group){const candidates=A(r?.fields).filter(x=>x.id===f.id&&x.text===f.text);if(candidates.length===1)found.set(f.id,candidates[0]);}
    }catch(e){failure=e;break;}
   }
@@ -4623,7 +4632,7 @@ function studyContextControls(item,host,inp){
   if(!d.sourceChecked||!planOK)throw Error('請先核對教材與教學目標。');
   const original=item.stimulus;
   const base=T(sourceForAI(),36000);
-  const generated=await ai('draft',{source:base+'\n\n【自學情境】僅為這題擬一個符合目標和級別的短情境，放在 study[0].stimulus。2～4 句、以臺灣華語撰寫，不公布答案，不新增教材事實。問題：'+question,level:d.level,tbcl:d.tbcl,minutes:d.minutes,method:d.method,goal:d.goal,evidence:'教師擬稿，不是教材原文',approved:true});
+  const generated=await guardedGeneration(()=>ai('draft',{source:base+'\n\n【自學情境】僅為這題擬一個符合目標和級別的短情境，放在 study[0].stimulus。2～4 句、以臺灣華語撰寫，不公布答案，不新增教材事實。問題：'+question,level:d.level,tbcl:d.tbcl,minutes:d.minutes,method:d.method,goal:d.goal,evidence:'教師擬稿，不是教材原文',approved:true}),'情境對話');
   const text=T(generated?.draft?.study?.[0]?.stimulus,2500);
   if(!text||text===question||studyBookHeading(text))throw Error('未收到可用情境，原內容已保留。');
   if(unit!==d||T(item.prompt)!==question||item.stimulus!==original)throw Error('本題已更動，未覆蓋情境。');
@@ -4889,7 +4898,7 @@ function studyAuthorNavigation(head,items,editRow,holding){
  if(items.length)mountStudyAudioBatch(head,unit);
  if(items.length)head.append(srButton('一鍵補齊語言輔助',()=>work('正在補齊自學拼音與英譯…',async()=>{
   const d=unit, r=await studyAssistFill(d,[...items],true);
-  if(d!==unit)return;
+  if(d!==unit)return;if(r.cancelled){status('已取消；未送出英譯請求。');return;}
   renderItems();
   status(r.unfilled?'已補 '+r.changed+' 欄；'+r.unfilled+' 欄未完成，原內容保留。'+(r.failure?' '+T(r.failure.message,110):''):r.changed?'已補齊 '+r.changed+' 欄，請核對多音字。':'沒有尚待補齊的欄位。');
  }),'study-assist-all'));
