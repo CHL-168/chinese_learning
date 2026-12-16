@@ -82,3 +82,6 @@ git switch fix/huayu-dec16-post-review
 git log --oneline e6184ce86c7e..HEAD
 git diff e6184ce86c7e...HEAD
 ```
+
+### 聽力雙人對話補充（2026-12-16）
+依[雙人對話命題與語音驗收](huayu-tongtongtong/ASSESSMENT_DIALOGUE_GUIDE.md)使用臺灣華語。雙人題一男一女、同角色固定聲線；姓名及性別標記不朗讀。評量端使用獨立解析，僅套用到情境／對話，提問、選項、獨白及自學 Azure 不變。既有核准音檔不自動覆蓋。已通過 3 個本機解析測試（`node --test huayu-tongtongtong/tests/assessment-dialogue-authoring.test.mjs`），尚未以正式 OpenAI Realtime 試聽，不能把解析測試視為口音驗收。
