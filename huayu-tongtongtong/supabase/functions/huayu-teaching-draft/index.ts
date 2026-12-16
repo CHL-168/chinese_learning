@@ -16,6 +16,20 @@ function readInput(b){
  if(!b||typeof b!=="object"||Array.isArray(b))return null;
  const level=Str(b.level,4),goals=arr(b.goals).slice(0,12).map(x=>Str(x,500)).filter(Boolean),language=langCodes[b.translationLanguage]||"English";
  if(!["A1","A2","B1","B2"].includes(level))return null;
+ if(b.action==="material_names"){
+  if(!Array.isArray(b.sections)||!integer(b.sections.length,1,16))return null;
+  const sections=[];
+  for(const x of b.sections){
+   if(!x||typeof x.label!=="string"||typeof x.excerpt!=="string"||x.excerpt.length>480||x.excerpt.trim().length<4)return null;
+   sections.push({id:"s"+sections.length,label:Str(x.label,48),excerpt:x.excerpt,reason:Str(x.reason,100)});
+  }
+  return {action:"material_names",sections};
+ }
+ if(b.action==="goals"){
+  const tbcl=Number(b.tbcl),source=Str(b.source,40000);
+  if(typeof b.source!=="string"||b.source.length>40000||source.length<50||!integer(tbcl,1,5)||["","A1","A1","A2","B1","B2"][tbcl]!==level)return null;
+  return {action:"goals",source,level,tbcl};
+ }
  if(b.action==="slides"){
   const tbcl=Number(b.tbcl),minutes=Number(b.minutes),p=b.phase,source=Str(b.source,40000),method=Str(b.method,10);
   if(typeof b.source!=="string"||b.source.length>40000||source.length<25||!goals.length||!Object.hasOwn(methods,method)||!integer(tbcl,1,5)||!integer(minutes,10,360)||!p||!ident(p.id)||!integer(p.minutes,1,360))return null;
@@ -56,6 +70,14 @@ const common=[
  "All content is a teacher-reviewable draft. Avoid invented source quotations, unsupported correct answers, private identifying data, teacher operational language in student-facing text, and duplicate or compound questions."
 ].join("\n");
 function makePrompt(req){
+ if(req.action==="material_names")return {
+  schema:obj({names:obj(Object.fromEntries(req.sections.map(x=>[x.id,obj({name:s,evidence:s})])))}),
+  prompt:common+" 只為已劃分好的教材區段建議旨意明確的繁中短標題。每區提供 name（4～16 字）與 evidence（該區 excerpt 中逐字的一小段 2～24 字）。標題寫出這區在談什麼，比如「車站問班次」「比較兩種交通」，不要只寫第幾區、頁碼、對話、生詞或句型。詞表可用『主題＋詞彙』，語法可用『溝通功能＋句型』。看不出主題時兩欄留空。不可將不同區合併、改教材或擅自添加事實。每區獨立判斷。"
+ };
+ if(req.action==="goals")return {
+  schema:obj({title:s,understanding:s,interaction:s,transfer:s}),
+  prompt:common+" 根據已核對教材與程度擬定三項彼此有別且能實際驗收的教學目標，教師會核對增減。不另編教材事實。title 是簡短單元名稱。understanding 指能從原文辨識或取得的實用訊息；interaction 指能與他人互動完成的具體任務；transfer 指換到與教材主題相關的新情境，可獨立完成的生活行動。每項使用「學生能…」完整短句，須具體說出本課可用的關鍵詞句、情境與一項可觀察的行動，程度符合所選級別。不要空泛動詞、編號或換行，三項合計不超過 360 字。"
+ };
  if(req.action==="slides")return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+"\n"+
  "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Always fill all three nonempty fields: a direct student-facing title, a short studentTask, and a practical teacher-only body (instructions, grouping, material use, anticipated responses and feedback). Use concrete interactions, not generic placeholders nor extra slides. A transition slot should genuinely transition. Ground examples in the supplied source, mark new situations as practice rather than part of the source, and give realistic tasks for the learner level. Add one or two short, concrete questions where useful. Question types, vocabulary complexity and outputs must follow the stage plan and selected teaching method. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
  return {schema:obj({fieldsById:obj(Object.fromEntries(req.fields.map(x=>[x.id,obj({py:s,tr:s})]))),questions:seq(question)}),prompt:common+"\n"+
@@ -66,6 +88,22 @@ function cleanQuestions(list){
 }
 function shapeOutput(raw,req){
  if(!raw||typeof raw!=="object")return null;
+ if(req.action==="material_names"){
+  if(!raw.names||Array.isArray(raw.names)||Object.keys(raw.names).length!==req.sections.length)return null;
+  const names=req.sections.map(x=>{
+   const v=raw.names[x.id],name=Str(v?.name,40),evidence=Str(v?.evidence,40);
+   if(!v||name.length<4||name.length>16||/[\n\r【】<>]/.test(name)||evidence.length<2||evidence.length>24||!x.excerpt.includes(evidence))return null;
+   return {name,evidence};
+  });
+  return {names};
+ }
+ if(req.action==="goals"){
+  const goals=[raw.understanding,raw.interaction,raw.transfer];
+  if(goals.some(v=>typeof v!=="string"||v.trim().length<5||v.length>150||/[\n\r]/.test(v)))return null;
+  const unique=new Set(goals.map(v=>v.normalize("NFKC").replace(/[\p{P}\s]/gu,"")));
+  if(unique.size!==3)return null;
+  return {draft:{title:Str(raw.title,120),goals:goals.map(v=>v.trim())}};
+ }
  if(req.action==="slides"){
   const bySlot=raw.slidesBySlot,slots=req.phase.slots;
   if(!bySlot||Object.keys(bySlot).length!==slots.length||slots.some(z=>!Object.hasOwn(bySlot,z.id)||!bySlot[z.id]||typeof bySlot[z.id]!=="object"))return null;
