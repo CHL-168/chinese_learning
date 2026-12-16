@@ -16,6 +16,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../launch.html')
   const k=u.pathname.split('/').pop().replace('huayu_launch_','');seen.push(k);
   if(k==='token'){
     if(nextRefresh==='offline')return r.abort('internetdisconnected');
+    if(nextRefresh==='rotate-once'){nextRefresh='ok';return r.fulfill({status:400,headers,json:{error_code:'refresh_token_already_used'}});}
     if(nextRefresh==='expired')return r.fulfill({status:400,headers,json:{error_code:'refresh_token_not_found'}});
     return r.fulfill({headers,json:{access_token:'synthetic-access-new',refresh_token:'synthetic-refresh-rotated',expires_in:3600}});
   }
@@ -29,6 +30,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../launch.html')
  await p.goto('https://local.test/launch.html#seat='+'a'.repeat(64));await p.fill('#seat-input','7');await p.check('#seat-keep');await p.click('#seat-entry-form button');await p.waitForSelector('#begin');
  assert.equal(new URL(p.url()).hash,'#learn=1');
  await p.reload();if(process.argv.includes('--baseline')){await p.waitForSelector('#begin');await p.click('#begin')}await p.waitForSelector('h2:text("怎麼去")');
+ if(!process.argv.includes('--baseline')){nextRefresh='rotate-once';const before=seen.filter(k=>k==='token').length;await p.reload();await p.waitForSelector('h2:text("怎麼去")');assert.equal(seen.filter(k=>k==='token').length,before+2);}
  nextRefresh='offline';await p.reload();await p.getByRole('heading',{level:1}).filter({hasNotText:'正在開啟學習活動'}).first().waitFor();const fail=await p.locator('h1').first().innerText();
  nextRefresh='ok';await p.reload();
  const resumed=await p.waitForSelector(process.argv.includes('--baseline')?'#begin':'h2:text("怎麼去")',{timeout:2200}).then(()=>true,()=>false);

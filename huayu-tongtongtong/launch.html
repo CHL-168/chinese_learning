@@ -444,13 +444,21 @@ async function seatSetSession(k,saved){
 async function seatRefresh(){
  const saved=seatStorage();
  if(!saved||!Number.isFinite(saved.until)||saved.until<=Date.now()||!(/^[0-9a-f]{64}$/.test(saved.activity))||typeof saved.refresh!=='string'||!saved.refresh)throw seatEnded();
- let s;try{
-  const r=await fetch(P+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh}),signal:AbortSignal.timeout(10000)});
-  s=await r.json().catch(()=>null);
-  if(!r.ok){const e=Error(T(s?.error||s?.msg,120)||'HTTP '+r.status);e.status=r.status;e.code=T(s?.error_code||s?.code,80);throw e;}
- }catch(e){
-  if(/[45]/.test(String(e?.status||'')[0])&&/refresh.token.not.found|refresh.token.already.used|invalid.grant|session.not.found|session.expired|user.not.found|user.banned/i.test(String(e?.code||'')+' '+String(e?.message||'')))throw seatEnded();
-  throw e;
+ let s;
+ for(let i=0;i<2;i++){
+  try{
+   const r=await fetch(P+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh}),signal:AbortSignal.timeout(10000)});
+   s=await r.json().catch(()=>null);
+   if(!r.ok){const e=Error(T(s?.error||s?.msg,120)||'HTTP '+r.status);e.status=r.status;e.code=T(s?.error_code||s?.code,80);throw e;}
+   break;
+  }catch(e){
+   const cause=String(e?.code||'')+' '+String(e?.message||'');
+   // Refresh may have been committed before its response was lost. Retry once
+   // inside the server's configured reuse policy; never weaken that policy here.
+   if(i===0&&e?.status===400&&/refresh.token.already.used/i.test(cause)){await new Promise(r=>setTimeout(r,500));continue;}
+   if(e?.status>=400&&e?.status<500&&/refresh.token.not.found|refresh.token.already.used|invalid.grant|session.not.found|session.expired|user.not.found|user.banned/i.test(cause))throw seatEnded();
+   throw e;
+  }
  }
  if(!s?.access_token||!s?.refresh_token)throw Error('暫時無法更新學習連線，原有進度保留。');
  await seatSetSession(s,saved);
