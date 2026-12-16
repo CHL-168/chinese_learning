@@ -2,6 +2,8 @@
 
 ## 教材庫與完整課程關聯（候選修正）
 
+- 教師備課四階段使用同一雙區版型：上方進度總覽、下方當前階段；有草稿時區分分頁暫存與核准儲存。四階段切換及手機寬度已驗證。
+
 - 在 `huayu-tongtongtong/supabase/` 先核對線上函式差異，再依序套用 `huayu_teacher_material_library.sql`（保護歷史關聯）、`huayu_material_packages.sql`（只讀，需既有 lesson_snapshots），最後部署 launch.html。不新增表格或複製圖音。
 - 已從教材庫備課且整組儲存的版本依 materialLibraryId 顯示。沒有 ID 的歷史成品，限管理員私下核對後用 `manual/link_legacy_package.sql` 填入明確 ID；不可用標題比對、提交填值腳本或改寫已發放版本。
 - 教材庫「開啟完整課程」直接載入選定的簡報、自學與評量；「重新備課」才只讀教材。私人草稿、單項核准不自動混入。查詢失敗仍能前往課程庫。
