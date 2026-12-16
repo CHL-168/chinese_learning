@@ -3203,21 +3203,44 @@ async function studyReadClip(key,token=null){
 async function playStudyPlaylist(audio,keys,{token=null,rate=1,onError=()=>{}}={}){
  const list=studyPlaylist(keys);if(!list.length)throw Error('這份音檔沒有可播放的片段。');
  stopStudyPlaylist(audio);
- const marker={dead:false};studyPlayback.set(audio,marker);
- let i=0;
- const next=async()=>{
-  if(marker.dead||!audio.isConnected||i>=list.length)return;
-  const key=list[i++], data=await studyReadClip(key,token);
-  if(marker.dead||!audio.isConnected)return;
-  if(!data)throw Error('音檔第 '+i+'／'+list.length+' 段還不能播放。');
-  audio.src=data;audio.hidden=false;audio.preload='metadata';audio.load();audio.playbackRate=rate;
-  await audio.play();
+ const marker={dead:false,retry:null};studyPlayback.set(audio,marker);
+ let index=0,prepared=null;
+ const live=()=>!marker.dead&&audio.isConnected&&studyPlayback.get(audio)===marker;
+ const read=index=>studyReadClip(list[index],token).then(data=>({data}),error=>({error}));
+ const failed=(e,ready)=>{
+  if(!live())return;
+  marker.retry?.remove();
+  const b=document.createElement('button');b.type='button';marker.retry=b;
+  b.textContent='再按一次播放第 '+(index+1)+' 段';
+  b.onclick=()=>{if(!live())return;b.remove();marker.retry=null;
+   if(ready)start();else void load();};
+  audio.after(b);onError(Error('第 '+(index+1)+' 段暫時無法播放，請按按鈕重試。'));
  };
- audio.onended=()=>{if(i<list.length)next().catch(onError);};
- await next();
+ const start=()=>{
+  if(!live())return;
+  try{
+   // On an autoplay rejection the retry button calls play() synchronously
+   // on the same already loaded element, without another await or download.
+   audio.playbackRate=rate;
+   const playing=audio.play();
+   if(!prepared&&index+1<list.length)prepared=read(index+1);
+   playing?.catch(e=>failed(e,e?.name==='NotAllowedError'));
+  }catch(e){failed(e,false)}
+ };
+ const load=async()=>{
+  if(!live())return;
+  const pending=prepared||read(index);prepared=null;
+  const {error,data}=await pending;
+  if(!live())return;
+  if(error||!data){failed(error,false);return;}
+  audio.hidden=false;audio.preload='metadata';audio.src=data;
+  audio.onerror=()=>failed(null,false);audio.load();start();
+ };
+ audio.onended=()=>{if(!live()||index+1>=list.length)return;index++;void load();};
+ await load();
 }
 function stopStudyPlaylist(audio){
- if(!audio)return;const p=studyPlayback.get(audio);if(p)p.dead=true;
+ if(!audio)return;const p=studyPlayback.get(audio);if(p){p.dead=true;p.retry?.remove();studyPlayback.delete(audio);audio.onerror=null;}
  audio.onended=null;audio.pause();
 }
 function studyAudioRowState(v){
@@ -3435,7 +3458,8 @@ function studyMediaEditor(v,wrap){
   for(const x of [...inputs,gen,file,pick,reuse,one])x.disabled=!on;drawParts(on);
   listen.hidden=!on||v.media?.pending===true||!studyPlaylist(v.media?.playlist).length;
   listenRef.hidden=v.referenceVoice?.base!==T(v.example,1200)||!studyPlaylist(v.referenceVoice?.playlist).length;
-  remove.disabled=!v.media?.source&&!studyPlaylist(v.referenceVoice?.playlist).length;
+  remove.disabled=!v.media?.source&&!studyPlaylist(v.media?.playlist).length;
+  removeRef.disabled=!studyPlaylist(v.referenceVoice?.playlist).length;
   reuse.disabled=!on||!refs.length;pick.disabled=!on||!refs.length;confirmed.pause();confirmed.removeAttribute('src');confirmed.hidden=!on||!okAudio(current);
   if(!confirmed.hidden){confirmed.src=current;confirmed.load();}
   message.textContent=v.media?.pending?'文字或朗讀設定已變更；此處可核對舊音檔，它不會在新版本中播放。請重建或重新選擇。':!on?'本題未提供教師核准音檔。':confirmed.hidden?'此題尚無可用音檔，學生可先讀文字。':'核對下方音檔。正式使用仍需儲存核准課程。';
@@ -3448,7 +3472,8 @@ function studyMediaEditor(v,wrap){
   $('reviewed').checked=false;refresh()
  }
  enabled.onchange=invalidate;
- const remove=b('移除本題音檔',()=>{if(busy)return;v.media={enabled:enabled.checked,read:{...read}};delete v.referenceVoice;studyAssistChanged();refresh()});
+ const remove=b('移除本題音檔',()=>{if(busy||studyAudioRuns.has(unit))return;stopStudyPlaylist(confirmed);v.media={enabled:enabled.checked,read:{...read}};studyAssistChanged();refresh()});
+ const removeRef=b('移除參考說法音檔',()=>{if(busy||studyAudioRuns.has(unit))return;stopStudyPlaylist(confirmed);delete v.referenceVoice;studyAssistChanged();refresh()});
  Object.defineProperty(v,'_invalidateStudyMedia',{value:()=>{if(v.media)invalidate()},configurable:true});
  panel.append(partsPanel,up,selectLabel,actions,message,confirmed);wrap.append(panel);refresh();
 }
