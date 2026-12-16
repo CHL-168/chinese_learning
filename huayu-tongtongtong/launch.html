@@ -1941,8 +1941,8 @@ function prepPanels(n){
 }
 function prepExtra(which){
  prepPanels(0);
- for(const part of ['courses','accounts'])$('panel-'+part).open=part===which;
- $('prep-step-status').textContent=which==='courses'?'課程庫：開啟核准版本。':'班級與學生帳號設定。';
+ for(const part of ['courses','accounts','material-library'])$('panel-'+part).open=part===which;
+ $('prep-step-status').textContent=which==='courses'?'課程庫：開啟核准版本。':which==='material-library'?'教材庫：取用已核對教材，不重跑辨識。':'班級與學生帳號設定。';
 }
 function prepShow(n,focus=true){
  if(!Number.isInteger(n)||n<1||n>4||!$('prep-step-'+n))return;
@@ -1952,7 +1952,7 @@ function prepShow(n,focus=true){
   if(problem){$('prep-step-status').textContent=problem;$('prep-step-status').scrollIntoView({block:'center'});return;}
  }
  prepAt=n;prepPanels(n);
- for(const part of ['courses','accounts'])$('panel-'+part).open=false;
+ for(const part of ['courses','accounts','material-library'])$('panel-'+part).open=false;
  $('prep-step-status').textContent='第 '+n+' 步，共 4 步：'+PREP_LABELS[n-1]+'。';
  paintPrepPlan();
  if(focus){
@@ -2015,7 +2015,7 @@ function prepBoot(id,d){
  const mount=$('prepare');
  for(const event of ['input','change','click','drop'])mount.addEventListener(event,queuePrepDraft,true);
  let page=location.hash.slice(1);
- if(!['courses','accounts','study','history','exam'].includes(page))page='prepare';
+ if(!['courses','accounts','material-library','study','history','exam'].includes(page))page='prepare';
  try{
   const x=JSON.parse(sessionStorage.getItem(prepUserKey)||'null');
   if(x&&x.unit&&Array.isArray(x.unit.slides)&&Array.isArray(x.unit.study)&&Array.isArray(x.unit.exam)&&(!x.active||A(d.units).some(r=>r.id===x.active))){
@@ -2197,7 +2197,7 @@ function paintPrepPlan(){
 }
 
 function showStage(id,writeHash=true){
- const original=id, alias={materials:'prepare',courses:'prepare',accounts:'prepare',publish:'study'};
+ const original=id, alias={materials:'prepare',courses:'prepare',accounts:'prepare','material-library':'prepare',publish:'study'};
  id=alias[id]||id;if(!STAFF_STAGES.some(([k])=>k===id))id='prepare';
  teacherStage=id;
  const saveBox=$('save-dialog');if(saveBox){if(id==='prepare')$('prep-save-host').append(saveBox);else if(id==='study'||id==='exam')$(id).querySelector('[data-course-save]').after(saveBox);else $('prepare').append(saveBox);saveBox.open=false;}
@@ -2210,16 +2210,16 @@ function showStage(id,writeHash=true){
   $('release-title').textContent=id==='study'?'發放本課自學':'發放本課評量';
   if(teacherView)renderClassDistribution(teacherView);
  }else $('panel-distribution').hidden=true;
- const keep=original==='materials'||original==='courses'||original==='accounts';
+ const keep=original==='materials'||original==='courses'||original==='accounts'||original==='material-library';
  
  if(id==='prepare'){
   if(original==='materials')prepShow(4,false);
-  else if(original==='courses'||original==='accounts'){prepExtra(original);if(original==='courses'&&teacherView?.snapshotKinds)renderClassDistribution(teacherView);}
+  else if(original==='courses'||original==='accounts'||original==='material-library'){prepExtra(original);if(original==='material-library')loadMaterialLibrary();if(original==='courses'&&teacherView?.snapshotKinds)renderClassDistribution(teacherView);}
   else if(original!==id||!$('prep-step-'+prepAt)||$('prep-step-'+prepAt).hidden)prepShow(1,false);
   else prepShow(prepAt,false);
  }
  if(writeHash){prepHistoryPush(keep?original:id);queuePrepDraft()}
- if(keep){const target=$(original==='materials'?'materials':original==='courses'?'panel-courses':'panel-accounts');if(target){target.open=true;target.scrollIntoView({block:'start'});return}}
+ if(keep){const target=$(original==='materials'?'materials':'panel-'+original);if(target){target.open=true;target.scrollIntoView({block:'start'});return}}
  if(window.scrollY>160)window.scrollTo({top:0,behavior:'auto'});
 }
 const SLIDE_METHOD_PHASES={
@@ -2435,11 +2435,11 @@ function teacher(d,authenticatedTeacher){
  classInviteCache.clear();savedCourseTarget='';releaseEditorSnapshot=null;explicitReleaseVersion='';teacherView=d;
  const rail='<aside class="staff-rail"><p>工作流程</p><nav class="navjump" aria-label="教師工作流程">'+STAFF_STAGES.map(([id,t,tag,icon])=>'<a href="#'+id+'"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg></span><span><b>'+t+'</b><small>'+tag+'</small></span></a>').join('')+'</nav><div class="rail-exit">'+button('exit','登出','link')+'</div></aside>';
  view('教師工作台','<header class="staff-banner"><p class="kicker">備課 · 自學 · 評量</p><h1 id="h" tabindex="-1">教師工作台</h1><p>選教材 → 確認目標 → 產生草稿 → 預覽。要給學生練習時，再選班級發放。</p></header><div class="staff-layout">'+rail+'<div class="staff-main">'+
- '<section class="pane" id="prepare">'+stageHead('01','教師備課','選擇教材開始備課，或從課程庫接續。')+'<div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+button('prep-library','開啟課程庫','')+button('prep-accounts','班級與學生','')+'</div></div>'+
+ '<section class="pane" id="prepare">'+stageHead('01','教師備課','選擇教材開始備課，或從課程庫接續。')+'<div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+button('prep-material-library','開啟教材庫','')+button('prep-library','開啟課程庫','')+button('prep-accounts','班級與學生','')+'</div></div>'+
  '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><p id="prep-local" class="small" aria-live="polite">此分頁會暫存備課設定。登出或關閉分頁前，請先核准儲存。</p><p id="prep-step-status" class="small" aria-live="polite"></p>'+
  '<section id="prep-step-1" aria-labelledby="prep-h-1"><h3 id="prep-h-1" tabindex="-1">1. 教材與分區核對</h3>'+
  '<div class="import-zone"><label class="field">上傳教材<input id="upload" type="file" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"></label><p id="file-name" class="small"></p><div id="material-info" class="small" aria-live="polite"></div></div>'+
- '<section class="source-review"><h3>教材分區核對</h3><div id="source-sections"></div></section>'+
+ '<section class="source-review"><h3>教材分區核對</h3><div id="source-sections"></div><div class="flexrow">'+button('archive-material','將核對教材存入教材庫','')+'</div></section>'+
  '<details class="advanced"><summary>進階：貼上或調整全部文字</summary>'+ta('source','教材文字')+'<p class="small">另起一行輸入 <code>---</code> 可以手動分區。</p><div class="flexrow">'+button('organize-paste','請 AI 分析貼上內容','')+button('split-unit','在游標處插入 ---','')+'</div></details>'+
  '<div class="prep-step-actions"><button type="button" data-prep-next="2">下一步：目標與程度 →</button></div></section>'+
  '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">2. 目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
@@ -2449,7 +2449,7 @@ function teacher(d,authenticatedTeacher){
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">3. 授課時間與教學策略</h3><p class="small">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">下一步：教案與簡報 →</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">4. 教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：時間與策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><p id="slide-plan-progress" class="small" aria-live="polite"></p><div id="prep-lesson-plan"></div>'+
  '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><p class="small">直接在畫面上編輯或按「開始上課」投影。已發放的活動不會跟著改變。</p><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('start-classroom','開始上課')+button('open-class-question','班級簡報 QR Code 與即時作答','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><details id="slide-thumbnails"><summary>縮圖導覽</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="slide-composer"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details id="classroom-question"><summary>班級簡報 QR Code 與即時作答</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section>'+
- '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>已建立課程</h3><p class="small">開啟課程不會重新生成或發放。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
+ '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>已核對教材</h3><p class="small">教材與班級、簡報、評量版本各自管理。開啟後可重新備課，不重跑 OCR。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>已建立課程</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><div id="learner-list"></div><details><summary>新增學生帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study">'+stageHead('02','學生自學','把已準備的簡報發展成學生能獨立完成的活動。重播或慢速播放直接用同一段音檔。')+'<div class="flexrow">'+button('study-generate','根據簡報生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
  '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+'</div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
@@ -2457,7 +2457,7 @@ function teacher(d,authenticatedTeacher){
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
  '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
  prepAt=1;$('prep-save-host').append($('save-dialog'));bindReleaseEditorStatus();bindPrepStages();bindClassQuestion();
- on('prep-quick',()=>{if(busy||mic||mediaPromise)return;savedCourseTarget='';prepShow(1);$('upload').focus({preventScroll:true});$('upload').scrollIntoView({block:'center'});if(!$('source').value.trim()&&!active)$('upload').click();else $('prep-step-status').textContent='目前的內容已保留。選擇其他教材前，請先儲存需要的草稿。'});on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));
+ on('prep-quick',()=>{if(busy||mic||mediaPromise)return;savedCourseTarget='';prepShow(1);$('upload').focus({preventScroll:true});$('upload').scrollIntoView({block:'center'});if(!$('source').value.trim()&&!active)$('upload').click();else $('prep-step-status').textContent='目前的內容已保留。選擇其他教材前，請先儲存需要的草稿。'});on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));on('prep-material-library',()=>{if(!busy&&!mic&&!mediaPromise)showStage('material-library')});on('archive-material',()=>work('正在儲存核對教材…',saveStandaloneMaterial));
  $('course-search').oninput=()=>drawCourseLibrary(teacherView);
  document.querySelectorAll('[data-course-save]').forEach(b=>b.onclick=()=>{const box=$('save-dialog');b.after(box);box.open=true;box.scrollIntoView({block:'nearest'});$('reviewed').focus()});
  on('study-new-activity',()=>{if(busy||mic||mediaPromise)return;if(unit.study.length>=50)return status('本單元已有 50 項活動。');unit.study.push(studyNewActivity());studyAuthorList=unit.study;studyAuthorIndex=unit.study.length-1;$('reviewed').checked=false;renderItems();$('study-edits').querySelector('[data-study-author-prompt]')?.focus()});
@@ -2612,7 +2612,7 @@ function teacher(d,authenticatedTeacher){
  }));
 
 }
-function newSource(t,name,sections=[]){releaseEditorSnapshot=null;explicitReleaseVersion='';
+function newSource(t,name,sections=[]){releaseEditorSnapshot=null;explicitReleaseVersion='';delete unit.materialLibraryId;
  delete unit.materialReviewAudit;delete unit.sourceRawReview;
  if(sections.length){
   const raw=A(materialResult?.pageTexts).length?materialResult.text:sections.map(x=>x.text).join('\n\n');
@@ -2621,6 +2621,48 @@ function newSource(t,name,sections=[]){releaseEditorSnapshot=null;explicitReleas
   if(excluded.length){unit.sourceRawReview=raw;unit.materialReviewAudit={mode:'import',omitted:excluded};sections=c.sections;t=formatMaterialSections(sections);}
  }
  tbclReview=null;unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
+function standaloneMaterialData(){
+ const title=T($('title').value,120)||T(unit.title,120),source=$('source').value.trim();
+ if(!title||!source||sourceReview.text!==source||!sourceReview.parts.length||!sourceReview.checked.every(Boolean)||$('source-sections').querySelector('.unit-editor,.material-structure-form'))throw Error('請填教材名稱、套用文字修改並完成全部分區核對，再存入教材庫。');
+ return {title,source,sourceMeta:A(unit.sourceMeta),sourceRawReview:T(unit.sourceRawReview,80000),materialReviewAudit:unit.materialReviewAudit||null};
+}
+async function saveStandaloneMaterial(){
+ const data=standaloneMaterialData();let result;
+ try{result=await api('material_library',{p_action:'save',p_id:unit.materialLibraryId||null,p_data:data})}catch(e){if(e.status===404)throw Error('教材庫後台尚未啟用；目前核對稿仍保留。');throw e}
+ if(!result?.id)throw Error('未確認教材儲存結果；目前核對稿仍保留。');
+ unit.materialLibraryId=result.id;queuePrepDraft();status('已存入教材庫。既有課程和已發放內容不會變更。');
+}
+let materialLibraryRequest=0;
+async function loadMaterialLibrary(){
+ const host=$('material-library-results'),run=++materialLibraryRequest,auth=prepUserKey;
+ if(!host)return;host.textContent='正在讀取已核對教材…';
+ try{
+  const result=await api('material_library',{p_action:'list'});if(run!==materialLibraryRequest||!host.isConnected||auth!==prepUserKey)return;
+  if(!Array.isArray(result?.items))throw Error('無法讀取清單');
+  host.replaceChildren();if(!result.items.length){host.textContent='還沒有教材。把已核對分區存入教材庫，就能在其他班級重複使用。';return;}
+  for(const item of result.items){
+   const row=document.createElement('article');row.className='hub-course';
+   const title=document.createElement('strong');title.textContent=item.title;
+   const actions=document.createElement('div');actions.className='hub-course-actions';
+   const open=document.createElement('button');open.type='button';open.textContent='用這份教材備課';
+   open.onclick=()=>{
+    if(busy||mic||mediaPromise||currentReleaseEditorState()==='draft'&&!confirm('將切換目前備課草稿。要繼續嗎？'))return;
+    work('讀取教材…',async()=>{
+     const data=await api('material_library',{p_action:'read',p_id:item.id});
+     if(!data?.source)throw Error('這份教材目前無法讀取。');
+     active='';upload=null;materialResult=null;materialRun=null;materialPending=false;$('upload').value='';
+     newSource(data.source,data.title,[]);unit.title=data.title;unit.materialLibraryId=item.id;unit.sourceMeta=A(data.sourceMeta);unit.sourceRawReview=data.sourceRawReview;unit.materialReviewAudit=data.materialReviewAudit;
+     unit.sourceChecked=true;syncHeader(true);
+     $('file-name').textContent='已載入核對教材，不需重新辨識。';$('material-info').replaceChildren();
+     showStage('prepare');prepShow(1,false);queuePrepDraft();status('教材已取用。設好本課目標後即可生成，不會改動原有課程。');
+    });
+   };
+   const archive=document.createElement('button');archive.type='button';archive.textContent='封存教材';
+   archive.onclick=()=>{if(busy||!confirm('封存教材？既有課程及已發放的版本不會受影響。'))return;work('封存教材…',async()=>{await api('material_library',{p_action:'archive',p_id:item.id});if(unit.materialLibraryId===item.id)delete unit.materialLibraryId;await loadMaterialLibrary();status('已封存教材。')});};
+   actions.append(open,archive);row.append(title,actions);host.append(row);
+  }
+ }catch(e){if(run===materialLibraryRequest&&host.isConnected&&auth===prepUserKey)host.textContent=e.status===404?'教材庫後台尚未啟用；既有課程不受影響。':'暫時無法讀取教材庫，請稍後再開啟。';}
+}
 function moveSlide(i){if(mic||mediaPromise||busy)return;deckIndex=Math.max(0,Math.min(unit.slides.length-1,i));renderItems();drawDeck()}
 function slideDirectTitle(s){
  const name=T(s.studentTitle,120)||T(s.title,120);
