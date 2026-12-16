@@ -1649,7 +1649,7 @@ function drawSourceReview(){
  const row=document.createElement('div');row.className='flexrow material-card-actions';sheet.append(row);
  const edit=document.createElement('button');edit.type='button';edit.textContent='編輯分區內容';edit.className='material-main-edit';row.append(edit);
  edit.onclick=(restore=null)=>{
-  if(busy)return;sheet.querySelector('.material-structure-form')?.remove();
+  if(busy&&!restore?.materialRestore)return;sheet.querySelector('.material-structure-form')?.remove();
   const ed=document.createElement('textarea');ed.value=x.text;ed.setAttribute('aria-label','修改'+x.title);ed.className='unit-editor';ed.rows=10;ed.placeholder='可直接增加或刪減文字；每筆生詞或語法另起一行。';
   const wrapper=document.createElement('div');wrapper.className='field';const group=document.createElement('label');group.className='field';group.textContent='分區名稱';
   const name=document.createElement('input');name.value=x.label||x.title;name.maxLength=48;group.append(name);const hint=document.createElement('small');hint.textContent='可增減教材文字或逐列補充生詞；套用後只需要重新核對本區，不改原始辨識稿。';wrapper.classList.add('material-edit-sheet');wrapper.append(group,hint,ed);box.replaceWith(wrapper);row.replaceChildren();
