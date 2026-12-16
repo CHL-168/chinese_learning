@@ -3275,7 +3275,7 @@ async function playStudyPlaylist(audio,keys,{token=null,rate=1,onError=()=>{}}={
   const b=document.createElement('button');b.type='button';marker.retry=b;
   b.textContent='再按一次播放第 '+(index+1)+' 段';
   b.onclick=()=>{if(!live())return;b.remove();marker.retry=null;
-   if(ready)start();else void load();};
+   if(ready)start();else{prepared=null;void load();}};
   audio.after(b);onError(Error('第 '+(index+1)+' 段暫時無法播放，請按按鈕重試。'));
  };
  const start=()=>{

@@ -56,3 +56,4 @@ begin
        )))$predicate$);
 end $guard$;
 commit;
+notify pgrst,'reload schema';
