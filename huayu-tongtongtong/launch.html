@@ -2455,14 +2455,40 @@ function pppCheck(phase,slides){
 }
 
 function prepDefaultBlueprint(...args){return pppBlueprint(...args);}
-async function enrichDraftScenes(slides,{signal,report,request,existing=[],budget=1350000,maxCalls=6,paceMs=2300,windowMs=110000,assetCache}={}){
+const SLIDE_PACKAGE_TARGET=1780000, SCENE_METADATA_BYTES=128, SCENE_MIN_BYTES=9000;
+async function compactDraftScene(source,limit,signal){
+ if(signal?.aborted||!okImage(source))return null;
+ if(source.length<=limit)return source;
+ const img=new Image();img.src=source;await img.decode();
+ if(signal?.aborted||!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)return null;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return null;
+ const max=Math.max(img.naturalWidth,img.naturalHeight);
+ for(const [edge,quality] of [[960,.82],[800,.78],[720,.76],[640,.72],[560,.68],[480,.66]]){
+  const scale=Math.min(1,edge/max);
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  for(const mime of ['image/webp','image/jpeg']){
+   if(signal?.aborted)return null;
+   const data=canvas.toDataURL(mime,quality);
+   if(data.startsWith('data:'+mime+';')&&okImage(data)&&data.length<=limit)return data;
+  }
+ }
+ return null;
+}
+async function enrichDraftScenes(slides,{signal,report,request,existing=[],budget=1350000,maxCalls=6,paceMs=2300,windowMs=110000,assetCache,previousBlock,pack=compactDraftScene}={}){
  const normalized=s=>T(s?.sceneDescription,450).normalize('NFKC').replace(/\s+/g,' ').trim();
  const output=slides.map(s=>({...s})),cache=assetCache||new Map(),failed=new Set();
  for(const s of [...existing,...slides]){const k=normalized(s);if(k&&okImage(s.image))cache.set(k,s.image);}
  const groups=new Map();
- for(const s of output){const k=normalized(s);if(k&&!okImage(s.image)){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}}
+ for(const s of output){const k=normalized(s);if(k){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}}
+ const count=[...groups.values()].reduce((n,g)=>n+g.length,0);
+ // Each slide is serialized separately, so count repeated scenes once per slide slot.
+ const target=count?Math.floor(budget/count)-SCENE_METADATA_BYTES:0;
+ const finish=(images,deferred,capacity=null)=>({slides:output,images,missing:output.filter(s=>normalized(s)&&!okImage(s.image)).length,failed:failed.size,deferred,capacity});
+ if(count&&(target<SCENE_MIN_BYTES||previousBlock?.key&&groups.has(previousBlock.key)&&target<=previousBlock.target))
+  return finish(0,0,{key:previousBlock?.key||'',target});
  const deadline=Date.now()+windowMs;let requests=0,last=lastArtworkRequest,images=0,deferred=0;
- for(const [k,group] of groups){
+ for(const [k,group] of [...groups].sort(([a],[b])=>Number(cache.has(b))-Number(cache.has(a)))){
   if(signal?.aborted)return null;
   if(!cache.has(k)){
    if(requests>=maxCalls||Date.now()>=deadline){deferred+=group.length;continue;}
@@ -2479,20 +2505,25 @@ async function enrichDraftScenes(slides,{signal,report,request,existing=[],budge
     cache.set(k,out.image);
    }catch(e){if(signal?.aborted)return null;failed.add(k);if(e?.status===429)maxCalls=requests;continue;}
   }
-  const data=cache.get(k);
-  for(const s of group){if(data.length>budget){deferred++;continue;}s.image=data;s.imagePalette=CLASSROOM_PALETTE;s.alt='本頁教學情境圖';budget-=data.length;images++;await report?.(null,output);}
+  let data;
+  try{data=await pack(cache.get(k),target,signal);}catch{if(signal?.aborted)return null;failed.add(k);continue;}
+  if(signal?.aborted)return null;
+  if(!okImage(data)||data.length>target)return finish(images,deferred,{key:k,target});
+  for(const s of group){s.image=data;s.imagePalette=CLASSROOM_PALETTE;s.alt='本頁教學情境圖';images++;}
+  await report?.(null,output);
  }
- return {slides:output,images,missing:output.filter(s=>normalized(s)&&!okImage(s.image)).length,failed:failed.size,deferred};
+ return finish(images,deferred);
 }
-async function prepareSlideDraftImages(slides,existing,unitRef,persist=async()=>{}){
+async function prepareSlideDraftImages(slides,existing,unitRef,persist=async()=>{},previousBlock=null){
  const btn=$('cancel-slide-plan'),live=$('slide-plan-progress'),controller=new AbortController();
  const settings=JSON.stringify([$('minutes').value,$('method').value,$('source').value,$('tbcl').value,goalRows()]);
  btn.hidden=false;btn.disabled=false;btn.onclick=()=>{controller.abort();btn.disabled=true;};
- const bytes=new TextEncoder().encode(JSON.stringify({...unitRef,slides})).length;
+ const bytes=new TextEncoder().encode(JSON.stringify({...unitRef,slides:slides.map(s=>{if(!T(s.sceneDescription,450))return s;const clean={...s};delete clean.image;return clean;})})).length;
  try{
-  const r=await enrichDraftScenes(slides,{existing:existing.filter(s=>s.imagePalette===CLASSROOM_PALETTE),assetCache:pendingIllustratedDraft?.assets,signal:controller.signal,budget:Math.max(0,1780000-bytes),
+  const r=await enrichDraftScenes(slides,{existing:existing.filter(s=>s.imagePalette===CLASSROOM_PALETTE),assetCache:pendingIllustratedDraft?.assets,signal:controller.signal,budget:Math.max(0,SLIDE_PACKAGE_TARGET-bytes),previousBlock,
    report:async(s,checkpoint)=>{const latest=checkpoint||pendingIllustratedDraft?.slides||slides;const needed=latest.filter(v=>T(v.sceneDescription,450));slideProgress(needed.filter(v=>okImage(v.image)).length,needed.length,s||'情境圖 '+needed.filter(v=>okImage(v.image)).length+'／'+needed.length+' 張');if(checkpoint&&pendingIllustratedDraft?.owner===unitRef){pendingIllustratedDraft.slides=checkpoint.map(v=>({...v}));await persist({illustrated:pendingIllustratedDraft.slides});}},request:(scene,signal,remaining)=>req('/functions/v1/huayu-slide-media',{action:'image',scene,confirmed:true,palette:CLASSROOM_PALETTE},true,AbortSignal.any([signal,AbortSignal.timeout(Math.min(65000,remaining))]))});
   if(!r){slideResumeButton(true,'續做尚未完成的情境圖');}if(!r||unitRef!==unit||settings!==JSON.stringify([$('minutes').value,$('method').value,$('source').value,$('tbcl').value,goalRows()])){live.textContent='已停止或授課設定已變更；原有簡報沒有被覆寫。';status(live.textContent);return null;}
+  if(!r.capacity&&new TextEncoder().encode(JSON.stringify({...unitRef,slides:r.slides})).length>SLIDE_PACKAGE_TARGET)r.capacity={key:'',target:0};
   return r;
  }finally{btn.hidden=true;btn.onclick=null;}
 }
@@ -2557,7 +2588,8 @@ async function restoreSlideCheckpoint(){
  if(busy||unit!==candidate||active!==id||prepAt!==4||!checkpoint)return;
  if(checkpoint.illustrated?.length){
   const scenes=checkpoint.illustrated.filter(v=>T(v.sceneDescription,450)),done=scenes.filter(v=>okImage(v.image)).length;
-  showSlideCheckpoint([checkpoint.illustrated]);slideResumeButton(true,'續做尚未完成的情境圖');
+  showSlideCheckpoint([checkpoint.illustrated]);slideResumeButton(!checkpoint.capacity,'續做尚未完成的情境圖');
+  if(checkpoint.capacity){slideProgress(done,scenes.length,'課程容量不足，原簡報未變更。請先縮減本課圖音負擔，再重新檢查。');return;}
   slideProgress(done,scenes.length,'情境圖 '+done+'／'+scenes.length+' 張。已讀回生成進度。');
  }else if(checkpoint.stages?.length){
   const phases=slideMethodBlueprint(candidate.method,candidate.minutes,A(candidate.goals));
@@ -2817,8 +2849,14 @@ function teacher(d,authenticatedTeacher){
    const run=prior.illustrated?.length?prior.illustrated:await generateMethodSlides(u,tbclDraftSource(sourceForAI(),A(u.tbclExtras)),{stages:prior.stages,onCheckpoint:persist});
    if(!run)return;
    pendingIllustratedDraft={owner:u,key,slides:run,assets:new Map()};
-   const prepared=await prepareSlideDraftImages(run,u.slides,u,persist);if(!prepared)return;
-   await persist({illustrated:prepared.slides});
+   const prepared=await prepareSlideDraftImages(run,u.slides,u,persist,prior.capacity);if(!prepared)return;
+   await persist({illustrated:prepared.slides,capacity:prepared.capacity});
+   if(prepared.capacity){
+    const needed=prepared.slides.filter(v=>T(v.sceneDescription,450));
+    const note='課程容量不足：保留現有文字、音檔與原簡報後，壓縮的情境圖仍無法全部存入。系統未套用新簡報，也不再重複請求生圖。請先縮減本課圖音負擔，再重新檢查。'+(durable?' 已保留草稿。':' 暫存未成功，請保留此頁。');
+    slideProgress(needed.filter(v=>okImage(v.image)).length,needed.length,note);
+    showSlideCheckpoint([prepared.slides]);slideResumeButton(false);status(note);return;
+   }
    if(prepared.missing){
     const needed=prepared.slides.filter(v=>T(v.sceneDescription,450));
     const paused='這批情境圖已暫停（'+(needed.length-prepared.missing)+'／'+needed.length+'）。'+(durable?'已保留草稿；':'目前無法保存進度，請不要關閉本頁；')+'要繼續時請按「續做尚未完成的情境圖」。原簡報未覆寫。';
