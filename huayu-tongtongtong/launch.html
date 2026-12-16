@@ -3177,10 +3177,20 @@ async function composeSpeechSegments(parts){
  return audio;
 }
 // Only teachers synthesize. A listening item stores one fixed MP3, never a provider credential.
+function assessmentDialogueTurns(text){
+ const lines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+ const tags=lines.map(l=>l.match(/^([\p{Script=Han}A-Za-z（）()]{1,14})[：:]\s*(.*)$/u));
+ const role=t=>t?.[1]?.match(/(?:^[男女](?:生|性|同學|學生)?$|[（(][男女](?:性)?[）)]$)/u)?.[0].match(/[男女]/u)?.[0];
+ if(!tags.some(role))return azureDialogueTurns(text);
+ const pairs=tags.map(t=>({role:t?.[1],gender:role(t),text:t?.[2]?.trim()}));
+ if(pairs.some(p=>!p.gender||!p.text)||new Set(pairs.map(p=>p.role)).size!==2||new Set(pairs.map(p=>p.gender)).size!==2)
+  throw Error('對話請使用一位男聲和一位女聲，每行標出角色，例如「阿哲（男）：…」「小晴（女）：…」。');
+ return pairs.map(p=>({text:p.text,voice:p.gender==='男'?'male':'female'}));
+}
 async function assessmentSpeech(parts){
- const turns=parts.flatMap(raw=>{
-  const text=normalizeSpeechText(raw);
-  return azureDialogueTurns(text)||[{text,voice:'female'}];
+ const turns=parts.flatMap(part=>{
+  const text=normalizeSpeechText(part.text);
+  return (part.id==='stimulus'&&assessmentDialogueTurns(text))||[{text,voice:'female'}];
  });
  if(turns.length>8||turns.reduce((n,t)=>n+t.text.length,0)>550)
   throw Error('每題最多 8 段、合計 550 字。請縮短朗讀內容，或上傳完整音檔。');
@@ -5056,7 +5066,7 @@ function examAudioEditor(v,wrap){
  v.audioRead={stimulus:v.audioRead?.stimulus!==false,prompt:v.audioRead?.prompt===true,options:v.audioRead?.options===true};
  const panel=document.createElement('fieldset');panel.className='goal-block exam-audio-parts';
  const legend=document.createElement('legend');legend.textContent='學生實際會聽到的內容';panel.append(legend);
- const tip=document.createElement('p');tip.className='small';tip.textContent='評量預設使用 OpenAI 合成語音。勾選後依情境、提問、選項順序朗讀，不含答案與解析。逐段試聽會使用評量語音額度；整題會重新合成。請完整播放並確認內容。';panel.append(tip);
+ const tip=document.createElement('p');tip.className='small';tip.textContent='評量預設使用 OpenAI，以臺灣華語朗讀。雙人對話請一男一女，每行標出角色（例：阿哲（男）：…）。勾選後依情境、提問、選項順序朗讀，不含答案與解析。逐段試聽會使用評量語音額度；整題會重新合成。請完整播放並確認內容。';panel.append(tip);
  const make=(tag,label)=>{const n=document.createElement(tag);if(label)n.textContent=label;return n};
  const play=(a,label)=>{const el=make('audio');el.controls=true;el.preload='metadata';el.setAttribute('aria-label',label);el.src=a;return el};
  const optText=()=>readChoiceSpeech(v.options);
@@ -5075,16 +5085,16 @@ function examAudioEditor(v,wrap){
   check.onclick=()=>work('正在生成'+label+'試聽…',async()=>{
    const text=read();if(!text)throw Error('請先補上'+label);
    const d=unit,prev=getCache().get(id);
-   const audio=prev?.text===text?prev.audio:await assessmentSpeech([text]);
+   const audio=prev?.text===text?prev.audio:await assessmentSpeech([{id,text}]);
    if(d!==unit||text!==read()||!ac.isConnected)throw Error('文字或題目已變更，請重新試聽。');
    getCache().set(id,{text,audio});ac.replaceChildren(play(audio,label+'試聽'));status('試聽片段不會自動發給學生。');
   });panel.append(row);
  }
- const script=()=>entries.filter(([id])=>v.audioRead[id]).map(([,label,read])=>({label,text:read()}));
+ const script=()=>entries.filter(([id])=>v.audioRead[id]).map(([id,label,read])=>({id,label,text:read()}));
  const makeTrack=make('button','生成作答用聽力音檔');makeTrack.type='button';
  makeTrack.onclick=()=>work('正在生成作答用聽力音檔…',async()=>{
   const parts=script();if(!parts.length||parts.some(p=>!p.text))throw Error('至少勾選一段，並填好已勾選的內容。');
-  const d=unit,before=JSON.stringify(parts),audio=await assessmentSpeech(parts.map(p=>p.text));
+  const d=unit,before=JSON.stringify(parts),audio=await assessmentSpeech(parts);
   if(d!==unit||before!==JSON.stringify(script())||!panel.isConnected)throw Error('題目或文字已變更，原有音檔不變。');
   v.audio=audio;delete v.audioSegmentProof;markAssessmentAudio(v);$('reviewed').checked=false;renderItems();status('已生成 OpenAI 評量語音。請完整試聽後確認。');
  });
