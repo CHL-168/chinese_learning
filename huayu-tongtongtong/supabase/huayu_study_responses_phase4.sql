@@ -110,6 +110,12 @@ begin
  if p_action='teacher_summary' then
   select coalesce(jsonb_agg(to_jsonb(bits)),'[]'::jsonb) into payload from (
    select x.id,
+    case when x.kind='study' then x.study_total end study_total,
+    case when x.kind='study' then
+     (select count(distinct r.item_idx) from huayu_launch.item_reviews r where r.work_id=x.id
+       and r.item_idx between 0 and x.study_total-1 and (r.media is not null or nullif(btrim(r.written_response),'') is not null))
+    end answered_count,
+    (select count(*) from huayu_launch.item_reviews r where r.work_id=x.id and r.media is not null and r.published_at is null) pending_study_clips,
     (select count(*) from huayu_launch.item_reviews r where r.work_id=x.id and r.media is not null) clip_count,
     (select count(*) from huayu_launch.item_reviews r where r.work_id=x.id and r.published_at is not null) published_count,
     case when x.kind='study' then (select count(*) from huayu_launch.item_reviews r where r.work_id=x.id and (r.media is not null or r.written_response is not null) and r.published_at is null)
@@ -119,6 +125,7 @@ begin
        and not exists(select 1 from huayu_launch.item_reviews r where r.work_id=x.id and r.item_idx=t.idx-1 and r.published_at is not null))
     else 0 end pending_count
    from (select z.id,z.done,z.feedback,z.voice,a.kind,
+          case when jsonb_typeof(u.data->'study')='array' then jsonb_array_length(u.data->'study') else 0 end study_total,
           case when jsonb_typeof(u.data->'exam')='array' then u.data->'exam' else '[]'::jsonb end bank
          from huayu_launch.work z
          join huayu_launch.links a on a.id=z.link and a.owner=me

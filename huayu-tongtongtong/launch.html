@@ -5414,13 +5414,19 @@ function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
  };
  const study=rows.filter(w=>w.kind==='study'),exams=rows.filter(w=>w.kind==='exam'),submitted=exams.filter(w=>w.done),clips=rows.filter(w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w));
  host.replaceChildren(el('h3','班級進度一覽'),el('p','目前篩選範圍：'+distinct(rows)+' 位有活動紀錄的學生、'+rows.length+' 筆活動紀錄。同一位學生跨活動只計一次；不等於全班應繳人數。','sub'),
-  group('自學已完成',study,study.filter(w=>w.done)),group('評量已交卷',exams,submitted));
+  group('自學已結束（含部分練習）',study,study.filter(w=>w.done)),group('評量已交卷',exams,submitted));
  if(known){
-  const countable=clips.every(w=>{const r=itemCounts?.get(w.id);return Number.isInteger(r?.clip_count)&&r.clip_count>0&&Number.isInteger(r.pending_count)&&r.pending_count>=0&&r.pending_count<=r.clip_count});
+  const measured=study.map(w=>itemCounts.get(w.id)).filter(r=>Number.isInteger(r?.answered_count)&&Number.isInteger(r.study_total)&&r.study_total>0);
+  if(measured.length){
+   const scored=measured.reduce((a,r)=>a+r.answered_count,0),total=measured.reduce((a,r)=>a+r.study_total,0);
+   host.append(el('p','自學已作答 '+scored+'／'+total+' 題（'+measured.length+' 筆練習，同一題錄音和文字只算一次，僅開啟不計）。','sub'));
+  }
+  const pendingVoice=w=>{const r=itemCounts.get(w.id);return w.kind==='study'?r?.pending_study_clips:r?.pending_count};
+  const countable=clips.every(w=>{const r=itemCounts?.get(w.id);return Number.isInteger(r?.clip_count)&&r.clip_count>0&&Number.isInteger(pendingVoice(w))&&pendingVoice(w)>=0&&pendingVoice(w)<=r.clip_count});
   const n=k=>clips.reduce((a,w)=>a+itemCounts.get(w.id)[k],0);
   if(!clips.length)host.append(el('p','目前範圍沒有已上傳的自學錄音或已交卷的口語錄音。','sub'));
   else if(countable){
-   host.append(group('口語待回饋',clips,clips.filter(isPending)),el('p','待回饋錄音 '+n('pending_count')+'／'+n('clip_count')+' 段。包含已上傳的自學錄音與已交卷的評量錄音，同一學生只計一人。','sub'));
+   host.append(group('口語待回饋',clips,clips.filter(w=>pendingVoice(w)>0)),el('p','待回饋錄音 '+clips.reduce((sum,w)=>sum+pendingVoice(w),0)+'／'+n('clip_count')+' 段。包含已上傳的自學錄音與已交卷的評量錄音，同一學生只計一人。','sub'));
   }else host.append(el('p','部分錄音尚缺逐題資料，暫不顯示比例。待回饋清單僅列可確認的紀錄。','sub'));
  }
  else host.append(el('p','口語待回饋：逐題回饋狀態目前未能確認，不以有無總分推算。','sub'));
@@ -5622,7 +5628,7 @@ function learningHistory(root,data,services){
  }
  const voice=w=>!!w.has_voice||(itemCounts.get(w.id)?.clip_count||0)>0;
  const reviewed=w=>feedback.has(w.id)||w.has_feedback===true||!!w.feedback_at||(itemCounts.get(w.id)?.published_count||0)>0;
- const isPending=w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w)&&(itemReviewsReady?((itemCounts.get(w.id)?.pending_count||0)>0):!reviewed(w)&&w.has_feedback===false);
+ const isPending=w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&(itemReviewsReady?((itemCounts.get(w.id)?.pending_count||0)>0):voice(w)&&!reviewed(w)&&w.has_feedback===false);
  const insightCache=new Map(),insightSelections=new Map();let lastInsight='';
  function drawInsights(scope,u,k){
   
@@ -5689,10 +5695,12 @@ function learningHistory(root,data,services){
   for(const w of current){
    const item=el('details',null,'record'), where=services.title(displayClass(w.cls));
    const desc=where+'｜'+(key(w.label)||'學生代號未提供')+'｜'+w.title+'｜'+({exam:'學習評量',study:'學生自學'}[w.kind]||'活動')+'｜'+(Number.isInteger(w.attempt_no)?'第 '+w.attempt_no+' 次'+(w.kind==='exam'&&w.attempt_no>1?'（複習練習）':'')+'｜':'')+(w.done?'已完成':'進行中');
-   item.append(el('summary',desc));const block=el('div',null);
+   const metrics=itemCounts.get(w.id);
+   const studyCount=w.kind==='study'&&Number.isInteger(metrics?.answered_count)&&metrics.study_total>0?'｜已作答 '+metrics.answered_count+'／'+metrics.study_total+' 題':'';
+   item.append(el('summary',desc+studyCount));const block=el('div',null);
    if(date(w))block.append(el('p','紀錄時間：'+new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Taipei'}).format(new Date(date(w))),'sub'));
    if(w.kind==='exam'&&w.done&&Number.isFinite(w.score)&&Number.isFinite(w.total)&&w.total>0)block.append(el('p','客觀題：'+w.score+'／'+w.total+' 題。口語回饋另列。','sub'));
-   if(w.kind==='study'&&Number.isFinite(w.completed_count)&&Number.isFinite(w.total_count)&&w.total_count>0)block.append(el('p','自學：'+w.completed_count+'／'+w.total_count+' 項。','sub'));
+   if(w.kind==='study')block.append(el('p',studyCount?'只計已送出的錄音或文字，瀏覽和跳題不算作答。':'尚未取得逐題作答統計。','sub'));
    const useItems=itemReviewsReady&&((w.kind==='exam'&&w.done)||w.kind==='study');
    if(useItems){const action=btn('開啟逐題回饋',()=>loadItems(w,block,action));block.append(action);}
    if(!voice(w))block.append(el('p','這筆紀錄沒有可回放的錄音。','sub'));
@@ -6065,6 +6073,9 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    try{const a=await studyResponseAudioData(x.blob,voiceSeconds);const result=await itemRPC('save_clip',{p_index:key,p_clip:a});
     if(!result?.ok||!result.saved||result.index!==key)throw Error('未確認錄音已上傳');
     x.sent=true;submittedClips.set(key,{...(submittedClips.get(key)||{}),has_clip:true});paintStudyJump?.();controls('已把這一段錄音交給老師。');status('已上傳此題錄音。');
+   }catch(e){
+    if(e?.code==='54000')throw Error('錄音儲存空間不足。錄音仍在本頁，請先不要關頁，並告知老師協助處理。');
+    throw e;
    }finally{sending=false;controls()}
   });
   if(load)load.onclick=()=>work('正在讀取此題已送出的錄音…',async()=>{
