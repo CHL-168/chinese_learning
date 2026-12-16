@@ -2214,7 +2214,7 @@ function showStage(id,writeHash=true){
  
  if(id==='prepare'){
   if(original==='materials')prepShow(4,false);
-  else if(original==='courses'||original==='accounts'||original==='material-library'){prepExtra(original);if(original==='material-library')loadMaterialLibrary();if(original==='courses'&&teacherView?.snapshotKinds)renderClassDistribution(teacherView);}
+  else if(original==='courses'||original==='accounts'||original==='material-library'){prepExtra(original);if(original==='material-library')loadMaterialLibrary();if(original==='courses'){if(teacherView?.snapshotKinds)renderClassDistribution(teacherView);populateCourseAssignments();}}
   else if(original!==id||!$('prep-step-'+prepAt)||$('prep-step-'+prepAt).hidden)prepShow(1,false);
   else prepShow(prepAt,false);
  }
@@ -2449,7 +2449,7 @@ function teacher(d,authenticatedTeacher){
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">3. 授課時間與教學策略</h3><p class="small">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">下一步：教案與簡報 →</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">4. 教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：時間與策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><p id="slide-plan-progress" class="small" aria-live="polite"></p><div id="prep-lesson-plan"></div>'+
  '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><p class="small">直接在畫面上編輯或按「開始上課」投影。已發放的活動不會跟著改變。</p><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('start-classroom','開始上課')+button('open-class-question','班級簡報 QR Code 與即時作答','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><details id="slide-thumbnails"><summary>縮圖導覽</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="slide-composer"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details id="classroom-question"><summary>班級簡報 QR Code 與即時作答</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section>'+
- '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>已核對教材</h3><p class="small">教材與班級、簡報、評量版本各自管理。開啟後可重新備課，不重跑 OCR。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>已建立課程</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
+ '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>已核對教材</h3><p class="small">教材與班級、簡報、評量版本各自管理。開啟後可重新備課，不重跑 OCR。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><div id="learner-list"></div><details><summary>新增學生帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study">'+stageHead('02','學生自學','把已準備的簡報發展成學生能獨立完成的活動。重播或慢速播放直接用同一段音檔。')+'<div class="flexrow">'+button('study-generate','根據簡報生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
  '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+'</div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
@@ -2662,6 +2662,40 @@ async function loadMaterialLibrary(){
    actions.append(open,archive);row.append(title,actions);host.append(row);
   }
  }catch(e){if(run===materialLibraryRequest&&host.isConnected&&auth===prepUserKey)host.textContent=e.status===404?'教材庫後台尚未啟用；既有課程不受影響。':'暫時無法讀取教材庫，請稍後再開啟。';}
+}
+let assignmentLoadId=0;
+async function populateCourseAssignments(){
+ const host=$('course-assignment-results'),run=++assignmentLoadId,user=prepUserKey;
+ if(!host||!teacherView)return;
+ const previous={class:host.querySelector('select[data-assignment-class]')?.value,material:host.querySelector('select[data-assignment-material]')?.value};
+ host.textContent='正在讀取班級課程安排…';
+ const valid=()=>host.isConnected&&run===assignmentLoadId&&user===prepUserKey;
+ const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+ try{
+  const [m,a]=await Promise.all([api('material_library',{p_action:'list'}),api('course_assignments',{p_action:'list'})]);
+  if(!valid())return;
+  if(!Array.isArray(m?.items)||!Array.isArray(a?.items))throw Error();
+  const classes=A(teacherView.classes), labels=new Map(classes.map(x=>[x.id,x.label]));
+  host.replaceChildren(make('p','選班級和教材即可新增課程。不必生成簡報，也不會自動對學生發放。'));
+  const controls=make('div');controls.className='hub-steps';
+  const cl=make('select');cl.dataset.assignmentClass='';cl.append(new Option('請選班級',''),...classes.map(x=>new Option(x.label,x.id)));
+  const material=make('select');material.dataset.assignmentMaterial='';material.append(new Option('請選核對教材',''),...m.items.map(x=>new Option(x.title,x.id)));
+  if(labels.has(previous.class))cl.value=previous.class;if(m.items.some(x=>x.id===previous.material))material.value=previous.material;
+  for(const [name,el] of [['班級',cl],['教材',material]]){const lab=make('label',name);lab.className='field';lab.append(el);controls.append(lab);}
+  const add=make('button','新增班級課程');add.type='button';add.className='primary';
+  const sync=()=>{const item=a.items.some(x=>x.class===cl.value&&x.material===material.value);add.disabled=!cl.value||!material.value||item;add.textContent=item?'本班已安排這份教材':'新增班級課程';};
+  cl.onchange=material.onchange=sync;sync();
+  add.onclick=()=>{if(busy||add.disabled)return;work('新增班級課程…',async()=>{const result=await api('course_assignments',{p_action:'save',p_class:cl.value,p_material:material.value});if(!result?.id)throw Error('未確認班級課程已新增。');await populateCourseAssignments();status('已新增班級課程；尚未發放給學生。');});};host.append(controls,add);
+  if(!m.items.length||!classes.length)host.append(make('p','先在教材庫存入核對教材，並在班級管理中建立班級。'));
+  if(!a.items.length)host.append(make('p','尚未安排班級課程。'));
+  for(const item of a.items){
+   const row=make('article');row.className='hub-course';
+   row.append(make('strong',(labels.get(item.class)||'班級')+'｜'+item.title+(item.archivedMaterial?'（教材已封存）':'')));
+   const archive=make('button','移除這項安排');archive.type='button';
+   archive.onclick=()=>{if(!busy&&confirm('移除這項課程安排？已核准簡報、活動連結及學習紀錄不受影響。'))work('移除課程安排…',async()=>{await api('course_assignments',{p_action:'archive',p_id:item.id});await populateCourseAssignments();status('已移除這項班級安排。');});};
+   row.append(archive);host.append(row);
+  }
+ }catch(e){if(valid())host.textContent=e.status===404?'班級課程安排後台尚未啟用；下方既有課程仍可使用。':'目前無法讀取班級課程安排。';}
 }
 function moveSlide(i){if(mic||mediaPromise||busy)return;deckIndex=Math.max(0,Math.min(unit.slides.length-1,i));renderItems();drawDeck()}
 function slideDirectTitle(s){
