@@ -1,5 +1,27 @@
 begin;
 
+-- Serialize with the other site migrations that replace the same function.
+select pg_catalog.pg_advisory_xact_lock(138131821, 20261216);
+
+-- Detect an already-installed newer contract, including installations that
+-- predate this guard. Fail before replacing any functions in this transaction.
+do $study_media_order$
+declare existing_body text;
+begin
+ select p.prosrc into existing_body
+ from pg_catalog.pg_proc p
+ where p.oid=pg_catalog.to_regprocedure('public.huayu_launch_study_media(text,integer)');
+ if existing_body is not null and (
+   pg_catalog.strpos(existing_body, '''record_seconds''') > 0
+   or pg_catalog.strpos(existing_body, '''reference_playlist''') > 0
+ ) then
+  raise exception 'Study media phase 1 would overwrite a newer contract; do not rerun this older migration.'
+   using errcode='55000';
+ end if;
+end
+$study_media_order$;
+
+
 -- The existing learner-entry function owns all token, expiry and account checks.
 -- Map one approved item only. Neither teacher metadata nor answers are projected.
 create or replace function public.huayu_launch_study_media(p_token text,p_index integer)
