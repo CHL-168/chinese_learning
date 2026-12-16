@@ -33,6 +33,34 @@ function mp3Audio(bytes){
  let binary="";for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
  return "data:audio/mpeg;base64,"+btoa(binary);
 }
+// Keep this block identical in both single-file Dashboard deployments (gate-edge.test.mjs).
+async function checkTeacherGate(base,anon,authorization,mode,respond){
+ const fail=(status,code,error)=>respond(status,{code,error:error+(mode==="tts"?" 既有音檔不變。":" 原草稿不變。")});
+ const unavailable=()=>fail(503,"gate_unavailable","暫時無法確認使用權限與用量，請稍後再試。");
+ try{
+  const response=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{
+   method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},
+   body:JSON.stringify({p_mode:mode}),signal:AbortSignal.timeout(8000),redirect:"error"
+  });
+  if(response.status>=500)return unavailable();
+  if(response.status===401)return fail(401,"session_expired","請重新登入教師工作台。");
+  const body=await response.json().catch(()=>null);
+  if(response.ok&&body===true)return null;
+  if(response.status===403||(!response.ok&&body?.code==="42501")||(response.ok&&body===false))
+   return fail(403,"teacher_required","需要教師權限。");
+  if(response.ok)return unavailable();
+  // Legacy Rate cap does not identify account, site or cooldown. Do not infer a daily cap.
+  const reason=body?.code==="P0001"?body?.message:body?.code;
+  if(reason==="teacher_limit")return fail(429,reason,"教師帳號近 24 小時的用量已達上限。");
+  if(reason==="site_limit")return fail(429,reason,"全站近 24 小時的用量已達上限。");
+  if(reason==="cooldown")return fail(429,reason,"請求間隔過短，請稍候再試。");
+  if(body?.message==="Rate cap"||reason==="teacher_or_rate_limit")
+   return fail(429,"teacher_or_rate_limit","網站用量或請求間隔受限，請稍後再試。");
+  if(response.status===429)return fail(429,"gate_rate_limited","服務暫時限制請求，請稍後再試。");
+  return unavailable();
+ }catch{return unavailable();}
+}
+// End checkTeacherGate.
 async function azureSpeech(req){
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return say(405,{error:"請使用 POST。"});
@@ -47,9 +75,8 @@ async function azureSpeech(req){
  const region=(Deno.env.get("AZURE_SPEECH_REGION")||"eastasia").trim().toLowerCase();
  if(!base||!anon||!key||!/^[a-z0-9]{4,32}$/.test(region))return say(503,{error:"Azure 語音尚未設定。既有音檔不變。"});
  try{
-  const gate=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},body:JSON.stringify({p_mode:"tts"}),signal:AbortSignal.timeout(8000),redirect:"error"});
-  if(!gate.ok){const j=await gate.json().catch(()=>null);return j?.message==="Rate cap"?say(429,{error:"已達教師或全站用量上限，既有音檔不變。"}):say(403,{error:"需要教師權限。"});}
-  if(await gate.json()!==true)return say(403,{error:"需要教師權限。"});
+  const failure=await checkTeacherGate(base,anon,authorization,"tts",say);
+  if(failure)return failure;
   const r=await fetch("https://"+region+".tts.speech.microsoft.com/cognitiveservices/v1",{method:"POST",headers:{"Ocp-Apim-Subscription-Key":key,"Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-96kbitrate-mono-mp3","User-Agent":"All-in-One-Mandarin"},body:buildSsml(turns),signal:AbortSignal.timeout(19000),redirect:"error"});
   if(!r.ok){
    await r.body?.cancel().catch(()=>{});

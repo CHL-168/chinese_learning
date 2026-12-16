@@ -82,6 +82,34 @@ async function readBody(stream,max){
  const dec=new TextDecoder("utf-8",{fatal:true});let bytes=0,text="";
  try{while(true){const b=await reader.read();if(b.done)break;bytes+=b.value.byteLength;if(bytes>max){await reader.cancel().catch(()=>{});throw Error("limit");}text+=dec.decode(b.value,{stream:true});}return JSON.parse(text+dec.decode());}finally{reader.releaseLock();}
 }
+// Keep this block identical in both single-file Dashboard deployments (gate-edge.test.mjs).
+async function checkTeacherGate(base,anon,authorization,mode,respond){
+ const fail=(status,code,error)=>respond(status,{code,error:error+(mode==="tts"?" 既有音檔不變。":" 原草稿不變。")});
+ const unavailable=()=>fail(503,"gate_unavailable","暫時無法確認使用權限與用量，請稍後再試。");
+ try{
+  const response=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{
+   method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},
+   body:JSON.stringify({p_mode:mode}),signal:AbortSignal.timeout(8000),redirect:"error"
+  });
+  if(response.status>=500)return unavailable();
+  if(response.status===401)return fail(401,"session_expired","請重新登入教師工作台。");
+  const body=await response.json().catch(()=>null);
+  if(response.ok&&body===true)return null;
+  if(response.status===403||(!response.ok&&body?.code==="42501")||(response.ok&&body===false))
+   return fail(403,"teacher_required","需要教師權限。");
+  if(response.ok)return unavailable();
+  // Legacy Rate cap does not identify account, site or cooldown. Do not infer a daily cap.
+  const reason=body?.code==="P0001"?body?.message:body?.code;
+  if(reason==="teacher_limit")return fail(429,reason,"教師帳號近 24 小時的用量已達上限。");
+  if(reason==="site_limit")return fail(429,reason,"全站近 24 小時的用量已達上限。");
+  if(reason==="cooldown")return fail(429,reason,"請求間隔過短，請稍候再試。");
+  if(body?.message==="Rate cap"||reason==="teacher_or_rate_limit")
+   return fail(429,"teacher_or_rate_limit","網站用量或請求間隔受限，請稍後再試。");
+  if(response.status===429)return fail(429,"gate_rate_limited","服務暫時限制請求，請稍後再試。");
+  return unavailable();
+ }catch{return unavailable();}
+}
+// End checkTeacherGate.
 async function teachingDraft(request){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method!=="POST")return reply(405,{error:"請使用 POST。"});
@@ -94,12 +122,21 @@ async function teachingDraft(request){
  const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),secret=Deno.env.get("OPENAI_API_KEY");
  if(!base||!anon||!secret)return reply(503,{error:"AI 草稿服務尚未設定。"});
  try{
-  const gate=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},body:JSON.stringify({p_mode:"draft"}),signal:AbortSignal.timeout(8000)});
-  if(!gate.ok){const j=await gate.json().catch(()=>null);return j?.message==="Rate cap"?reply(429,{error:"已達網站用量上限或呼叫太密集，原草稿不變。"}):reply(403,{error:"需要教師權限。"});}
-  if(await gate.json()!==true)return reply(403,{error:"需要教師權限。"});
+  const failure=await checkTeacherGate(base,anon,authorization,"draft",reply);
+  if(failure)return failure;
   const spec=makePrompt(data);
   const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({model:Deno.env.get("HUAYU_TEACHING_MODEL")||"gpt-4.1-mini",store:false,messages:[{role:"system",content:spec.prompt},{role:"user",content:JSON.stringify(data)}],response_format:{type:"json_schema",json_schema:{name:"huayu_teaching_draft",strict:true,schema:spec.schema}},max_completion_tokens:data.action==="slides"?5600:2900}),signal:AbortSignal.timeout(52000),redirect:"error"});
-  if(!r.ok){await r.body?.cancel().catch(()=>{});return reply(r.status===429?429:502,{error:"AI 草稿暫未完成，原草稿不變。"});}
+  if(!r.ok){
+   if(r.status===429){
+    const detail=(await r.json().catch(()=>null))?.error;
+    const code=detail?.code||detail?.type;
+    if(code==="insufficient_quota"||code==="billing_hard_limit_reached")
+     return reply(429,{code,error:"AI 帳務額度暫不可用，請洽管理員。原草稿不變。"});
+    return reply(429,{code:"upstream_rate_limit",error:"AI 服務暫時限制請求，原草稿不變。"});
+   }
+   await r.body?.cancel().catch(()=>{});
+   return reply(502,{code:"upstream_unavailable",error:"AI 草稿暫未完成，原草稿不變。"});
+  }
   const j=await r.json();const answer=j.choices?.[0];
   if(answer?.finish_reason!=="stop"||typeof answer?.message?.content!=="string")return reply(502,{error:"AI 草稿不完整，原草稿不變。"});
   const normalized=shapeOutput(JSON.parse(answer.message.content),data);
