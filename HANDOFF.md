@@ -1,5 +1,12 @@
 # 華語通通通｜教師備課、學生自學與學習評量交接
 
+## 教材庫與完整課程關聯（候選修正）
+
+- 在 `huayu-tongtongtong/supabase/` 先核對線上函式差異，再依序套用 `huayu_teacher_material_library.sql`（保護歷史關聯）、`huayu_material_packages.sql`（只讀，需既有 lesson_snapshots），最後部署 launch.html。不新增表格或複製圖音。
+- 已從教材庫備課且整組儲存的版本依 materialLibraryId 顯示。沒有 ID 的歷史成品，限管理員私下核對後用 `manual/link_legacy_package.sql` 填入明確 ID；不可用標題比對、提交填值腳本或改寫已發放版本。
+- 教材庫「開啟完整課程」直接載入選定的簡報、自學與評量；「重新備課」才只讀教材。私人草稿、單項核准不自動混入。查詢失敗仍能前往課程庫。
+- 驗收：同名不同版本、跨教師隔離、封存、未完成與單項快照排除、重存保留、讀取失敗回課程庫。回滾先還原前端，避免舊版儲存函式覆蓋歷史關聯。
+
 ## 2026-12-16 晚間正式上架及驗收
 
 - [PR #46](https://github.com/CHL-168/chinese_learning/pull/46) 合併至 `main`（`af6359513f911a50eec66142d52d47a6b587b143`）。正式 GitHub Pages 回讀的 `launch.html` blob 為 `cc57b4934233335c12e0152612d8f020011ac356`，與候選一致。
