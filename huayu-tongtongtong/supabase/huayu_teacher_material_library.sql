@@ -32,6 +32,7 @@ begin
      or octet_length(p_data::text)>400000 then
    raise exception 'Invalid material content' using errcode='22023';
   end if;
+  p_data:=p_data-'legacyPackageIds';
   if p_id is null then
    perform pg_advisory_xact_lock(hashtextextended('huayu-material-library:'||me::text,0));
    if (select count(*) from huayu_launch.teacher_material_library where owner=me and archived_at is null)>=200 then
@@ -39,7 +40,7 @@ begin
    end if;
    insert into huayu_launch.teacher_material_library(owner,title,material) values(me,name,p_data) returning id into material_id;
   else
-   update huayu_launch.teacher_material_library set title=name,material=p_data where id=p_id and owner=me and archived_at is null returning id into material_id;
+   update huayu_launch.teacher_material_library set title=name,material=p_data || case when material ? 'legacyPackageIds' then jsonb_build_object('legacyPackageIds',material->'legacyPackageIds') else '{}'::jsonb end where id=p_id and owner=me and archived_at is null returning id into material_id;
    if not found then raise exception 'Material unavailable' using errcode='P0002';end if;
   end if;
   return jsonb_build_object('id',material_id);
