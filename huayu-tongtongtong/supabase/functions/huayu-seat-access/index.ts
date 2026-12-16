@@ -14,8 +14,8 @@ Deno.serve(async (request:Request)=>{
   const res=await fetch(url+path,{method:"POST",headers:{authorization:"Bearer "+key,apikey:key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   const data=await res.json().catch(()=>null);if(!res.ok){const code=String(data?.error_code||data?.code||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,36);throw Error(String(res.status)+" "+code);}return data;
  };
- let proof="",seat="",claim="",stage="claim";
- try{const body=await limited();proof=typeof body?.proof==="string"?body.proof:"";seat=typeof body?.seat==="string"?body.seat:"";}catch{return reply({error:"請確認個人連結和座號。"},400);}
+ let keep=false,proof="",seat="",claim="",stage="claim";
+ try{const body=await limited();keep=body?.keep===true;proof=typeof body?.proof==="string"?body.proof:"";seat=typeof body?.seat==="string"?body.seat:"";}catch{return reply({error:"請確認個人連結和座號。"},400);}
  if(!/^[0-9a-f]{64}$/.test(proof)||!/^\d{1,4}$/.test(seat)||!Number(seat))return reply({error:"請確認個人連結和座號。"},400);
  const unavailable={error:"座號不符、連結已用過或已失效。請向老師確認或請老師補發。"};
  try{
@@ -31,8 +31,13 @@ Deno.serve(async (request:Request)=>{
   const session=await post("/auth/v1/verify",{type:"magiclink",token_hash:link.hashed_token},false);
   if(session?.user?.id!==match.student||typeof session?.access_token!=="string"||typeof session?.refresh_token!=="string")throw Error("scope");
   stage="finish";
-  if(await post("/rest/v1/rpc/huayu_launch_seat_finish",{p_claim:claim,p_ok:true})!==true)throw Error("expired");
-  return reply({activity:match.activity,access_token:session.access_token,refresh_token:session.refresh_token,expires_in:session.expires_in});
+  // Only read the token returned by Auth's server-side verification, never client input.
+  const payload=session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  const sid=JSON.parse(atob(payload)).session_id;
+  if(typeof sid!=="string"||!/^[0-9a-f-]{36}$/i.test(sid))throw Error("scope");
+  const scope=await post("/rest/v1/rpc/huayu_launch_seat_bind",{p_claim:claim,p_session:sid,p_keep:keep});
+  if(!scope?.until_at)throw Error("expired");
+  return reply({kind:scope.kind,until_at:scope.until_at,activity:match.activity,access_token:session.access_token,refresh_token:session.refresh_token,expires_in:session.expires_in});
  }catch(error){
   const message=error instanceof Error&&/^([0-9]{3} [a-zA-Z0-9_-]*|scope|missing|expired)$/.test(error.message)?error.message:"network";
   console.warn("seat_activation_failed",stage,message);

@@ -1,0 +1,43 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {PGlite}=require(process.env.HUAYU_PGLITE_PATH||'@electric-sql/pglite');
+test('assessment speech seat reservation is teacher-only and cannot spend legacy counters',async()=>{
+ const db=await PGlite.create();
+ const teacher='00000000-0000-4000-8000-000000000001';
+ const other='00000000-0000-4000-8000-000000000002';
+ const learner='00000000-0000-4000-8000-000000000003';
+ try{
+  await db.exec(`create role anon;create role authenticated;
+   create schema auth;create schema huayu_suite;create schema huayu_launch;
+   create table huayu_launch.limits(n integer);
+   insert into huayu_launch.limits values (53),(100);
+   create function auth.uid() returns uuid language sql stable as 'select nullif(current_setting(''fixture.uid'', true), '''')::uuid';
+   create function huayu_suite.is_teacher(uuid) returns boolean language sql immutable as 'select $1 in (''${teacher}'', ''${other}'')';`);
+  const install=()=>db.exec(fs.readFileSync(path.join(__dirname,'..','supabase','huayu_assessment_speech_meter.sql'),'utf8'));
+  await install();await install();
+  const use=async id=>{await db.query("select set_config('fixture.uid',$1,false)",[id||'']);};
+  const reserve=async n=>(await db.query('select public.huayu_assessment_speech_gate($1) as value',[n])).rows[0].value;
+  const add=async (owner,minutes,rows)=>db.query("insert into huayu_launch.assessment_speech_meter(owner,created,units) select $1,now()-$2*interval '1 minute',8 from generate_series(1,$3)",[owner,minutes,rows]);
+  await db.exec('set role anon');await assert.rejects(reserve(1),{code:'42501'});await db.exec('reset role');
+  await db.exec('set role authenticated');
+  await use(null);await assert.rejects(reserve(1),{code:'42501'});
+  await use(learner);await assert.rejects(reserve(1),{code:'42501'});
+  await use(teacher);await assert.rejects(reserve(9),{code:'22023'});
+  assert.deepEqual(await reserve(3),{ok:true});
+  assert.deepEqual(await reserve(1),{code:'assessment_tts_cooldown'});
+  await assert.rejects(db.exec('select * from huayu_launch.assessment_speech_meter'),{code:'42501'});
+  await db.exec('reset role');
+  await db.exec("update huayu_launch.assessment_speech_meter set created=now()-interval '6 minutes'");
+  await add(teacher,6,12);
+  assert.deepEqual(await reserve(2),{code:'assessment_tts_teacher_limit'});
+  await db.exec("update huayu_launch.assessment_speech_meter set created=now()-interval '25 hours'");
+  assert.deepEqual(await reserve(2),{ok:true});
+  await add(other,7,62);
+  await db.exec("update huayu_launch.assessment_speech_meter set created=now()-interval '6 minutes' where units=2");
+  assert.deepEqual(await reserve(3),{code:'assessment_tts_site_limit'});
+  assert.deepEqual((await db.query('select n from huayu_launch.limits order by n')).rows,[{n:53},{n:100}]);
+ }finally{await db.close();}
+});

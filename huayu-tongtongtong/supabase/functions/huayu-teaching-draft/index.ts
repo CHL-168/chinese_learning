@@ -16,6 +16,20 @@ function readInput(b){
  if(!b||typeof b!=="object"||Array.isArray(b))return null;
  const level=Str(b.level,4),goals=arr(b.goals).slice(0,12).map(x=>Str(x,500)).filter(Boolean),language=langCodes[b.translationLanguage]||"English";
  if(!["A1","A2","B1","B2"].includes(level))return null;
+ if(b.action==="material_names"){
+  if(!Array.isArray(b.sections)||!integer(b.sections.length,1,16))return null;
+  const sections=[];
+  for(const x of b.sections){
+   if(!x||typeof x.label!=="string"||typeof x.excerpt!=="string"||x.excerpt.length>480||x.excerpt.trim().length<4)return null;
+   sections.push({id:"s"+sections.length,label:Str(x.label,48),excerpt:x.excerpt,reason:Str(x.reason,100)});
+  }
+  return {action:"material_names",sections};
+ }
+ if(b.action==="goals"){
+  const tbcl=Number(b.tbcl),source=Str(b.source,40000);
+  if(typeof b.source!=="string"||b.source.length>40000||source.length<50||!integer(tbcl,1,5)||["","A1","A1","A2","B1","B2"][tbcl]!==level)return null;
+  return {action:"goals",source,level,tbcl};
+ }
  if(b.action==="slides"){
   const tbcl=Number(b.tbcl),minutes=Number(b.minutes),p=b.phase,source=Str(b.source,40000),method=Str(b.method,10);
   if(typeof b.source!=="string"||b.source.length>40000||source.length<25||!goals.length||!Object.hasOwn(methods,method)||!integer(tbcl,1,5)||!integer(minutes,10,360)||!p||!ident(p.id)||!integer(p.minutes,1,360))return null;
@@ -56,6 +70,14 @@ const common=[
  "All content is a teacher-reviewable draft. Avoid invented source quotations, unsupported correct answers, private identifying data, teacher operational language in student-facing text, and duplicate or compound questions."
 ].join("\n");
 function makePrompt(req){
+ if(req.action==="material_names")return {
+  schema:obj({names:obj(Object.fromEntries(req.sections.map(x=>[x.id,obj({name:s,evidence:s})])))}),
+  prompt:common+" 只為已劃分好的教材區段建議旨意明確的繁中短標題。每區提供 name（4～16 字）與 evidence（該區 excerpt 中逐字的一小段 2～24 字）。標題寫出這區在談什麼，比如「車站問班次」「比較兩種交通」，不要只寫第幾區、頁碼、對話、生詞或句型。詞表可用『主題＋詞彙』，語法可用『溝通功能＋句型』。看不出主題時兩欄留空。不可將不同區合併、改教材或擅自添加事實。每區獨立判斷。"
+ };
+ if(req.action==="goals")return {
+  schema:obj({title:s,understanding:s,interaction:s,transfer:s}),
+  prompt:common+" 根據已核對教材與程度擬定三項彼此有別且能實際驗收的教學目標，教師會核對增減。不另編教材事實。title 是簡短單元名稱。understanding 指能從原文辨識或取得的實用訊息；interaction 指能與他人互動完成的具體任務；transfer 指換到與教材主題相關的新情境，可獨立完成的生活行動。每項使用「學生能…」完整短句，須具體說出本課可用的關鍵詞句、情境與一項可觀察的行動，程度符合所選級別。不要空泛動詞、編號或換行，三項合計不超過 360 字。"
+ };
  if(req.action==="slides")return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+"\n"+
  "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Always fill all three nonempty fields: a direct student-facing title, a short studentTask, and a practical teacher-only body (instructions, grouping, material use, anticipated responses and feedback). Use concrete interactions, not generic placeholders nor extra slides. A transition slot should genuinely transition. Ground examples in the supplied source, mark new situations as practice rather than part of the source, and give realistic tasks for the learner level. Add one or two short, concrete questions where useful. Question types, vocabulary complexity and outputs must follow the stage plan and selected teaching method. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
  return {schema:obj({fieldsById:obj(Object.fromEntries(req.fields.map(x=>[x.id,obj({py:s,tr:s})]))),questions:seq(question)}),prompt:common+"\n"+
@@ -66,6 +88,22 @@ function cleanQuestions(list){
 }
 function shapeOutput(raw,req){
  if(!raw||typeof raw!=="object")return null;
+ if(req.action==="material_names"){
+  if(!raw.names||Array.isArray(raw.names)||Object.keys(raw.names).length!==req.sections.length)return null;
+  const names=req.sections.map(x=>{
+   const v=raw.names[x.id],name=Str(v?.name,40),evidence=Str(v?.evidence,40);
+   if(!v||name.length<4||name.length>16||/[\n\r【】<>]/.test(name)||evidence.length<2||evidence.length>24||!x.excerpt.includes(evidence))return null;
+   return {name,evidence};
+  });
+  return {names};
+ }
+ if(req.action==="goals"){
+  const goals=[raw.understanding,raw.interaction,raw.transfer];
+  if(goals.some(v=>typeof v!=="string"||v.trim().length<5||v.length>150||/[\n\r]/.test(v)))return null;
+  const unique=new Set(goals.map(v=>v.normalize("NFKC").replace(/[\p{P}\s]/gu,"")));
+  if(unique.size!==3)return null;
+  return {draft:{title:Str(raw.title,120),goals:goals.map(v=>v.trim())}};
+ }
  if(req.action==="slides"){
   const bySlot=raw.slidesBySlot,slots=req.phase.slots;
   if(!bySlot||Object.keys(bySlot).length!==slots.length||slots.some(z=>!Object.hasOwn(bySlot,z.id)||!bySlot[z.id]||typeof bySlot[z.id]!=="object"))return null;
@@ -82,6 +120,34 @@ async function readBody(stream,max){
  const dec=new TextDecoder("utf-8",{fatal:true});let bytes=0,text="";
  try{while(true){const b=await reader.read();if(b.done)break;bytes+=b.value.byteLength;if(bytes>max){await reader.cancel().catch(()=>{});throw Error("limit");}text+=dec.decode(b.value,{stream:true});}return JSON.parse(text+dec.decode());}finally{reader.releaseLock();}
 }
+// Keep this block identical in both single-file Dashboard deployments (gate-edge.test.mjs).
+async function checkTeacherGate(base,anon,authorization,mode,respond){
+ const fail=(status,code,error)=>respond(status,{code,error:error+(mode==="tts"?" 既有音檔不變。":" 原草稿不變。")});
+ const unavailable=()=>fail(503,"gate_unavailable","暫時無法確認使用權限與用量，請稍後再試。");
+ try{
+  const response=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{
+   method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},
+   body:JSON.stringify({p_mode:mode}),signal:AbortSignal.timeout(8000),redirect:"error"
+  });
+  if(response.status>=500)return unavailable();
+  if(response.status===401)return fail(401,"session_expired","請重新登入教師工作台。");
+  const body=await response.json().catch(()=>null);
+  if(response.ok&&body===true)return null;
+  if(response.status===403||(!response.ok&&body?.code==="42501")||(response.ok&&body===false))
+   return fail(403,"teacher_required","需要教師權限。");
+  if(response.ok)return unavailable();
+  // Legacy Rate cap does not identify account, site or cooldown. Do not infer a daily cap.
+  const reason=body?.code==="P0001"?body?.message:body?.code;
+  if(reason==="teacher_limit")return fail(429,reason,"教師帳號近 24 小時的用量已達上限。");
+  if(reason==="site_limit")return fail(429,reason,"全站近 24 小時的用量已達上限。");
+  if(reason==="cooldown")return fail(429,reason,"請求間隔過短，請稍候再試。");
+  if(body?.message==="Rate cap"||reason==="teacher_or_rate_limit")
+   return fail(429,"teacher_or_rate_limit","網站用量或請求間隔受限，請稍後再試。");
+  if(response.status===429)return fail(429,"gate_rate_limited","服務暫時限制請求，請稍後再試。");
+  return unavailable();
+ }catch{return unavailable();}
+}
+// End checkTeacherGate.
 async function teachingDraft(request){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method!=="POST")return reply(405,{error:"請使用 POST。"});
@@ -94,12 +160,21 @@ async function teachingDraft(request){
  const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),secret=Deno.env.get("OPENAI_API_KEY");
  if(!base||!anon||!secret)return reply(503,{error:"AI 草稿服務尚未設定。"});
  try{
-  const gate=await fetch(base+"/rest/v1/rpc/huayu_launch_gate",{method:"POST",headers:{Authorization:authorization,apikey:anon,"Content-Type":"application/json"},body:JSON.stringify({p_mode:"draft"}),signal:AbortSignal.timeout(8000)});
-  if(!gate.ok){const j=await gate.json().catch(()=>null);return j?.message==="Rate cap"?reply(429,{error:"已達網站用量上限或呼叫太密集，原草稿不變。"}):reply(403,{error:"需要教師權限。"});}
-  if(await gate.json()!==true)return reply(403,{error:"需要教師權限。"});
+  const failure=await checkTeacherGate(base,anon,authorization,"draft",reply);
+  if(failure)return failure;
   const spec=makePrompt(data);
   const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({model:Deno.env.get("HUAYU_TEACHING_MODEL")||"gpt-4.1-mini",store:false,messages:[{role:"system",content:spec.prompt},{role:"user",content:JSON.stringify(data)}],response_format:{type:"json_schema",json_schema:{name:"huayu_teaching_draft",strict:true,schema:spec.schema}},max_completion_tokens:data.action==="slides"?5600:2900}),signal:AbortSignal.timeout(52000),redirect:"error"});
-  if(!r.ok){await r.body?.cancel().catch(()=>{});return reply(r.status===429?429:502,{error:"AI 草稿暫未完成，原草稿不變。"});}
+  if(!r.ok){
+   if(r.status===429){
+    const detail=(await r.json().catch(()=>null))?.error;
+    const code=detail?.code||detail?.type;
+    if(code==="insufficient_quota"||code==="billing_hard_limit_reached")
+     return reply(429,{code,error:"AI 帳務額度暫不可用，請洽管理員。原草稿不變。"});
+    return reply(429,{code:"upstream_rate_limit",error:"AI 服務暫時限制請求，原草稿不變。"});
+   }
+   await r.body?.cancel().catch(()=>{});
+   return reply(502,{code:"upstream_unavailable",error:"AI 草稿暫未完成，原草稿不變。"});
+  }
   const j=await r.json();const answer=j.choices?.[0];
   if(answer?.finish_reason!=="stop"||typeof answer?.message?.content!=="string")return reply(502,{error:"AI 草稿不完整，原草稿不變。"});
   const normalized=shapeOutput(JSON.parse(answer.message.content),data);
