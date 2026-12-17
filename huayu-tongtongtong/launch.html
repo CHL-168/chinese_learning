@@ -4514,20 +4514,42 @@ return (area,paper,u)=>{
      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
      const type=ExamRules.skills[skill],label=BAND_SKILLS[type],prefix=plan.band.toLowerCase();
      const subtype=skill===0?prefix+'-read-comprehension':skill===1?(prefix==='a'?'a-list-dialogue-text':'b-list-dialogue'):(prefix==='a'?'a-speak-answer':'b-speak-experience');
-     const focus='只回傳 exam，恰好 '+count+' 題，全部 type='+type+'，tocflType='+subtype+'。請用臺灣正體中文，依核對教材與教學目標命題。'+(skill===2?'口語需清楚的情境及可理解的口語任務，不給選項。':'每題提供刺激文本 stimulus、清楚提問 prompt、四個不同且具誘答性的文字 options、唯一 0 起算整數 answer、具文本依據的 reason。')+(skill===1?'聽力 stimulus 用兩位角色姓名逐行標示對話，不提供音檔或另附答案。':'')+'題目不得與先前題目重複：'+items.filter(x=>x.type===type).map(x=>x.prompt.slice(0,90)).join('｜');
-     if(source.length+focus.length>39500)throw Error('教材過長，請先縮小教材選取範圍。');
+     const focus='只回傳 exam，恰好 '+count+' 題，全部 type='+type+'，tocflType='+subtype+'。請用臺灣正體中文，依核對教材與教學目標命題。'+(skill===2?'口語需清楚的情境及可理解的口語任務，不給選項。':'每題提供刺激文本 stimulus、清楚提問 prompt、四個不同且具誘答性的文字 options、唯一 0 起算整數 answer、具文本依據的 reason。')+(skill===1?'聽力 stimulus 用兩位角色姓名逐行標示對話，不提供音檔或另附答案。':'')+'題目不得與先前題目重複：'+items.filter(x=>x.type===type).map(x=>x.stimulus.slice(0,65)+'／'+x.prompt.slice(0,75)).join('｜');
+     if(source.length+focus.length>39200)throw Error('教材過長，請先縮小教材選取範圍。');
      state.textContent='製作'+label+'題：已完成 '+items.length+'／20 題。';
-     const response=await assessmentDraft({source:source+'\n\n【本次工作區需求】'+focus,level,tbcl:u.tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true});
-     if(!stillCurrent())throw Error('工作區已變更，停止製作。');
-     const rows=A(response?.draft?.exam);
-     if(rows.length!==count)throw Error(label+'批次題數未達 '+count+' 題，未套用整卷。');
-     for(const q of rows){
-      const prompt=T(q.prompt,800),stimulus=T(q.stimulus,2500),reason=T(q.reason,1500),options=A(q.options).map(x=>T(x,300)),answer=q.answer;
-      const key=prompt.replace(/[\p{P}\p{Z}\s]/gu,'');
-      if(q.type!==type||!key||keys.has(key)||!stimulus||(skill!==2&&(!reason||options.length!==4||options.some(x=>!x)||new Set(options).size!==4||!Number.isInteger(answer)||answer<0||answer>3)))throw Error(label+'批次有重複或不完整的題目，未套用整卷。');
-      keys.add(key);
-      items.push({type,tocflType:subtype,itemId:examNewId(),prompt,stimulus,reason,options:skill===2?[]:options,answer:skill===2?null:answer});
+     const canonical=x=>x.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]/gu,'');
+     const answerIndex=(raw,options)=>{
+      if(Number.isInteger(raw))return raw;
+      if(typeof raw!=='string')return -1;
+      const value=raw.normalize('NFKC').trim(),candidates=new Set();
+      if(/^[0-3]$/.test(value))candidates.add(Number(value)); // backend contract: numeric index is zero-based
+      if(/^[A-D]$/i.test(value))candidates.add(value.toUpperCase().charCodeAt(0)-65);
+      options.forEach((option,i)=>{if(option.normalize('NFKC').trim()===value)candidates.add(i)});
+      return candidates.size===1?[...candidates][0]:-1;
+     };
+     let accepted;
+     for(let attempt=0;attempt<2;attempt++){
+      const retry=attempt?'\n上次回傳有重複或欄位不合規。請重新產生本批，維持指定題數及題型；異同以刺激文本、提問、選項共同判定。正解請回傳 0～3 整數，不要回傳一基題號；選項須彼此不同。':'';
+      if(attempt){
+       state.textContent='重新製作'+label+'批次，保留已驗證的 '+items.length+' 題。';
+       await new Promise(resolve=>setTimeout(resolve,2300));
+      }
+      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
+      const response=await assessmentDraft({source:source+'\n\n【本次工作區需求】'+focus+retry,level,tbcl:u.tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true});
+      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
+      const rows=A(response?.draft?.exam),batchKeys=new Set(),parsed=[];
+      if(rows.length!==count)continue;
+      for(const q of rows){
+       const prompt=T(q?.prompt,800),stimulus=T(q?.stimulus,2500),reason=T(q?.reason,1500),options=skill===2?[]:A(q?.options).map(x=>T(x,300)),answer=answerIndex(q?.answer,options);
+       const choices=options.map(canonical),key=JSON.stringify([type,canonical(stimulus),canonical(prompt),[...choices].sort()]);
+       if(q?.type!==type||!canonical(prompt)||!canonical(stimulus)||keys.has(key)||batchKeys.has(key)||(skill!==2&&(!reason||options.length!==4||choices.some(x=>!x)||new Set(choices).size!==4||answer<0||answer>3)))break;
+       batchKeys.add(key);
+       parsed.push({type,tocflType:subtype,itemId:examNewId(),prompt,stimulus,reason,options,answer:skill===2?null:answer});
+      }
+      if(parsed.length===count){accepted=parsed;batchKeys.forEach(k=>keys.add(k));break;}
      }
+     if(!accepted)throw Error(label+'批次重做後仍有重複或未達指定題數與欄位，未套用整卷。');
+     items.push(...accepted);
      if(items.length<20)await new Promise(resolve=>setTimeout(resolve,2300));
     }
     u.exam=items;assessmentEditorUnit=u;assessmentEditorIndex=0;$('reviewed').checked=false;renderItems();
