@@ -349,7 +349,18 @@ body.staff{background:#f3f5ef}
  #prepare #prep-steps button{min-height:44px;font-size:.83rem;padding:.4rem .38rem}
  #prepare #prep-steps button span{flex-basis:1.2rem;height:1.2rem}
 }
-</style></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
+</style><style>
+html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overflow:hidden}
+.classroom-pinned-results{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .75rem;padding:.55rem .8rem;margin:.45rem 0;background:#e6f3e9;border:1px solid #9abea8;border-radius:.65rem;color:#173f2e}
+.classroom-pinned-results[hidden],.classroom-pinned-results meter[hidden]{display:none}
+.classroom-pinned-results p{margin:0;flex:1 1 13rem;min-width:0}.classroom-pinned-results meter{width:min(10rem,50vw)}
+.classroom-projection-live>div{max-height:65dvh;overflow:auto}.classroom-projection-live label{display:grid;gap:.24rem;margin:.4rem 0}
+.classroom-projection-live select{max-width:min(26rem,70vw);min-width:0}
+.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]{flex:1 1 100%;margin-top:.35rem}
+.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]>div{position:static;min-width:0;width:auto;max-width:100%;box-shadow:none;margin-top:.35rem}
+
+</style>
+</head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
@@ -3116,45 +3127,101 @@ function createClassroomCountdown(nav,before){
 }
 function mountClassroomProjectionLive(modal,shell,course,currentSlide){
  const details=liveEl('details',null,'classroom-projection-live'),summary=liveEl('summary','班級 QR Code 與作答概況'),panel=liveEl('div');
+ const results=liveEl('section',null,'classroom-pinned-results');
+ results.hidden=true;results.setAttribute('aria-label','本頁班級作答統計');
+ const resultsHeading=liveEl('strong','本頁班級作答統計'),resultsLine=liveEl('p'),meter=liveEl('meter'),hideResults=liveBtn('隱藏統計',()=>{pinned='';clearResults();syncTimer()});
+ resultsLine.setAttribute('aria-live','polite');meter.setAttribute('aria-label','已回答比率');
+ results.append(resultsHeading,resultsLine,meter,hideResults);
+ shell.querySelector('.classroom-slide').before(results);
  details.append(summary,panel);shell.querySelector('nav').append(details);
- let timer=null,epoch=0,selected='',identity='';
+ let timer=null,epoch=0,selected='',identity='',pinned='',busyAction=false,expired='';
+ const choose=new Map();
+ function clearResults(){results.hidden=true;resultsLine.textContent='';meter.hidden=true;}
+ function setResults(id,index,q,sent,eligible,caption){
+  if(pinned!==[id,index,q].join(':'))return;
+  if(resultsLine.textContent!==caption)resultsLine.textContent=caption;
+  meter.max=Math.max(1,eligible);meter.value=sent;meter.hidden=!eligible;results.hidden=false;
+ }
  function stop(){epoch++;if(timer)clearInterval(timer);timer=null}
  async function update(){
-  if(!details.open||!modal.isConnected)return;
+  if((!details.open&&!pinned)||!modal.isConnected)return;
   const n=++epoch,index=currentSlide();
   if(!course||course!==active||currentReleaseEditorState()!=='saved'){panel.textContent='請先核准並儲存簡報，再從教師工作台建立班級分享。';return}
   try{
    const r=await classQuestionRPC('list',{p_unit:course});
-   if(n!==epoch||!details.isConnected||!details.open)return;
+   if(n!==epoch||!details.isConnected||(!details.open&&!pinned))return;
    if(!r?.ok)throw Error('unavailable');
    const usable=A(r.shares).filter(x=>!x.closed&&new Date(x.expires)>new Date()&&liveTokens.has(x.id));
-   if(!usable.length){panel.textContent='目前沒有本次登入可顯示的班級連結。請回教師工作台選班並建立分享。';identity='';return;}
+   if(!usable.length){pinned='';clearResults();panel.textContent='目前沒有本次登入可顯示的班級連結。請回教師工作台選班並建立分享。';identity='';return;}
    if(!usable.some(v=>v.id===selected))selected=usable.length===1?usable[0].id:'';
    const row=usable.find(v=>v.id===selected),sig=JSON.stringify([selected,usable.map(v=>[v.id,v.class_label]),row?.open_slide,row?.open_question,index]);
+   const openHere=row?.open_slide===index&&Number.isInteger(row?.open_question);
+   const currentKey=openHere?[row.id,index,row.open_question].join(':'):'';
+   if(pinned&&pinned!==currentKey){pinned='';clearResults();}
    if(identity!==sig){
     identity=sig;panel.replaceChildren();
     const label=liveEl('label','選擇已開放的班級分享'),pick=liveEl('select');pick.append(new Option('請選班級',''));
     for(const v of usable)pick.append(new Option(T(v.class_label,80)||'班級',v.id));
-    pick.value=selected;pick.onchange=()=>{selected=pick.value;identity='';update()};label.append(pick);panel.append(label);
+    pick.value=selected;pick.onchange=()=>{selected=pick.value;pinned='';clearResults();identity='';update()};label.append(pick);panel.append(label);
     if(!row)return;
     liveQR(panel,liveTokens.get(row.id),'slides','觀看班級簡報 QR Code');
-    if(row.open_slide===index&&Number.isInteger(row.open_question))liveQR(panel,liveTokens.get(row.id),'question','回答本頁已開放提問 QR Code');
+    if(openHere)liveQR(panel,liveTokens.get(row.id),'question','回答本頁已開放提問 QR Code');
+    const local=A(unit.slides[index]?.questions).map((x,i)=>({prompt:T(x?.prompt,180),i})).filter(v=>v.prompt);
+    if(local.length){
+     const select=liveEl('select'),qLabel=liveEl('label','本頁提問');
+     for(const q of local)select.append(new Option('第 '+(q.i+1)+' 題：'+q.prompt,String(q.i)));
+     const choiceKey=row.id+':'+index;
+     select.setAttribute('aria-label','本頁提問');select.value=String(choose.get(choiceKey)??(openHere?row.open_question:local[0].i));
+     select.onchange=()=>choose.set(choiceKey,Number(select.value));
+     qLabel.append(select);panel.append(qLabel);
+     const actions=liveEl('div',null,'flexrow');
+     const change=async(action)=>{
+      if(busyAction||index!==currentSlide()||course!==active||currentReleaseEditorState()!=='saved'||!details.open||!panel.contains(select))return;
+      const q=Number(select.value);
+      if(action==='open_question'&&!local.some(v=>v.i===q))return;
+      if(action==='close_question'&&!openHere)return;
+      if(action==='open_question'&&Number.isInteger(row.open_slide)&&(!openHere||row.open_question!==q)&&!confirm('此班已有一題開放。改為開放本頁所選題目？'))return;
+      busyAction=true;start.disabled=true;if(close)close.disabled=true;
+      try{
+       const r=await classQuestionRPC(action,{p_share:row.id,...(action==='open_question'?{p_slide:index,p_question:q}:{})});
+       if(!r?.ok)throw Error();
+       if(action==='open_question'&&index===currentSlide()){
+        pinned=[row.id,index,q].join(':');
+        clearResults();results.hidden=false;resultsLine.textContent='正在讀取班級統計…';
+       }
+       expired='';identity='';
+      }catch{expired='未能確認開放或停止。請查看目前題目狀態後再試。';identity='';}
+      finally{busyAction=false;if(modal.isConnected&&index===currentSlide())void update();}
+     };
+     const start=liveBtn('開放本頁所選題目',()=>change('open_question'));
+     actions.append(start);const close=openHere?liveBtn('停止本頁作答',()=>change('close_question')):null;if(close)actions.append(close);
+     panel.append(actions);
+    }else panel.append(liveEl('p','本頁沒有可開放的提問。'));
+    if(openHere)panel.append(liveBtn('把統計顯示在本頁',()=>{
+     pinned=currentKey;clearResults();results.hidden=false;resultsLine.textContent='正在讀取班級統計…';details.open=false;void update();syncTimer();
+    }));
+    if(expired){panel.append(liveEl('p',expired));expired='';}
     const counts=liveEl('p');counts.dataset.projectionCounts='';counts.setAttribute('aria-live','polite');panel.append(counts);
    }
    if(!row)return;
    const counts=panel.querySelector('[data-projection-counts]');
    if(row.open_slide!==index||!Number.isInteger(row.open_question)){counts.textContent='本頁沒有已開放的題目。投影不會自動開放或切換題目。';return}
    const c=await classQuestionRPC('counts',{p_share:row.id,p_slide:index,p_question:row.open_question});
-   if(n!==epoch||!counts.isConnected||index!==currentSlide()||!details.open)return;
+   if(n!==epoch||!counts.isConnected||index!==currentSlide()||(!details.open&&!pinned))return;
    if(!c?.ok)throw Error('unavailable');
    const sent=Number(c.sent),eligible=Number(c.eligible);
-   counts.textContent=Number.isInteger(sent)&&Number.isInteger(eligible)&&sent>=5&&eligible>=sent?'本頁第 '+(row.open_question+1)+' 題：'+sent+'／'+eligible+' 人已回答。':'小樣本不顯示人數。';
-  }catch{if(n===epoch&&details.isConnected&&details.open){identity='';panel.textContent='目前無法讀取班級分享或統計。未變更任何題目。';}}
+   // Keep the existing 5-response minimum and never project raw answers.
+   const safe=Number.isInteger(sent)&&Number.isInteger(eligible)&&sent>=5&&eligible>=sent;
+   const caption=safe?'本頁第 '+(row.open_question+1)+' 題：'+sent+'／'+eligible+' 人已回答。':'小樣本不顯示人數。';
+   if(counts.textContent!==caption)counts.textContent=caption;
+   setResults(row.id,index,row.open_question,safe?sent:0,safe?eligible:0,caption);
+  }catch{if(n===epoch&&details.isConnected&&details.open){identity='';panel.textContent='目前無法讀取班級分享或統計。未變更任何題目。';}if(n===epoch&&pinned){meter.hidden=true;resultsLine.textContent='目前無法更新班級統計。';}}
  }
- const outside=e=>{if(details.open&&!details.contains(e.target)&&!e.target.closest?.('nav'))details.open=false;};
+ const outside=e=>{if(details.open&&!details.contains(e.target)&&!results.contains(e.target)&&!e.target.closest?.('nav'))details.open=false;};
  document.addEventListener('pointerdown',outside,true);
- details.ontoggle=()=>{stop();if(details.open){update();timer=setInterval(update,5000);}};
- return {switchPage(){if(details.open){identity='';panel.replaceChildren(liveEl('p','正在核對本頁作答狀態…'));update();}},destroy(){stop();document.removeEventListener('pointerdown',outside,true);}};
+ function syncTimer(){stop();if(details.open||pinned){update();timer=setInterval(update,5000);}}
+ details.ontoggle=syncTimer;
+ return {switchPage(){pinned='';clearResults();stop();if(details.open){identity='';panel.replaceChildren(liveEl('p','正在核對本頁作答狀態…'));syncTimer();}},destroy(){stop();document.removeEventListener('pointerdown',outside,true);}};
 }
 function openClassroom(){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
