@@ -2637,7 +2637,8 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
    if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
    if(cache[i])continue;
    current=phase.title;
-   const slots=phase.slots.map(({kind,...v},j)=>({...v,id:phase.id+'-s'+(j+1)}));
+   const rawSlots=phase.slots.map(({kind,...v},j)=>({...v,id:phase.id+'-s'+(j+1)}));
+   const {bySlot,slots}=practiceSlotRequests(phase.id,rawSlots,ev.summary);
    const priorTitles=cache.flat().filter(Boolean).map(v=>v.title).slice(-20);
    slideProgress(i,phases.length,'教學內容 '+i+'／'+phases.length+' 段｜正在生成：'+current);
    async function ask(wanted,reason=''){
@@ -2648,8 +2649,11 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     last=Date.now();
     const focus=brief+'操練活動必須在 questions 內提供有實際情境的 prompt 與對應的非空 answer；開放題給可行示例，不當作唯一答案。提問與答案不得只放教師備註。';
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
+    const enrich=!reason&&bySlot.size&&[...bySlot.values()].some(x=>x.length)?'選配延伸練習，不減原活動。lines 中分配到的每個 V/G 編號用在 sp，粘連同一脈絡寫 2–3 句在 zh，不能只列片語；V 例句合起來須包含指定詞，vocab 也列同一批詞，至少一句同時用兩個。G 例句至少兩句自然用到指定形式以達成同一功能；同一個場景用一張圖、變換人事或條件逐次說，最後換另一個情境以達成相同目的。G 的 questions 分別以「G1重：情境｜提問」與「G1換：新情境及提問」格式（編號換成所分派），各提供可行回答。不要把編號寫進 zh。':'';
+    const instruction=(focus+fix+' '+phase.instruction+' '+enrich).slice(0,1600);
+    const requested=reason&&enrich===''?wanted.map(v=>rawSlots.find(s=>s.id===v.id)||v):wanted;
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:focus+fix+' '+phase.instruction,slots:wanted},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction,slots:requested},translationLanguage:language,previousTitles:priorTitles},true,signal);
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
     return wanted.map(x=>byId.get(x.id));
@@ -2669,20 +2673,21 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if(new Set(b.map(x=>T(x.title,120)+'\0'+T(x.studentTask,400))).size!==b.length)return '活動重複';
     return pppCheck(phase,n);
    };
-   let norm=normalize(batch),problem=issues(batch,norm);
+   let norm=normalize(batch.map(practiceClean)),problem=issues(batch,norm);
    if(problem){
     const need=problem==='練習缺具體提問與參考答案'&&norm.length===batch.length?slots.filter((s,j)=>phase.slots[j].kind===1&&!A(norm[j]?.questions).some(q=>T(q.prompt,200)&&T(q.answer,200))):slots;
     slideProgress(i,phases.length,current+'：正在補齊 '+need.length+' 張活動。');
     const fixes=await ask(need.length?need:slots,problem);
     const map=new Map(fixes.map(v=>[v.slotId,v]));
-    batch=batch.map(v=>map.get(v.slotId)||v);norm=normalize(batch);problem=issues(batch,norm);
+    batch=batch.map(v=>map.get(v.slotId)||v);norm=normalize(batch.map(practiceClean));problem=issues(batch,norm);
    }
    if(problem)throw Error(problem);
    if(control.signal.aborted)return null;
    if(!same())throw Error('授課設定已變更；原簡報不變。');
    const earlier=new Set(cache.flat().filter(Boolean).map(x=>x.title+'\0'+x.studentTask));
+   const practice=practiceCollect(bySlot,batch);
    const ready=batch.map((v,j)=>{
-    const x=phase.slots[j],task=T(v.studentTask,400),entry={...norm[j],studentTask:task,lessonTiming:{method,phase:phase.title+'・'+PPP_MODES[x.kind],phaseId:phase.id,minutes:x.minutes,goalIndex:x.goalIndex,goalRef:goals[x.goalIndex]}};
+    const x=phase.slots[j],task=T(v.studentTask,400),entry={...norm[j],...(j===0&&Object.keys(practice).length?{lessonPractice:practice}:{}),studentTask:task,lessonTiming:{method,phase:phase.title+'・'+PPP_MODES[x.kind],phaseId:phase.id,minutes:x.minutes,goalIndex:x.goalIndex,goalRef:goals[x.goalIndex]}};
     if(earlier.has(entry.title+'\0'+task))throw Error('與前一段活動重複');return entry;
    });
    cache[i]=ready;await onCheckpoint({stages:cache});
@@ -3797,6 +3802,138 @@ function lessonPromptAudit(slides,e){
  });
  return {flagged,seen:[...seen.values()],names:[...named]};
 }
+
+function practicePlans(r,phase){
+ if(!r)return [];
+ if(phase==='ppp-lex')return r.groups.map((g,i)=>{
+  const words=g.words.map(w=>w.w),anchor=g.context.map(x=>x.zh).join(' ');
+  for(const w of r.vocab){if(words.length>=3)break;if(!words.includes(w.w)&&g.context.some(l=>normalizeWord(l.zh).includes(normalizeWord(w.w))))words.push(w.w)}
+  return {id:'V'+(i+1),key:JSON.stringify(['V',words,anchor]),words,anchor};
+ });
+ if(phase==='ppp-form')return r.grammar.map((pattern,i)=>{
+  const anchor=lessonExample(pattern,[...r.lines,...r.illustrations])?.zh||'';
+  return {id:'G'+(i+1),key:JSON.stringify(['G',pattern,anchor]),pattern,anchor};
+ });
+ return [];
+}
+function practiceSlotRequests(phase,slots,r){
+ const groups=practicePlans(r,phase).filter(p=>p.pattern||p.words.length>=3);
+ const bySlot=new Map(slots.map(s=>[s.id,[]]));
+ groups.slice(0,slots.length*2).forEach((p,i)=>bySlot.get(slots[i%slots.length].id).push(p));
+ return {bySlot,slots:slots.map(slot=>{
+  const groups=bySlot.get(slot.id);
+  const hints=groups.map(p=>p.id+': '+(p.pattern?T(p.pattern,38)+(normalizeWord(p.pattern).startsWith('被')?'（如相約遇到問題而向人抱怨；不是硬套每個構式）':''):'用'+p.words.join('、')+', 主題線索「'+T(p.anchor,35)+'」')).join('；');
+  return {...slot,action:T(slot.action,170)+(hints?'。部分 lines 用以下編號，2–3 句同一脈絡：'+hints:'')};
+ })};
+}
+function practiceGroupTag(key){return typeof key==='string'&&/^[VG]\d{1,3}$/u.test(key.trim())?key.trim():''}
+function practiceQuestionTag(q){
+ const m=String(q?.prompt||'').match(/^([VG]\d{1,3})([重換])?[：:]\s*(.+)$/u);
+ return m?{id:m[1],kind:m[2]||'',title:m[3]}:null;
+}
+function practiceValidate(plan,sample){
+ const lines=A(sample?.lines).map(l=>T(l,180)).filter(Boolean),n=new Set(lines.map(normalizeWord)).size;
+ const errors=[];
+ if(lines.length!==n||n<2||n>3)errors.push('需 2–3 句不同例句');
+ if(plan.words){
+  if(plan.words.length<3)errors.push('原文同組不足三詞，請調整分組或保留詞表');
+  const missed=plan.words.filter(w=>!lines.some(l=>normalizeWord(l).includes(normalizeWord(w))));
+  if(missed.length)errors.push('例句未用到：'+missed.join('、'));
+ }else{
+  if(lines.filter(l=>normalizeWord(plan.pattern)==='被'?/\p{Script=Han}被(?!子|套|單|窩|褥)\p{Script=Han}{2,}/u.test(l):!!lessonExample(plan.pattern,[{zh:l}])).length<2)errors.push('至少兩句要實際用到本構式');
+  if(!T(sample?.scene))errors.push('需有同一個可重複使用的情境');
+  if(!T(sample?.again)||!T(sample?.transfer)||normalizeWord(sample.again)===normalizeWord(sample.transfer))errors.push('需區分同場景再練與改變條件的遷移');
+ }
+ return errors;
+}
+function practiceCollect(assigned,batch){
+ const stored={};
+ batch.forEach(s=>{
+  for(const p of assigned.get(s.slotId)||[]){
+   const l=A(s.lines).filter(x=>practiceGroupTag(x?.sp)===p.id).map(x=>T(x.zh,180)).filter(Boolean).slice(0,3);
+   if(!l.length)continue;
+   const q=A(s.questions).map(x=>({x,tag:practiceQuestionTag(x)})).filter(x=>x.tag?.id===p.id);
+   const again=q.find(x=>x.tag.kind==='重'),transfer=q.find(x=>x.tag.kind==='換');
+   const [context,...follow]=String(again?.tag.title||'').split(/[｜|]/u);
+   stored[p.key]={lines:l,scene:p.pattern&&follow.length?T(context,220):'',sceneBrief:p.pattern?T(s.sceneDescription,220):'',again:follow.length?T(follow.join('｜'),200):T(context,200),sample:T(again?.x.answer,200),transfer:transfer?.tag.title||'',answer:T(transfer?.x.answer,200),enabled:false};
+  }
+ });
+ return stored;
+}
+function practiceClean(s){
+ return {...s,lines:A(s.lines).map(l=>practiceGroupTag(l?.sp)?{...l,sp:''}:l),questions:A(s.questions).map(q=>{const tag=practiceQuestionTag(q);return tag?{...q,prompt:tag.title.replace(/[｜|]/u,'。')}:q})};
+}
+function practiceRaw(u,phase,plan){
+ const drafts=A(u.slides).filter(s=>s.sourceLesson&&lessonTrack(s)===phase).map(s=>s.lessonPractice);
+ const bucket=drafts.find(x=>x&&Object.hasOwn(x,plan.key));
+ return bucket?.[plan.key]||null;
+}
+function practiceDisplay(u,phase,plan){
+ if(!plan)return '';
+ const v=practiceRaw(u,phase,plan);
+ if(!v?.enabled||practiceValidate(plan,v).length)return '';
+ const render=text=>'<p>'+Q(T(text,220))+'</p>';
+ return '<aside class="book-practice"><p><strong>延伸練習（不是課文原文）</strong></p>'+
+  (v.scene?render(v.scene):'')+A(v.lines).map(render).join('')+
+  (v.again?'<details><summary>再用一次</summary>'+render(v.again)+(v.sample?'<details><summary>看看一種說法</summary>'+render(v.sample)+'</details>':'')+'</details>':'')+
+  (v.transfer?'<details><summary>換個情況</summary>'+render(v.transfer)+(v.answer?'<details><summary>看看一種說法</summary>'+render(v.answer)+'</details>':'')+'</details>':'')+'</aside>';
+}
+function practiceTeacher(deck){
+ const s=unit.slides[deckIndex],phase=lessonTrack(s),d=unit;
+ if(!s?.sourceLesson||!['lex','form'].includes(phase))return;
+ let plans;try{plans=practicePlans(lessonSurvey(d),'ppp-'+phase)}catch{return}
+ if(!plans.length)return;
+ const root=document.createElement('details');root.className='book-audit';deck.append(root);
+ const add=(p,tag,text='')=>{const e=document.createElement(tag);e.textContent=text;p.append(e);return e};
+ add(root,'summary','延伸練習｜'+plans.length+' 組，可核對及編輯');
+ const n=plans.filter(p=>!!practiceRaw(d,phase,p)).length;
+ add(root,'p','已帶入 '+n+' 組草稿；其餘保留空白供教師補充。例句是延伸練習，不是教材引文。確認後才會出現在同頁延伸區，不改原本的活動與圖音。');
+ for(const plan of plans){
+  const part=add(root,'details');add(part,'summary',plan.pattern||plan.words.join('、'));
+  if(plan.anchor)add(part,'p','教材線索：'+plan.anchor);
+  const saved=practiceRaw(d,phase,plan);
+  const fields={},cap=parseInt(d.tbcl,10);
+  const input=(key,label,size,rows)=>{
+   const l=add(part,'label',label),x=add(l,'textarea');l.style.display='block';
+   x.maxLength=size;x.rows=rows;x.value=key==='lines'?A(saved?.lines).join('\n'):saved?.[key]||'';fields[key]=x;
+  };
+  input('lines','例句（每行一句，2–3 句）',541,3);
+  if(plan.pattern){
+   if(saved?.sceneBrief)add(part,'p','編輯參考（可參考現有情境圖；不會單獨生圖）：'+saved.sceneBrief);
+   input('scene','同一個情境（可搭配同一張圖）',220,2);
+   input('again','同一個情境再練：提問',200,1);input('sample','一種參考說法（選填）',200,1);
+   input('transfer','換條件，完成相同溝通目的：提問',200,1);input('answer','一種參考說法（選填）',200,1);
+  }
+  const box=add(part,'p');box.setAttribute('role','status');
+  const get=()=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,k==='lines'?v.value.split(/\n+/u).map(l=>l.trim()).filter(Boolean):v.value.trim()]));
+  const check=(extra='')=>{const warnings=practiceValidate(plan,get());box.textContent=(warnings.length?warnings.join('；'):'結構已核對。請確認措辭、語境及級別。')+(extra?' '+extra:'');return warnings};
+  check(saved?.enabled?'目前已加入同頁延伸區。':'');
+  const verify=add(part,'button','核對 TBCL 用字');verify.type='button';verify.onclick=async()=>{
+   try{
+    const ev=await lessonEvidence(d);if(!box.isConnected)return;
+    const v=get(),issues=lessonPromptAudit([{title:v.scene,studentTask:[...A(v.lines),v.sample,v.answer].join('。'),questions:[{prompt:v.again},{prompt:v.transfer}]}],ev).flagged;
+    const over=[...new Set(issues.flatMap(x=>x.over))],unknown=[...new Set(issues.flatMap(x=>x.unknown))];
+    check((over.length?'高於 TBCL '+cap+' 級：'+over.join('、')+'。':'')+(unknown.length?'未辨識：'+unknown.join('、')+'。':'')+(!over.length&&!unknown.length?'未標出級別用字，仍須人工審讀。':''));
+   }catch{check('官方用字索引未載入。')}
+  };
+  const save=add(part,'button','儲存練習草稿');save.type='button';
+  const publish=add(part,'button','確認加入簡報');publish.type='button';
+  const remove=add(part,'button','從簡報隱藏');remove.type='button';remove.hidden=!saved?.enabled;
+  const apply=(enabled)=>{
+   if(d!==unit||s!==unit.slides[deckIndex]||busy||mic||mediaPromise)return;
+   const values=get();if(enabled&&check().length)return;
+   if(saved?.sceneBrief)values.sceneBrief=saved.sceneBrief;
+   s.lessonPractice={...(s.lessonPractice||{}),[plan.key]:{...values,lines:values.lines.slice(0,3),enabled}};
+   markSlideEdited();drawDeck();storePrepDraft();
+   const panel=deck.querySelector('.book-practice-editor');if(panel){panel.open=true;const card=Array.from(panel.querySelectorAll('details'))[plans.indexOf(plan)];if(card)card.open=true}
+   status(enabled?'已加入互動簡報草稿，請試播後再核准課程。':'已套用本組練習草稿。');
+  };
+  save.onclick=()=>apply(false);publish.onclick=()=>apply(true);remove.onclick=()=>apply(false);
+ }
+ root.classList.add('book-practice-editor');
+}
+
+
 function lessonSourceMarkup(s){
  if(s?.sourceLesson!==true||!unit?.slides?.includes(s))return '';
  let r;try{r=lessonSurvey(unit)}catch{return ''}
@@ -3806,15 +3943,17 @@ function lessonSourceMarkup(s){
  if(!title)return '';
  let listen='';
  if(k==='lex'){
-  for(const group of r.groups){
+  const plans=practicePlans(r,'ppp-lex');
+  for(const [n,group] of r.groups.entries()){
    const words=group.words.map(w=>'<span class="book-word" data-book-word>'+slideGuideText({vocab:[w]},w.w,w.py,w.tr)+'</span>').join(' ');
-   pieces.push('<div>'+words+'</div>'+group.context.map(l=>line(l,'')).join('')+'<details><summary>換你說</summary><p>'+(group.context.length?'你也有過這樣的事嗎？':'你在哪裡會用到這個詞？')+'</p><p>選一個詞，說給同學聽。</p></details>');
+   pieces.push('<div>'+words+'</div>'+group.context.map(l=>line(l,'')).join('')+'<details><summary>換你說</summary><p>'+(group.context.length?'你也有過這樣的事嗎？':'你在哪裡會用到這個詞？')+'</p><p>選一個詞，說給同學聽。</p></details>'+practiceDisplay(unit,k,plans[n]));
   }
  }else if(k==='form'){
-  for(const g of r.grammar){
+  const plans=practicePlans(r,'ppp-form');
+  for(const [n,g] of r.grammar.entries()){
    const l=lessonExample(g,[...r.lines,...r.illustrations]),name=normalizeWord(g);
    const example=name.includes('不但')&&name.includes('而且')?'朋友不想去。說兩個好處，請他一起去。':name.includes('有幫助')?'同學想學好中文。你覺得做什麼有用？':name.includes('或者')?'週末還沒決定去哪裡。告訴朋友兩個可能的地方。':name.includes('起來')?'朋友請你吃一道新菜。你覺得味道怎麼樣？':'換一個人或地方。你會怎麼說？';
-   pieces.push('<strong data-book-pattern>'+esc(g)+'</strong>'+(l?line(l,''):'')+'<details><summary>換個情況</summary><p>'+example+'</p><p>請同學聽完再回你一句。</p></details>');
+   pieces.push('<strong data-book-pattern>'+esc(g)+'</strong>'+(l?line(l,''):'')+'<details><summary>換個情況</summary><p>'+example+'</p><p>請同學聽完再回你一句。</p></details>'+practiceDisplay(unit,k,plans[n]));
   }
  }else{
   const dialog=k==='dialog',lines=dialog?r.dialog:r.text,voices=dialog?lessonVoices(unit,lines):[],full=voices.length&&voices.every(Boolean);
@@ -3894,7 +4033,7 @@ function drawDeck(){
    const x=document.createElement('input');x.id='slide-edit-title';x.maxLength=120;x.value=s.studentTitle||slideDirectTitle(s);x.oninput=()=>{s.studentTitle=x.value;markSlideEdited();h.textContent=slideDirectTitle(s);updateSlideThumbLabel(s);};lab.append(x);h.before(lab);
   }
  }
- lessonAuditPanel(deck);setSlideStatus();slideThumbs();mountSlideQA(deck);mountSlideGuide(deck,slideGuideTeacher);paintPrepPlan();
+ lessonAuditPanel(deck);practiceTeacher(deck);setSlideStatus();slideThumbs();mountSlideQA(deck);mountSlideGuide(deck,slideGuideTeacher);paintPrepPlan();
 }
 // Teacher-only TOCFL reference blueprint; classroom scoring and issued student paths are unchanged.
 const BAND_SOURCES={reading:'https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4',listening:'https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4',speaking:'https://tocfl.edu.tw/tocfl/index.php/test/speaking/list/3'};
