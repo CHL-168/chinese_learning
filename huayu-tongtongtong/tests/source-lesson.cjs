@@ -12,12 +12,20 @@ const uri='data:audio/wav;base64,'+wav.toString('base64');
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
-const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
+let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
 page.setDefaultTimeout(5000);page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});page.on('dialog',d=>d.accept());
 await page.route('**/*',async r=>{
  const a=r.request().url();if(a===url)return r.fulfill({body:file,contentType:'text/html; charset=utf-8'});
  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
  let json={ok:true};
+ if(a.endsWith('/huayu-teaching-draft')){
+   const {phase:x}=r.request().postDataJSON();calls++;
+   A.ok(x.instruction.includes('TBCL 第3級以下'));
+   json={slides:x.slots.map((v,j)=>({slotId:v.id,title:'你要去嗎？'+x.id+j,body:'備課說明',studentTask:'你要去哪裡？'+j,questions:[{prompt:'你呢？',answer:'我去。'}],vocab:['我','你','他'],sceneDescription:'朋友們約好早上見面去公園一起聽音樂和唱歌'+j,lines:['我和你','你和他','他和我'].map((l,i)=>({zh:l+j,sp:x.id==='ppp-dialog'?i%2?'同學':'朋友':''}))}))};
+ }
+ if(a.includes('illustrat')||a.includes('image'))images++;
+ 
+
  if(a.endsWith('tbcl-2026-index.json'))json=idx;
  if(a.includes('/auth/v1/token'))json={access_token:'fixture'};
  if(a.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
@@ -36,6 +44,8 @@ const report=await page.evaluate(async({F,uri})=>{
  const audit=lessonPromptAudit([{title:over.term+'龘'}],e);
  const names=lessonPromptAudit([{title:r.dialog[0].sp+'？'}],e);if(names.flagged.length||!names.names.length)throw Error('named reference failed');
  const passage=lessonSurvey({sourceChecked:true,source:'【篇章】\n我去公園。媽媽也去。後來我們回家了。'});
+ const integrated=lessonSurvey({sourceChecked:true,source:'【課文】\n小青：今天好嗎？\n小明：我很好。\n---\n【語法點】\nV 起來：用來表示感覺。\n聽起來不錯。\n不但……而且……：連接兩件事。\n對……有幫助：一件事帶來益處。\n或者／還是：提供選擇。\n改編示例：不用列入。\n---\n【課後練習】\n新句型：不在語法區內。',study:[{reader:{grammar:['V 起來：內部備註','不但……而且……：內部備註','對……有幫助：內部備註','或者／還是：內部備註','不在原文：內部備註']}}]});
+ if(integrated.grammar.length!==4||integrated.grammar.some(x=>/[：:]/u.test(x)))throw Error('grammar citation: '+integrated.grammar);
  const obscure=lessonSurvey({sourceChecked:true,source:'沒有分區的一段內容。'});if(!obscure.warn.length)throw Error('unclassified source passed');
  const same=JSON.stringify(unit.slides)===before;
  const gate=(()=>{try{lessonSurvey({sourceChecked:false,source:F});return false}catch{return true}})();
@@ -59,6 +69,9 @@ await dialog.locator('[data-book=read]').click();A.equal(await dialog.locator('[
 for(let i=0;i<3;i++)await dialog.locator('[data-book=next]').click();A.equal(await dialog.locator('[data-book-line]:visible').count(),1);
 const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!html.includes('教師私有'));const page2=await browser.newPage();page2.on('pageerror',e=>errors.push(e.message));await page2.route('**/*',r=>r.abort());await page2.setContent(html);
 await page2.locator('[data-book=next]').first().click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
-A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
+await page.keyboard.press('Escape');
+await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
+await page.selectOption('#source-scene-plan','0');await page.locator('#generate').click();
+await page.waitForFunction(()=>!busy,null,{timeout:22000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,14);A.equal(generated.h,4);A.equal(images,0);A.equal(calls,4);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
