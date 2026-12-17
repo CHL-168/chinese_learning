@@ -17,9 +17,11 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
    if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
    const path=u.pathname.split('/').pop().replace('huayu_launch_','');
    if(path==='huayu-launch'){
-    const i=n++, [type,count]=batches[i];A(q.postDataJSON().source.includes('恰好 '+count+' 題'));
+    const request=n++,i=attempt===1&&request>=2?request-1:request, [type,count]=batches[i];A(q.postDataJSON().source.includes('恰好 '+count+' 題'));
     if(attempt===0&&i===2)return r.fulfill({status:429,headers,json:{error:'teacher_limit'}});
-    return r.fulfill({headers,json:{draft:{exam:Array.from({length:count},(_,j)=>({type,prompt:'合成測試題 '+i+j,stimulus:course.source,options:['公園','圖書館','車站','學校'],reason:'小林想去圖書館。',answer:1}))}}});
+    if(attempt===1&&request===1)return r.fulfill({headers,json:{draft:{exam:[]}}});
+    if(attempt===1&&request===2)A(q.postDataJSON().source.includes('上次回傳'));
+    return r.fulfill({headers,json:{draft:{exam:Array.from({length:count},(_,j)=>({type,prompt:'合成測試題 '+j,stimulus:course.source+'\n情境編號 '+i+j,options:['公園','圖書館','車站','學校'],reason:'小林想去圖書館。',answer:'B'}))}}});
    }
    const json={token:{access_token:'fixture'},dashboard:{allowed:true,units:[{id:'fixture',title}],learners:[],links:[],work:[]},history:{classes:[],assignments:[],work:[]},reload:course}[path]||{ok:true};
    return r.fulfill({headers,json});
@@ -31,7 +33,7 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   await build.click();await p.locator('[data-exam-paper-progress]').getByText(/原草稿未更動/).waitFor();A.equal(n,3);
   await inspect.click();await dlg.getByText(/原先題目/).waitFor();await dlg.getByRole('button',{name:'關閉檢視'}).click();
   attempt++;n=0;
-  await build.click();await p.getByText(/已製作 20 題草稿/).first().waitFor();A.equal(n,5);
+  await build.click();await p.getByText(/已製作 20 題草稿/).first().waitFor();A.equal(n,6);
   await inspect.click();await dlg.getByText(/共 20 題/).waitFor();A.equal(await dlg.locator('details').count(),20);await dlg.getByRole('button',{name:'關閉檢視'}).click();
   await p.getByRole('button',{name:'整卷試答（學生視角）'}).click();await p.getByText(/補聽力試題音檔/).first().waitFor();
   A.deepEqual(errors,[]);console.log('PASS teacher entry, atomic 20-item generation, preview, and missing-media trial block');
