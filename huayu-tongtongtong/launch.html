@@ -5799,7 +5799,7 @@ function studyReaderPractice(host,reader,dialogue){
 
 
 
-const studyAssistTimers=new WeakMap(), studyAssistJobs=new WeakMap();
+const studyAssistTimers=new WeakMap(), studyAssistJobs=new WeakMap(), studyAssistTranslations=new WeakMap();
 let studyPinyinLoader=null;
 function studyPinyinLoad(){
  if(window.pinyinPro?.pinyin)return Promise.resolve(window.pinyinPro.pinyin);
@@ -5888,17 +5888,22 @@ function studyAssistQueue(item,field,rerender){
  },1400);
  studyAssistTimers.set(item,timer);
 }
-async function studyAssistFill(d,items,all){
+async function studyAssistFill(d,items,all,progress=()=>{}){
  if(all&&studyAssistJobs.has(d))return await studyAssistJobs.get(d);
  const run=(async()=>{
-  const {byLine,byWord}=studyAssistLex(d), tasks=[], projections=[];
+  const {byLine,byWord}=studyAssistLex(d),tasks=[],projections=[],pending=new Map();
+  const cache=all?(studyAssistTranslations.get(d)||new Map()):null;
+  if(cache)studyAssistTranslations.set(d,cache);
   const transcribe=await studyPinyinLoad().catch(()=>null);
   function add(key,source,current,put){
    const needs=['py','tr'].filter(k=>(all||k==='py')&&!current(k));if(!needs.length||!/\p{Script=Han}/u.test(source))return;
    const parts=studyAssistSegments(source);if(!parts.length)return;
    const originals=parts.map(t=>{const x={...(byLine.get(t)||byWord.get(t)||{})};if(needs.includes('py')&&!x.py)x.py=studyLocalPinyin(t,byWord,transcribe);
-    const task={id:'study_'+tasks.length,text:t,needPy:false,needTr:needs.includes('tr')&&!x.tr};
-    if(task.needPy||task.needTr)tasks.push(task);return {x,task};});
+    if(needs.includes('tr')&&!x.tr)x.tr=cache?.get(t)||'';
+    if(needs.includes('tr')&&!x.tr&&!pending.has(t)){
+     const f={id:'study_'+tasks.length,text:t,needPy:false,needTr:true};pending.set(t,f);tasks.push(f);
+    }
+    return {x,text:t};});
    projections.push({source,needs,originals,current,put});
   }
   for(const item of items){
@@ -5914,27 +5919,36 @@ async function studyAssistFill(d,items,all){
    }
   }
   const requests=Math.ceil(tasks.length/12);
-  if(all&&requests&&!confirm('這次需翻譯 '+tasks.length+' 段，最多送出 '+requests+' 次 AI 請求。拼音在本機處理。要繼續嗎？'))return {changed:0,unfilled:0,cancelled:true};
-  const found=new Map();let failure=null;
+  let failure=null,changed=0,unfilled=0;
+  function apply(){
+   let added=0;unfilled=0;
+   if(unit!==d)return;
+   for(const p of projections)for(const k of p.needs){
+    if(p.current(k))continue;
+    const values=p.originals.map(({x,text})=>k==='py'?studyReaderPy(x.py):studyReaderEnglish(x.tr||cache?.get(text),text));
+    if(values.some(v=>!v)){unfilled++;continue;}
+    if(p.put(k,T(values.join(' '),k==='py'?1200:1600)))added++;
+   }
+   if(added){changed+=added;studyAssistChanged();if(all){storePrepDraft();items.forEach(item=>item._studyAssistSync?.());}}
+  }
+  apply();
   for(let i=0;i<tasks.length;i+=12){
-   const group=tasks.slice(i,i+12);
-   // Batch, but never fire repeated calls into the existing two-second quota gate.
    if(i)await new Promise(resolve=>setTimeout(resolve,2100));
    if(unit!==d)break;
+   const group=tasks.slice(i,i+12);
+   progress({at:Math.floor(i/12)+1,total:requests,segments:tasks.length});
    try{
-    const r=await guardedGeneration(()=>req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:T(d.title,160)||'自學語言輔助',
-     body:'翻譯是給華語第二語言自學者看的自然英文。僅翻譯提供的字詞／句子，不新增例句。',goals:A(d.goals).slice(0,8),fields:group.map(({id,text,needPy,needTr})=>({id,text,needPy,needTr})),suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000)),'語言輔助');
-    for(const f of group){const candidates=A(r?.fields).filter(x=>x.id===f.id&&x.text===f.text);if(candidates.length===1)found.set(f.id,candidates[0]);}
+    const r=await guardedGeneration(()=>req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:'自學語言輔助',
+     body:'翻譯是給華語第二語言自學者看的自然英文。僅翻譯提供的字詞／句子，不新增例句。',goals:[],fields:group,suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000)),'語言輔助',{retained:''});
+    for(const f of group){
+     const candidates=A(r?.fields).filter(x=>x.id===f.id&&x.text===f.text);
+     const v=candidates.length===1?studyReaderEnglish(candidates[0].tr,f.text):'';
+     if(v)cache.set(f.text,v);
+    }
+    apply();
    }catch(e){failure=e;break;}
   }
-  let changed=0,unfilled=0;
-  if(unit===d)for(const p of projections)for(const k of p.needs){
-   if(p.current(k))continue;
-   const values=p.originals.map(({x,task})=>k==='py'?studyReaderPy(x.py||found.get(task.id)?.py):studyReaderEnglish(x.tr||found.get(task.id)?.tr,task.text));
-   if(values.some(v=>!v)){unfilled++;continue;}
-   if(p.put(k,T(values.join(' '),k==='py'?1200:1600)))changed++;
-  }
-  if(changed&&unit===d)studyAssistChanged();
+  if(cache)while(cache.size>600)cache.delete(cache.keys().next().value);
   return {changed,unfilled,failure};
  })();
  if(!all)return await run;
@@ -6224,12 +6238,32 @@ let studyAuthorList=null, studyAuthorIndex=0;
 function studyAuthorNavigation(head,items,editRow,holding){
  studyReaderEditor(head,items);
  if(items.length)mountStudyAudioBatch(head,unit);
- if(items.length)head.append(srButton('一鍵補齊語言輔助',()=>work('正在補齊自學拼音與英譯…',async()=>{
-  const d=unit, r=await studyAssistFill(d,[...items],true);
-  if(d!==unit)return;if(r.cancelled){status('已取消；未送出英譯請求。');return;}
-  renderItems();
-  status(r.unfilled?'已補 '+r.changed+' 欄；'+r.unfilled+' 欄未完成，原內容保留。'+(r.failure?' '+T(r.failure.message,110):''):r.changed?'已補齊 '+r.changed+' 欄，請核對多音字。':'沒有尚待補齊的欄位。');
- }),'study-assist-all'));
+ if(items.length){
+  const box=srNode('section','','goal-block'),note=srNode('p','拼音在本機處理；英譯先沿用已核對的教材，只把缺少的不同文字分批送 AI。學生練習時不會呼叫 AI。','small');
+  const feedback=srNode('p','','small');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+  const progress=srNode('progress');progress.hidden=true;progress.setAttribute('aria-label','英譯批次進度');progress.id='study-assist-progress';
+  const start=srButton('補齊拼音與英譯（含 AI）',()=>{
+   if(busy){feedback.textContent='目前有其他工作進行中，完成後再試。';return;}
+   const d=unit;
+   start.disabled=true;progress.hidden=true;feedback.textContent='正在檢查教材已有的拼音與英譯…';
+   void work('正在補齊自學語言輔助…',async()=>{
+    try{
+     const r=await studyAssistFill(d,[...items],true,({at,total,segments})=>{
+      if(d!==unit||!box.isConnected)return;
+      progress.hidden=false;progress.max=total;progress.value=at-1;
+      feedback.textContent='英譯處理中：第 '+at+'／'+total+' 批（共 '+segments+' 段不同文字）。';
+     });
+     if(d!==unit)return;
+     if(!progress.hidden&&!r.failure)progress.value=progress.max;
+     feedback.textContent=r.unfilled?'已補 '+r.changed+' 欄；還有 '+r.unfilled+' 欄未完成。可再補未完成欄位，也可先繼續編輯。'+(r.failure?' '+T(r.failure.message,130):''):r.changed?'已補齊 '+r.changed+' 欄；請核對多音字與英譯。':'沒有尚待補齊的欄位。';
+     status(r.failure?'已保留目前草稿，可繼續編輯。':'自學語言輔助處理完成。');
+     start.textContent=r.unfilled?'續補未完成的拼音與英譯':'補齊拼音與英譯（含 AI）';
+    }catch(e){feedback.textContent='暫未完成，已填內容保留。'+T(e?.message,110);}
+    finally{start.disabled=false;}
+   });
+  },'study-assist-all');
+  box.setAttribute('aria-label','批次補齊自學語言輔助');box.append(start,note,progress,feedback);head.append(box);
+ }
  if(studyAuthorList!==items){studyAuthorList=items;studyAuthorIndex=0}
  if(!items.length){studyOrderPanel(head,items);const empty=document.createElement('p');empty.textContent='還沒有自學活動。先準備簡報，再用上方按鈕生成自學內容。';head.append(empty);return}
  studyAuthorIndex=Math.max(0,Math.min(items.length-1,studyAuthorIndex));
