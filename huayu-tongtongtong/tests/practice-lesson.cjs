@@ -23,7 +23,7 @@ await page.route('**/*',async r=>{
  if(a.endsWith('/huayu-teaching-draft')){
    const body=r.request().postDataJSON(), x=body.phase;calls++;A.ok(x.instruction.length<=1600&&x.slots.every(v=>v.action.length<=400));
    if(x.id==='contextual-practice'){
-    A.match(x.instruction,/每個指定活動 ID 是獨立延伸練習/);
+    A.match(x.instruction,/每個指定活動 ID 是獨立延伸練習/);A.match(x.instruction,/每一句都要實際出現指定構式.*練習提問只放 questions/);
     const stage=vm.runInNewContext(code+'\n;readInput(input)',{input:body,Deno:{serve:()=>{}}});
     A.equal(stage.phase.slots.length,x.slots.length);
     const bySlot={};
@@ -35,7 +35,7 @@ await page.route('**/*',async r=>{
     ];
     for(const slot of x.slots){
      let lines=[],g=slot.id.match(/-g(\d+)$/);
-     if(g)lines=grammarLines[+g[1]-1]||[];
+     if(g){lines=grammarLines[+g[1]-1]||[];if(+g[1]===4)A.match(slot.action,/「或者」陳述可選.*「還是」提問/);}
      else{const targets=slot.action.split('：')[0].split('、');lines=[targets[0]+'和'+targets[1]+'是我今天看到的東西。','我也想看看'+targets.slice(2).join('和')+'。'];}
      bySlot[slot.id]={title:'你想去哪裡？',body:'教師用說明',studentTask:'星期天和朋友見面，告訴他你想做什麼。',sceneDescription:'兩個朋友走進公園的黑白線條圖',lines:lines.map(zh=>({zh,sp:'',tr:'',py:''})),questions:[{prompt:'你想跟朋友說什麼？',answer:'我想一起去。'},{prompt:'跟另一個朋友說你要做什麼？',answer:'我想去公園。'}]};
     }
@@ -68,6 +68,15 @@ const report=await page.evaluate(({F})=>{
  const passkey=p.rows[0];
  const passive={lines:['我的東西被拿走了。','我的手機也被拿走了。'],scene:'下課後找不到東西。',again:'跟老師說東西怎麼了？',transfer:'回家發現手機不見了，跟家人說。'};
  if(practiceValidate(passkey,passive).length||!practiceValidate(passkey,{...passive,lines:['我的東西不見了。','我的手機也不見了。']}).length)throw Error('passive validation failed');
+ for(const label of ['或者／還是','或者/還是']){
+  const either={...passive,lines:['我們可以喝茶或者喝果汁。','你想喝茶還是果汁？']};
+  if(practiceValidate({pattern:label},either).length)throw Error('natural contrast rejected: '+label);
+  const same={...either,lines:['我們可以喝茶或者喝果汁。','我們可以坐車或者走路。']};
+  if(!practiceValidate({pattern:label},same).some(error=>error.includes('缺少：還是')))throw Error('one-sided contrast accepted');
+  if(!lessonExample(label,[{zh:'你想喝茶還是果汁？'}]))throw Error('anchor for second alternative not found');
+  if(!practiceValidate({pattern:label},{...either,lines:[...either.lines,'你要喝嗎？']}).some(error=>error.includes('每個例句')))throw Error('generic prompt incorrectly counted as example');
+ }
+ if(practiceAlternatives('爸爸／爸').length)throw Error('orthographic variants are not a contrast');
  syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck();
  return {v:v.length,g:g.length,vox:r.vocab.length,eligible:v.filter(p=>p.words.length>=3).length,ass:p.body.phase.slots[0].action};
 },{F});A.equal(report.g,4);A.equal(report.vox,18);A.match(report.ass,/被.*抱怨/);A.ok(report.eligible>0);
