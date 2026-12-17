@@ -356,6 +356,9 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 .classroom-pinned-results p{margin:0;flex:1 1 13rem;min-width:0}.classroom-pinned-results meter{width:min(10rem,50vw)}
 .classroom-projection-live>div{max-height:65dvh;overflow:auto}.classroom-projection-live label{display:grid;gap:.24rem;margin:.4rem 0}
 .classroom-projection-live select{max-width:min(26rem,70vw);min-width:0}
+.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]{flex:1 1 100%;margin-top:.35rem}
+.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]>div{position:static;min-width:0;width:auto;max-width:100%;box-shadow:none;margin-top:.35rem}
+
 </style>
 </head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -3182,6 +3185,10 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
       try{
        const r=await classQuestionRPC(action,{p_share:row.id,...(action==='open_question'?{p_slide:index,p_question:q}:{})});
        if(!r?.ok)throw Error();
+       if(action==='open_question'&&index===currentSlide()){
+        pinned=[row.id,index,q].join(':');
+        clearResults();results.hidden=false;resultsLine.textContent='正在讀取班級統計…';
+       }
        expired='';identity='';
       }catch{expired='未能確認開放或停止。請查看目前題目狀態後再試。';identity='';}
       finally{busyAction=false;if(modal.isConnected&&index===currentSlide())void update();}
@@ -3210,7 +3217,7 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
    setResults(row.id,index,row.open_question,safe?sent:0,safe?eligible:0,caption);
   }catch{if(n===epoch&&details.isConnected&&details.open){identity='';panel.textContent='目前無法讀取班級分享或統計。未變更任何題目。';}if(n===epoch&&pinned){meter.hidden=true;resultsLine.textContent='目前無法更新班級統計。';}}
  }
- const outside=e=>{if(details.open&&!details.contains(e.target)&&!e.target.closest?.('nav'))details.open=false;};
+ const outside=e=>{if(details.open&&!details.contains(e.target)&&!results.contains(e.target)&&!e.target.closest?.('nav'))details.open=false;};
  document.addEventListener('pointerdown',outside,true);
  function syncTimer(){stop();if(details.open||pinned){update();timer=setInterval(update,5000);}}
  details.ontoggle=syncTimer;

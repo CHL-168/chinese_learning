@@ -49,6 +49,8 @@ const row={id:'22222222-2222-4222-8222-000000000001',class_label:'甲班',expire
  await live.getByLabel('本頁提問',{exact:true}).selectOption('1');await open.click();
  await live.getByText('回答本頁已開放提問 QR Code',{exact:true}).waitFor();
  assert(calls.some(x=>x[0]==='open_question'&&x[1]===0&&x[2]===1));
+ await pin.getByText('本頁第 2 題：6／12 人已回答。',{exact:true}).waitFor();
+ assert(await live.getAttribute('open')!==null);await pin.getByText('隱藏統計',{exact:true}).click();assert(!await pin.isVisible());
  await live.getByText('把統計顯示在本頁',{exact:true}).click();await pin.getByText('本頁第 2 題：6／12 人已回答。',{exact:true}).waitFor();
  assert(!await live.getAttribute('open'));
  assert(!await $('#classroom-presenter').getByText('PRIVATE INDIVIDUAL RESPONSE',{exact:false}).count());
