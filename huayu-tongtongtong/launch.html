@@ -3798,6 +3798,12 @@ function lessonPromptAudit(slides,e){
  return {flagged,seen:[...seen.values()],names:[...named]};
 }
 
+function practiceAlternatives(pattern){
+ const pieces=[...new Set(normalizeWord(pattern).split('/').filter(Boolean))];
+ // This label teaches the contrast of choice in statements and questions.
+ // Other slashes in textbook forms can be orthographic variants or slot notation.
+ return pieces.length===2&&pieces.includes('或者')&&pieces.includes('還是')?['或者','還是']:[];
+}
 function practicePlans(r,phase){
  if(!r)return [];
  if(phase==='ppp-lex')return r.groups.map((g,i)=>{
@@ -3818,10 +3824,11 @@ function practiceRequest(d,plans){
  const minutes=Math.max(10,rows.length);
  const slots=rows.map(p=>{
   const label=p.pattern?T(p.pattern,52):p.words.join('、'),passive=normalizeWord(p.pattern)==='被';
-  const spec=p.pattern?'使用指定構式，讓學生在同一脈絡完成一個真實溝通目的，重複觀察與回應。'+(passive?'若符合教材可用抱怨，例如報告東西被人拿走，而非僅列詞句。':'不要將不同構式套用同一個目的。'):'讓指定三至四個詞在同一情境合用，短句有前後關聯而非孤立詞表。';
+  const contrast=practiceAlternatives(p.pattern);
+  const spec=p.pattern?'只用 lines 示範 2–3 句學生可以說的句子，每句必須確實出現指定構式，同一脈絡達成真實目的。'+(passive?'若符合教材可用抱怨，例如報告東西被人拿走，而非僅列詞句。':'不要將不同構式套用同一個目的。')+(contrast.length?' 用「或者」陳述可選的做法，用「還是」提問讓對方選，兩種都要有完整原創例句。':''):'讓指定三至四個詞在同一情境合用，短句有前後關聯而非孤立詞表。';
   return {id:'practice-'+p.id.toLowerCase(),minutes:1,goalIndex:null,action:T(label+'：'+spec+' 教材線索（只參考，不冒充原文）：'+(p.anchor||'依核對教材與教學目標。'),400)};
  });
- const result={rows,body:{action:'slides',method,minutes,level,tbcl,goals,source:[T(d.source,1200),...rows.map(p=>T(p.anchor,350)).filter(Boolean)].join('\n').slice(0,3500),phase:{id:'contextual-practice',label:'延伸練習',minutes:slots.length,goals:[],instruction:'每個指定活動 ID 是獨立延伸練習，不是過渡頁；lines 必須含 2–3 句相互連貫、情境自然的繁體中文 zh；不只是詞表。sp 沒有對話角色時留空。用詞以 TBCL 第'+tbcl+'級以內為主，指定原文詞與構式務必照用。studentTask 寫給學習者看的同一個具體生活場景，交代人物和目的。詞彙例句合計包含該活動的全部指定詞；不要引入不相關情境。構式至少兩句使用該形式以完成相同功能。每個構式提供兩個獨立 questions：第 1 道在原場景先練，第 2 道改變人、事、地或條件以完成相同目的；各自附一種合理答案。不能以解釋文法取代練習。sceneDescription 是可重用單一圖像的簡短描述，不含答案。教師備註和情境說明不要冒稱課本原句。',slots},translationLanguage:T(d.translationLanguage,20)||'en',previousTitles:[]}};
+ const result={rows,body:{action:'slides',method,minutes,level,tbcl,goals,source:[T(d.source,1200),...rows.map(p=>T(p.anchor,350)).filter(Boolean)].join('\n').slice(0,3500),phase:{id:'contextual-practice',label:'延伸練習',minutes:slots.length,goals:[],instruction:'每個指定活動 ID 是獨立延伸練習，不是過渡頁；lines 必須含 2–3 句相互連貫、情境自然的繁體中文 zh；不只是詞表。sp 沒有對話角色時留空。用詞以 TBCL 第'+tbcl+'級以內為主，指定原文詞與構式務必照用。studentTask 寫給學習者看的同一個具體生活場景，交代人物和目的。詞彙例句合計包含該活動的全部指定詞；不要引入不相關情境。構式的 lines 每一句都要實際出現指定構式，不可放不含構式的開場。含目標構式的示範疑問句可放 lines；所有請學生回答的練習提問只放 questions。每個構式提供兩個獨立 questions：第 1 道在原場景先練，第 2 道改變人、事、地或條件以完成相同目的；各自附一種合理答案。不能以解釋文法取代練習。sceneDescription 是可重用單一圖像的簡短描述，不含答案。教師備註和情境說明不要冒稱課本原句。',slots},translationLanguage:T(d.translationLanguage,20)||'en',previousTitles:[]}};
  if(!rows.length)throw Error('這些詞尚未形成三至四詞的原文情境群，請先補核對。');
  return result;
 }
@@ -3846,7 +3853,9 @@ function practiceValidate(plan,sample){
   const missed=plan.words.filter(w=>!lines.some(l=>normalizeWord(l).includes(normalizeWord(w))));
   if(missed.length)errors.push('例句未用到：'+missed.join('、'));
  }else{
-  if(lines.filter(l=>normalizeWord(plan.pattern)==='被'?/\p{Script=Han}被(?!子|套|單|窩|褥)\p{Script=Han}{2,}/u.test(l):!!lessonExample(plan.pattern,[{zh:l}])).length<2)errors.push('至少兩句要實際用到本構式');
+  if(lines.some(l=>!(normalizeWord(plan.pattern)==='被'?/\p{Script=Han}被(?!子|套|單|窩|褥)\p{Script=Han}{2,}/u.test(l):!!lessonExample(plan.pattern,[{zh:l}]))))errors.push('每個例句都要實際用到本構式；提問另放');
+  const missing=practiceAlternatives(plan.pattern).filter(f=>!lines.some(l=>!!lessonExample(f,[{zh:l}])));
+  if(missing.length)errors.push('對比例句缺少：'+missing.join('、'));
   if(!T(sample?.scene))errors.push('需有同一個可重複使用的情境');
   if(!T(sample?.again)||!T(sample?.transfer)||normalizeWord(sample.again)===normalizeWord(sample.transfer))errors.push('需區分同場景再練與改變條件的遷移');
  }
@@ -3905,6 +3914,7 @@ function practiceTeacher(deck){
    x.maxLength=size;x.rows=rows;x.value=key==='lines'?A(saved?.lines).join('\n'):saved?.[key]||'';fields[key]=x;
   };
   input('lines','例句（每行一句，2–3 句）',541,3);
+  if(plan.pattern)add(part,'small','每句示範都必須用到本構式；一般練習提問請填下方。');
   if(plan.pattern){
    if(saved?.sceneBrief)add(part,'p','編輯參考（可參考現有情境圖；不會單獨生圖）：'+saved.sceneBrief);
    input('scene','同一個情境（可搭配同一張圖）',220,2);
