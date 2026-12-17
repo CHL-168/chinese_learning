@@ -35,7 +35,7 @@ await page.route('**/*',async r=>{
     ];
     for(const slot of x.slots){
      let lines=[],g=slot.id.match(/-g(\d+)$/);
-     if(g){lines=grammarLines[+g[1]-1]||[];if(+g[1]===4)A.match(slot.action,/「或者」陳述可選.*「還是」提問/);}
+     if(g){lines=+g[1]===1&&[6,7].includes(calls)?['今天下雨。','我想喝茶。']:grammarLines[+g[1]-1]||[];if(+g[1]===4)A.match(slot.action,/「或者」陳述可選.*「還是」提問/);}
      else{const targets=slot.action.split('：')[0].split('、');lines=[targets[0]+'和'+targets[1]+'是我今天看到的東西。','我也想看看'+targets.slice(2).join('和')+'。'];}
      bySlot[slot.id]={title:'你想去哪裡？',body:'教師用說明',studentTask:'星期天和朋友見面，告訴他你想做什麼。',sceneDescription:'兩個朋友走進公園的黑白線條圖',lines:lines.map(zh=>({zh,sp:'',tr:'',py:''})),questions:[{prompt:'你想跟朋友說什麼？',answer:'我想一起去。'},{prompt:'跟另一個朋友說你要做什麼？',answer:'我想去公園。'}]};
     }
@@ -88,8 +88,8 @@ const editor=page.locator('.book-practice-editor');A.equal(await page.locator('.
 await editor.locator(':scope > summary').click();
 const manual=editor.locator(':scope > details').last();await manual.locator(':scope > summary').click();await manual.getByRole('textbox',{name:'例句（每行一句，2–3 句）'}).fill('保留未存的教師草稿。');await manual.getByRole('button',{name:'儲存練習草稿'}).click();
 await editor.getByRole('button',{name:'生成這一階段的延伸練習'}).click();
-await page.waitForFunction(()=>!busy,null,{timeout:7000});A.equal(calls,5);A.equal(images,0);A.equal(await page.locator('.book-practice').count(),0);
-await manual.locator(':scope > summary').click();
+await page.waitForFunction(()=>!busy,null,{timeout:7000});A.equal(calls,5);A.equal(images,0);A.match(await editor.locator(':scope > [role=status]').textContent(),/已帶入.+通過格式檢查/);A.equal(await page.locator('.book-practice').count(),0);
+if(!await manual.evaluate(el=>el.open))await manual.locator(':scope > summary').click();
 A.equal(await manual.getByRole('textbox',{name:'例句（每行一句，2–3 句）'}).inputValue(),'保留未存的教師草稿。');
 const card=editor.locator(':scope > details').first();
 await card.locator('summary').click();
@@ -108,6 +108,20 @@ await editor.locator(':scope > summary').click();await editor.getByRole('button'
 await page.waitForFunction(()=>!busy,null,{timeout:7000});A.equal(calls,6);A.equal(images,0);
 const four=await page.evaluate(()=>Object.values(unit.slides[deckIndex].lessonPractice||{}).length);
 A.equal(four,4);
+await editor.getByRole('button',{name:'生成這一階段的延伸練習'}).click();
+A.match(await editor.locator(':scope > [role=status]').textContent(),/沒有可自動補齊的空白組/);A.equal(calls,6);
+const groups=editor.locator(':scope > details');
+const g0=groups.first(),g1=groups.nth(1);
+await g0.locator('summary').click();await g1.locator('summary').click();
+const g1input=g1.getByRole('textbox',{name:'例句（每行一句，2–3 句）'}), manualLine='正在手動改第 2 組，不能被重試覆蓋。';
+await g1input.fill(manualLine);
+await g0.getByRole('button',{name:'只重試這組'}).click();await page.waitForFunction(()=>!busy,null,{timeout:7000});
+A.equal(calls,7);A.equal(await g1input.inputValue(),manualLine);
+A.match(await editor.locator(':scope > [role=status]').textContent(),/已帶入 0／1 組，0 組通過格式檢查/);
+A.match(await g0.getByText('重試仍未通過格式檢查，原草稿已保留。').textContent(),/原草稿已保留/);
+await g0.getByRole('button',{name:'只重試這組'}).click();await page.waitForFunction(()=>!busy,null,{timeout:7000});
+A.equal(calls,8);A.equal(await g1input.inputValue(),manualLine);
+A.match(await editor.locator(':scope > [role=status]').textContent(),/已帶入 1／1 組，1 組通過格式檢查/);
 A.deepEqual(errors,[]);console.log({report,got,calls,images},'PASS: existing phase RPC, optional bounded practice, 新舊分離, 被 and four grammar forms, teacher edit & opt-in, & export.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
