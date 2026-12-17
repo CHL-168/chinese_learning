@@ -4486,7 +4486,7 @@ async function quick20Student(call,trial){
 return (area,paper,u)=>{
  const mode=paper==='full'?'whole':'quick';
  const ctl=document.createElement('div');ctl.dataset.localPaper='';ctl.className='flexrow';
- const state=document.createElement('p');state.setAttribute('role','status');state.className='small';
+ const state=document.createElement('p');state.setAttribute('role','status');state.className='small';state.dataset.examPaperProgress='';
  const current=()=>{
    const plan={mode,band:bandSelected(u),weights:u.assessmentCfg?.weights||[35,35,30],policy:u.assessmentCfg?.policy||'first'};
    plan.items=A(u.exam).map(q=>({...q,source:q.source||draftAuthVersion(),reviewKey:assessmentPendingChoice.has(q)||!!q.reviewKey,reviewAudio:pendingAssessmentAudio(q)||!!q.reviewAudio}));
@@ -4497,16 +4497,57 @@ return (area,paper,u)=>{
   state.textContent=target.counts.map((n,i)=>n?BAND_SKILLS[ExamRules.skills[i]]+' '+r.counts[i]+'／'+n:'').filter(Boolean).join(' · ')+(r.ok?'。可試做。':'。'+(r.errors[0]||'請核對題目。'));
   return {p,r}
  }
+ const manufacture=examDraftButton('製作整卷草稿',async()=>{
+  if(busy||mic||mediaPromise)return;
+  if(A(u.exam).length&&!confirm('完成後會取代編輯區的題目。已儲存的版本及已發放的活動不會改動。繼續嗎？'))return;
+  manufacture.disabled=inspect.disabled=tryout.disabled=true;
+  let message='';
+  await work('正在製作 20 題草稿…',async()=>{
+   try{
+    const plan=current(),level=bandChosenLevel(u,plan.band),goals=bandGoals(u);
+    if(!level||!u.sourceChecked||!goals.length||!u.goal)throw Error('請先確認教材、教學目標與 Band 級別。');
+    const source=tbclDraftSource(sourceForAI(),A(u.tbclExtras));
+    if(!source.trim())throw Error('已核對教材沒有可用文字。');
+    const batches=[[0,5],[0,4],[1,5],[1,4],[2,2]],items=[],keys=new Set();
+    const stillCurrent=()=>unit===u&&examPaperPlan(u)==='half'&&bandSelected(u)===plan.band&&ctl.isConnected;
+    for(const [skill,count] of batches){
+     if(!stillCurrent())throw Error('工作區已變更，停止製作。');
+     const type=ExamRules.skills[skill],label=BAND_SKILLS[type],prefix=plan.band.toLowerCase();
+     const subtype=skill===0?prefix+'-read-comprehension':skill===1?(prefix==='a'?'a-list-dialogue-text':'b-list-dialogue'):(prefix==='a'?'a-speak-answer':'b-speak-experience');
+     const focus='只回傳 exam，恰好 '+count+' 題，全部 type='+type+'，tocflType='+subtype+'。請用臺灣正體中文，依核對教材與教學目標命題。'+(skill===2?'口語需清楚的情境及可理解的口語任務，不給選項。':'每題提供刺激文本 stimulus、清楚提問 prompt、四個不同且具誘答性的文字 options、唯一 0 起算整數 answer、具文本依據的 reason。')+(skill===1?'聽力 stimulus 用兩位角色姓名逐行標示對話，不提供音檔或另附答案。':'')+'題目不得與先前題目重複：'+items.filter(x=>x.type===type).map(x=>x.prompt.slice(0,90)).join('｜');
+     if(source.length+focus.length>39500)throw Error('教材過長，請先縮小教材選取範圍。');
+     state.textContent='製作'+label+'題：已完成 '+items.length+'／20 題。';
+     const response=await assessmentDraft({source:source+'\n\n【本次工作區需求】'+focus,level,tbcl:u.tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true});
+     if(!stillCurrent())throw Error('工作區已變更，停止製作。');
+     const rows=A(response?.draft?.exam);
+     if(rows.length!==count)throw Error(label+'批次題數未達 '+count+' 題，未套用整卷。');
+     for(const q of rows){
+      const prompt=T(q.prompt,800),stimulus=T(q.stimulus,2500),reason=T(q.reason,1500),options=A(q.options).map(x=>T(x,300)),answer=q.answer;
+      const key=prompt.replace(/[\p{P}\p{Z}\s]/gu,'');
+      if(q.type!==type||!key||keys.has(key)||!stimulus||(skill!==2&&(!reason||options.length!==4||options.some(x=>!x)||new Set(options).size!==4||!Number.isInteger(answer)||answer<0||answer>3)))throw Error(label+'批次有重複或不完整的題目，未套用整卷。');
+      keys.add(key);
+      items.push({type,tocflType:subtype,itemId:examNewId(),prompt,stimulus,reason,options:skill===2?[]:options,answer:skill===2?null:answer});
+     }
+     if(items.length<20)await new Promise(resolve=>setTimeout(resolve,2300));
+    }
+    u.exam=items;assessmentEditorUnit=u;assessmentEditorIndex=0;$('reviewed').checked=false;renderItems();
+    message='已製作 20 題草稿。請核對題目及補齊聽力音檔，再整卷試答。';
+    status(message);
+    document.querySelector('[data-exam-paper-progress]')?.replaceChildren(message);
+   }catch(e){message='未完成：'+T(e.message,130)+' 原草稿未更動。';status(message);}
+  });
+  if(ctl.isConnected){state.textContent=message||'未開始製作。';manufacture.disabled=inspect.disabled=tryout.disabled=false;}
+ });
  const inspect=examDraftButton('整卷檢視',()=>{
   if(!A(u.exam).length){state.textContent='這份草稿尚未加入試題。';return}
   examInspect(current())
  });
- const tryout=examDraftButton('整卷試做',()=>{
+ const tryout=examDraftButton('整卷試答（學生視角）',()=>{
   if(mic||mediaPromise||busy){state.textContent='請先完成錄音或儲存工作。';return}
   const {p,r}=show();if(!r.ok)return;
   examTry(p)
  });
- ctl.append(inspect,tryout);area.append(state,ctl);show()
+ if(paper==='half')ctl.append(manufacture);ctl.append(inspect,tryout);area.append(state,ctl);show()
 };
 
 })();
@@ -4517,6 +4558,7 @@ function mountExamAuthorTools(host){
  pick.onchange=()=>{if(busy){pick.value=examPaperPlan(unit);return;}unit.examPaper=pick.value;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-authors] select')?.focus();};label.append(pick);area.append(label);
  const band=bandSelected(unit),paper=examPaperPlan(unit),b=BAND_BLUEPRINT[band],counts={reading:0,listening:0,speaking:0};A(unit.exam).forEach(x=>{if(Object.hasOwn(counts,x.type))counts[x.type]++;});
  const info=document.createElement('p');info.className='small';if(paper==='lesson')info.textContent='目前可發放的單元評量最多 12 題。圖像、影片與正式題組目前僅可儲存草稿。';
+ else if(paper==='half'){info.textContent='先製作 20 題草稿（閱讀 9、聽力 9、口語 2），再核對並補上聽力音檔。可用「整卷檢視」查看全部，或在下方逐題編輯。「新增評量題」只加一題。合卷僅供教師試答，不會發放或登記成績。';}
  else{info.textContent='請按閱讀、聽力、口語的順序新增試題，或讀回已存的合卷草稿。課堂合卷供教師試做，不是正式分科模擬卷，不自動出題、發放或登記成績。';}
  area.append(info);
  if(paper!=='lesson')mountLocalPaperPreview(area,paper,unit);
