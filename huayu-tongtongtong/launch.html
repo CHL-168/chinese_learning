@@ -4564,155 +4564,164 @@ async function studyAudioRun(d,tasks,paint=()=>{}){
  paint('已完成 '+run.done+'／'+tasks.length+' 項。'+(failure?' '+T(failure.message,160)+' 已儲存的片段可續跑。':run.stop?' 已停止，可再繼續。':''));
  return {done:run.done,failure};
 }
+const studyAudioNotices=new WeakMap();
 function mountStudyAudioBatch(head,d){
- const bar=srNode('div','','flexrow'), note=srNode('p','','small');note.setAttribute('role','status');
- const go=srButton('一鍵合成全部自學音檔',async()=>{
-  if(studyAudioRuns.has(d)||busy)return;
-  let tasks;try{tasks=studyAudioBatchItems(d)}catch(e){note.textContent=e.message;return;}
-  if(!tasks.length){note.textContent='沒有待合成項目；不會重做教師已有的音檔。';return;}
-  const count=tasks.reduce((n,t)=>n+t.parts.length,0);
-  if(!confirm('最多合成 '+count+' 段（共 '+tasks.length+' 項）。已存的相同片段不再扣用量，不會覆蓋教師音檔。繼續？'))return;
-  go.disabled=true;stop.hidden=false;
-  let message='';try{await studyAudioRun(d,tasks,s=>{message=s;note.textContent=s});}
-  catch(e){message=T(e.message,160);note.textContent=message;}
-  finally{go.disabled=false;stop.hidden=true;if(unit===d){renderItems();status(message);}}
+ const box=srNode('section','','goal-block study-audio-batch'),bar=srNode('div','','flexrow'),note=srNode('p',studyAudioNotices.get(d)||'','small');
+ box.setAttribute('aria-label','全課音檔');note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+ function tell(s){studyAudioNotices.set(d,s);note.textContent=s;}
+ const go=srButton('合成全課缺少的音檔（Azure）',async()=>{
+  if(studyAudioRuns.has(d)||busy){tell('另一項工作仍在進行，完成或暫停後再試。');return;}
+  let tasks;try{tasks=studyAudioBatchItems(d)}catch(e){tell(T(e.message,160));return;}
+  if(!tasks.length){tell('沒有待合成項目；已存在的音檔不會重做。');return;}
+  go.disabled=true;stop.hidden=false;stop.disabled=false;
+  tell('正在準備 '+tasks.length+' 項音檔…');
+  try{await studyAudioRun(d,tasks,tell);}
+  catch(e){tell(T(e.message,160)||'目前無法完成，已儲存的片段保留。');}
+  finally{go.disabled=false;stop.hidden=true;if(unit===d){renderItems();status('全課音檔已更新進度，請看教師自學頁。');}}
  },'study-audio-batch-all');
- const stop=srButton('完成這段後暫停',()=>{const r=studyAudioRuns.get(d);if(r){r.stop=true;stop.disabled=true;}},'study-audio-batch-stop');stop.hidden=true;
- bar.append(go,stop);head.append(bar,note);
+ const stop=srButton('完成這段後暫停',()=>{
+  const r=studyAudioRuns.get(d);if(r){r.stop=true;stop.disabled=true;tell('已要求暫停，正在收尾。已儲存片段會保留。');}
+ },'study-audio-batch-stop');stop.hidden=true;
+ bar.append(go,stop);box.append(bar,srNode('p','只處理缺少的課文、題目與參考說法音檔，已備妥的不會重做。','small'),note);head.append(box);
  const scope=studyAudioBatchScope(d);
  if(scope)void (async()=>{
   try{
    const id=await studyAudioHash(JSON.stringify(['study-v2',scope,d.title,d.source,d.tbcl])),r=await studyBatchState('inspect',id);
    if(!note.isConnected||unit!==d||!r?.found||studyAudioRuns.has(d)||note.textContent)return;
-   note.textContent='上次完成 '+r.done+'／'+r.total+' 項。'+(r.active?'上一批仍在執行，或剛關閉工作頁；稍後可續跑。':r.state==='done'?'':'按一鍵合成可繼續；已儲存片段不會重複產生。');
+   note.textContent='上次完成 '+r.done+'／'+r.total+' 項。'+(r.active?'上一批仍在執行，或剛關閉工作頁；稍後可續跑。':r.state==='done'?'':'按全課合成可繼續；已儲存片段不會重複產生。');
   }catch{}
  })();
 }
 
 function studyMediaEditor(v,wrap){
- const panel=document.createElement('fieldset');panel.className='goal-block study-audio-editor';
- const make=(tag,label)=>{const e=document.createElement(tag);if(label)e.textContent=label;return e};
- panel.append(make('legend','學生會聽到的內容'));
- const p=make('p','逐段確認現在的文字，再明確合成或重建。新合成使用 Azure 臺灣華語，不會自動沿用舊音檔。學生以同一份音檔播放或慢速重播。');p.className='small';panel.append(p);
+ const d=unit,panel=srNode('fieldset','','goal-block study-audio-editor'),make=srNode;
+ panel.append(make('legend','本題語音'));
  const enabled=make('input');enabled.type='checkbox';enabled.checked=v.media?.enabled===true;
- const enabledLabel=make('label');enabledLabel.className='inline';enabledLabel.append(enabled,' 提供本題核准音檔（取消後不朗讀）');panel.append(enabledLabel);
+ const enabledLabel=make('label','','inline');enabledLabel.append(enabled,' 提供本題音檔');panel.append(enabledLabel);
  const read={stimulus:v.media?.read?.stimulus===true,prompt:v.media?.read?.prompt!==false,options:v.media?.read?.options===true};
- const choices=make('div');choices.className='flexrow';panel.append(choices);
+ const choiceFold=make('details'),choices=make('div','','flexrow'),choiceTitle=make('summary');
+ choiceFold.append(choiceTitle,choices);panel.append(choiceFold);
  const inputs=studyAudioKeys.map(k=>{
-  const label=make('label');label.className='inline';const c=make('input');c.type='checkbox';c.checked=read[k];label.append(c,' 朗讀'+studyAudioTitles[k]);choices.append(label);c.onchange=()=>{read[k]=c.checked;invalidate()};return c;
+  const label=make('label','','inline'),c=make('input');c.type='checkbox';c.checked=read[k];label.append(c,' 朗讀'+studyAudioTitles[k]);choices.append(label);c.onchange=()=>{read[k]=c.checked;invalidate()};return c;
  });
- const actions=make('div');actions.className='flexrow';
- const b=(name,fn)=>{const el=make('button',name);el.type='button';el.onclick=fn;actions.append(el);return el};
- const getText=()=>{
-  if(!enabled.checked)throw Error('請先啟用本題音檔。');
-  const lines=studyAudioLines(v,read);if(!lines.length)throw Error('請勾選有文字的朗讀內容。');return lines.join('。\n');
- };
- const sig=()=>JSON.stringify([enabled.checked,read,studyAudioLines(v,read)]);
- const confirmed=make('audio');confirmed.controls=true;confirmed.preload='metadata';confirmed.setAttribute('aria-label','本題核准音檔');
- const message=make('p');message.className='small';message.setAttribute('role','status');
- const file=make('input');file.type='file';file.accept='audio/*,.mp3,.m4a,.wav,.webm';const up=make('label','使用教師既有音檔');up.className='field';up.append(file);
- const pick=make('select');pick.append(new Option('選擇已附在投影片的音檔',''));const selectLabel=make('label','或沿用一份投影片音檔（不會複製檔案）');selectLabel.className='field';selectLabel.append(pick);
- const refs=[];
- function addRef(ref,name){if(okAudio(studySlideAudio(unit.slides,ref))){refs.push(ref);pick.append(new Option(name,String(refs.length-1)))}}
- A(unit.slides).forEach((s,i)=>{
-  addRef({slide:i,part:'slide'},'第 '+(i+1)+' 頁示範音檔');
-  A(s.questions).forEach((q,j)=>addRef({slide:i,part:'question',index:j},'第 '+(i+1)+' 頁 · 提問 '+(j+1)));
-  A(s.lines).forEach((q,j)=>addRef({slide:i,part:'line',index:j},'第 '+(i+1)+' 頁 · 對話第 '+(j+1)+' 句'));
- });
- let observed=sig();
- const partsPanel=make('div');partsPanel.className='study-part-audio';
- const partClips=new Map();let painted='';
+ const readLines=()=>studyAudioLines(v,read);
+ const sig=()=>JSON.stringify([enabled.checked,read,readLines()]);
+ let observed=sig(),working=false,painted='';
+ const live=()=>unit===d&&panel.isConnected;
+ const clips=new Map();
+ const audio=label=>{const a=make('audio');a.controls=true;a.preload='metadata';a.hidden=true;a.setAttribute('aria-label',label);return a;};
+ const note=()=>{const p=make('p','','small');p.setAttribute('role','status');p.setAttribute('aria-live','polite');return p;};
+ const itemBox=make('section'),refBox=make('section'),itemSummary=make('p','','small'),refSummary=make('p','','small');
+ itemBox.setAttribute('aria-label','題目音檔');refBox.setAttribute('aria-label','參考說法音檔');
+ const message=note(),refMessage=note(),player=audio('本題音檔'),refPlayer=audio('參考說法音檔');
+ const actions=make('div','','flexrow'),refActions=make('div','','flexrow'),advanced=make('details');
+ advanced.append(make('summary','進階：上傳、逐段試聽或移除音檔'));
+ const partsPanel=make('div','','study-part-audio');
+ const file=make('input');file.type='file';file.accept='audio/*,.mp3,.m4a,.wav,.webm';
+ const upload=make('label','上傳教師音檔','','');upload.className='field';upload.append(file);
  const partRows=()=>studyAudioKeys.filter(k=>read[k]).map(k=>({key:k,text:studyAudioLines(v,{[k]:true})[0]||''})).filter(x=>x.text);
- async function freshPart(text){
-  if(studyAudioRuns.has(unit))throw Error('全課音檔正在依序合成，請完成或暫停後再重做此段。');
-  text=normalizeSpeechText(text);
-  if(!text||text.length>550)throw Error('每個朗讀片段須為 1 至 550 字，可縮短內容或上傳完整錄音。');
-  const r=await azureSynthesizeTeacherText(text);
-  if(!okAudio(r?.audio))throw Error('Azure 未回傳可用音檔，既有音檔未變更。');
-  return r.audio;
+ const recent=({key,text})=>clips.get(key)?.text===text?clips.get(key)?.a:null;
+ function remember(){studyAssistChanged();storePrepDraft();}
+ async function run(target,label,workItem){
+  if(!live())return;
+  if(working||busy||studyAudioRuns.has(d)){target.textContent='目前有其他工作正在處理，完成或暫停後再試。';return;}
+  working=true;target.textContent=label;refresh(false);
+  try{await workItem();}
+  catch(e){if(live())target.textContent=T(e?.message,180)||'這次未完成，請稍後再試；既有音檔未變更。';}
+  finally{working=false;if(live())refresh(false);}
  }
- function drawParts(on){
-  const rows=partRows(),stamp=JSON.stringify([on,rows,[...partClips.keys()].map(k=>[k,partClips.get(k)?.generation])]);
-  if(painted===stamp)return;painted=stamp;
-  for(const old of partsPanel.querySelectorAll('audio'))old.pause();
-  partsPanel.replaceChildren();
-  if(!on)return;
-  for(const {key,text} of rows){
-   const group=make('fieldset');group.append(make('legend',studyAudioTitles[key]));
-   group.append(make('p',text));
-   const btn=make('button',partClips.get(key)?.text===text?'用 Azure 重建此段':'用 Azure 合成試聽');btn.type='button';
-   btn.onclick=()=>work('Azure 正在合成這一段…',async()=>{
-    const before=sig(),a=await freshPart(text);
-    if(before!==sig()||!group.isConnected)throw Error('文字或頁面已變更；未保留本次音檔。');
-    partClips.set(key,{text,a,generation:(partClips.get(key)?.generation||0)+1});
-    drawParts(true);status('可逐段試聽；尚未替換學生會聽到的音檔。');
-   });
-   group.append(btn);
-   const recent=partClips.get(key);
-   if(recent?.text===text){
-    const a=make('audio');a.controls=true;a.preload='metadata';a.src=recent.a;a.setAttribute('aria-label',studyAudioTitles[key]+' Azure 試聽');group.append(a);
-   }
-   partsPanel.append(group);
+ function validate(){
+  if(!enabled.checked)throw Error('請先勾選「提供本題音檔」。');
+  if(!readLines().length)throw Error('請在「朗讀哪些內容」選擇已有文字的欄位。');
+ }
+ function task(kind,target){
+  return run(target,'正在準備 Azure 臺灣華語音檔…',async()=>{
+   if(kind==='item')validate();
+   else if(!T(v.example,1200))throw Error('請先填寫「參考說法」。');
+   const tasks=studyAudioBatchItems(d).filter(t=>t.item===v&&t.kind===kind);
+   if(!tasks.length){target.textContent='已有對應的音檔。可先試聽，不會重複合成。';return;}
+   const result=await studyAudioRun(d,tasks,s=>{if(live())target.textContent=s});
+   if(!live())return;
+   refresh(true);
+   if(result?.done)target.textContent='已合成並套用到草稿；請試聽核對。';
+  });
+ }
+ const synth=srButton('合成並套用本題音檔',()=>task('item',message));
+ const synthRef=srButton('合成參考說法音檔',()=>task('reference',refMessage));
+ const play=(a,keys,target,other)=>{stopStudyPlaylist(other);return playStudyPlaylist(a,keys,{onError:e=>{if(live())target.textContent=e.message;}}).catch(e=>{if(live())target.textContent=e.message;});};
+ const listen=srButton('試聽本題音檔',()=>play(player,v.media?.playlist,message,refPlayer));
+ const listenRef=srButton('試聽參考說法',()=>play(refPlayer,v.referenceVoice?.playlist,refMessage,player));
+ function drawParts(){
+  const rows=partRows(), stamp=JSON.stringify([enabled.checked,rows,[...clips].map(([k,c])=>[k,c.generation])]);
+  if(stamp===painted)return;painted=stamp;
+  for(const old of partsPanel.querySelectorAll('audio'))old.pause();partsPanel.replaceChildren();
+  if(!enabled.checked)return;
+  for(const entry of rows){
+   const {key,text}=entry,box=make('fieldset');box.append(make('legend',studyAudioTitles[key]),make('p',text));
+   const btn=srButton(recent(entry)?'重建此段':'合成此段以供試聽',()=>run(message,'Azure 正在合成這一段…',async()=>{
+    const before=sig(), normalized=normalizeSpeechText(text);
+    if(!normalized||normalized.length>550)throw Error('此段超過 550 字，請用上方整題合成（會自動分段）或上傳音檔。');
+    const r=await azureSynthesizeTeacherText(normalized);if(!okAudio(r?.audio))throw Error('Azure 未回傳可播放的音檔。');
+    if(!live()||before!==sig())throw Error('文字或頁面已變更；本次試聽音檔未套用。');
+    clips.set(key,{text,a:r.audio,generation:(clips.get(key)?.generation||0)+1});
+    drawParts();message.textContent='可逐段試聽，尚未替換學生音檔。';
+   }));
+   btn.dataset.studyPart='';box.append(btn);
+   if(recent(entry)){const a=audio(studyAudioTitles[key]+'試聽');a.hidden=false;a.src=recent(entry);box.append(a);}
+   partsPanel.append(box);
   }
  }
- const gen=b('將已試聽片段組合為本題音檔',()=>work('正在組合本次 Azure 片段…',async()=>{
-  getText();const before=sig(),d=unit,parts=partRows();
-  const clips=parts.map(p=>{const clip=partClips.get(p.key);return clip?.text===p.text?clip.a:null;});
-  if(!clips.every(okAudio))throw Error('請先逐段重新合成並核對，未使用任何既有音檔。');
-  const audio=await composeSpeechSegments(clips);
-  if(d!==unit||before!==sig()||!panel.isConnected)throw Error('勾選或文字已改變，原音檔不會套用。');
-  v.media={enabled:true,read:{...read},source:'generated',audio,stamp:before};
-  $('reviewed').checked=false;refresh();status('已換成本次逐段合成的音檔。請回放核對後儲存。');
+ const combine=srButton('套用已試聽的所有片段',()=>run(message,'正在組合已試聽的音檔…',async()=>{
+  validate();const before=sig(),parts=partRows().map(recent);
+  if(!parts.every(okAudio))throw Error('請先合成並試聽所有勾選的片段。');
+  const a=await composeSpeechSegments(parts);if(!live()||before!==sig())throw Error('文字或朗讀選項已變更；舊音檔保留。');
+  v.media={enabled:true,read:{...read},source:'generated',audio:a,stamp:before};remember();refresh(true);message.textContent='已套用同一批試聽音檔到草稿。';
  }));
- const one=b('合成並套用本題音檔',async()=>{
-  if(busy||studyAudioRuns.has(unit))return;
-  try{
-   const d=unit;getText();const tasks=studyAudioBatchItems(d).filter(t=>t.item===v);
-   if(!tasks.length){status('本題已具備音檔，不會自動覆蓋。如需重做請調整朗讀內容。');return;}
-   one.disabled=true;await studyAudioRun(d,tasks,s=>{message.textContent=s;status(s)});if(unit===d)refresh();
-  }catch(e){message.textContent=e.message;status(e.message);}
-  finally{one.disabled=!enabled.checked;}
+ file.onchange=()=>run(message,'正在讀取教師音檔…',async()=>{
+  const f=file.files[0];if(!f)return;
+  validate();const before=sig(),type=f.type||(/\.m4a$/i.test(f.name)?'audio/mp4':/\.wav$/i.test(f.name)?'audio/wav':/\.webm$/i.test(f.name)?'audio/webm':'audio/mpeg');
+  try{const a=await audioData(f,type);if(!live()||before!==sig())throw Error('文字或朗讀選項已變更；舊音檔保留。');
+   v.media={enabled:true,read:{...read},source:'upload',audio:a,stamp:before};remember();refresh(true);message.textContent='已上傳並套用到草稿。';
+  }finally{file.value='';}
  });
- const listen=b('試聽本題已儲存片段',()=>playStudyPlaylist(confirmed,v.media?.playlist,{onError:e=>status(e.message)}).catch(e=>status(e.message)));
- const listenRef=b('試聽參考說法',()=>playStudyPlaylist(confirmed,v.referenceVoice?.playlist,{onError:e=>status(e.message)}).catch(e=>status(e.message)));
- const reuse=b('沿用所選音檔',()=>work('核對原音檔…',async()=>{
-  getText();if(pick.value==='')throw Error('請先選一份既有音檔。');
-  const ref=refs[+pick.value],original=studySlideAudio(unit.slides,ref),before=sig();if(!okAudio(original))throw Error('此音檔已不存在。');
-  const hash=await studyAudioHash(original);
-  if(before!==sig()||original!==studySlideAudio(unit.slides,ref))throw Error('來源音檔已變更，請重新選取。');
-  const parts=studyAudioLines(v,read);
-  // Explicit teacher selection; no inferred relationship to legacy slide text.
-  const proof=parts.length===1?{version:1,text:normalizeSpeechText(parts[0]),hash}:null;
-  v.media={enabled:true,read:{...read},source:'slide',ref,hash,stamp:before,...(proof?{audioSegmentProof:proof}:{})};$('reviewed').checked=false;refresh();
- }));
- file.onchange=()=>work('讀取教師既有音檔…',async()=>{
-  getText();const f=file.files[0];if(!f)return;const before=sig(),m=f.type||(/\.m4a$/i.test(f.name)?'audio/mp4':/\.wav$/i.test(f.name)?'audio/wav':/\.webm$/i.test(f.name)?'audio/webm':'audio/mpeg');
-  const a=await audioData(f,m);if(before!==sig())throw Error('勾選或文字已改變，原音檔不會套用。');
-  v.media={enabled:true,read:{...read},source:'upload',audio:a,stamp:before};$('reviewed').checked=false;refresh();
- });
- function refresh(){
-  const on=enabled.checked,current=v.media?.source==='slide'?studySlideAudio(unit.slides,v.media.ref):v.media?.audio;
-  for(const x of [...inputs,gen,file,pick,reuse,one])x.disabled=!on;drawParts(on);
-  listen.hidden=!on||v.media?.pending===true||!studyPlaylist(v.media?.playlist).length;
-  listenRef.hidden=v.referenceVoice?.base!==T(v.example,1200)||!studyPlaylist(v.referenceVoice?.playlist).length;
-  remove.disabled=!v.media?.source&&!studyPlaylist(v.media?.playlist).length;
-  removeRef.disabled=!studyPlaylist(v.referenceVoice?.playlist).length;
-  reuse.disabled=!on||!refs.length;pick.disabled=!on||!refs.length;confirmed.pause();confirmed.removeAttribute('src');confirmed.hidden=!on||!okAudio(current);
-  if(!confirmed.hidden){confirmed.src=current;confirmed.load();}
-  message.textContent=v.media?.pending?'文字或朗讀設定已變更；此處可核對舊音檔，它不會在新版本中播放。請重建或重新選擇。':!on?'本題未提供教師核准音檔。':confirmed.hidden?'此題尚無可用音檔，學生可先讀文字。':'核對下方音檔。正式使用仍需儲存核准課程。';
+ const remove=srButton('移除本題音檔',()=>run(message,'正在移除本題音檔…',async()=>{v.media={enabled:enabled.checked,read:{...read}};remember();refresh(true);message.textContent='本題音檔已從草稿移除。';}));
+ const removeRef=srButton('移除參考說法音檔',()=>run(refMessage,'正在移除參考說法音檔…',async()=>{delete v.referenceVoice;remember();refresh(true);refMessage.textContent='參考說法音檔已從草稿移除。';}));
+ function refresh(reset){
+  const on=enabled.checked,current=v.media?.source==='slide'?studySlideAudio(d.slides,v.media.ref):v.media?.audio;
+  const has=okAudio(current),playlist=studyPlaylist(v.media?.playlist).length,hasRef=studyPlaylist(v.referenceVoice?.playlist).length;
+  const guide=on&&readLines().length>0, canRef=!!T(v.example,1200), refOK=canRef&&v.referenceVoice?.base===T(v.example,1200)&&hasRef;
+  for(const input of inputs)input.disabled=!on;
+  synth.disabled=working||!guide;synthRef.disabled=working||!canRef;file.disabled=working||!guide;
+  combine.disabled=working||!guide||!partRows().every(p=>okAudio(recent(p)));
+  remove.disabled=working||!v.media?.source&&!playlist;removeRef.disabled=working||!hasRef;
+  listen.hidden=!on||!playlist;listenRef.hidden=!hasRef;
+  listen.disabled=working;listenRef.disabled=working;
+  choiceTitle.textContent='朗讀哪些內容？'+(on?'（'+(studyAudioKeys.filter(k=>read[k]).map(k=>studyAudioTitles[k]).join('、')||'尚未選擇')+'）':'');
+  itemSummary.textContent=!on?'勾選上方「提供本題音檔」開始。':!guide?'請在「朗讀哪些內容」選擇已有文字的欄位。':v.media?.pending?'文字或朗讀選項已變更。舊音檔可核對，但不會在新版播放；請重新合成。':has||playlist?'已有音檔。請試聽；核准並儲存後才適用於新發放。':'尚未合成。點上方按鈕，以 Azure 臺灣華語合成。';
+  refSummary.textContent=!canRef?'先填寫參考說法，才可單獨合成。':hasRef&&!refOK?'參考說法已變更；舊音檔可核對，但不會在新版播放。':refOK?'已有參考說法音檔，可試聽。':'選用功能，不必和題目音檔一起製作。';
+  if(reset){
+   stopStudyPlaylist(player);stopStudyPlaylist(refPlayer);
+   for(const a of [player,refPlayer]){a.removeAttribute('src');a.hidden=true;}
+   if(on&&has){player.hidden=false;player.src=current;player.load();}
+  }
+  drawParts();
+  for(const b of partsPanel.querySelectorAll('[data-study-part]'))b.disabled=working;
  }
  function invalidate(){
-  const stamp=sig();
-  if(stamp===observed)return;observed=stamp;
-  const old=v.media,match=old?.stamp===stamp;
-  v.media={...old,enabled:enabled.checked,read:{...read},...((old?.source&&!match)?{pending:true}:{pending:false})};
-  $('reviewed').checked=false;refresh()
+  const stamp=sig();if(stamp!==observed){
+   observed=stamp;
+   const old=v.media,match=old?.stamp===stamp;
+   v.media={...old,enabled:enabled.checked,read:{...read},pending:!!(old?.source&&!match)};
+   remember();message.textContent='';refresh(true);
+  }else refresh(false);
  }
- enabled.onchange=invalidate;
- const remove=b('移除本題音檔',()=>{if(busy||studyAudioRuns.has(unit))return;stopStudyPlaylist(confirmed);v.media={enabled:enabled.checked,read:{...read}};studyAssistChanged();refresh()});
- const removeRef=b('移除參考說法音檔',()=>{if(busy||studyAudioRuns.has(unit))return;stopStudyPlaylist(confirmed);delete v.referenceVoice;studyAssistChanged();refresh()});
- Object.defineProperty(v,'_invalidateStudyMedia',{value:()=>{if(v.media)invalidate()},configurable:true});
- panel.append(partsPanel,up,selectLabel,actions,message,confirmed);wrap.append(panel);refresh();
+ enabled.onchange=()=>{if(enabled.checked)choiceFold.open=true;invalidate();};
+ Object.defineProperty(v,'_invalidateStudyMedia',{value:invalidate,configurable:true});
+ itemBox.append(actions,itemSummary,message,player);actions.append(synth,listen);
+ refBox.append(make('h4','參考說法音檔'),refActions,refSummary,refMessage,refPlayer);refActions.append(synthRef,listenRef);
+ const partFold=make('details');partFold.append(make('summary','逐段試聽與組合'),partsPanel,combine,make('p','合成所有勾選片段後，才可組合。','small'));
+ const removal=make('div','','flexrow');removal.append(remove,removeRef);advanced.append(upload,partFold,removal);
+ panel.append(itemBox,refBox,advanced);wrap.append(panel);refresh(true);
 }
 // The assessment authoring workspace never opens a student activity or submits an answer.
 let assessmentEditorUnit=null, assessmentEditorIndex=0;
@@ -6290,7 +6299,7 @@ function renderItems(){
  const h=$('edits');h.innerHTML='';
  function editRow(group,v,i,destination=h){const wrap=document.createElement('div');wrap.className='lifecycle';const prefix=group+'-'+i;const title=document.createElement('strong');title.textContent=(group==='study'?'自學':({reading:'閱讀',listening:'聽力',speaking:'口語'})[v.type])+' '+(i+1);wrap.append(title);
  const fields=group==='study'?[['stimulus','情境或對話（選填）'],['prompt','學生提問'],['hint','提示'],['example','參考說法']]:[['prompt','題幹'],['stimulus',v.type==='listening'?'情境／對話講稿（學生是否會聽到由下方設定）':'題材或情境'],['reason','解析或口語參考說法']];
- for(const [k,t] of fields){const lab=document.createElement('label');lab.className='field';lab.textContent=t;const inp=document.createElement('textarea');if(group==='study'&&k==='prompt')inp.dataset.studyAuthorPrompt='';inp.value=v[k]||'';if(group==='exam')inp.dataset.examNextSource=k;inp.oninput=()=>{v[k]=inp.value;examAudioChanged(v,k,wrap);if(group==='study'&&['stimulus','prompt','example'].includes(k)){if(k!=='example')v._invalidateStudyMedia?.();studyAssistChanged(v);v._studyAssistSync?.();studyAssistQueue(v,k,v._studyAssistSync);}$('reviewed').checked=false};lab.append(inp);wrap.append(lab);if(group==='study'&&k==='stimulus')studyContextControls(v,wrap,inp)}
+ for(const [k,t] of fields){const lab=document.createElement('label');lab.className='field';lab.textContent=t;const inp=document.createElement('textarea');if(group==='study'&&k==='prompt')inp.dataset.studyAuthorPrompt='';inp.value=v[k]||'';if(group==='exam')inp.dataset.examNextSource=k;inp.oninput=()=>{v[k]=inp.value;examAudioChanged(v,k,wrap);if(group==='study'&&['stimulus','prompt','example'].includes(k)){v._invalidateStudyMedia?.();studyAssistChanged(v);v._studyAssistSync?.();studyAssistQueue(v,k,v._studyAssistSync);}$('reviewed').checked=false};lab.append(inp);wrap.append(lab);if(group==='study'&&k==='stimulus')studyContextControls(v,wrap,inp)}
  if(group==='study'){
   const lab=document.createElement('label');lab.className='field';lab.textContent='可供練習的選項（一行一個，不計分）';const a=document.createElement('textarea');a.value=A(v.options).join('\n');
   a.oninput=()=>{v.options=a.value.split('\n').map(t=>T(t,300)).filter(Boolean).slice(0,5);v._invalidateStudyMedia?.();$('reviewed').checked=false;};
