@@ -3621,13 +3621,50 @@ function lessonSurvey(d){
  const keep=(xs,valid,label)=>{const rows=xs.filter(valid);if(rows.length!==xs.length)warn.push(label+'有 '+(xs.length-rows.length)+' 筆無法對回原文，未當成引文。');return rows};
  const vocab=keep(reader.vocab,w=>included(w.w),'詞彙');
  const headings=new Set(String(d.source).split('\n').filter(t=>/^\s*[（(][一二三四五六七八九十]+[）)]/.test(t)).map(studyGrammarHeading).filter(Boolean));
- const grammar=keep(reader.grammar.filter(g=>!reader.grammar.some(g=>headings.has(g))||headings.has(g)),included,'語法');
+ const grammar=keep(reader.grammar.filter(g=>!/[：:]/u.test(g)&&(!reader.grammar.some(g=>headings.has(g))||headings.has(g))),included,'語法');
  const illustrations=String(d.source).split('\n').filter(t=>/^\d+[.．、]\s*\p{Script=Han}.*[。！？]$/u.test(t)).map(t=>({zh:t.replace(/^\d+[.．、]\s*/,'')}));
  const lines=keep(reader.lines,l=>included((l.sp?l.sp+'：':'')+l.zh),'文本');
- const stored=activeStudyReader(d);
+ // Editors also store unnumbered labels + explanatory paragraphs. Restrict fallback
+ // evidence to actual grammar sections; never project the private explanation.
+ const stored=activeStudyReader(d),patternRows=[];
+ let inGrammar=false;
+ for(const rawRow of String(d.source).split('\n')){
+  const row=rawRow.trim();
+  if(/^---+$/.test(row)){inGrammar=false;continue}
+  const head=row.match(/^【([^】\n]{1,48})】$/u)||row.match(/^(?:[一二三四五六七八九十\d]+[、.．]\s*)?(課文|對話|篇章|短文|生詞|詞彙|語法點?|句型|文法|練習|課後練習|補充)$/u);
+  if(head){inGrammar=materialCardKind(head[1])==='grammar';continue}
+  if(inGrammar&&row)patternRows.push(row.replace(/^(?:[（(][一二三四五六七八九十\d]+[)）]|[一二三四五六七八九十\d]+[.．、)])\s*/u,''));
+ }
+ const prefix=t=>String(t||'').trim().split(/[：:|｜\n]/u)[0].trim();
+ const eligible=t=>t&&t.length<=36&&/\p{Script=Han}/u.test(t)&&!/[。？！?！!，,；;]/u.test(t)&&!/^(例句?|說明|用法|用法或語境|語境|例如|句型|練習|補充|翻譯|注意|結構|意思|意義|改編示例|示例|補充示例|改編例句|華語|拼音|功能|語法|語法點|形式|用法說明|教材|課文)\d*$/u.test(normalizeWord(t));
+ const key=t=>normalizeWord(t).toLowerCase().replace(/[.…⋯+～~]/gu,'');
+ const add=t=>{
+  if(!eligible(t)||grammar.some(x=>key(x)===key(t)))return;
+  if(grammar.length<40)grammar.push(t);else warn.push('語法點超過可呈現範圍，請比對原文。');
+ };
+ const storedLabels=A(stored?.grammar).filter(x=>typeof x==='string').map(prefix).filter(eligible);
+ for(const row of patternRows){
+  if(/^(?:改編|補充|教師|自編|教案)/u.test(row))continue;
+  const label=prefix(row),fromStored=storedLabels.find(t=>key(label)===key(t));
+  if(fromStored||(/[:：|｜]/u.test(row)&&!grammar.some(x=>headings.has(x))))add(label);
+  const examples=row.match(/(?:例句?|例如)\s*[:：]\s*(.+)$/u);
+  if(examples)illustrations.push({zh:examples[1]});
+  else if(!/[:：|｜]/u.test(row)&&/[。？！]$/u.test(row))illustrations.push({zh:row});
+ }
+ // For differing punctuation or added contrasts, quote only the actual source span.
+ for(const t of storedLabels){
+  if(grammar.some(x=>key(x)===key(t)))continue;
+  const alternatives=t.split(/[／/]/u).map(key).filter(Boolean);
+  const matched=patternRows.map(prefix).find(l=>eligible(l)&&alternatives.includes(key(l)));
+  if(matched)add(matched);
+  else{
+   const found=patternRows.find(row=>studyReaderKey(row).startsWith(studyReaderKey(t)));
+   if(found)add(t);
+  }
+ }
  if(stored){
   const unlinked=A(stored.vocab).filter(v=>v?.w&&included(v.w)&&!vocab.some(w=>studyReaderKey(w.w)===studyReaderKey(v.w)));
-  const extra=A(stored.grammar).filter(x=>typeof x==='string'&&included(x)&&!grammar.some(g=>studyReaderKey(g)===studyReaderKey(x)));
+  const extra=storedLabels.filter(x=>!grammar.some(g=>key(g)===key(x)||x.split(/[／/]/u).map(key).includes(key(g))));
   const unmatched=A(stored.lines).filter(l=>l?.zh&&included((l.sp?l.sp+'：':'')+l.zh)&&!lines.some(x=>studyReaderKey(x.sp)===studyReaderKey(l.sp)&&studyReaderKey(x.zh)===studyReaderKey(l.zh)));
   if(unlinked.length||extra.length||unmatched.length)warn.push('自學與教材分區有差異：'+unlinked.length+' 個詞、'+extra.length+' 項語法、'+unmatched.length+' 句待確認，未直接匯入。');
  }
@@ -3670,6 +3707,7 @@ function lessonVoices(d,lines){
  return lines.map(l=>candidates.find(c=>studyReaderKey(c.sp)===studyReaderKey(l.sp)&&studyReaderKey(c.zh)===studyReaderKey(l.zh))?.voice||'');
 }
 function lessonExample(label,lines){
+ if(/[／/]/u.test(label))return String(label).split(/[／/]/u).map(q=>lessonExample(q,lines)).find(Boolean)||null;
  const tokens=String(label).normalize('NFC').split(/(?:…+|⋯+|\.{2,}|～+|~+)/).map(x=>x.replace(/[^\p{Script=Han}]/gu,'')).filter(Boolean);
  if(!tokens.length)return null;
  return lines.find(l=>{let pos=0;for(const token of tokens){const i=l.zh.indexOf(token,pos);if(i<0)return false;pos=i+token.length}return true});
