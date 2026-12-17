@@ -26,7 +26,8 @@ const course={title,source:source.repeat(4),sourceChecked:true,slides:[],study:[
    'huayu-assessment-tts':{audio,provider:'openai',model:'gpt-realtime-2.1-mini'},
    'huayu-seat-access':{access_token:'mock-seat',refresh_token:'mock',activity:'9'.repeat(64)},
    open:{kind:'exam',title,items:[{type:item.type,prompt:item.prompt,options:item.options,audio:approved}]},
-   attempts:{ok:true,current:{id:'fixture',number:1,step:1}}
+   attempts:{ok:true,current:{id:'fixture',number:1,step:1}},
+   exam_forward:{ok:true,work_id:'fixture',done:false,total:1,next_index:0,ready:false}
   }[path]||{ok:true};
   return r.fulfill({headers,json});
  });

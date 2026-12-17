@@ -19,6 +19,8 @@ const classes=[{id:'class-a',label:'甲班'},{id:'class-b',label:'乙班'}];
   else if(path.endsWith('_dashboard'))json={allowed:true,units:[],learners:[],links:[],work:[]};
   else if(path.endsWith('_history'))json={classes,assignments:[],work:[]};
   else if(/_(snapshot_list|class_links|item_review)$/.test(path))json={};
+  else if(path.endsWith('_material_packages'))json=[];
+  else if(path.endsWith('_prep_drafts')&&x.p_action==='list')json={items:[]};
   else if(path.endsWith('_material_library')){
    if(x.p_action==='list')json={items:[...materials].map(([id,m])=>({id,title:m.title}))};
    else if(x.p_action==='save'){const id=x.p_id||'mock-mat-'+materials.size;materials.set(id,x.p_data);json={id};}
@@ -51,7 +53,7 @@ const classes=[{id:'class-a',label:'甲班'},{id:'class-b',label:'乙班'}];
  await page.locator('#archive-material').click();
  await page.waitForFunction(()=>unit.materialLibraryId==='mock-mat-1');
  await page.locator('#prep-material-library').click();
- await page.locator('#material-library-results article').filter({hasText:'週末甲'}).getByRole('button',{name:'用這份教材備課'}).click();
+ await page.locator('#material-library-results article').filter({hasText:'週末甲'}).getByRole('button',{name:'從教材備課',exact:true}).click();
  await page.waitForFunction(()=>unit.materialLibraryId==='mock-mat-0');
  A.match(await page.locator('#file-name').innerText(),/不需重新辨識/);
  A.equal(await page.evaluate(()=>sourceReview.checked.every(Boolean)),true);
