@@ -77,7 +77,7 @@ const report=await page.evaluate(({F})=>{
   if(!practiceValidate({pattern:label},{...either,lines:[...either.lines,'你要喝嗎？']}).some(error=>error.includes('每個例句')))throw Error('generic prompt incorrectly counted as example');
  }
  if(practiceAlternatives('爸爸／爸').length)throw Error('orthographic variants are not a contrast');
- syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck();
+ syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;$('approval').checked=true;approveTBCL(true);renderItems();showStage('materials');drawDeck();
  return {v:v.length,g:g.length,vox:r.vocab.length,eligible:v.filter(p=>p.words.length>=3).length,ass:p.body.phase.slots[0].action};
 },{F});A.equal(report.g,4);A.equal(report.vox,18);A.match(report.ass,/被.*抱怨/);A.ok(report.eligible>0);
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
