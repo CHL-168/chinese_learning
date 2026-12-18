@@ -12,7 +12,9 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
  try{
   const page=await b.newPage({viewport:{width:1080,height:800}}),errors=[],provider=[],uploads=[],files=new Map(),ids=new Map();
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
-  let refuseNextRead=false,draft;
+  let refuseNextRead=false,draft,failDraftProof=false,heldResolve,heldSignal,holdLast=false;
+  const lastRequested=new Promise(resolve=>{heldSignal=resolve});
+  const ledger=new Map();
   page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   await page.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url());
@@ -37,11 +39,22 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
     if(args.p_action==='resolve')return r.fulfill({headers,json:{ok:true,assets:args.p_ids.flatMap(id=>ids.has(id)?[{id,path:ids.get(id)}]:[])}});
    }
    if(op==='study_draft'&&args.p_action==='save')draft=structuredClone(args.p_items);
+   if(op==='study_audio_batch'){
+    const key=args.p_scope;let row=ledger.get(key);
+    if(args.p_action!=='inspect'){
+     row={found:true,state:args.p_action==='done'?'done':args.p_action==='pause'?'paused':'running',done:args.p_done,total:args.p_total};
+     ledger.set(key,row);
+    }
+    return r.fulfill({headers,json:{ok:true,...(row||{found:false})}});
+   }
+   if(op==='huayu-azure-tts'&&holdLast&&args.text.includes('第13句')){
+    heldSignal();await new Promise(resolve=>{heldResolve=resolve});
+   }
    if(op.includes('tts')||op==='huayu-slide-media')provider.push(op);
    const json={
     token:{access_token:'fixture',user:{id:teacher}},dashboard:{allowed:true,units:[],links:[],learners:[],work:[]},
     history:{classes:[],assignments:[],work:[]},snapshot_list:[],study_audio_asset:{ok:true,audio:null},
-    study_draft:{ok:true,items:draft},
+    study_draft:{ok:true,items:failDraftProof&&args.p_action==='load'?[]:draft},
     activity_media_storage_status:{ok:true,bucket:'huayu-activity-media',maxAssetBytes:1048576},
     'huayu-azure-tts':{audio:sample,provider:'azure'},'huayu-assessment-tts':{audio:mp3,provider:'openai'},'huayu-slide-media':{image:png}
    }[op]||{ok:true};
@@ -73,7 +86,7 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
   const image=await page.evaluate(()=>unit.study[0].imageId);
   assert(ids.has(image));
   await page.locator('#study-save-private').click();
-  await page.getByText('已儲存私人自學草稿，未核准、未發放。',{exact:true}).waitFor();
+  await page.getByText('已儲存私人自學草稿並核對讀回內容，未核准、未發放。',{exact:true}).waitFor();
   assert.equal(draft[0].imageId,image);assert(!draft[0].media.audio);
   await stage(page,'學習評量');
   await page.locator('.exam-next-staff > summary').click();
@@ -98,8 +111,44 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
   await page.getByRole('button',{name:'整卷檢視',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'整卷檢視'});await dialog.locator('summary').click();
   await dialog.locator('img[src]').waitFor();await dialog.locator('audio[src]').waitFor();
+  await page.getByRole('button',{name:'關閉整卷檢視',exact:true}).click();
+  await stage(page,'學生自學');
+  const initialRemote=structuredClone(draft);
+  const prepData=await page.evaluate(()=>{
+   const reader={lines:Array.from({length:13},(_,i)=>({sp:i%2?'女':'男',zh:'這是第'+(i+1)+'句用來核對的臺灣華語。',py:'',tr:''})),vocab:[],grammar:[]};
+   unit.study=[{prompt:'你今天想去哪裡？',reader,media:{enabled:false,read:{prompt:true}}}];
+   renderItems();return prepUserKey;
+  });
+  holdLast=true;const before=provider.filter(x=>x==='huayu-azure-tts').length;
+  await page.locator('#study-audio-batch-all').click();
+  await Promise.race([lastRequested,new Promise((_,reject)=>setTimeout(()=>reject(Error('13th sentence was not requested')),38000).unref())]);
+  await page.locator('#study-learner-preview').click();
+  await page.getByRole('button',{name:'回教師工作台',exact:true}).waitFor();
+  assert.equal(await page.locator('#reviewed').count(),0,'the exact Safari failure surface was detached');
+  heldResolve();holdLast=false;
+  await page.waitForFunction(()=>!studyAudioRuns.has(unit),{},{timeout:12000});
+  assert.equal(await page.locator('#reviewed').count(),0,'finishing the batch must not replace the student preview');
+  assert.deepEqual(draft,initialRemote,'the lesson batch must not overwrite a server draft without explicit save');
+  const lines=await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).unit.study[0].reader.lines,prepData);
+  assert.equal(lines.length,13);assert(lines.every(l=>l.playlistIds.length===1&&l.voice===undefined));
+  const readback=await page.evaluate(async()=>Promise.all([0,12].map(i=>readActivityMedia(unit.study[0].reader.lines[i].playlistIds[0]))));
+  assert.deepEqual(readback,[sample,sample],'typed references resolve to original bytes even while the teacher shell is detached');
+  assert.equal(provider.filter(x=>x==='huayu-azure-tts').length-before,13);
+  await page.getByRole('button',{name:'回教師工作台',exact:true}).click();
+  assert.match(await page.locator('#study-audio-batch-note').textContent(),/音檔已備妥 13／13.*本分頁|音檔已備妥 13／13.*此分頁/);
+  await page.locator('#study-audio-batch-all').click();
+  assert.match(await page.locator('#study-audio-batch-note').textContent(),/沒有待合成項目/);
+  assert.equal(provider.filter(x=>x==='huayu-azure-tts').length-before,13,'retry must not trigger synthesis of completed assets');
+  failDraftProof=true;
+  await page.locator('#study-save-private').click();
+  await page.locator('#note').getByText(/讀回尚未確認一致/).waitFor();
+  assert.equal(await page.evaluate(()=>unit.study[0].reader.lines.length),13);
+  failDraftProof=false;
+  await page.locator('#study-save-private').click();
+  await page.locator('#note').getByText(/已儲存私人自學草稿並核對讀回內容/).waitFor();
+  assert.deepEqual(draft[0].reader.lines,lines);
   assert.deepEqual(errors,[]);
   assert(provider.includes('huayu-azure-tts')&&provider.includes('huayu-assessment-tts')&&provider.includes('huayu-slide-media'));
-  console.log('PASS: teacher Azure and OpenAI; verified independent assets; failed read-back preserves legacy; image generation, teacher review, private draft, exam inspect');
+  console.log('PASS: teacher Azure and OpenAI; verified independent assets; failed read-back preserves legacy; image generation, teacher review, private draft, exam inspect, 13/13 Azure while student preview is open, no unsolicited remote save, mismatch handling and readback');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
