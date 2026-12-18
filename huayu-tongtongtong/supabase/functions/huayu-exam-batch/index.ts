@@ -148,7 +148,7 @@ Deno.serve(async (r:Request)=>{
     return {type:kind,tocflType:name,level,stimulus:passage,prompt,options:opts,answer:key,skill,
      reason:'【'+label+'】'+reason+' 原文線索：'+evidence.map(x=>'「'+x+'」').join('、')+'。 干擾選項：'+opts.map((_:string,k:number)=>k===key?'':(k+1)+'：'+text(why[k],110)).filter(Boolean).join('；')};
    }
-   const citationsFor=(passage:string)=>(passage.match(/[^。！？；\\n]+[。！？；]?/gu)||[]).map(x=>x.trim()).filter(x=>norm(x).length>=6&&x.length<=220).slice(0,20);
+   const citationsFor=(passage:string)=>(passage.match(/[^。！？；\n]+[。！？；]?/gu)||[]).map(x=>x.trim()).filter(x=>norm(x).length>=6&&x.length<=220).slice(0,20);
    const requireOne=()=>needInference&&![...kept.values()].some(row=>row.skill==='inference');
    for(const [i,row] of draft.exam.entries()){
     const passage=clean(row?.stimulus,2500);
