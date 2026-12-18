@@ -458,7 +458,7 @@ async function req(path,data,use=true,signal){
  try{
   const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal:deadline});
   let j;try{j=await r.json()}catch(e){if(deadline.aborted||requestTimedOut(e))throw e}
-  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);throw e}
+  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);if(path==='/functions/v1/huayu-slide-media'&&Number.isFinite(j?.retry_after_ms)&&j.retry_after_ms>0)e.retryAfterMs=Math.min(86400000,j.retry_after_ms);throw e}
   return j;
  }catch(e){
   if(!requestTimedOut(e)&&!requestTimedOut(deadline.reason))throw e;
@@ -3130,6 +3130,9 @@ function sceneBoard(){
  if(board.hidden)return;
  state.textContent=sceneBatchStates.get(d)||'可先檢視或編輯文字，不必等圖片全部做好。';
  stop.hidden=!running;stop.onclick=()=>sceneBatchRun?.controller.abort();
+ const block=sceneGenerationBlock();
+ clearTimeout(sceneBlockTimer);sceneBlockTimer=0;
+ if(block?.until)sceneBlockTimer=setTimeout(()=>sceneBoard(),Math.max(25,block.until-Date.now()+25));
  const previousCatalog=parts.querySelector('[data-scene-image-catalog]');
  const opened=new Set(Array.from(parts.querySelectorAll('details[open]'),x=>x.dataset.scenePhase));parts.replaceChildren();
  const material=slideAssetId(d.materialLibraryId),draft=slideAssetId(durablePrep?.id);
@@ -3137,6 +3140,13 @@ function sceneBoard(){
  const catalog=previousCatalog?.dataset.sceneCatalogScope===scopeKey&&previousCatalog.sceneCatalogOwner===d?previousCatalog:slideImageCatalogButton('圖片庫：固定編號、路徑與已儲存使用頁',material?{p_material:material}:draft?{p_draft:draft}:{},d);
  catalog.dataset.sceneCatalogScope=scopeKey;catalog.sceneCatalogOwner=d;
  catalog.dataset.sceneImageCatalog='1';parts.append(catalog);
+ if(block){
+  const note=liveEl('p',sceneRetryMessage(block),'small');note.setAttribute('role','status');parts.append(note);
+  if(block.manual)parts.append(liveBtn('設定已確認，開放手動續做',()=>{
+   if(!confirm('請先確認管理員已處理帳務或生圖設定。解除暫停不會立即送出生圖請求。繼續嗎？'))return;
+   clearSceneBlock();sceneBatchStates.delete(d);sceneBoard();
+  }));
+ }
  const legacy=A(d.slides).filter(s=>okImage(s.image)&&!slideAssetId(s.imageId)).length;
  if(legacy){
   const b=liveBtn('把舊圖移至圖片庫（每批最多三組）',()=>work('正在驗證並轉存舊圖…',()=>migrateLegacySlideImages(d)));
@@ -3152,7 +3162,12 @@ function sceneBoard(){
   const box=liveEl('details'), title=liveEl('summary',label+'｜'+ready+'／'+needs.length+' 頁有圖'+(paused?' · '+paused+' 頁暫不做':''));
   box.dataset.scenePhase=key;box.append(title);box.open=opened.has(key)||(running&&sceneBatchRun.phase===key);
   const labelText=attempted?'續做這階段未完成的圖':'生成這階段的圖';
-  if(pending.length){const b=liveBtn(labelText,()=>runSceneBatch(d,key,label,pending.map(({s})=>s)));b.setAttribute('aria-label',label+'：'+labelText);b.disabled=!!sceneBatchRun;box.append(b);}
+  if(pending.length){
+   const reusable=block?pending.filter(({s})=>sceneAssetCaches.get(d)?.has(sceneKey(s))||d.slides.some(v=>slideHasImage(v)&&sceneKey(v)===sceneKey(s)&&v.imagePalette===CLASSROOM_PALETTE&&(!v.imageSceneKey||v.imageSceneKey===sceneKey(s)))):[];
+   const action=block&&reusable.length?'續存已生成的圖':labelText;
+   const b=liveBtn(action,()=>runSceneBatch(d,key,label,(block?reusable:pending).map(({s})=>s)));
+   b.setAttribute('aria-label',label+'：'+action);b.disabled=!!sceneBatchRun||!!block&&!reusable.length;box.append(b);
+  }
   const meter=liveEl('progress');meter.max=needs.length;meter.value=ready;meter.setAttribute('aria-label',label+'情境圖進度');box.append(meter);
   const list=liveEl('ul');box.append(list);
   for(const {s,i} of needs){
@@ -3171,12 +3186,72 @@ function sceneBoard(){
   parts.append(box);
  }
 }
-function sceneFailureText(e){
- if(e?.status===429)return '生圖額度暫時不足；請稍後續做';
- if([401,403].includes(e?.status))return '登入或教師權限失效；請重新登入';
- if(e?.name==='TimeoutError'||[502,503,504].includes(e?.status))return '生圖服務未完成；請稍後續做';
- return '圖片未完成；可重試或上傳替換圖';
+const sceneBillingCodes=new Set(['insufficient_quota','billing_hard_limit_reached','credit_balance_exhausted','api_key_spend_limit_exceeded','usage_limit_reached','provider_billing']);
+const sceneBlockCodes=new Set([...sceneBillingCodes,'teacher_limit','site_limit','cooldown','site_gate_unclear','provider_rate_limit','provider_limit_unclear','unknown_429','provider_configuration','image_service_unconfigured','provider_unavailable','provider_timeout']);
+const sceneBlocks=new Map();
+let sceneBlockTimer=0;
+function sceneProblem(e,stage='generation'){
+ if(stage==='storage')return {code:'storage_unavailable',text:'圖片已生成，但未能存入或驗證圖片庫；本批先停止'};
+ const code=String(e?.code||''),msg=String(e?.message||'');
+ const when=(text,wait=0,manual=false)=>({code,text,retryMs:Math.max(wait,Number.isFinite(e?.retryAfterMs)?Math.min(86400000,e.retryAfterMs):0),manual});
+ if(sceneBillingCodes.has(code)){
+  const detail=code==='credit_balance_exhausted'?'OpenAI 預付餘額不足':code==='api_key_spend_limit_exceeded'?'OpenAI 金鑰支出已達上限':'OpenAI 帳務或額度受限';
+  return when(detail+'；不會自動重試，請管理員先檢查帳務與設定',0,true);
+ }
+ if(code==='teacher_limit')return when('這個教師帳號近 24 小時的網站用量已達上限',30000);
+ if(code==='site_limit')return when('全站近 24 小時的網站用量已達上限',30000);
+ if(code==='cooldown')return when('同一帳號的網站請求間隔過短',3000);
+ if(code==='teacher_or_rate_limit'||code==='site_gate_unclear'||/教師工作台 AI 使用量/.test(msg))return {...when('網站限制了這次請求，但未能確認是帳號、全站或請求間隔',30000),code:'site_gate_unclear'};
+ if(code==='provider_rate_limit'||code==='rate_limit_exceeded')return {...when('OpenAI 暫時限制生圖請求速率',30000),code:'provider_rate_limit'};
+ if(code==='provider_limit_unclear'||/生圖服務暫時達到使用上限/.test(msg))return {...when('OpenAI 限制了這次生圖，但未能確認是速率或額度',30000),code:'provider_limit_unclear'};
+ if(e?.status===429)return {...when('生圖請求暫被限制；目前無法判定是網站還是 OpenAI',30000),code:'unknown_429'};
+ if(code==='provider_configuration'||code==='image_service_unconfigured')return when('生圖服務的設定未就緒；請管理員先確認',0,true);
+ if([401,403].includes(e?.status))return when('登入或教師權限未確認；請重新登入');
+ if(code==='gate_unavailable')return when('網站目前無法確認教師權限與用量，未送出 OpenAI 生圖');
+ if(code==='provider_unavailable')return when('OpenAI 生圖服務暫時繁忙',30000);
+ if(code==='provider_timeout'||requestTimedOut(e))return {...when('生圖等候逾時，OpenAI 是否完成尚未確認',60000),code:'provider_timeout'};
+ if(code==='bad_scene'||code==='scene_too_long')return when('請確認本頁的情境描述');
+ return when('未取得可用圖片；可以檢查情境或上傳替換圖');
 }
+function sceneGenerationBlock(now=Date.now()){
+ if(!prepUserKey)return null;
+ const key=prepUserKey+':slide-image-stop';
+ let value=sceneBlocks.get(key);
+ if(!value)try{value=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
+ if(!value||!sceneBlockCodes.has(value.code)||typeof value.text!=='string')return null;
+ if(value.manual===true||Number.isFinite(value.until)&&value.until>now)return value;
+ sceneBlocks.delete(key);try{sessionStorage.removeItem(key);}catch{}
+ return null;
+}
+function rememberSceneBlock(problem,now=Date.now()){
+ if(!prepUserKey||!sceneBlockCodes.has(problem.code)||!problem.manual&&!problem.retryMs)return;
+ const key=prepUserKey+':slide-image-stop';
+ const value={code:problem.code,text:problem.text,manual:problem.manual===true,until:problem.manual?null:now+problem.retryMs};
+ sceneBlocks.set(key,value);try{sessionStorage.setItem(key,JSON.stringify(value));}catch{}
+}
+function clearSceneBlock(){
+ if(!prepUserKey)return;
+ const key=prepUserKey+':slide-image-stop';
+ sceneBlocks.delete(key);try{sessionStorage.removeItem(key);}catch{}
+}
+function sceneRetryMessage(block){
+ const when=Number.isFinite(block.until)?'；最早 '+new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(block.until)+' 可手動檢查（不會自動送出）':'';
+ return block.text+when+'。已完成的圖保留，仍可上傳替換圖。';
+}
+async function generateSlideScenarioImage(brief,signal){
+ const block=sceneGenerationBlock();
+ if(block)throw Object.assign(Error(sceneRetryMessage(block)),{sceneProblem:block});
+ try{
+  const r=await req('/functions/v1/huayu-slide-media',{action:'image',scene:brief,confirmed:true,palette:CLASSROOM_PALETTE},true,signal);
+  if(!okImage(r?.image))throw Error('image response');
+  return r.image;
+ }catch(e){
+  if(signal?.aborted&&!requestTimedOut(e)&&!requestTimedOut(signal.reason))throw e;
+  const p=sceneProblem(e);rememberSceneBlock(p);
+  sceneBoard();throw Object.assign(Error(sceneGenerationBlock()?sceneRetryMessage(sceneGenerationBlock()):p.text+'。已完成的圖保留。'),{sceneProblem:p,status:e?.status});
+ }
+}
+
 async function runSceneBatch(owner,phase,label,targets){
  if(sceneBatchRun||busy||mic||mediaPromise||owner!==unit)return;
  const controller=new AbortController(),signal=controller.signal,state=sceneBatchRun={owner,phase,controller};
@@ -3188,7 +3263,7 @@ async function runSceneBatch(owner,phase,label,targets){
  const select=(rows,k)=>rows.filter(s=>owner.slides.includes(s)&&sceneKey(s)===k&&!slideHasImage(s)&&!s.scenePause);
  const update=(caption,changed=false)=>{
   if(!same())return;
-  if(changed){slideDirtyUnits.add(owner);$('reviewed').checked=false;}
+  if(changed===true){slideDirtyUnits.add(owner);$('reviewed').checked=false;}
   const saved=!changed||storePrepDraft();
   sceneBatchStates.set(owner,caption+(saved?'':' 此分頁暫存失敗；離開前請按「暫存並離開」。'));
   if(changed){
@@ -3201,23 +3276,25 @@ async function runSceneBatch(owner,phase,label,targets){
   for(const [key,rows] of groups){
    if(signal.aborted||!same())break;
    const pending=select(rows,key);if(!pending.length)continue;
+   let stage='generation';
    try{
     const reused=owner.slides.find(s=>sceneKey(s)===key&&slideHasImage(s)&&s.imagePalette===CLASSROOM_PALETTE&&(!s.imageSceneKey||s.imageSceneKey===key));
     let raw=(okImage(reused?.image)?reused.image:'')||cache.get(key);
     let img=slideAssetId(reused?.imageId);
     if(!raw&&!img){
+     const block=sceneGenerationBlock();
+     if(block){safeStop=block.text;continue;}
      if(calls>=SCENE_BATCH_MAX)continue;
      const wait=Math.max(0,2300-(Date.now()-lastArtworkRequest));
      if(wait)await new Promise(resolve=>{const timer=setTimeout(end,wait);function end(){clearTimeout(timer);signal.removeEventListener('abort',end);resolve();}signal.addEventListener('abort',end,{once:true});});
      if(signal.aborted||!same()||!select(rows,key).length)break;
      calls++;lastArtworkRequest=Date.now();update(label+'：正在生成第 '+calls+' 組新圖；文字簡報仍可使用。');
-     const result=await req('/functions/v1/huayu-slide-media',{action:'image',scene:key,confirmed:true,palette:CLASSROOM_PALETTE},true,AbortSignal.any([signal,AbortSignal.timeout(65000)]));
-     if(!okImage(result?.image))throw Error('image response');
-     raw=result.image;
+     raw=await generateSlideScenarioImage(key,AbortSignal.any([signal,AbortSignal.timeout(65000)]));
      if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(key,raw);
     }
     if(signal.aborted||!same())break;
     const stale=select(rows,key);if(!stale.length)continue;
+    stage='storage';
     if(!img)img=await storeSlideAsset(owner,raw,config,signal);
     if(signal.aborted||!same())break;
     const fresh=select(rows,key);if(!fresh.length)continue;
@@ -3225,8 +3302,9 @@ async function runSceneBatch(owner,phase,label,targets){
     update(label+'：本批已套用 '+done+' 頁。',true);
    }catch(e){
     if(signal.aborted||!same())break;
-    failed++;const why=sceneFailureText(e);select(rows,key).forEach(s=>s.sceneIssue=why);update(label+'：'+why+'。',true);
-    if([401,403,429].includes(e?.status)){safeStop=why;break;}
+    failed++;const reason=e?.sceneProblem||sceneProblem(e,stage),why=reason.text;
+    select(rows,key).forEach(s=>s.sceneIssue=why);update(label+'：'+why+'。','issue');
+    if(stage==='storage'||reason.manual||reason.retryMs||sceneGenerationBlock()||[401,403,429,503].includes(e?.status)){safeStop=why;break;}
    }
   }
  }catch(e){safeStop=e.message||'圖片庫未完成';failed++;}
@@ -4313,10 +4391,9 @@ function editSlideInline(host,s){
   const owner=unit, config=await slideImageStorage();
   const lineLook='圖像風格：白底、黑色等粗輪廓、無灰階陰影、無文字，留白充分。人物與教具要容易辨認，以構圖支援提問，不畫出答案。';
   const imageBrief=brief.length+lineLook.length+1<=450?brief+'\n'+lineLook:brief;
-  const r=await req('/functions/v1/huayu-slide-media',{action:'image',scene:imageBrief,confirmed:true,palette:CLASSROOM_PALETTE},true,AbortSignal.timeout(65000));
+  const raw=await generateSlideScenarioImage(imageBrief,AbortSignal.timeout(65000));
   if(unit.slides[deckIndex]!==s||T(scene.value,450)!==brief)throw Error('頁面或情境有變更，未套用圖片。');
-  if(!okImage(r?.image))throw Error('圖片格式或大小超出限制。');
-  const packed=await storeSlideAsset(owner,r.image,config);
+  let packed;try{packed=await storeSlideAsset(owner,raw,config);}catch{throw Error(sceneProblem(null,'storage').text+'；原圖保留。');}
   if(unit.slides[deckIndex]!==s||T(scene.value,450)!==brief)throw Error('頁面或情境有變更，未套用圖片。');
   attachSceneImage(s,packed,sceneKey({sceneDescription:brief}));s.sceneDescription=brief;repaint();storePrepDraft();status('情境圖已更新到草稿。');
  })));
@@ -5464,6 +5541,28 @@ async function studyAudioHash(s){
 const studyClipId=/^[a-f0-9]{64}$/;
 const studyPlaylist=(x)=>A(x).length>0&&A(x).length<=48&&A(x).every(k=>typeof k==='string'&&studyClipId.test(k))?x:[];
 const studyAudioRuns=new WeakMap(), studyPlayback=new WeakMap();
+let studyAudioTeacherPreview=null;
+function checkpointStudyAudio(d){
+ if(unit!==d||!prepUserKey||!jwt)return false;
+ // The student preview temporarily detaches the entire teacher surface. Use the
+ // exact draft controls captured at the moment that surface was detached.
+ const review=$('reviewed');
+ if(review){review.checked=false;return storePrepDraft();}
+ const preview=studyAudioTeacherPreview;
+ if(preview?.owner!==d||preview.auth!==prepUserKey)return false;
+ preview.changed=true;
+ try{
+  const previewReview=preview.screen.querySelector('#reviewed');
+  if(previewReview)previewReview.checked=false;
+  sessionStorage.setItem(prepUserKey,JSON.stringify({...preview.snapshot,unit:d,saved:false}));
+  return true;
+ }catch{return false;}
+}
+function showStudyAudioNotice(d,caption){
+ if(unit!==d)return;
+ studyAudioNotices.set(d,caption);
+ const note=$('study-audio-batch-note');if(note)note.textContent=caption;
+}
 function studyClipSegments(parts,voice='female'){
  const out=[];
  for(const src of parts){
@@ -5560,7 +5659,7 @@ function studyAudioBatchScope(d,create=false){
  let local=valid(d.studyAudioScope)?d.studyAudioScope:A(d.study).find(x=>valid(x?.audioJobScope))?.audioJobScope;
  if(!local&&create)local=crypto.randomUUID();
  if(!local)return null;
- if(create){d.studyAudioScope=local;for(const x of A(d.study))x.audioJobScope=local;storePrepDraft();}
+ if(create){d.studyAudioScope=local;for(const x of A(d.study))x.audioJobScope=local;checkpointStudyAudio(d);}
  return local;
 }
 async function studyBatchState(action,scope,run=null,total=null,done=null,detail=null){
@@ -5568,13 +5667,14 @@ async function studyBatchState(action,scope,run=null,total=null,done=null,detail
 }
 async function studyAudioRun(d,tasks,paint=()=>{}){
  if(studyAudioRuns.has(d)||!tasks.length)return false;
- const run={stop:false,done:0};studyAudioRuns.set(d,run);
- let next=0, failure=null, claimed=false, scope='',lastTick=0,currentLabel='開始合成';
+ const run={stop:false,done:0,caption:''};studyAudioRuns.set(d,run);
+ let next=0,failure=null,progressFailure=null,claimed=false,scope='',lastTick=0,currentLabel='開始合成',localOK=false;
+ const report=s=>{run.caption=s;showStudyAudioNotice(d,s);paint(s);};
  const queueId=crypto.randomUUID();
  const tick=async(force=false)=>{
    if(!force&&Date.now()-lastTick<15000)return;
    const r=await studyBatchState('tick',scope,queueId,tasks.length,run.done,T(currentLabel,120));
-   if(!r?.ok)throw Error('合成進度已被另一個工作頁接手。已完成的音檔保留。');
+   if(!r?.ok)throw Error('無法確認合成進度；可能已由另一個工作頁接手。');
    lastTick=Date.now();
  };
  try{
@@ -5591,7 +5691,7 @@ async function studyAudioRun(d,tasks,paint=()=>{}){
    for(const [j,part] of t.parts.entries()){
     if(run.stop||unit!==d||!t.current())break;
     currentLabel='合成中 '+(i+1)+'／'+tasks.length+'：'+t.label+' · 片段 '+(j+1)+'／'+t.parts.length;
-    paint(currentLabel);await tick();
+    report(currentLabel);await tick();
     const key=await studyAudioHash(JSON.stringify(['study-v2',scope,part.voice,part.text]));
     // Store individual clips as they finish so a later interruption does not redo successful synthesis.
     const anchor=A(d.study)[0];let id=activityMediaId(anchor?.audioJobAssets?.[key]);
@@ -5610,45 +5710,67 @@ async function studyAudioRun(d,tasks,paint=()=>{}){
      if(!activityMediaId(id))throw Error('後台未確認音檔已儲存。');
      if(anchor&&d.study.includes(anchor)){
       const latest=Object.entries({...anchor.audioJobAssets,[key]:id}).slice(-384);
-      anchor.audioJobAssets=Object.fromEntries(latest);storePrepDraft();
+      anchor.audioJobAssets=Object.fromEntries(latest);localOK=checkpointStudyAudio(d);
      }
     }
     list.push(id);
    }
-   if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){t.apply(list);run.done++;studyAssistChanged();storePrepDraft();currentLabel='已完成 '+run.done+'／'+tasks.length+' 項';await tick(true);}
+   if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){
+    t.apply(list);run.done++;localOK=checkpointStudyAudio(d);
+    currentLabel='已備妥 '+run.done+'／'+tasks.length+' 項';
+    try{await tick(true);}catch(e){progressFailure=e;break;}
+   }
   }
  }catch(e){failure=e;}finally{
-  if(claimed)try{await studyBatchState(failure||run.stop||run.done<tasks.length?'pause':'done',scope,queueId,tasks.length,run.done,T(currentLabel,120));}catch{}
+  if(unit===d&&(run.done||localOK))localOK=checkpointStudyAudio(d);
+  if(claimed){
+   const outcome=failure||run.done<tasks.length?'pause':'done';
+   try{
+    const end=await studyBatchState(outcome,scope,queueId,tasks.length,run.done,T(currentLabel,120));
+    if(!end?.ok||end.state!==(outcome==='done'?'done':'paused')||end.done!==run.done||end.total!==tasks.length)throw Error('未能確認後台進度。');
+    progressFailure=null;
+   }catch(e){progressFailure=e;}
+  }
   studyAudioRuns.delete(d);
  }
- paint('已完成 '+run.done+'／'+tasks.length+' 項。'+(failure?' '+T(failure.message,160)+' 已儲存的片段可續跑。':run.stop?' 已停止，可再繼續。':''));
- return {done:run.done,failure};
+ const remaining=Math.max(0,tasks.length-run.done);
+ const note='音檔已備妥 '+run.done+'／'+tasks.length+' 項'+(run.done?'（已驗證媒體庫讀回）':'')+'。'
+  +(failure?' '+T(failure.message,160):'')+(run.stop&&remaining?' 已暫停。':'')
+  +(remaining?' 尚有 '+remaining+' 項，可續做。':'')
+  +(progressFailure?' 後台進度未確認；已備妥的音檔不須重做。':'')
+  +(run.done||localOK?(localOK?' 此分頁草稿已暫存；跨分頁保留請儲存私人自學草稿。':' 錄音參照目前只在這個畫面；離開前請儲存私人自學草稿。'):'');
+ report(note);
+ return {done:run.done,failure,progressFailure,localOK,note};
 }
 const studyAudioNotices=new WeakMap();
 function mountStudyAudioBatch(head,d){
- const box=srNode('section','','goal-block study-audio-batch'),bar=srNode('div','','flexrow'),note=srNode('p',studyAudioNotices.get(d)||'','small');
+ const box=srNode('section','','goal-block study-audio-batch'),bar=srNode('div','','flexrow'),note=srNode('p',studyAudioNotices.get(d)||'','small');note.id='study-audio-batch-note';
  box.setAttribute('aria-label','全課音檔');note.setAttribute('role','status');note.setAttribute('aria-live','polite');
- function tell(s){studyAudioNotices.set(d,s);note.textContent=s;}
+ function tell(s){showStudyAudioNotice(d,s);note.textContent=s;}
  const go=srButton('合成全課缺少的音檔（Azure）',async()=>{
   if(studyAudioRuns.has(d)||busy){tell('另一項工作仍在進行，完成或暫停後再試。');return;}
   let tasks;try{tasks=studyAudioBatchItems(d)}catch(e){tell(T(e.message,160));return;}
   if(!tasks.length){tell('沒有待合成項目；已存在的音檔不會重做。');return;}
   go.disabled=true;stop.hidden=false;stop.disabled=false;
   tell('正在準備 '+tasks.length+' 項音檔…');
-  try{await studyAudioRun(d,tasks,tell);}
+  try{await studyAudioRun(d,tasks);}
   catch(e){tell(T(e.message,160)||'目前無法完成，已儲存的片段保留。');}
-  finally{go.disabled=false;stop.hidden=true;if(unit===d){renderItems();status('全課音檔已更新進度，請看教師自學頁。');}}
+  finally{
+   go.disabled=false;stop.hidden=true;
+   if(unit===d&&$('reviewed')&&$('study-edits')){renderItems();if(teacherStage==='study')status(studyAudioNotices.get(d)||'');}
+  }
  },'study-audio-batch-all');
  const stop=srButton('完成這段後暫停',()=>{
   const r=studyAudioRuns.get(d);if(r){r.stop=true;stop.disabled=true;tell('已要求暫停，正在收尾。已儲存片段會保留。');}
- },'study-audio-batch-stop');stop.hidden=true;
+ },'study-audio-batch-stop');const running=studyAudioRuns.get(d);go.disabled=!!running;stop.hidden=!running;stop.disabled=!!running?.stop;
  bar.append(go,stop);box.append(bar,srNode('p','只處理缺少的課文、題目與參考說法音檔，已備妥的不會重做。','small'),note);head.append(box);
  const scope=studyAudioBatchScope(d);
  if(scope)void (async()=>{
   try{
    const id=await studyAudioHash(JSON.stringify(['study-v2',scope,d.title,d.source,d.tbcl])),r=await studyBatchState('inspect',id);
    if(!note.isConnected||unit!==d||!r?.found||studyAudioRuns.has(d)||note.textContent)return;
-   note.textContent='上次完成 '+r.done+'／'+r.total+' 項。'+(r.active?'上一批仍在執行，或剛關閉工作頁；稍後可續跑。':r.state==='done'?'':'按全課合成可繼續；已儲存片段不會重複產生。');
+   note.textContent='上次後台進度記錄 '+r.done+'／'+r.total+' 項，不代表這份草稿已儲存。'
+    +(r.active?' 上一批仍在執行，或剛關閉工作頁；稍後可續跑。':' 請以這份草稿讀回的音檔為準。');
   }catch{}
  })();
 }
@@ -5703,7 +5825,7 @@ function studyMediaEditor(v,wrap){
    const result=await studyAudioRun(d,tasks,s=>{if(live())target.textContent=s});
    if(!live())return;
    refresh(true);
-   if(result?.done)target.textContent='已合成並套用到草稿；請試聽核對。';
+   if(result?.done&&!result.failure&&!result.progressFailure&&result.localOK)target.textContent='已合成並套用到草稿；請試聽核對。';
   });
  }
  const synth=srButton('合成並套用本題音檔',()=>task('item',message));
@@ -6119,6 +6241,9 @@ function examInspect(u){
     field('stimulus',x.type==='listening'?'情境／對話講稿':'題材或情境',x.stimulus);
     if(x.type!=='speaking'){field('options','選項（一行一個）',A(x.options).join('\n'));field('answer','正確選項（從 1 起算）',Number.isInteger(x.answer)?String(x.answer+1):'',0)}
     field('reason','解析或口語參考說法',x.reason);
+    const evidenceCheck=x.type==='listening'?document.createElement('input'):null;
+    if(evidenceCheck){evidenceCheck.type='checkbox';const confirm=document.createElement('label');confirm.className='inline';confirm.append(evidenceCheck,' 我已核對講稿、答案與解析三者一致');editor.append(confirm);
+      for(const f of Object.values(values))f.addEventListener('input',()=>{evidenceCheck.checked=false});}
     editing=values.prompt;
     const reset=()=>{editing=null;render();body.querySelector('button')?.focus()};
     const apply=examDraftButton('套用本題修改',()=>{
@@ -6134,7 +6259,7 @@ function examInspect(u){
       if(key==='options')assessmentPendingChoice.add(x);
       x[key]=value;examAudioChanged(x,key,body);changed=true;
      }
-     if(values.answer&&Number.isInteger(draft.answer)){assessmentPendingChoice.delete(x);delete x.reviewKey;}
+     if(values.answer&&Number.isInteger(draft.answer)&&(!evidenceCheck||(evidenceCheck.checked&&T(draft.reason,1500)&&T(draft.stimulus,2500)))){assessmentPendingChoice.delete(x);delete x.reviewKey;}
      if(changed) $('reviewed').checked=false;
      saved.textContent='第 '+(i+1)+' 題已套用至評量草稿，尚未儲存。';reset();
     });
@@ -6727,9 +6852,9 @@ function mountAssessmentEditor(host,renderRow){
  const keyNote=document.createElement('p');keyNote.className='small';keyNote.setAttribute('role','status');keyNote.dataset.examKeyReview='';
  const checkKey=document.createElement('button');checkKey.type='button';checkKey.textContent='查看並核對正確選項';
  checkKey.onclick=()=>{staff.open=true;staff.querySelector('input[data-exam-next-key]')?.focus();};
- const confirmKey=document.createElement('button');confirmKey.type='button';confirmKey.textContent='確認本題正確選項';staff.append(confirmKey);
+ const confirmKey=document.createElement('button');confirmKey.type='button';confirmKey.textContent=item.type==='listening'?'確認講稿、正確選項與解析一致':'確認本題正確選項';staff.append(confirmKey);
  confirmKey.onclick=()=>{if(busy||!validKey())return;assessmentPendingChoice.delete(item);$('reviewed').checked=false;refresh();};
- function validKey(){return Number.isInteger(item.answer)&&item.answer>=0&&item.answer<A(item.options).length;}
+ function validKey(){return Number.isInteger(item.answer)&&item.answer>=0&&item.answer<A(item.options).length&&(item.type!=='listening'||!!(T(item.stimulus,2500)&&T(item.reason,1500)));}
 
  student.append(header,position,promptBox);
  if(item.type!=='listening')student.append(stimulusBox);appendExamMedia(item,student,staff);
@@ -6791,7 +6916,7 @@ function mountAssessmentEditor(host,renderRow){
    if(A(item.options).length<5){const row=document.createElement('div');row.className='exam-next-option';inline(row,document.createElement('span'),'新增選項','options',A(item.options).length);row.querySelector('button').textContent='新增選項';options.append(row);}
   }
   const pendingKey=item.type!=='speaking'&&assessmentPendingChoice.has(item);
-  keyNote.textContent=pendingKey?'選項文字已變更，原本的答案序號沒有自動更改。請核對正確選項。':'';keyNote.hidden=!pendingKey;checkKey.hidden=!pendingKey;confirmKey.hidden=!pendingKey;confirmKey.disabled=!validKey();
+  keyNote.textContent=pendingKey?(item.type==='listening'?'請核對新講稿是否支持正解，並確認解析一致。原答案和解析不會自動改寫。':'選項文字已變更，原本的答案序號沒有自動更改。請核對正確選項。'):'';keyNote.hidden=!pendingKey;checkKey.hidden=!pendingKey;confirmKey.hidden=!pendingKey;confirmKey.disabled=!validKey();
   updateAudioReview();
  };
  staff.addEventListener('input',refresh);refresh();
@@ -7861,20 +7986,46 @@ function previewStudyAsLearner(){
   if(unit!==current)throw Error('課程已切換。');
   const reader=studyGlossReader(activeStudyReader(current)),dialogue=reader?reader.lines:readApprovedStudy({...current,sourceChecked:false}).reader.lines;
   const host=$('app'),screen=document.createDocumentFragment(),css=document.body.className,at=window.scrollY,focus=document.activeElement;
+  const teacherAudioPreview={owner:current,auth:prepUserKey,screen,snapshot:prepSnapshot(),changed:false};
+  studyAudioTeacherPreview=teacherAudioPreview;
   host.querySelectorAll('audio').forEach(x=>x.pause());while(host.firstChild)screen.append(host.firstChild);
-  const close=()=>{host.replaceChildren(screen);document.body.className=css;window.scrollTo(0,at);focus?.focus({preventScroll:true});status('已回教師端，未建立學生紀錄。');};
+  const close=()=>{
+   host.replaceChildren(screen);document.body.className=css;window.scrollTo(0,at);
+   if(studyAudioTeacherPreview===teacherAudioPreview)studyAudioTeacherPreview=null;
+   if(unit===current&&teacherAudioPreview.changed&&$('reviewed')&&$('study-edits')){
+    renderItems();storePrepDraft();
+    status(studyAudioNotices.get(current)||'已回教師端，未建立學生紀錄。');
+   }else status('已回教師端，未建立學生紀錄。');
+   (focus?.isConnected?focus:$('study-learner-preview'))?.focus({preventScroll:true});
+  };
   try{student({kind:'study',title:current.title,level:current.level,goals:A(current.goals).slice(0,4),items,dialogue,reader},{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
  });
 }
+function studyDraftCanonical(x){
+ if(Array.isArray(x))return x.map(studyDraftCanonical);
+ if(x!==null&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,studyDraftCanonical(x[k])]));
+ return x;
+}
 async function ownStudyDraft(action){
  const d=unit,id=active||null;
+ if(studyAudioRuns.has(d))throw Error('音檔仍在處理；請先暫停或等本批結束，再儲存或讀回私人草稿。');
  if(action==='load'&&!confirm('讀回自學草稿只會取代目前自學編輯內容，確定繼續？')){status('');return;}
- if(action==='save'&&!d.study.length)throw Error('請先新增自學活動。');
- if(action==='save')assertPrivateActivityDraftSize(d.study,'私人自學草稿');
- const r=await privateActivityDraftRPC('study_draft',{p_action:action,p_course:id,p_items:action==='save'?d.study:null});
- if(!r?.ok)throw Error('沒有確認儲存或讀回。');
- if(action==='save'){status('已儲存私人自學草稿，未核准、未發放。');return;}
- if(unit!==d||active!== (id||''))throw Error('課程已切換，未套用草稿。');
+ if(action==='save'){
+  if(!d.study.length)throw Error('請先新增自學活動。');
+  const items=JSON.parse(JSON.stringify(d.study));
+  assertPrivateActivityDraftSize(items,'私人自學草稿');
+  const expected=JSON.stringify(studyDraftCanonical(items));
+  const saved=await privateActivityDraftRPC('study_draft',{p_action:'save',p_course:id,p_items:items});
+  if(!saved?.ok)throw Error('未能確認草稿儲存，這個分頁的內容仍保留。');
+  let proof;
+  try{proof=await privateActivityDraftRPC('study_draft',{p_action:'load',p_course:id,p_items:null});}catch{}
+  if(!proof?.ok||!Array.isArray(proof.items)||JSON.stringify(studyDraftCanonical(proof.items))!==expected)
+   throw Error('後台已回應儲存，但讀回尚未確認一致。請保留目前分頁，先在另一分頁確認草稿。');
+  status('已儲存私人自學草稿並核對讀回內容，未核准、未發放。');return;
+ }
+ const r=await privateActivityDraftRPC('study_draft',{p_action:'load',p_course:id,p_items:null});
+ if(!r?.ok)throw Error('沒有確認讀回，這個分頁的內容仍保留。');
+ if(unit!==d||active!==(id||''))throw Error('課程已切換，未套用草稿。');
  if(!Array.isArray(r.items)){status('此課程沒有已儲存的私人自學草稿。');return;}
  unit.study=r.items;$('reviewed').checked=false;renderItems();status('已讀回私人自學草稿，未變更已發放內容。');
 }
@@ -7947,7 +8098,7 @@ function renderItems(){
  }
  if(group==='exam'&&v.type!=='speaking'){
   const lab=document.createElement('label');lab.className='field';lab.textContent='選項（一行一個）';const a=document.createElement('textarea');a.value=A(v.options).join('\n');a.dataset.examNextSource='options';a.oninput=()=>{v.options=a.value.split('\n').map(x=>x.trim()).filter(Boolean);examAudioChanged(v,'options',wrap);$('reviewed').checked=false};lab.append(a);wrap.append(lab);
-  const n=document.createElement('label');n.className='field';n.textContent='正確選項（從 1 起算）';const x=document.createElement('input');x.type='number';x.dataset.examNextKey='';x.min=1;x.max=5;x.value=Number.isInteger(v.answer)?String(v.answer+1):'';x.oninput=()=>{v.answer=x.value===''?null:+x.value-1;$('reviewed').checked=false};n.append(x);wrap.append(n);
+  const n=document.createElement('label');n.className='field';n.textContent='正確選項（從 1 起算）';const x=document.createElement('input');x.type='number';x.dataset.examNextKey='';x.min=1;x.max=5;x.value=Number.isInteger(v.answer)?String(v.answer+1):'';x.oninput=()=>{v.answer=x.value===''?null:+x.value-1;examAudioChanged(v,'answer',wrap);$('reviewed').checked=false};n.append(x);wrap.append(n);
  }
  if(group==='exam')bandItemFields(v,wrap);
  if(group==='exam'&&v.type==='listening')examAudioEditor(v,wrap);
@@ -7964,7 +8115,9 @@ function renderItems(){
 // A formal listening item uses one ordered playback; separate parts can be checked before making it.
 const examAudioPreviews=new WeakMap();
 function examAudioChanged(v,key,wrap){
- if(v?.type!=='listening'||!['stimulus','prompt','options'].includes(key))return;
+ if(v?.type!=='listening'||!['stimulus','prompt','options','answer','reason'].includes(key))return;
+ assessmentPendingChoice.add(v);
+ if(key==='reason'||key==='answer')return;
  const w=v.audioRead||{stimulus:true,prompt:false,options:false};
  if(w[key])markAssessmentAudio(v);
  wrap?.querySelectorAll('[data-exam-preview] audio').forEach(n=>n.remove());
@@ -8108,7 +8261,7 @@ function independentBlocked(kind,d){
   try{assertExamReleaseReady(d);}catch(e){return e.message;}
   if(!A(d.exam).length)return '請先新增評量題。';
   const m=d.exam.findIndex(x=>x.type==='listening'&&(!teacherActivityAudioKey(x)||pendingAssessmentAudio(x)));if(m>=0)return '第 '+(m+1)+' 題的聽力音檔還沒核對。';
-  const n=d.exam.findIndex(x=>assessmentPendingChoice.has(x));if(n>=0)return '第 '+(n+1)+' 題的正確選項需要核對。';
+  const n=d.exam.findIndex(x=>assessmentPendingChoice.has(x)||x.reviewKey===true);if(n>=0)return '第 '+(n+1)+' 題請核對正解與解析；聽力還需確認講稿一致。';
  }
  return '';
 }
@@ -8554,6 +8707,13 @@ function renderDashboard(d){
  drawCourseLibrary(d);
  learningHistory($('works'),d,{title:publicTitle,okAudio,review:(id,value)=>api('review',{p_work:id,p_feedback:value}),examMetrics:(u,ws)=>api('history_items',{p_unit:u,p_works:ws}),refresh:()=>work('更新中…',async()=>{await updateDash();status('已更新。')})});
 }
+function historyCompletion(w,metrics){
+ if(w.kind!=='study')return w.done?'done':'ongoing';
+ if(!Number.isInteger(metrics?.answered_count)||!Number.isInteger(metrics?.study_total)||metrics.study_total<=0)return w.done?'unverified':'ongoing';
+ if(w.done&&metrics.answered_count===metrics.study_total)return 'done';
+ return metrics.answered_count>0?'partial':w.done?'unanswered':'ongoing';
+}
+const historyStatusLabels={done:'已完成',partial:'完成部分練習',ongoing:'進行中',unverified:'待核對題數',unanswered:'尚未送出作答'};
 function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
  const distinct=xs=>new Set(xs.map(w=>w.learner_id).filter(id=>typeof id==='string'&&id)).size;
  const group=(label,scope,complete)=>{
@@ -8564,7 +8724,7 @@ function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
  };
  const study=rows.filter(w=>w.kind==='study'),exams=rows.filter(w=>w.kind==='exam'),submitted=exams.filter(w=>w.done),clips=rows.filter(w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w));
  host.replaceChildren(el('h3','班級進度一覽'),el('p','目前篩選範圍：'+distinct(rows)+' 位有活動紀錄的學生、'+rows.length+' 筆活動紀錄。同一位學生跨活動只計一次；不等於全班應繳人數。','sub'),
-  group('自學已結束（含部分練習）',study,study.filter(w=>w.done)),group('評量已交卷',exams,submitted));
+  group('自學已完成全部',study,study.filter(w=>historyCompletion(w,itemCounts.get(w.id))==='done')),group('評量已交卷',exams,submitted));
  if(known){
   const measured=study.map(w=>itemCounts.get(w.id)).filter(r=>Number.isInteger(r?.answered_count)&&Number.isInteger(r.study_total)&&r.study_total>0);
   if(measured.length){
@@ -8920,9 +9080,11 @@ function learningHistory(root,data,services){
   const matching=gradedScope.filter(w=>!p.value||studentKey(w)===p.value);
   historyClassOverview(overview,matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});
   activeCounts.matching=matching;
-  const counts=[['已完成',matching.filter(w=>w.done).length],['進行中',matching.filter(w=>!w.done).length],['有錄音',matching.filter(voice).length]];
+  const completion=w=>historyCompletion(w,itemCounts.get(w.id));
+  const historyStates=Object.entries(historyStatusLabels).filter(([k])=>k==='done'||k==='ongoing'||matching.some(w=>completion(w)===k));
+  const counts=historyStates.map(([key,label])=>[label,matching.filter(w=>completion(w)===key).length]).concat([['有錄音',matching.filter(voice).length]]);
   stats.replaceChildren(...counts.map(([t,n])=>{const a=el('div',null,'stat');a.append(el('b',n+' 筆'),el('span',t));return a}));
-  const categories=[['all','全部紀錄',()=>true],['done','已完成',w=>w.done],['ongoing','進行中',w=>!w.done],['voice','有錄音',voice]];
+  const categories=[['all','全部紀錄',()=>true],...historyStates.map(([k,label])=>[k,label,w=>completion(w)===k]),['voice','有錄音',voice]];
   if(itemReviewsReady||matching.some(w=>w.has_feedback===false||w.has_feedback===true))categories.push(['pending','待回饋',isPending]);
   const total=matching.length;
   plot.replaceChildren(el('h3','學習狀態'),el('p','計算的是已產生的活動紀錄，不是全班應繳人數。點圖表可篩選下方清單。','sub'));
@@ -8947,7 +9109,7 @@ function learningHistory(root,data,services){
   if(!current.length)records.append(el('p','這個篩選範圍目前沒有紀錄。','sub'));
   for(const w of current){
    const item=el('details',null,'record'), where=services.title(displayClass(w.cls));item.dataset.historyLink=key(w.link_id);
-   const desc=where+'｜'+(key(w.label)||'學生代號未提供')+'｜'+w.title+'｜'+({exam:'學習評量',study:'學生自學'}[w.kind]||'活動')+'｜'+(Number.isInteger(w.attempt_no)?'第 '+w.attempt_no+' 次'+(w.kind==='exam'&&w.attempt_no>1?'（複習練習）':'')+'｜':'')+(w.done?'已完成':'進行中');
+   const desc=where+'｜'+(key(w.label)||'學生代號未提供')+'｜'+w.title+'｜'+({exam:'學習評量',study:'學生自學'}[w.kind]||'活動')+'｜'+(Number.isInteger(w.attempt_no)?'第 '+w.attempt_no+' 次'+(w.kind==='exam'&&w.attempt_no>1?'（複習練習）':'')+'｜':'') +historyStatusLabels[completion(w)];
    const metrics=itemCounts.get(w.id);
    const studyCount=w.kind==='study'&&Number.isInteger(metrics?.answered_count)&&metrics.study_total>0?'｜已作答 '+metrics.answered_count+'／'+metrics.study_total+' 題':'';
    item.append(el('summary',desc+studyCount));const block=el('div',null);
@@ -9506,7 +9668,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   if(state?.done||old.done===true||old.notes?.length)result(old,state);
   else{if(isStudy&&Number.isInteger(target)&&items[target])i=target;page();}
  }
- function studentAttemptList(slot,viewing){
+ function studentAttemptList(slot,viewing,studyResult=null){
   if(attemptSupport==='legacy')return;
   attemptsRPC('session').then(info=>{
    if(!slot.isConnected||!info)return;
@@ -9518,7 +9680,12 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
     if(!row.id||!Number.isInteger(row.number))continue;
     const li=mk('li'),grade=!isStudy&&row.done&&Number.isInteger(row.score)&&Number.isInteger(row.total)&&row.total>0?'｜閱讀／聽力 '+row.score+'／'+row.total:'';
     const when=attemptWhen(row.submitted_at);
-    li.append(mk('p','第 '+row.number+' 次｜'+(row.done?(isStudy?'已完成':'已交卷'):'進行中')+grade+(when?'｜'+when:'')));
+    const caption=mk('p','');
+    const label=state=>!isStudy?(row.done?'已交卷':'進行中'):state?(studySentCount(state)===items.length&&row.done?'已完成':studySentCount(state)>0?'完成部分練習':'尚未送出作答'):(row.done?'紀錄已結束（待核對題數）':'進行中');
+    const draw=word=>{caption.textContent='第 '+row.number+' 次｜'+word+grade+(when?'｜'+when:'');};
+    draw(isStudy&&row.id===viewing&&Number.isInteger(studyResult?.sent)?(row.done&&studyResult.sent===items.length?'已完成':studyResult.sent>0?'完成部分練習':'尚未送出作答'):label(null));
+    if(isStudy&&row.done&&row.id!==viewing)loadItemState(row.id,false).then(state=>{if(caption.isConnected)draw(label(state));});
+    li.append(caption);
     if(row.id===viewing)li.append(mk('span','正在查看這次'));
     else if(row.done)li.append(b('查看第 '+row.number+' 次與教師回饋',()=>work('讀取這次的結果…',async()=>{const r=await attemptsRPC('result',row.id);result(r,await loadItemState(row.id,false));})));
     else if(row.id===info.current?.id)li.append(b('繼續第 '+row.number+' 次',()=>work('讀取進度…',async()=>resumeAttempt((await attemptsRPC('start')).current))));
@@ -9627,11 +9794,11 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   }
  }
  function checkLocalClips(){
-  const pending=[...new Set([...studyRecordings].filter(([,r])=>!r.sent).map(([j])=>j).concat(!studyDraftGateway?[...studyText].filter(([j,text])=>T(text)&&T(text,1800)!==T(submittedClips.get(j)?.written_response,1800)).map(([j])=>j):[]))].sort((a,b)=>a-b);
+  const pending=[...new Set([...studyRecordings].filter(([,r])=>!r.sent).map(([j])=>j).concat([...studyText].filter(([j,text])=>T(text)&&T(text,1800)!==T(submittedClips.get(j)?.written_response,1800)).map(([j])=>j)))].sort((a,b)=>a-b);
   if(!pending.length)return true;
   return new Promise(resolve=>{
    const d=document.createElement('dialog');d.setAttribute('aria-labelledby','pending-title');d.style.cssText='max-width:min(90vw,28rem);border:1px solid #9ab9ad;border-radius:16px;color:#163d35;padding:1.25rem';
-   d.innerHTML='<h2 id="pending-title">還有作答只存在這次練習</h2><p>第 '+pending.map(j=>j+1).join('、')+' 題。'+(studyDraftGateway?'未上傳的錄音將不會保留；文字與選項會保留在私人練習紀錄。':'完成後不會自動上傳這些文字或錄音；已交給老師的作答不受影響。')+'</p><form method="dialog" class="flexrow"><button autofocus value="cancel">取消，保留錄音</button><button value="review">回去核對作答</button><button value="discard">不送出這些作答，並完成</button></form>';
+   d.innerHTML='<h2 id="pending-title">還有作答只存在這次練習</h2><p>第 '+pending.map(j=>j+1).join('、')+' 題。'+(studyDraftGateway?'未上傳的錄音將不會保留；文字與選項會保留在私人練習紀錄。':'完成後不會自動上傳這些文字或錄音；已交給老師的作答不受影響。')+'</p><form method="dialog" class="flexrow"><button autofocus value="cancel">繼續練習</button><button value="review">回去核對作答</button><button value="discard">不送出，查看本次練習</button></form>';
    d.onclose=()=>{const a=d.returnValue;d.remove();if(a==='review'){i=pending[0];page();$('study-input-control')?.scrollIntoView({block:'center'})}resolve(a==='discard')};
    $('app').append(d);d.showModal();
   });
@@ -9662,8 +9829,18 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    const value=T(typed?.value,1800);if(!value)throw Error('請先寫下想法或要說的內容。');
    if(preview){textNote.textContent='教師預覽不會送出任何作答。';return;}
    if(!perItemAvailable)throw Error('這份自學活動目前未開放文字儲存。');
-   const r=await itemRPC('save_text',{p_index:key,p_feedback:value});
-   if(!r?.ok||!r.saved||r.index!==key)throw Error('未確認文字已送出。原內容仍保留。');
+   let r;
+   try{
+    await ensureStudyResponseStep(key);
+    r=await itemRPC('save_text',{p_index:key,p_feedback:value});
+    if(!r?.ok||!r.saved||r.index!==key)throw Error('未收到成功回覆。');
+   }catch(e){
+    const saved=await loadItemState();
+    if(T(A(saved?.items).find(v=>v.index===key)?.written_response,1800)!==value){
+     const note=saved?'尚未送出給老師。文字仍在本頁，可重試或暫存。':'尚未確認是否送出。文字仍在本頁，可更新後重試。';
+     textNote.textContent=note;throw Error(note,{cause:e});
+    }
+   }
    studyText.set(key,value);submittedClips.set(key,{...submittedClips.get(key),written_response:value});
    textNote.textContent='已把本題文字交給老師，不作為口說成績。';paintStudyJump?.();
   });
@@ -9672,7 +9849,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   if(submit)submit.onclick=()=>work('正在準備上傳已確認錄音…',async()=>{
    const x=studyRecordings.get(key);if(!x||studyRecorder||studyPreparing||sending)return;
    sending=true;controls();
-   try{const a=await studyResponseAudioData(x.blob,voiceSeconds);const result=await itemRPC('save_clip',{p_index:key,p_clip:a});
+   try{const a=await studyResponseAudioData(x.blob,voiceSeconds);await ensureStudyResponseStep(key);const result=await itemRPC('save_clip',{p_index:key,p_clip:a});
     if(!result?.ok||!result.saved||result.index!==key)throw Error('未確認錄音已上傳');
     x.sent=true;submittedClips.set(key,{...(submittedClips.get(key)||{}),has_clip:true});paintStudyJump?.();controls('已把這一段錄音交給老師。');status('已上傳此題錄音。');
    }catch(e){
@@ -9780,20 +9957,50 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   };
  }
  async function progress(done=false,step=i+1){if(preview)return {ok:true,done};const payload={p_token:invite,p_step:step,p_done:done,p_answers:!isStudy&&done?ans:null,p_voice:!isStudy&&done?clips:null};let r;if(currentAttempt?.id){r=await api('attempt_progress',{...payload,p_work:currentAttempt.id});if(r?.ok&&r.work_id!==currentAttempt.id)throw Error('未確認本次紀錄，請重新開啟活動。')}else if(!isStudy&&done){try{r=await api('progress_with_choices',payload)}catch(e){if(e?.status!==404)throw e;r=await api('progress',payload)}}else r=await api('progress',payload);if(!r?.ok)throw Error('活動已關閉、帳號不符或作答尚未完成。');return r}
+ // Saving a private cursor does not advance work.step. The review RPC only
+ // accepts a response for a server-visited question, even after a reload.
+ async function ensureStudyResponseStep(key){
+  if(preview||!isStudy||!studyDraftGateway)return;
+  const r=await progress(false,key+1);
+  if(r?.done)throw Error('這次練習已結束，不能再修改已送出的作答。');
+  if(!Number.isInteger(r.step)||r.step<key+1)throw Error('未能確認已進入本題，尚未送出作答。');
+ }
+ function studySentCount(state){
+  return new Set(A(state?.items).filter(v=>Number.isInteger(v?.index)&&v.index>=0&&v.index<items.length&&(v.has_clip||T(v.written_response))).map(v=>v.index)).size;
+ }
+ async function finishStudy(){
+  if(studyRecorder||studyPreparing)throw Error('請先停止錄音並等候處理。');
+  stopStudyAudio();
+  if(!await checkLocalClips())return;
+  await persistStudyDraft(i);
+  if(preview){result({ok:true,done:false});return;}
+  const state=await loadItemState();
+  if(!state){if(!studyDraftGateway){result(await progress(false));return;}throw Error('暫時無法確認老師收到幾題。這次沒有結束，可稍後再試。');}
+  const all=items.length>0&&studySentCount(state)===items.length;
+  const r=await progress(all);
+  if(all&&!r.done)throw Error('尚未確認本次練習已完成，請稍後再試。');
+  result(r,state);
+ }
  function result(r,state=null){
   if(isStudy){practiceOpen=false;studyResult={record:r,state};}
   const viewingId=r.work_id||currentAttempt?.id||null;
   if(isStudy){stopStudyAudio();clearStudyRecordings();studyText.clear()}
-  const studyMessage=studyDraftGateway?'已儲存本次練習。私人草稿僅供自己查看；只有確認送出的文字或錄音會留給老師。':preview?'這是教師預覽，未儲存任何學生紀錄。':perItemAvailable?'已儲存自學進度。只有你確認送出的文字或錄音會留給老師；未送出的作答不會上傳。':'已儲存自學進度。未送出的作答已從本頁清除。';
-  view(isStudy?'自學完成':'已交卷',(isStudy?'<section data-study-panel="practice"><p>'+Q(studyMessage)+'</p>':'<p>閱讀／聽力：答對 '+Q(r.score)+'／'+Q(r.total)+' 題。口語由教師回評。</p><ol>'+A(r.notes).map(x=>'<li>'+Q(x.correct?x.correct+'：':'')+Q(x.reason)+'</li>').join('')+'</ol><p>先前整份回饋：'+Q(r.feedback||'尚未回評')+'</p>')+(Number.isInteger(r.attempt_no)?'<p class="small">第 '+Q(r.attempt_no)+' 次'+(isStudy?'自學':r.attempt_no>1?'評量（複習練習）':'評量')+'。</p>':'')+'<section id="student-item-feedback"></section>'+((!isStudy||perItemAvailable||viewingId)?button('check-feedback','更新本次回饋',''):'')+'<section id="student-attempts" class="learner-attempt-history"></section>'+(isStudy?'</section>':''),isStudy?'student-study':'exam');
+  const sent=state?studySentCount(state):null;
+  const studyTitle=preview?'自學預覽':sent===null?'自學進度':sent===items.length&&r.done?'自學完成':sent>0?'完成部分練習':'尚未送出作答';
+  const studyMessage=preview?'這是教師預覽，未儲存任何學生紀錄。':(sent===null?'暫時無法核對老師已收到的題數。':'老師已收到 '+sent+'／'+items.length+' 題。')+(studyDraftGateway?' 未送出的文字只保留為私人草稿。':' 僅確認送出的作答會交給老師。')+(!r.done&&viewingId?' 可接續本次練習。':'');
+  view(isStudy?studyTitle:'已交卷',(isStudy?'<section data-study-panel="practice"><p>'+Q(studyMessage)+'</p>':'<p>閱讀／聽力：答對 '+Q(r.score)+'／'+Q(r.total)+' 題。口語由教師回評。</p><ol>'+A(r.notes).map(x=>'<li>'+Q(x.correct?x.correct+'：':'')+Q(x.reason)+'</li>').join('')+'</ol><p>先前整份回饋：'+Q(r.feedback||'尚未回評')+'</p>')+(Number.isInteger(r.attempt_no)?'<p class="small">第 '+Q(r.attempt_no)+' 次'+(isStudy?'自學':r.attempt_no>1?'評量（複習練習）':'評量')+'。</p>':'')+'<section id="student-item-feedback"></section>'+((!isStudy||perItemAvailable||viewingId)?button('check-feedback','更新本次回饋',''):'')+'<section id="student-attempts" class="learner-attempt-history"></section>'+(isStudy?'</section>':''),isStudy?'student-study':'exam');
   if(isStudy)studyNav(false);
   previewBanner();
   const feedbackHost=$('student-item-feedback');
   if(state)itemFeedback('student-item-feedback',state);
   else loadItemState(viewingId,false).then(v=>{if(feedbackHost.isConnected)itemFeedback('student-item-feedback',v);});
-  studentAttemptList($('student-attempts'),viewingId);
+  studentAttemptList($('student-attempts'),viewingId,isStudy?{sent}:null);
+  if(isStudy&&!preview&&!r.done&&currentAttempt?.id){
+   const resume=srButton('接續本次練習',()=>work('讀取本次進度…',async()=>resumeAttempt((await attemptsRPC('start')).current)));
+   feedbackHost.before(resume);
+  }
   if($('check-feedback'))on('check-feedback',()=>work('讀取回饋…',async()=>{
-   if(viewingId){const saved=await attemptsRPC('result',viewingId);result(saved,await loadItemState(viewingId,false));status('已更新這次的回饋。');}
+   if(viewingId){const state=await loadItemState(viewingId,false);const saved=isStudy&&!r.done&&!state?.done?r:await attemptsRPC('result',viewingId);result(saved,state);status('已更新這次的回饋。');}
    else if(isStudy){const x=await loadItemState();if(!x)throw Error('尚無法更新回饋');itemFeedback('student-item-feedback',x);status('回饋已更新。');}
    else result(await progress(false),await loadItemState());
   }));
@@ -9878,7 +10085,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  else if(x.type==='speaking'){b+=x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'';b+='<p class="small">口語短答。站內錄音最長 23 秒；請勿說出姓名或其他個資。</p><div class="flexrow">'+button('record','開始錄音')+button('stop','停止','')+'</div><div id="exam-preview"><audio id="playback" controls hidden></audio><label class="inline"><input id="voice-confirm" type="checkbox" disabled> 確認使用這段錄音</label></div><label class="field">或上傳檔案（最大 '+(forwardExam?Math.floor(examClipLimit/1000):345)+' KB）<input id="voice-file" type="file" accept="audio/*"></label>';}
  else {if(x.type==='listening')b+='<p class="small">本題音檔可能使用 AI 合成語音。</p>'+button('play-listen','▶ 播放聽力')+'<audio id="listen" preload="metadata" src="'+Q(okAudio(x.audio)?x.audio:'')+'"></audio><p id="play-count" class="small"></p>';else b+='<p class="source">'+Q(x.stimulus)+'</p>';
  b+='<fieldset><legend>請選一個答案</legend>'+A(x.options).map((v,k)=>'<label class="option"><input type="radio" name="choice" value="'+k+'" '+(ans[i]===k?'checked':'')+'>'+Q(v)+'</label>').join('')+'</fieldset>'}
- b+='<div class="flexrow">'+(i&&!forwardExam?button('back','上一題',''):'')+button('go',forwardExam?(last?'確認本題，準備交卷':'確認本題，前往下一題'):(last?(isStudy?'完成練習':'檢查並交卷'):(isStudy?'下一步':'下一題')))+'</div>';
+ b+='<div class="flexrow">'+(i&&!forwardExam?button('back','上一題',''):'')+button('go',forwardExam?(last?'確認本題，準備交卷':'確認本題，前往下一題'):(last?(isStudy?'查看本次練習':'檢查並交卷'):(isStudy?'下一步':'下一題')))+'</div>';
  if(forwardExam)b+='<p class="small">確認後不能更改本題作答。</p>';
  if(isStudy)b='<section data-study-panel="practice" class="study-layout"><aside id="study-practice-outline" class="study-side" aria-label="練習導覽"></aside><div class="study-content" data-study-practice-content>'+b+'</div></section>';
  view(isStudy?publicTitle(data.title):({reading:'閱讀',listening:'聽力',speaking:'口語'})[x.type],b,isStudy?'student-study':'exam');
@@ -9898,7 +10105,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   if(x.type==='listening'&&(!forwardExam||!currentAttempt?.id)){const el=$('listen'),btn=$('play-listen');assessmentListen(el,btn,plays,index,$('play-count'),()=>el.isConnected);}
  }
  if(i&&!forwardExam)on('back',()=>{if(!mic&&!mediaPromise&&!busy&&!studyRecorder&&!studyPreparing){if(isStudy){jumpStudy(i-1);return;}window.speechSynthesis?.cancel();i--;page()}else if(isStudy&&(studyRecorder||studyPreparing))status('請先結束或取消錄音，再換題。');});
- if(isStudy){on('go',()=>work(last?'正在提交…':'儲存作答…',async()=>{if(mic||mediaPromise||studyRecorder||studyPreparing)throw Error('請先停止錄音並等候處理');if(isStudy)stopStudyAudio();if(!isStudy&&(x.type==='speaking'?!okAudio(clips[i]):ans[i]===undefined))throw Error(x.type==='speaking'?'請先錄音並回放確認':'請先選答案');if(last){if(await checkLocalClips()){await persistStudyDraft(i);result(await progress(true));}}else await moveStudy(i+1)}));;return;}
+ if(isStudy){on('go',()=>work(last?'確認本次練習…':'儲存作答…',async()=>{if(studyRecorder||studyPreparing)throw Error('請先停止錄音並等候處理。');if(last)await finishStudy();else await moveStudy(i+1)}));return;}
  on('go',()=>work(last?'檢查作答…':'切換題目…',async()=>{
   if(mic||mediaPromise)throw Error('請先停止錄音並等候處理');
   if(assessmentMissing(items,ans,clips,voiceConfirmed).includes(i+1))throw Error(x.type==='speaking'?'請先錄音並勾選確認':'請先選答案');

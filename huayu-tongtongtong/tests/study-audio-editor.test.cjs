@@ -4,8 +4,8 @@ const wav=Buffer.alloc(8044);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4)
 const sample='data:audio/wav;base64,'+wav.toString('base64');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
  try{
-  const page=await b.newPage({viewport:{width:380,height:760}}),errors=[],dialogs=[],calls=[],saved=new Map();
-  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'};
+  const page=await b.newPage({viewport:{width:380,height:760}}),errors=[],dialogs=[],calls=[],saved=new Map(),files=new Map(),ids=new Map(),ledger=new Map();
+  const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>{dialogs.push(d.message());d.dismiss();});
   let failure=true;
@@ -13,10 +13,27 @@ const sample='data:audio/wav;base64,'+wav.toString('base64');
    const req=r.request(),u=req.url();let json={ok:true};
    if(u===target)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
-   if(u.includes('/auth/v1/token'))json={access_token:'fixture'};
+   if(u.includes('/auth/v1/token'))json={access_token:'fixture',user:{id:'11111111-1111-4111-8111-111111111111'}};
    if(u.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
    if(u.endsWith('_history'))json={classes:[],assignments:[],work:[]};
    if(u.endsWith('_snapshot_list'))json=[];
+   if(u.includes('/huayu-activity-media/')){
+    const path=u.split('/huayu-activity-media/')[1];
+    if(req.method()==='POST'){files.set(path,{bytes:req.postDataBuffer(),type:req.headers()['content-type']});return r.fulfill({headers,json:{ok:true}});}
+    const asset=files.get(path);
+    return asset?r.fulfill({headers,body:asset.bytes,contentType:asset.type}):r.fulfill({headers,status:404});
+   }
+   if(u.endsWith('_activity_media_storage_status'))json={ok:true,bucket:'huayu-activity-media',maxAssetBytes:1048576};
+   if(u.endsWith('_activity_media_asset')){
+    const x=req.postDataJSON();
+    if(x.p_action==='register'){assert(files.has(x.p_path));ids.set(x.p_id,x.p_path);json={ok:true,id:x.p_id,path:x.p_path};}
+    if(x.p_action==='resolve')json={ok:true,assets:x.p_ids.filter(id=>ids.has(id)).map(id=>({id,path:ids.get(id)}))};
+   }
+   if(u.endsWith('_study_audio_batch')){
+    const x=req.postDataJSON(), key=x.p_scope;
+    if(x.p_action!=='inspect')ledger.set(key,{found:true,state:x.p_action==='done'?'done':x.p_action==='pause'?'paused':'running',done:x.p_done,total:x.p_total});
+    json={ok:true,...(ledger.get(key)||{found:false})};
+   }
    if(u.endsWith('_study_audio_asset')){
     const x=req.postDataJSON();if(x.p_action==='write')saved.set(x.p_key,x.p_audio);
     json={ok:true,key:x.p_key,audio:saved.get(x.p_key)||null};
@@ -57,7 +74,7 @@ const sample='data:audio/wav;base64,'+wav.toString('base64');
   assert.equal(await page.evaluate(()=>unit.study[0].referenceVoice.base),reference);
   const batch=page.getByRole('region',{name:'全課音檔'}),begin=batch.getByRole('button',{name:'合成全課缺少的音檔（Azure）'});
   await begin.click();
-  await batch.getByRole('status').getByText('已完成 2／2 項。',{exact:true}).waitFor();
+  await batch.getByRole('status').getByText(/音檔已備妥 2／2/).waitFor();
   assert.equal(await page.evaluate(()=>unit.study[0].referenceVoice.base),'我想留在家看書。');
   assert.equal(await page.evaluate(()=>unit.study[0].media.source),'study_playlist');
   await begin.click();await batch.getByText(/沒有待合成項目/).waitFor();

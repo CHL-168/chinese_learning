@@ -102,7 +102,7 @@ const fixture={id:lessonId,title:'認識臺灣',source,sourceChecked:true,goals:
  const details=p.locator('[data-scene-edit]');await details.locator('summary').click();
  failRead=true;
  await details.getByRole('button',{name:'重新生成情境圖'}).click();
- await p.waitForFunction(()=>document.getElementById('note').textContent.includes('HTTP 403'));
+ await p.waitForFunction(()=>document.getElementById('note').textContent.includes('未能存入或驗證圖片庫'));
  assert.equal((await ids())[0],id);assert.equal(meta.size,2);
  failRead=false;
  await details.getByRole('button',{name:'重新生成情境圖'}).click();
