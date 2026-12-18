@@ -64,34 +64,35 @@ reply={exam:[make()]};reply.exam[0].skill='detail';r=await request(b2);assert.eq
 console.log('PASS: exact cloze slot diagnostics; B2 evidence, copied answer and inference-label gates.');
 
 
+
 const two={...b2,examBatch:{...b2.examBatch,count:2,allowPartial:true}};
 const lines=[e1+'。','學生'+e2+'。','他們只好改搭公車。'],frozen=lines.join('');
-const numbered=(row,ids)=>({...row,sentences:lines,evidenceIds:ids,stimulus:'不得採用的替代短文',evidence:['不得採用的假證據']});
-const good=numbered(make(),[1,2]), bad=numbered({...make(),prompt:'最可能是什麼原因？'},[1,9]);
-replies=[{exam:[good,bad]},{exam:[{...make(),slot:2,prompt:'為什麼學生沒有搭原本的船？',stimulus:'不可套用的改寫',evidenceIds:[1,2]}]}];
+const slot=(n,row,ids)=>({...row,slot:n,evidenceIds:ids,stimulus:'不得採用的替代短文',evidence:['不得採用的假證據']});
+const first={passages:[{sentences:lines},{sentences:lines}]};
+replies=[first,{exam:[slot(1,make(),[1,2]),slot(2,{...make(),prompt:'為什麼學生沒有搭原本的船？'},[1,2])]}];
 const before=calls.length;
 r=await request(two);assert.equal(r.status,200);
 let rebuilt=await r.json();
 assert.equal(rebuilt.draft.exam.length,2);
-assert.equal(rebuilt.recovery.repaired,1);
-assert.equal(rebuilt.draft.exam[0].prompt,good.prompt);
 assert.equal(rebuilt.draft.exam[0].stimulus,frozen);
 assert.equal(rebuilt.draft.exam[1].stimulus,frozen);
 assert.match(rebuilt.draft.exam[1].reason,/小船最後一班下午三點開出.*下課後抵達碼頭已是四點/);
 assert.ok(rebuilt.draft.exam.every(x=>!x.reason.includes('假證據')));
 const newCalls=calls.slice(before);
 assert.equal(newCalls.length,3);
-assert.match(newCalls[1].body.messages[0].content,/先建立 sentences，再選 evidenceIds/);
-assert.deepEqual(JSON.parse(newCalls[2].body.messages[1].content).slots.map(x=>x.slot),[2]);
-assert.equal(JSON.parse(newCalls[2].body.messages[1].content).source,undefined);
-replies=[{exam:[good,bad]},{exam:[{...make(),slot:2,evidenceIds:[1,1]}]}];
+assert.match(newCalls[1].body.messages[0].content,/不要寫題目/);
+const questionRequest=JSON.parse(newCalls[2].body.messages[1].content);
+assert.deepEqual(questionRequest.slots[0].citations,lines.map((quote,i)=>({id:i+1,quote})));
+assert.equal(questionRequest.slots[0].forceInference,true);
+assert.equal(questionRequest.source,undefined);
+replies=[first,{exam:[slot(1,make(),[1,2]),slot(2,make(),[1,2,9])]}];
 r=await request(two);assert.equal(r.status,200);
 rebuilt=await r.json();
 assert.equal(rebuilt.draft.exam.length,1);
-assert.equal(rebuilt.draft.exam[0].prompt,good.prompt);
 assert.deepEqual(rebuilt.recovery.issues,[{slot:2,reason:'引用的原句編號不存在或重複'}]);
-const detail=numbered({...make(),level:undefined,type:undefined,tocflType:undefined,answer:'0',prompt:'最後一班船幾點開出？',skill:'detail'},[1]);
-replies=[{exam:[detail]}];r=await request({...b2,examBatch:{...b2.examBatch,allowPartial:true,hasInference:true}});
+const detail={...make(),level:undefined,type:undefined,tocflType:undefined,answer:'0',prompt:'最後一班船幾點開出？',skill:'detail'};
+replies=[{passages:[{sentences:lines}]},{exam:[slot(1,detail,['1'])]}];
+r=await request({...b2,examBatch:{...b2.examBatch,allowPartial:true,hasInference:true}});
 assert.equal(r.status,200);
 assert.match((await r.json()).draft.exam[0].reason,/【明示資訊】.*小船最後一班下午三點開出/);
-console.log('PASS: numbered citations on first pass, rejected out-of-range IDs, exact recovery, preserved valid rows and one-item resume.');
+console.log('PASS: locked passage and original sentence IDs provided before first question, strict evidence checks, partial preservation and one-question continuation.');
