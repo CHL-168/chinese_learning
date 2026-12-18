@@ -21,7 +21,7 @@ function request(data,{origin='https://chl-168.github.io',authorization=token}={
 const source='原始教材：搭火車去臺南參觀文化古蹟。'.repeat(720)+'這是原文最後一句，不會因為前面超過 8500 字而截斷。';
 const batch={type:'reading',subtype:'b-read-cloze',count:4,optionCount:4,band:'B',tbcl:'5',goals:['讀懂四項行程規劃'],group:true,avoid:[],revision:''};
 const data={source,level:'B2',tbcl:'5',approved:true,examBatch:batch};
-reply={exam:Array.from({length:4},(_,i)=>({type:'reading',tocflType:'b-read-cloze',level:'B2',stimulus:'我們〔1〕去臺南，〔2〕參觀古蹟，〔3〕用餐，〔4〕回家。',prompt:'第〔'+(i+1)+'〕空應填入哪一項？',options:['從','再','先','就'],answer:i,reason:'測試用理由。'}))};
+reply={passageSegments:['我們','去臺南，','參觀古蹟，','用餐，','回家。'],exam:[3,4,1,2].map(slot=>({slot,options:['從','再','先','就'],answer:slot-1,reason:'測試用理由。'}))};
 assert.equal((await request(data,{origin:'https://unexpected.test'})).status,403);
 assert.equal((await request(data,{authorization:''})).status,401);
 assert.equal((await request({...data,level:'B1'})).status,400);
@@ -35,13 +35,14 @@ assert.equal(check.status,429);assert.equal((await check.json()).code,'site_limi
 assert.equal(calls.filter(x=>x.url.includes('api.openai.com')).length,0);
 gate=[403,{code:'42501'}]; assert.equal((await request(data)).status,403);
 gate=[200,true];check=await request(data);
-assert.equal(check.status,200);assert.deepEqual((await check.json()).draft,reply);
+assert.equal(check.status,200);const rows=(await check.json()).draft.exam;assert.equal(rows.length,4);assert.ok(rows.every(q=>q.stimulus==='我們〔1〕去臺南，〔2〕參觀古蹟，〔3〕用餐，〔4〕回家。'));assert.equal(rows[0].prompt,'第〔1〕空應填入哪一項？');assert.equal(rows[3].answer,3);
 const callsGood=calls.slice(-2);
 assert.deepEqual(callsGood[0].body,{p_mode:'draft'});
 const [{content:system},{content:payload}]=callsGood[1].body.messages;
-assert.match(system,/恰好 4 題.*type=reading、tocflType=b-read-cloze、level=B2/);
+assert.match(system,/passageSegments 恰好 5 個片段，exam 恰好 4 題/);
 assert.doesNotMatch(system,/至少一題/);
 assert.equal(JSON.parse(payload).source,source);
 assert.equal(JSON.parse(payload).goals[0],batch.goals[0]);
+reply.exam[0].slot=4;assert.equal((await request(data)).status,422);reply.exam[0].slot=3;reply.passageSegments.pop();assert.equal((await request(data)).status,422);
 reply={random:[1,2,3]};assert.equal((await request(data)).status,502);
 console.log('PASS: scoped paper-edge provider contract, long source untruncated, typed feature gate, disabled invalid/unauthorized requests, no short mixed fallback.');
