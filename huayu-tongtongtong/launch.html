@@ -3529,7 +3529,7 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
  controls.append(summary,panel);nav.append(controls);
  const results=liveEl('section',null,'classroom-pinned-results');results.hidden=true;results.setAttribute('aria-label','匿名班級作答統計');
  slide.before(results);
- let session=anonymousProjectionSessions.get(course)||null,timer=null,busyAction=false,disposed=false,sequence=0,visibility=true,warning='',pickClass='',pickQuestion=null;
+ let session=anonymousProjectionSessions.get(course)||null,timer=null,busyAction=false,disposed=false,pending=null,sequence=0,visibility=true,warning='',pickClass='',pickQuestion=null;
  const rpc=(action,x={})=>api('anonymous_poll_teacher',{p_action:action,...x});
  function paint(){
   if(disposed)return;
@@ -3596,16 +3596,21 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
   }
  }
  async function poll(){
-  const s=session,n=++sequence;if(disposed||busyAction||!s?.open||s.slide!==currentSlide())return;
+  const s=session;if(disposed||busyAction||!s?.open||s.slide!==currentSlide()||pending===s)return;
+  const n=sequence;pending=s;
   try{const r=await rpc('counts',{p_poll:s.id});if(disposed||s!==session||n!==sequence||!r?.ok)return;
    s.report=r;if(!r.open){s.open=false;warning='作答已停止或到期。';paint();schedule();}
    paintResults();
   }catch{if(n===sequence&&s===session&&s.slide===currentSlide()&&visibility){results.hidden=false;delete results.dataset.rendered;results.replaceChildren(liveEl('p','統計暫時無法更新，正在重試。'));}}
+  finally{if(pending===s)pending=null;}
  }
- function schedule(){sequence++;clearInterval(timer);if(!disposed&&session?.open&&session.slide===currentSlide()){void poll();timer=setInterval(()=>{if(document.visibilityState==='visible')void poll();},3000);}}
+ function schedule(){sequence++;clearInterval(timer);if(!disposed&&session?.open&&session.slide===currentSlide()){void poll();timer=setInterval(poll,3000);}}
  const outside=e=>{if(controls.open&&!controls.contains(e.target)&&!results.contains(e.target)&&!e.target.closest?.('nav'))controls.open=false;};
- document.addEventListener('pointerdown',outside,true);controls.ontoggle=()=>{if(controls.open)paint()};
- return {switchPage(){warning='';pickQuestion=null;if(controls.open)paint();paintResults();schedule();},destroy(){disposed=true;clearInterval(timer);document.removeEventListener('pointerdown',outside,true);}};
+ document.addEventListener('pointerdown',outside,true);
+ const wake=()=>{if(document.visibilityState==='visible')void poll();};
+ document.addEventListener('visibilitychange',wake);window.addEventListener('focus',wake);
+ controls.ontoggle=()=>{if(controls.open){paint();void poll();}};
+ return {switchPage(){warning='';pickQuestion=null;if(controls.open)paint();paintResults();schedule();},destroy(){disposed=true;clearInterval(timer);document.removeEventListener('pointerdown',outside,true);document.removeEventListener('visibilitychange',wake);window.removeEventListener('focus',wake);}};
 }
 function openClassroom(){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
