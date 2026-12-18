@@ -50,3 +50,15 @@ reply.exam[0].options=['甲','乙','丙','丁'];assert.equal((await request(data
 reply.exam[0].options=['甲','乙','丙',targets[2]];reply.passage=original+'另外加導覽。';assert.equal((await request(data)).status,422);
 reply={random:[1,2,3]};assert.equal((await request(data)).status,502);
 console.log('PASS: scoped paper-edge provider contract, long source untruncated, typed feature gate, disabled invalid/unauthorized requests, no short mixed fallback.');
+
+reply={passage:original,exam:[3,4,1,2].map(slot=>({slot,target:targets[slot-1],options:['改期',targets[slot-1],'退票','參訪'],reason:'測試用理由。'}))};
+reply.exam[0].options=['甲','乙','丙','丁'];
+let r=await request(data);assert.equal(r.status,422);assert.match((await r.json()).error,/第 3 空.*原詞/);
+const e1='小船最後一班下午三點開出',e2='下課後抵達碼頭已是四點';
+const b2={...data,examBatch:{...batch,subtype:'b-read-comprehension',count:1,group:false}};
+const make=()=>({type:'reading',level:'B2',tocflType:'b-read-comprehension',stimulus:e1+'，但學生'+e2+'。',prompt:'可以推斷學生為什麼改變行程？',options:['沒有趕上當天的小船','因為原訂班次停駛','因為碼頭不再售票','因為必須提早返校'],answer:0,reason:'抵達時間晚於末班。',skill:'inference',evidence:[e1,e2],distractorWhy:['','沒有停駛','沒提到售票','沒提到返校']});
+reply={exam:[make()]};r=await request(b2);assert.equal(r.status,200);assert.match((await r.json()).draft.exam[0].reason,/【推論】.*原文線索.*干擾選項/);
+reply.exam[0].options[0]=e2;r=await request(b2);assert.equal(r.status,422);assert.match((await r.json()).error,/直接從原文/);
+reply={exam:[make()]};reply.exam[0].evidence=[e1,e1];r=await request(b2);assert.equal(r.status,422);assert.match((await r.json()).error,/不重疊/);
+reply={exam:[make()]};reply.exam[0].skill='detail';r=await request(b2);assert.equal(r.status,422);assert.match((await r.json()).error,/題型標記不符/);
+console.log('PASS: exact cloze slot diagnostics; B2 evidence, copied answer and inference-label gates.');
