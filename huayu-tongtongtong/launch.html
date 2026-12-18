@@ -5819,7 +5819,21 @@ function rememberPaperRevision(u,paper,id,rev){
  if(!examDraftRevision.has(u))examDraftRevision.set(u,new Map());
  examDraftRevision.get(u).set(paper,{id,rev});
 }
-const paperEndpoint=(action,id,paper,more={})=>api('exam_paper_draft',{p_action:action,p_unit:id,p_paper:paper,...more});
+// Only private author drafts. Prep snapshots, approved releases and student submissions are separate.
+const PRIVATE_ACTIVITY_DRAFT_MAX_BYTES=20_000_000;
+function assertPrivateActivityDraftSize(value,caption){
+ if(new TextEncoder().encode(JSON.stringify(value)).byteLength>PRIVATE_ACTIVITY_DRAFT_MAX_BYTES)
+  throw Error(caption+'超過 20 MB；目前編輯及已存版本皆未更動。請先轉存仍內嵌的舊圖音，再試一次。');
+}
+async function privateActivityDraftRPC(rpc,data){
+ await seatGuard();
+ try{return await req('/rest/v1/rpc/huayu_launch_'+rpc,data,true,AbortSignal.timeout(85000));}
+ catch(e){
+  if(e?.status===413)throw Error('伺服器暫不接受這份草稿的檔案大小；目前編輯及已存版本皆未更動。');
+  throw e;
+ }
+}
+const paperEndpoint=(action,id,paper,more={})=>privateActivityDraftRPC('exam_paper_draft',{p_action:action,p_unit:id,p_paper:paper,...more});
 async function savePaperWorking(u,paper,{firstOnly=false}={}){
  const id=draftAuthVersion();
  if(!id)throw Error('請先開啟已核准單元；目前題目仍留在此分頁。');
@@ -5832,7 +5846,7 @@ async function savePaperWorking(u,paper,{firstOnly=false}={}){
  }
  if(unit!==u||examPaperPlan(u)!==paper||draftAuthVersion()!==id)throw Error('課程或卷型已切換，未儲存。');
  const payload=draftExamPayload();
- if(new TextEncoder().encode(JSON.stringify(payload)).length>2000000)throw Error('本卷草稿的圖音總量超過 2 MB；目前畫面未更動。');
+ assertPrivateActivityDraftSize(payload,'本卷私人草稿');
  const saved=await paperEndpoint('save',id,paper,{p_rev:firstOnly?0:rev,p_data:payload});
  if(!saved?.rev)throw Error('未確認儲存結果；目前題目仍保留。');
  rememberPaperRevision(u,paper,id,saved.rev);
@@ -7841,7 +7855,7 @@ function previewStudyAsLearner(){
      const src=studySlideAudio(current.slides,m.ref);if(okAudio(src)&&await studyAudioHash(src)===m.hash)audio=src;
     }
    }
-   items.push({prompt,hint:T(v.hint,800),example:T(v.example,1200),media:{ok:true,audio,enabled,configured,imageId:v.imageId,playlistIds:enabled&&!m?.pending?v.playlistIds:[],referencePlaylistIds:v.referenceVoice?.base===T(v.example,1200)?v.referencePlaylistIds:[],stimulus:T(v.stimulus,2500),options:A(v.options).slice(0,5).map(x=>T(x,300)).filter(Boolean),guide:v.guide,material:studyMaterialFields(v.material),playlist:enabled&&!m?.pending?studyPlaylist(m?.playlist):[],reference_playlist:v.referenceVoice?.base===T(v.example,1200)?studyPlaylist(v.referenceVoice?.playlist):[],record_seconds:studyRecordingSeconds(v.recordSeconds)}});
+   items.push({prompt,hint:T(v.hint,800),example:T(v.example,1200),media:{ok:true,audio,enabled,configured,imageId:v.imageId,playlistIds:enabled&&!m?.pending?teacherStudyStorageIds(m?.playlistIds):[],referencePlaylistIds:v.referenceVoice?.base===T(v.example,1200)?teacherStudyStorageIds(v.referenceVoice?.playlistIds):[],stimulus:T(v.stimulus,2500),options:A(v.options).slice(0,5).map(x=>T(x,300)).filter(Boolean),guide:v.guide,material:studyMaterialFields(v.material),playlist:enabled&&!m?.pending?studyPlaylist(m?.playlist):[],reference_playlist:v.referenceVoice?.base===T(v.example,1200)?studyPlaylist(v.referenceVoice?.playlist):[],record_seconds:studyRecordingSeconds(v.recordSeconds)}});
   }
   if(!items.length)throw Error('至少填寫一項學生提問，才能預覽。');
   if(unit!==current)throw Error('課程已切換。');
@@ -7856,7 +7870,8 @@ async function ownStudyDraft(action){
  const d=unit,id=active||null;
  if(action==='load'&&!confirm('讀回自學草稿只會取代目前自學編輯內容，確定繼續？')){status('');return;}
  if(action==='save'&&!d.study.length)throw Error('請先新增自學活動。');
- const r=await api('study_draft',{p_action:action,p_course:id,p_items:action==='save'?d.study:null});
+ if(action==='save')assertPrivateActivityDraftSize(d.study,'私人自學草稿');
+ const r=await privateActivityDraftRPC('study_draft',{p_action:action,p_course:id,p_items:action==='save'?d.study:null});
  if(!r?.ok)throw Error('沒有確認儲存或讀回。');
  if(action==='save'){status('已儲存私人自學草稿，未核准、未發放。');return;}
  if(unit!==d||active!== (id||''))throw Error('課程已切換，未套用草稿。');
