@@ -795,7 +795,7 @@ async function classQuestionTeacher(target){
  if(!panel||!host)return;
  const alert=liveEl('p','正在讀取班級簡報設定。');alert.setAttribute('aria-live','polite');host.replaceChildren(alert);
  if(!course||currentReleaseEditorState()!=='saved'||!A(unit.slides).length){alert.textContent='「觀看班級簡報」分享整份核准版；「即時作答」只開放老師選定的一題。草稿不會分享。';if(A(unit.slides).length)host.append(liveBtn('前往核准與儲存整份簡報',openSlideApproval));return;}
- const blockedScenePages=A(u.slides).flatMap((slide,i)=>sceneNeedsImage(slide)&&!okImage(slide.image)?[i+1]:[]);
+ const blockedScenePages=A(u.slides).flatMap((slide,i)=>sceneNeedsImage(slide)&&!slideHasImage(slide)?[i+1]:[]);
  let sceneGrant=!blockedScenePages.length;
  const cl=liveEl('select'),label=liveEl('label','班級');label.className='field';cl.append(new Option('請選班級',''));for(const c of A(teacherView?.classes))cl.append(new Option(c.label||'班級',c.id));label.append(cl);host.append(label);
  if(blockedScenePages.length)cl.disabled=true;
@@ -854,7 +854,7 @@ function classReadSlides(data){
  function draw(i){
   at=Math.max(0,Math.min(i,slides.length-1));
   view('學生版簡報','<div class="slide-canvas-count"><p>'+Q(publicTitle(data.title))+'｜第 '+(at+1)+'／'+slides.length+' 張</p><span class="class-guide-anchor" id="class-read-guide"></span></div><div id="class-read-deck" class="slide">'+slideMarkup(slides[at],{learnerView:true})+'</div><div class="flexrow">'+button('class-read-prev','上一張','')+button('class-read-next','下一張','')+'</div>','student-study');
-  const deck=$('class-read-deck'),guide=deck.querySelector('.slide-guide');if(guide)$('class-read-guide').append(guide);mountSlideQA(deck);mountSlideGuide($('app'),prefs);
+  const deck=$('class-read-deck'),guide=deck.querySelector('.slide-guide');if(guide)$('class-read-guide').append(guide);mountSlideQA(deck);mountSlideGuide($('app'),prefs);mountSlideImages(deck,liveKey);
   $('class-read-prev').disabled=at===0;$('class-read-next').disabled=at===slides.length-1;
   on('class-read-prev',()=>draw(at-1));on('class-read-next',()=>draw(at+1));
  }
@@ -2349,7 +2349,9 @@ function prepSnapshot(){
   pending:A(unit.exam).map(x=>[pendingAssessmentAudio(x),assessmentPendingChoice.has(x)])};
 }
 async function savePrepAndLeave(){
- const before=JSON.stringify(prepSnapshot()),data=JSON.parse(before);
+ const before=JSON.stringify(prepSnapshot());
+ if(new TextEncoder().encode(before).length>12000000)throw Error('教材庫草稿超過 12 MB；原內容仍在此頁。請先把舊內嵌圖片移至圖片庫，再試一次。');
+ const data=JSON.parse(before);
  if(!data.controls.title.trim()&&!data.controls.source.trim()&&!data.imported)throw Error('請先輸入教材名稱、貼上內容或上傳教材。');
  if(materialPending)throw Error('請等辨識完成再暫存。');
  const ref=durablePrep;
@@ -2380,7 +2382,7 @@ function addPrepDraftRows(host,drafts,auth){
   const row=document.createElement('article');row.className='hub-course';
   const info=document.createElement('div'), title=document.createElement('strong'), note=document.createElement('p');
   title.textContent=item.title;note.className='small';note.textContent='未完成｜上次停在第 '+item.step+' 步：'+(PREP_LABELS[item.step-1]||'教材核對');
-  info.append(title,note);row.append(info);
+  info.append(title,note);if(slideAssetId(item.id))info.append(slideImageCatalogButton('查看草稿圖片與使用頁',{p_draft:item.id}));row.append(info);
   const actions=document.createElement('div');actions.className='hub-course-actions';row.append(actions);
   const open=document.createElement('button');open.type='button';open.textContent='繼續備課';
   open.onclick=()=>{
@@ -2444,12 +2446,12 @@ function storePrepDraft(){
  try{
   sessionStorage.setItem(prepUserKey,JSON.stringify(prepSnapshot()));
   prepNotice('本分頁已自動暫存。核准儲存後才會加入課程庫。');return true;
- }catch{prepNotice('本分頁無法暫存，離開前請先核准儲存。');return false;}
+ }catch{prepNotice('本分頁無法暫存，離開或重新整理前，請用「暫存並離開」存到教材庫。');return false;}
 }
 function prepForget(){
  clearTimeout(prepTimer);
  try{if(prepUserKey)sessionStorage.removeItem(prepUserKey)}catch{}
- prepUserKey='';prepHistoryRun='';durablePrep=null;resumedMaterialSummary=null;reviewOrder=[];prepAt=1;sceneBatchRun?.controller.abort();slideMemoryCheckpoints.clear();
+ prepUserKey='';slideAssetOwner='';prepHistoryRun='';durablePrep=null;resumedMaterialSummary=null;reviewOrder=[];prepAt=1;sceneBatchRun?.controller.abort();slideMemoryCheckpoints.clear();
 }
 function validPrepSnapshot(x){
  return x&&x.unit&&x.controls&&Array.isArray(x.unit.slides)&&Array.isArray(x.unit.study)&&Array.isArray(x.unit.exam);
@@ -2483,6 +2485,7 @@ function restorePrepSnapshot(x,d){
    return pendingMaterialEdit;
 }
 function prepBoot(id,d){
+ slideAssetOwner=slideAssetId(id);
  prepUserKey='huayu.prep.1:'+location.pathname+':'+id;
  prepHistoryRun=crypto.randomUUID?.()||String(Date.now());
  const mount=$('prepare');
@@ -2819,6 +2822,171 @@ let sceneBatchRun=null;
 const sceneBatchStates=new WeakMap(), sceneAssetCaches=new WeakMap();
 const slideMemoryCheckpoints=new Map();
 
+// Persist only UUIDs on slides. URLs and decoded data are never written to the lesson.
+const SLIDE_IMAGE_BUCKET='huayu-slide-scenes', SLIDE_IMAGE_ENCODED_LIMIT=530000;
+let slideAssetOwner='';
+const slideAssetReads=new Map();
+function slideAssetId(value){return typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)?value:'';}
+function slideImageValue(s){return slideAssetId(s?.imageId)||(okImage(s?.image)?s.image:'');}
+function slideHasImage(s){return !!slideImageValue(s);}
+async function slideImageStorage(){
+ try{
+  const x=await api('slide_image_storage_status',{});
+  if(x?.ok&&x.bucket===SLIDE_IMAGE_BUCKET&&Number.isInteger(x.maxImageBytes)&&x.maxImageBytes>0)return x;
+ }catch(e){if([401,403].includes(e?.status))throw e;}
+ throw Error('圖片庫尚未可用，未更動原本的圖片。');
+}
+function slideAssetObjectPath(path,id){
+ const m=/^([0-9a-f-]{36})\/([0-9a-f-]{36})\.(jpg|png|webp)$/.exec(path||'');
+ return m&&slideAssetId(m[1])&&m[2]===id?m[0]:'';
+}
+function slideAssetType(path){return path.endsWith('.jpg')?'image/jpeg':path.endsWith('.png')?'image/png':'image/webp';}
+async function slideAssetFetch(path,method,body,signal){
+ const deadline=AbortSignal.timeout(20000), token=seatSession?seatBearer:jwt;
+ if(!token)throw Error('請先登入後再使用圖片。');
+ const r=await fetch(P+'/storage/v1/object/'+(method==='GET'?'authenticated/':'')+SLIDE_IMAGE_BUCKET+'/'+path,{
+  method,credentials:'omit',cache:'no-store',headers:{apikey:K,Authorization:'Bearer '+token,...(body?{'Content-Type':slideAssetType(path),'x-upsert':'false'}:{})},
+  body,signal:signal?AbortSignal.any([signal,deadline]):deadline
+ });
+ if(!r.ok){const e=Error('圖檔讀寫未成功（HTTP '+r.status+'）');e.status=r.status;throw e;}
+ if(method==='POST')return null;
+ if(r.headers.get('Content-Type')?.split(';')[0]!==slideAssetType(path))throw Error('圖檔類型無法確認。');
+ const data=await r.blob();
+ if(!data.size||data.size>1048576)throw Error('圖檔大小無法確認。');
+ return data;
+}
+const slideAssetData=blob=>new Promise((resolve,reject)=>{
+ const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('無法讀取圖檔'));reader.readAsDataURL(blob);
+});
+async function verifySlideAsset(blob){
+ const data=await slideAssetData(blob), img=new Image();img.src=data;await img.decode();
+ if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>24000000)throw Error('圖檔無法讀取，尚未套用。');
+ return data;
+}
+async function storeSlideAsset(owner,raw,config,signal,{preserve=false}={}){
+ const teacher=slideAssetOwner,auth=prepUserKey;
+ if(!teacher||!auth||unit!==owner)throw Error('無法確認目前備課身分，未儲存圖片。');
+ const budget=Math.min(SLIDE_IMAGE_ENCODED_LIMIT,Math.floor(config.maxImageBytes/3)*4);
+ const compact=preserve&&okImage(raw)?raw:await compactDraftScene(raw,budget,signal);
+ if(!compact)throw Error('單張圖片壓縮後仍超出可用大小，原圖保留。');
+ const [info,bytes]=compact.split(','),mime=info.slice(5,info.indexOf(';')),ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[mime];
+ if(!ext)throw Error('不支援此圖片格式。');
+ const blob=new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))],{type:mime});
+ if(blob.size>config.maxImageBytes)throw Error('單張圖片超過圖片庫限制。');
+ const id=crypto.randomUUID(),path=teacher+'/'+id+'.'+ext;
+ await slideAssetFetch(path,'POST',blob,signal);
+ const read=await slideAssetFetch(path,'GET',undefined,signal);
+ const sha=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())).join(',');
+ if(blob.size!==read.size||await sha(blob)!==await sha(read))throw Error('圖檔讀回驗證不一致，原圖保留。');
+ await verifySlideAsset(read);
+ if(signal?.aborted||prepUserKey!==auth||unit!==owner)throw Error('備課頁已更換，原圖保留。');
+ const material=slideAssetId(owner.materialLibraryId),draft=slideAssetId(durablePrep?.id);
+ const got=await api('slide_image_asset',{p_action:'register',p_id:id,p_path:path,...(material?{p_material:material}:{}),...(draft?{p_draft:draft}:{})});
+ if(!got?.ok||got.id!==id||got.path!==path)throw Error('尚未確認圖片登記，原圖保留。');
+ return id;
+}
+async function readSlideAsset(id,share=''){
+ const scope=share||prepUserKey,key=scope+':'+id;
+ if(!slideAssetId(id)||!scope)throw Error('缺少圖片讀取資訊。');
+ if(slideAssetReads.has(key))return slideAssetReads.get(key);
+ const work=(async()=>{
+  const r=await api('slide_image_asset',{p_action:'resolve',p_ids:[id],...(share?{p_token:share}:{})});
+  const row=A(r?.assets).find(v=>v?.id===id), path=slideAssetObjectPath(row?.path,id);
+  if(!r?.ok||!path)throw Error('圖片尚未儲存或此課程沒有讀取權限。');
+  return verifySlideAsset(await slideAssetFetch(path,'GET'));
+ })();slideAssetReads.set(key,work);
+ try{return await work}finally{slideAssetReads.delete(key);}
+}
+function mountSlideImages(root,share=''){
+ for(const figure of root.querySelectorAll('[data-slide-asset]')){
+  const image=figure.querySelector('img'),note=figure.querySelector('p'),retry=figure.querySelector('button');
+  if(!image||!note||!retry||figure.dataset.mounted)continue;
+  figure.dataset.mounted='1';
+  const load=async()=>{
+   retry.hidden=true;note.hidden=false;note.textContent='正在讀取情境圖…';
+   try{
+    const data=await readSlideAsset(figure.dataset.slideAsset,share);
+    if(!figure.isConnected)return;
+    image.src=data;image.hidden=false;note.hidden=true;
+    const envelope=figure.closest('[data-slide-asset-envelope]');
+    for(const block of envelope?.querySelectorAll('[data-slide-asset-dependent]')||[])block.hidden=false;
+   }catch{
+    if(!figure.isConnected)return;
+    note.textContent='暫時無法讀取情境圖。';retry.hidden=false;
+   }
+  };
+  retry.onclick=load;void load();
+ }
+}
+async function imageReadyExport(slides){
+ const refs=[...new Set(slides.map(s=>slideAssetId(s.imageId)).filter(Boolean))], files=new Map();
+ // Bounded concurrency; missing assets block export so no broken local file is delivered.
+ for(let i=0;i<refs.length;i+=4)await Promise.all(refs.slice(i,i+4).map(async id=>files.set(id,await readSlideAsset(id))));
+ return slides.map(s=>{
+  if(!slideAssetId(s.imageId))return s;
+  const {imageId,...rest}=s;return {...rest,image:files.get(imageId)};
+ });
+}
+function slideImageCatalogButton(label,args,current=null){
+ const detail=liveEl('details');detail.append(liveEl('summary',label));
+ const area=liveEl('div');detail.append(area);
+ detail.ontoggle=async()=>{
+  if(!detail.open)return;area.textContent='正在查找圖片…';
+  const owner=prepUserKey;
+  try{
+   const scoped=Object.keys(args).length>0;
+   const r=scoped?await api('slide_image_asset',{p_action:'catalog',...args}):{ok:true,assets:[]};
+   if(!r?.ok)throw Error();
+   if(!area.isConnected||owner!==prepUserKey||!detail.open||(current&&unit!==current))return;
+   area.replaceChildren();
+   const live=new Map(), body=liveEl('ul');
+   for(const [index,s] of A(current?.slides).entries()){
+    const id=slideAssetId(s?.imageId);if(!id)continue;
+    if(!live.has(id))live.set(id,[]);
+    live.get(id).push(index+1);
+   }
+   if(live.size){
+    area.append(liveEl('p','目前開啟的簡報（含尚未儲存的調整）：','small'));
+    const list=liveEl('ul');
+    for(const [id,slides] of live)list.append(liveEl('li',id+'：第 '+slides.join('、')+' 頁'));
+    area.append(list);
+   }
+   if(!A(r.assets).length&&!live.size)area.append(liveEl('p','尚未找到已登記的圖片。','small'));
+   else if(!scoped)area.append(liveEl('p','暫存到教材庫後，可按草稿找圖片路徑及使用頁。','small'));
+   for(const row of A(r.assets)){
+    if(!slideAssetId(row?.id)||!slideAssetObjectPath(row?.path,row.id))continue;
+    const entry=liveEl('li');
+    entry.append(liveEl('code',row.id),liveEl('p','路徑：'+row.path,'small'));
+    const uses=A(row.uses).map(u=>publicTitle(u.title||'未命名')+'（'+(u.kind==='draft'?'草稿':'已存版本')+'）：第 '+A(u.slides).join('、')+' 頁');
+    entry.append(liveEl('p',uses.join('；')||'尚無已儲存的投影片引用。','small'));
+    body.append(entry);
+   }
+   if(body.children.length)area.append(body);
+  }catch{if(area.isConnected&&owner===prepUserKey)area.textContent='暫時無法查詢圖片。請關閉後再開啟。';}
+ };
+ return detail;
+}
+async function migrateLegacySlideImages(owner=unit){
+ const config=await slideImageStorage(),groups=new Map();
+ for(const s of A(owner.slides))if(!slideAssetId(s.imageId)&&okImage(s.image)){
+  if(!groups.has(s.image))groups.set(s.image,[]);
+  groups.get(s.image).push(s);
+ }
+ let changed=0,failed=0;
+ for(const [old,rows] of [...groups].slice(0,SCENE_BATCH_MAX)){
+  if(unit!==owner)break;
+  try{
+   const ref=await storeSlideAsset(owner,old,config,undefined,{preserve:true});
+   for(const s of rows)if(owner.slides.includes(s)&&s.image===old&&!slideAssetId(s.imageId)){s.imageId=ref;delete s.image;changed++;}
+   if(changed){
+    markSlideEdited();drawDeck();storePrepDraft();
+   }
+  }catch{failed++;}
+ }
+ if(unit!==owner)return;
+ const remaining=owner.slides.filter(s=>!slideAssetId(s.imageId)&&okImage(s.image)).length;
+ status('已驗證並轉存 '+changed+' 頁。'+(remaining?'尚有 '+remaining+' 頁保留原圖，可接續。':'本簡報沒有待搬移的內嵌圖片。')+(failed?' 有 '+failed+' 組未通過讀回驗證；原圖不變。':'')+' 尚未改動舊核准版本；要讓新參照留在教材庫，請暫存或核准儲存。');
+}
 const SCENE_PHASES=[['lex','詞彙教學'],['form','句型教學'],['dialog','對話教學'],['text','篇章教學'],['other','其他投影片']];
 const SCENE_BATCH_MAX=3;
 const sceneKey=s=>T(s?.sceneDescription||s?.savedSceneBrief,450).normalize('NFKC').replace(/\s+/gu,' ').trim();
@@ -2828,42 +2996,47 @@ function sceneNeedsImage(s){
 }
 function recoverDeckSceneBriefs(run,old){
  const keepImages=new Map();
- for(const s of A(old))if(sceneKey(s)&&okImage(s.image)&&s.imagePalette===CLASSROOM_PALETTE&&(!s.imageSceneKey||s.imageSceneKey===sceneKey(s)))keepImages.set(sceneKey(s),s);
+ for(const s of A(old))if(sceneKey(s)&&slideHasImage(s)&&s.imagePalette===CLASSROOM_PALETTE&&(!s.imageSceneKey||s.imageSceneKey===sceneKey(s)))keepImages.set(sceneKey(s),s);
  return run.map(s=>{
   const draft={...s};
   if(!draft.sceneDescription&&draft.savedSceneBrief)draft.sceneDescription=draft.savedSceneBrief;
   if(typeof draft.sceneRequired!=='boolean')draft.sceneRequired=sceneNeedsImage(draft);
   const stored=keepImages.get(sceneKey(s));
-  if(!okImage(draft.image)&&stored)attachSceneImage(draft,stored.image,sceneKey(s));
+  if(!slideHasImage(draft)&&stored)attachSceneImage(draft,slideImageValue(stored),sceneKey(s));
   return draft;
  });
 }
-function slideSceneBudget(d,targets){
- // The release endpoint still stores inline media. Do not re-encode or resize already approved images.
- const bytes=new TextEncoder().encode(JSON.stringify(d)).length;
- const replace=targets.reduce((n,s)=>n+(okImage(s.image)?s.image.length:0),0);
- const remaining=Math.max(0,SLIDE_PACKAGE_TARGET-bytes+replace);
- return Math.min(72000,Math.max(0,Math.floor(remaining/Math.max(1,targets.length))-1800));
-}
 function attachSceneImage(s,image,key){
- s.image=image;s.imagePalette=CLASSROOM_PALETTE;s.imageSceneKey=key;s.alt='本頁教學情境圖';delete s.sceneIssue;delete s.scenePause;
+ if(slideAssetId(image)){delete s.image;s.imageId=image;}else{delete s.imageId;s.image=image;}
+ s.imagePalette=CLASSROOM_PALETTE;s.imageSceneKey=key;s.alt='本頁教學情境圖';delete s.sceneIssue;delete s.scenePause;
 }
 function sceneBoard(){
  const board=$('slide-scene-board'),state=$('slide-scene-note'),parts=$('slide-scene-phases'),stop=$('slide-scene-stop');
  if(!board||!state||!parts||!stop)return;
  const d=unit, groups=SCENE_PHASES.map(([k,label])=>[k,label,A(d.slides).map((s,i)=>({s,i})).filter(({s})=>(['lex','form','dialog','text'].includes(lessonTrack(s))?lessonTrack(s):'other')===k)]);
  const running=sceneBatchRun?.owner===d;
- board.hidden=!groups.some(([,, rows])=>rows.some(({s})=>sceneKey(s)||sceneNeedsImage(s)));
+ board.hidden=!groups.some(([,, rows])=>rows.some(({s})=>sceneKey(s)||sceneNeedsImage(s)||slideHasImage(s)));
  if(board.hidden)return;
  state.textContent=sceneBatchStates.get(d)||'可先檢視或編輯文字，不必等圖片全部做好。';
  stop.hidden=!running;stop.onclick=()=>sceneBatchRun?.controller.abort();
+ const previousCatalog=parts.querySelector('[data-scene-image-catalog]');
  const opened=new Set(Array.from(parts.querySelectorAll('details[open]'),x=>x.dataset.scenePhase));parts.replaceChildren();
+ const material=slideAssetId(d.materialLibraryId),draft=slideAssetId(durablePrep?.id);
+ const scopeKey=material||draft||'unsaved';
+ const catalog=previousCatalog?.dataset.sceneCatalogScope===scopeKey&&previousCatalog.sceneCatalogOwner===d?previousCatalog:slideImageCatalogButton('圖片庫：固定編號、路徑與已儲存使用頁',material?{p_material:material}:draft?{p_draft:draft}:{},d);
+ catalog.dataset.sceneCatalogScope=scopeKey;catalog.sceneCatalogOwner=d;
+ catalog.dataset.sceneImageCatalog='1';parts.append(catalog);
+ const legacy=A(d.slides).filter(s=>okImage(s.image)&&!slideAssetId(s.imageId)).length;
+ if(legacy){
+  const b=liveBtn('把舊圖移至圖片庫（每批最多三組）',()=>work('正在驗證並轉存舊圖…',()=>migrateLegacySlideImages(d)));
+  b.disabled=!!sceneBatchRun;parts.append(b);
+ }
  for(const [key,label,rows] of groups){
-  const needs=rows.filter(({s})=>sceneKey(s)||sceneNeedsImage(s));
+  const needs=rows.filter(({s})=>sceneKey(s)||sceneNeedsImage(s)||slideHasImage(s));
   if(!needs.length)continue;
-  const ready=needs.filter(({s})=>okImage(s.image)).length;
-  const paused=needs.filter(({s})=>s.scenePause&&!okImage(s.image)).length;
-  const pending=needs.filter(({s})=>sceneKey(s)&&!s.scenePause&&!okImage(s.image));
+  const ready=needs.filter(({s})=>slideHasImage(s)).length;
+  const paused=needs.filter(({s})=>s.scenePause&&!slideHasImage(s)).length;
+  const pending=needs.filter(({s})=>sceneKey(s)&&!s.scenePause&&!slideHasImage(s));
   const attempted=ready||needs.some(({s})=>s.sceneIssue);
   const box=liveEl('details'), title=liveEl('summary',label+'｜'+ready+'／'+needs.length+' 頁有圖'+(paused?' · '+paused+' 頁暫不做':''));
   box.dataset.scenePhase=key;box.append(title);box.open=opened.has(key)||(running&&sceneBatchRun.phase===key);
@@ -2873,8 +3046,8 @@ function sceneBoard(){
   const list=liveEl('ul');box.append(list);
   for(const {s,i} of needs){
    const row=liveEl('li',null,'scene-board-row');
-   const available=okImage(s.image),msg=available?'可檢視':sceneNeedsImage(s)?'缺圖，不開放看圖作答':s.scenePause?'暫不做':!sceneKey(s)?'先填寫情境描述':'待生成';
-   row.append(liveEl('span','第 '+(i+1)+' 張｜'+slideDirectTitle(s)+' · '+msg+(s.sceneIssue&&!available?' · '+s.sceneIssue:'')));
+   const available=slideHasImage(s),msg=available?'可檢視':sceneNeedsImage(s)?'缺圖，不開放看圖作答':s.scenePause?'暫不做':!sceneKey(s)?'先填寫情境描述':'待生成';
+   row.append(liveEl('span','第 '+(i+1)+' 張｜'+slideDirectTitle(s)+' · '+msg+(s.sceneIssue&&!available?' · '+s.sceneIssue:'')+(slideAssetId(s.imageId)?' · 圖片 '+s.imageId:'')));
    const jump=liveBtn(available?'檢視本頁':'設定本頁',()=>{
     if(d!==unit||busy||mic||mediaPromise)return;const at=d.slides.indexOf(s);if(at<0)return;
     slideEditMode=!available;moveSlide(at);const target=available?$('slide-live-preview'):document.querySelector('[data-scene-edit]');
@@ -2897,11 +3070,11 @@ async function runSceneBatch(owner,phase,label,targets){
  if(sceneBatchRun||busy||mic||mediaPromise||owner!==unit)return;
  const controller=new AbortController(),signal=controller.signal,state=sceneBatchRun={owner,phase,controller};
  const settings=owner.slides.slice(),groups=new Map(), teacher=prepUserKey;
- for(const s of targets){const k=sceneKey(s);if(k&&!okImage(s.image)&&!s.scenePause){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}}
+ for(const s of targets){const k=sceneKey(s);if(k&&!slideHasImage(s)&&!s.scenePause){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}}
  if(!sceneAssetCaches.has(owner))sceneAssetCaches.set(owner,new Map());
  const cache=sceneAssetCaches.get(owner);
  const same=()=>owner===unit&&teacher===prepUserKey&&settings.some(s=>owner.slides.includes(s));
- const select=(rows,k)=>rows.filter(s=>owner.slides.includes(s)&&sceneKey(s)===k&&!okImage(s.image)&&!s.scenePause);
+ const select=(rows,k)=>rows.filter(s=>owner.slides.includes(s)&&sceneKey(s)===k&&!slideHasImage(s)&&!s.scenePause);
  const update=(caption,changed=false)=>{
   if(!same())return;
   if(changed){slideDirtyUnits.add(owner);$('reviewed').checked=false;}
@@ -2913,15 +3086,15 @@ async function runSceneBatch(owner,phase,label,targets){
  };
  let calls=0,done=0,failed=0,safeStop='';
  try{
+  const config=await slideImageStorage();
   for(const [key,rows] of groups){
    if(signal.aborted||!same())break;
    const pending=select(rows,key);if(!pending.length)continue;
-   const budget=slideSceneBudget(owner,pending);
-   if(budget<SCENE_MIN_BYTES){pending.forEach(s=>s.sceneIssue='課程圖片容量不足，未送出生圖');failed++;update(label+'：剩餘容量不足，沒有送出生圖請求。可上傳較小的圖或先不做。',true);continue;}
    try{
-    const reused=owner.slides.find(s=>sceneKey(s)===key&&okImage(s.image)&&s.imagePalette===CLASSROOM_PALETTE&&(!s.imageSceneKey||s.imageSceneKey===key));
-    let raw=reused?.image||cache.get(key);
-    if(!raw){
+    const reused=owner.slides.find(s=>sceneKey(s)===key&&slideHasImage(s)&&s.imagePalette===CLASSROOM_PALETTE&&(!s.imageSceneKey||s.imageSceneKey===key));
+    let raw=(okImage(reused?.image)?reused.image:'')||cache.get(key);
+    let img=slideAssetId(reused?.imageId);
+    if(!raw&&!img){
      if(calls>=SCENE_BATCH_MAX)continue;
      const wait=Math.max(0,2300-(Date.now()-lastArtworkRequest));
      if(wait)await new Promise(resolve=>{const timer=setTimeout(end,wait);function end(){clearTimeout(timer);signal.removeEventListener('abort',end);resolve();}signal.addEventListener('abort',end,{once:true});});
@@ -2930,17 +3103,13 @@ async function runSceneBatch(owner,phase,label,targets){
      const result=await req('/functions/v1/huayu-slide-media',{action:'image',scene:key,confirmed:true,palette:CLASSROOM_PALETTE},true,AbortSignal.any([signal,AbortSignal.timeout(65000)]));
      if(!okImage(result?.image))throw Error('image response');
      raw=result.image;
+     if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(key,raw);
     }
     if(signal.aborted||!same())break;
     const stale=select(rows,key);if(!stale.length)continue;
-    const img=await compactDraftScene(raw,slideSceneBudget(owner,stale),signal);
+    if(!img)img=await storeSlideAsset(owner,raw,config,signal);
     if(signal.aborted||!same())break;
     const fresh=select(rows,key);if(!fresh.length)continue;
-    if(!img||img.length>slideSceneBudget(owner,fresh)){
-     if(!cache.has(key)){if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(key,raw);}
-     fresh.forEach(s=>s.sceneIssue='圖已取得，但壓縮後仍超出容量');failed++;
-     update(label+'：有一組圖超出可存容量，其他圖不受影響。',true);continue;
-    }
     cache.delete(key);fresh.forEach(s=>attachSceneImage(s,img,key));done+=fresh.length;
     update(label+'：本批已套用 '+done+' 頁。',true);
    }catch(e){
@@ -2949,7 +3118,8 @@ async function runSceneBatch(owner,phase,label,targets){
     if([401,403,429].includes(e?.status)){safeStop=why;break;}
    }
   }
- }finally{
+ }catch(e){safeStop=e.message||'圖片庫未完成';failed++;}
+ finally{
   if(sceneBatchRun===state)sceneBatchRun=null;
   if(same()){
    const left=[...groups].reduce((n,[key,rows])=>n+select(rows,key).length,0);
@@ -3399,11 +3569,13 @@ function teacher(d,authenticatedTeacher){
  on('preview-classroom',()=>openClassroom(true));
  on('start-classroom',()=>openClassroom(false));
  on('open-class-question',()=>{const panel=$('classroom-question');if(!panel)return;panel.open=true;panel.querySelector('summary')?.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});});
- on('download-slides',()=>{
+ on('download-slides',()=>work('正在讀取並匯出簡報圖片…',async()=>{
   if(!unit.slides.length)return status('還沒有簡報');
-  const u=URL.createObjectURL(new Blob([deckExport(unit.title,unit.slides,deckIndex)],{type:'text/html;charset=utf-8'}));
-  const a=document.createElement('a');a.href=u;a.download='互動簡報.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);status('已匯出教師用簡報。');
- });
+  const owner=unit,index=deckIndex, slides=await imageReadyExport(owner.slides);
+  if(owner!==unit)throw Error('已切換教材，沒有匯出。');
+  const u=URL.createObjectURL(new Blob([deckExport(owner.title,slides,index)],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download='互動簡報.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);status('已匯出可離線使用的教師用簡報。');
+ }));
  on('save',()=>work('正在儲存核准版本…',async()=>{takeHeader();verifyMaterialLimit();if(mic||mediaPromise)throw Error('請先停止錄音');if(A(unit.slides).some(s=>A(s.questions).some(q=>q?.liveChoices&&(!T(q.prompt,800)||q.liveChoices.length!==4||q.liveChoices.some(v=>!T(v,100))||new Set(q.liveChoices.map(v=>T(v,100).normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase())).size!==4))))throw Error('請先填妥每道班級單選題的四個不同選項。');if(!planOK||!$('reviewed').checked)throw Error('請先核准目標與生成內容');if(prepMinuteEdits.has(unit)){const sum=unit.slides.reduce((n,s)=>n+Number(s.lessonTiming?.minutes||0),0);if(sum!==unit.minutes||unit.slides.some(s=>!Number.isInteger(s.lessonTiming?.minutes)))throw Error('請補齊每項活動時間，合計應為 '+unit.minutes+' 分鐘。目前共 '+sum+' 分鐘。')}verifiedSetup();if(A(unit.slides).some(s=>s.taskCard&&!parseTaskCard(s.taskCard,taskCardContract(unit),{checkTerms:false})))throw Error('教師備課設定已變更，請重新核對與套用本課任務卡。');if(new TextEncoder().encode(JSON.stringify(unit)).length>1850000)throw Error('本單元的圖音超過目前後台容量；請縮小檔案後再儲存。');assertStudyReleaseReady(unit);assertExamReleaseReady(unit);if(unit.exam.some(x=>assessmentPendingChoice.has(x)))throw Error('有題目的選項已變更。請先核對並確認正確選項。');if(unit.exam.some(pendingAssessmentAudio))throw Error('聽力內容已變更。請試聽並確認沿用，或替換被標記的音檔，再核准儲存。');if(unit.exam.some(x=>x.type==='listening'&&!okAudio(x.audio)))throw Error('每題聽力都需要音檔');const finishingDraft=durablePrep;active=await api('save',{p_data:slideGlossApprovalPayload(unit)});rememberApprovedEditor();explicitReleaseVersion='';$('units').value='';slideDirtyUnits.delete(unit);prepMinuteEdits.delete(unit);setSlideStatus();await updateDash();const cleanup=await finishApprovedPrepDraft(finishingDraft);status('已儲存核准單元，可在自學或評量發放。'+cleanup);$('save-dialog').open=false}));
  on('reopen',()=>openSavedPackage($('units').value));
  $('reopen').openPackage=openSavedPackage;
@@ -3511,7 +3683,7 @@ async function loadMaterialLibrary(){
    const actions=document.createElement('div');actions.className='hub-course-actions';
    const open=document.createElement('button');open.type='button';const linked=A(packages).filter(x=>x.materialId===item.id&&!isArchivedTeacherVersion(teacherView,x.id));
    const info=document.createElement('div');info.append(title);
-   const desc=document.createElement('p');desc.className='small';info.append(desc);
+   const desc=document.createElement('p');desc.className='small';info.append(desc);if(slideAssetId(item.id))info.append(slideImageCatalogButton('查看教材圖片與使用頁',{p_material:item.id}));
    if(linked.length){
     const choice=document.createElement('select');choice.setAttribute('aria-label','完整課程版本：'+item.title);choice.style.maxWidth='100%';
     for(const u of linked)choice.append(new Option(conciseVersion(u,linked),u.id));
@@ -3847,7 +4019,7 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
   if(!course||course!==active||currentReleaseEditorState()!=='saved'){
    alert.textContent='請先核准並儲存簡報，再開放本頁的即時作答。';return;
   }
-  if(sceneNeedsImage(unit.slides[index])&&!okImage(unit.slides[index]?.image)){alert.textContent='本頁需要情境圖才能作答；先補圖，其他投影片不受影響。';return;}
+  if(sceneNeedsImage(unit.slides[index])&&!slideHasImage(unit.slides[index])){alert.textContent='本頁需要情境圖才能作答；先補圖，其他投影片不受影響。';return;}
   const local=A(unit.slides[index]?.questions).map((q,i)=>({q,i})).filter(({q})=>T(q?.prompt,500)&&A(q.liveChoices).length===4&&q.liveChoices.every(x=>typeof x==='string'&&x.trim()));
   if(s?.open){
    const qr=liveEl('div',null,'class-q-links');liveQR(qr,s.token,'poll','匿名作答 QR Code');qr.firstElementChild.open=true;panel.append(qr);
@@ -3935,7 +4107,7 @@ function openClassroom(preview=false){
  function show(i){
   countdown.hide();at=Math.max(0,Math.min(i,unit.slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
   slide.innerHTML=slideMarkup(unit.slides[at],{learnerView:true});const guide=slide.querySelector('.slide-guide');
-  modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);mountSlideGuide(modal,guideState);
+  modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);mountSlideGuide(modal,guideState);mountSlideImages(slide);
   for(const b of slide.querySelectorAll('[data-task-card-seconds]')){b.hidden=false;b.onclick=()=>countdown.set(Number(b.dataset.taskCardSeconds));}
   position.textContent=(at+1)+'／'+unit.slides.length;previous.disabled=at===0;next.disabled=at===unit.slides.length-1;
   slide.scrollTop=0;modal.scrollTop=0;projectionLive.switchPage();
@@ -3994,7 +4166,7 @@ function slideThumbs(){
   const b=document.createElement('button');b.type='button';b.className='slide-thumb';b.setAttribute('aria-label','第 '+(i+1)+' 張：'+slideDirectTitle(v));
   if(i===deckIndex)b.setAttribute('aria-current','page');
   const n=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');b.append(n);
-  if(okImage(v.image)){const im=document.createElement('img');im.src=v.image;im.alt='';im.loading='lazy';b.append(im)}
+  if(slideAssetId(v.imageId)){const chip=document.createElement('small');chip.textContent='有情境圖';b.append(chip)}else if(okImage(v.image)){const im=document.createElement('img');im.src=v.image;im.alt='';im.loading='lazy';b.append(im)}
   const t=document.createElement('span');t.className='slide-thumb-title';t.textContent=slideDirectTitle(v);b.append(t);
   const wrap=document.createElement('div');wrap.className='slide-thumb-item';wrap.draggable=true;
   wrap.ondragstart=e=>{if(busy||mic||mediaPromise){e.preventDefault();return;}e.dataTransfer.setData('application/x-huayu-slide-index',String(i));e.dataTransfer.effectAllowed='move';};
@@ -4023,27 +4195,26 @@ function editSlideInline(host,s){
  const need=el('input');need.type='checkbox';need.checked=sceneNeedsImage(s);
  const needLabel=el('label',' 這頁的作答必須看圖');needLabel.className='inline';needLabel.prepend(need);imgTools.append(needLabel);
  need.onchange=()=>{s.sceneRequired=need.checked;repaint();};
- if(!okImage(s.image)&&sceneKey(s))imgTools.append(btn(s.scenePause?'恢復本頁待生圖':'暫不做這頁的圖',()=>{s.scenePause=!s.scenePause;delete s.sceneIssue;repaint();storePrepDraft()}));
+ if(!slideHasImage(s)&&sceneKey(s))imgTools.append(btn(s.scenePause?'恢復本頁待生圖':'暫不做這頁的圖',()=>{s.scenePause=!s.scenePause;delete s.sceneIssue;repaint();storePrepDraft()}));
  const media=el('div');media.className='flexrow';imgTools.append(media);
- media.append(btn(okImage(s.image)?'重新生成情境圖':T(s.sceneDescription,450)?'重試／生成本頁情境圖':'確認情境並生成圖片',()=>work('正在生成情境圖…',async()=>{
+ media.append(btn(slideHasImage(s)?'重新生成情境圖':T(s.sceneDescription,450)?'重試／生成本頁情境圖':'確認情境並生成圖片',()=>work('正在生成情境圖…',async()=>{
   const brief=T(scene.value,450);if(!brief)throw Error('請先填寫要生成的情境。');
-  if(slideSceneBudget(unit,[s])<SCENE_MIN_BYTES)throw Error('課程圖片剩餘容量不足；尚未送出生圖請求。');
+  const owner=unit, config=await slideImageStorage();
   const lineLook='圖像風格：白底、黑色等粗輪廓、無灰階陰影、無文字，留白充分。人物與教具要容易辨認，以構圖支援提問，不畫出答案。';
   const imageBrief=brief.length+lineLook.length+1<=450?brief+'\n'+lineLook:brief;
   const r=await req('/functions/v1/huayu-slide-media',{action:'image',scene:imageBrief,confirmed:true,palette:CLASSROOM_PALETTE},true,AbortSignal.timeout(65000));
   if(unit.slides[deckIndex]!==s||T(scene.value,450)!==brief)throw Error('頁面或情境有變更，未套用圖片。');
   if(!okImage(r?.image))throw Error('圖片格式或大小超出限制。');
-  const packed=await compactDraftScene(r.image,slideSceneBudget(unit,[s]));
+  const packed=await storeSlideAsset(owner,r.image,config);
   if(unit.slides[deckIndex]!==s||T(scene.value,450)!==brief)throw Error('頁面或情境有變更，未套用圖片。');
-  if(!packed||packed.length>slideSceneBudget(unit,[s]))throw Error('圖片壓縮後仍超出課程容量；原有圖片已保留。');
   attachSceneImage(s,packed,sceneKey({sceneDescription:brief}));s.sceneDescription=brief;repaint();storePrepDraft();status('情境圖已更新到草稿。');
  })));
  const im=el('input'),upload=el('label','上傳替換圖');upload.className='field';im.type='file';im.accept='image/jpeg,image/png,image/webp';upload.append(im);media.append(upload);
- im.onchange=()=>work('處理圖片…',async()=>{if(!im.files[0])return;const a=await imageInput(im.files[0],900);if(!okImage(a))throw Error('圖片格式或大小超出限制。');const data=await compactDraftScene(a,slideSceneBudget(unit,[s]));
-  if(unit.slides[deckIndex]!==s||!data)throw Error('圖片無法套用；原圖已保留。');s.image=data;s.alt=T(scene.value,160);delete s.imageSceneKey;delete s.imagePalette;delete s.sceneIssue;delete s.scenePause;repaint();storePrepDraft();});
- const others=unit.slides.map((v,i)=>({v,i})).filter(({v})=>v!==s&&okImage(v.image));
- if(others.length){const l=el('label','沿用其他投影片的圖'),pick=el('select');l.className='field';pick.append(new Option('選擇已附圖的頁面',''));others.forEach(({v,i})=>pick.append(new Option((i+1)+'｜'+slideDirectTitle(v),String(i))));pick.onchange=()=>{if(busy||pick.value==='')return;const x=unit.slides[Number(pick.value)];if(x!==s&&okImage(x?.image)){if(x.image.length>slideSceneBudget(unit,[s])){status('課程圖片容量不足，保留本頁原圖。');return;}s.image=x.image;s.alt=x.alt||'';delete s.imageSceneKey;delete s.imagePalette;delete s.sceneIssue;delete s.scenePause;repaint();storePrepDraft()}};l.append(pick);media.append(l);}
- if(okImage(s.image))media.append(btn('移除本頁圖片',()=>{delete s.image;delete s.imageSceneKey;delete s.imagePalette;repaint();storePrepDraft()}));host.append(imgTools);
+ im.onchange=()=>work('處理圖片…',async()=>{if(!im.files[0])return;const a=await imageInput(im.files[0],900);if(!okImage(a))throw Error('圖片格式或大小超出限制。');const owner=unit,data=await storeSlideAsset(owner,a,await slideImageStorage());
+  if(unit.slides[deckIndex]!==s||!data)throw Error('圖片無法套用；原圖已保留。');s.imageId=data;delete s.image;s.alt=T(scene.value,160);delete s.imageSceneKey;delete s.imagePalette;delete s.sceneIssue;delete s.scenePause;repaint();storePrepDraft();});
+ const others=unit.slides.map((v,i)=>({v,i})).filter(({v})=>v!==s&&slideHasImage(v));
+ if(others.length){const l=el('label','沿用其他投影片的圖'),pick=el('select');l.className='field';pick.append(new Option('選擇已附圖的頁面',''));others.forEach(({v,i})=>pick.append(new Option((i+1)+'｜'+slideDirectTitle(v),String(i))));pick.onchange=()=>{if(busy||pick.value==='')return;const x=unit.slides[Number(pick.value)];if(x!==s&&slideHasImage(x)){const ref=slideAssetId(x.imageId);if(!ref){status('請先把原頁的舊圖移至圖片庫，再跨頁沿用。');return;}s.imageId=ref;delete s.image;s.alt=x.alt||'';delete s.imageSceneKey;delete s.imagePalette;delete s.sceneIssue;delete s.scenePause;repaint();storePrepDraft()}};l.append(pick);media.append(l);}
+ if(slideHasImage(s))media.append(btn('移除本頁圖片',()=>{delete s.image;delete s.imageId;delete s.imageSceneKey;delete s.imagePalette;repaint();storePrepDraft()}));host.append(imgTools);
  const qa=el('section');qa.className='slide-inline-questions';qa.append(el('h3','本頁提問與參考回答'));
  const label=el('label'),check=el('input');label.className='inline';check.type='checkbox';check.checked=s.hidePrompts===true;check.onchange=()=>{s.hidePrompts=check.checked;markSlideEdited();previewQuestions()};label.append(check,' 上課時先聽提問，不先顯示文字');qa.append(label);
  if(okAudio(s.voice)||A(s.questions).some(q=>okAudio(q?.promptVoice)||okAudio(q?.answerVoice))||A(s.lines).some(l=>okAudio(l?.voice))){const msg=el('p','既有音檔可在預覽與上課時播放。修改文字不會改動錄音，請核對音檔與文字是否相符。');msg.className='small';qa.append(msg);}
@@ -4226,7 +4397,7 @@ function slideGlossApprovalPayload(d){
    const fallback=slideLineEnglish(d,v?.zh);
    return fallback&&!slideEnglish(v?.tr??v?.translation,v?.zh)?{...v,tr:slideWithEnglish(v?.tr??v?.translation,fallback,v?.zh)}:v;
   });
-  const transport={...original,vocab,lines:withLines};
+  const transport={...original,vocab,lines:withLines};if(slideAssetId(transport.imageId))delete transport.image;
   return terms.length?{...transport,slideKeywordGloss:terms}:transport;
  });
  const packet={...d,slides};
@@ -4515,7 +4686,7 @@ function lessonLimitScenes(slides,n){
  const chosen=new Set(),all=n!=='0'&&n!=='2';
  return slides.map(s=>{
   const scene=T(s.sceneDescription||s.savedSceneBrief,450);
-  if(!scene||okImage(s.image))return {...s};
+  if(!scene||slideHasImage(s))return {...s};
   if(!all&&!chosen.has(scene)&&chosen.size>=Number(n))return {...s,savedSceneBrief:scene,sceneDescription:''};
   chosen.add(scene);const out={...s,sceneDescription:scene};delete out.savedSceneBrief;return out;
  });
@@ -4869,13 +5040,16 @@ function lessonAuditPanel(deck){
 
 
 function slideMarkup(s,{learnerView=false}={}){
- if(learnerView&&sceneNeedsImage(s)&&!okImage(s.image)){
+ if(learnerView&&sceneNeedsImage(s)&&!slideHasImage(s)){
   return '<h2>'+Q(slideDirectTitle(s))+'</h2>'+'<p class="small">這一頁的看圖活動暫未開放。</p>';
  }
- const original=lessonSourceMarkup(s);
- const image=okImage(s.image)?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+Q(s.alt||'教學情境圖')+'"></figure>':'';
- return '<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div>'+
- '<p class="slide-student-action"'+(T(s.studentTask,400)?'':' hidden')+'>'+Q(T(s.studentTask,400))+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div>'+taskCardMarkup(s.taskCard)+original;
+ const original=lessonSourceMarkup(s),ref=slideAssetId(s.imageId);
+ const gate=ref&&learnerView&&sceneNeedsImage(s)?' data-slide-asset-dependent hidden':'';
+ const legacy=typeof s.image==='string'&&s.image.length<=1400000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.image);
+ const alt=Q(s.alt||'教學情境圖');
+ const image=ref?'<figure class="deck-scene" data-slide-asset="'+ref+'"><img alt="'+alt+'" hidden><p role="status">正在讀取情境圖…</p><button type="button" hidden>重讀情境圖</button></figure>':legacy?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+alt+'"></figure>':'';
+ return '<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div data-slide-asset-envelope><div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div'+gate+'>'+
+ '<p class="slide-student-action"'+(T(s.studentTask,400)?'':' hidden')+'>'+Q(T(s.studentTask,400))+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div><div'+gate+'>'+taskCardMarkup(s.taskCard)+original+'</div></div>';
 }
 function deckExport(title,slides,start=0){
  const css='#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
@@ -4907,7 +5081,7 @@ function drawDeck(){
    const x=document.createElement('input');x.id='slide-edit-title';x.maxLength=120;x.value=s.studentTitle||slideDirectTitle(s);x.oninput=()=>{s.studentTitle=x.value;markSlideEdited();h.textContent=slideDirectTitle(s);updateSlideThumbLabel(s);};lab.append(x);deck.querySelector('.slide-canvas-meta').after(lab);
   }
  }
- lessonAuditPanel(deck);practiceTeacher(deck);setSlideStatus();slideThumbs();mountSlideQA(deck);mountSlideGuide(deck,slideGuideTeacher);paintPrepPlan();sceneBoard();
+ lessonAuditPanel(deck);practiceTeacher(deck);setSlideStatus();slideThumbs();mountSlideImages(deck);mountSlideQA(deck);mountSlideGuide(deck,slideGuideTeacher);paintPrepPlan();sceneBoard();
 }
 // Teacher-only TOCFL reference blueprint; classroom scoring and issued student paths are unchanged.
 const BAND_SOURCES={reading:'https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4',listening:'https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4',speaking:'https://tocfl.edu.tw/tocfl/index.php/test/speaking/list/3'};
