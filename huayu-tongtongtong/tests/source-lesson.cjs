@@ -60,15 +60,32 @@ await page.locator('.book-audit summary').click();await page.locator('[data-book
 A.equal(await page.locator('#deck [data-book-word]').count(),18);
 await page.locator('#start-classroom').click();
 const dialog=page.locator('#classroom-presenter');
-await dialog.locator('[data-book="next"]').click();await dialog.locator('[data-book="back"]').click();
+const mainTitle=dialog.locator('[data-slide-student-title]');await mainTitle.waitFor();
+const authored=await mainTitle.textContent();
+A.equal(await dialog.locator('.slide-student-action').isVisible(),true);
+const vocabView=dialog.locator('[data-book-reader=lex]');
+A.equal(await vocabView.locator('.book-tabs').isVisible(),false);
+await vocabView.getByText('查看教材詞彙',{exact:true}).click();
+await vocabView.getByRole('button',{name:'下一詞組',exact:true}).click();
+A.match(await vocabView.locator('.book-tabs span').textContent(),/^2 /);
+A.equal(await mainTitle.textContent(),authored);
+await vocabView.getByRole('button',{name:'上一詞組',exact:true}).click();
 const jump=async k=>{for(let i=0;i<18&&!await dialog.locator(k).count();i++)await dialog.locator('[data-class-next]').click()};
 await jump('[data-book-pattern]');A.equal(await dialog.locator('[data-book-pattern]').count(),4);
+const grammarView=dialog.locator('[data-book-reader=form]');
+await grammarView.getByText('查看教材句型',{exact:true}).click();
+A.equal(await grammarView.getByRole('button',{name:'下一句型',exact:true}).isVisible(),true);
+
 await jump('[data-book=play]');A.equal(await dialog.locator('[data-book-line]').count(),13);A.equal(await dialog.locator('[data-book-line]:visible').count(),0);
+await dialog.getByText('查看原文對話',{exact:true}).click();
 await dialog.locator('[data-book=play]').click();await page.waitForFunction(()=>document.querySelector('#classroom-presenter .book-listen [role=status]')?.textContent==='播放完畢');
 await dialog.locator('[data-book=read]').click();A.equal(await dialog.locator('[data-book-line]:visible').count(),4);await dialog.locator('[data-book=repeat]').first().click();
 for(let i=0;i<3;i++)await dialog.locator('[data-book=next]').click();A.equal(await dialog.locator('[data-book-line]:visible').count(),1);
 const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!html.includes('教師私有'));const page2=await browser.newPage();page2.on('pageerror',e=>errors.push(e.message));await page2.route('**/*',r=>r.abort());await page2.setContent(html);
-await page2.locator('[data-book=next]').first().click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
+const exportedTitle=page2.locator('section:visible [data-slide-student-title]');
+A.equal(await exportedTitle.isVisible(),true);
+await page2.getByText('查看教材詞彙',{exact:true}).first().click();
+await page2.getByRole('button',{name:'下一詞組',exact:true}).click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
 await page.keyboard.press('Escape');
 await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
