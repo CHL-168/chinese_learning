@@ -90,7 +90,7 @@ rebuilt=await r.json();
 assert.equal(rebuilt.draft.exam.length,1);
 assert.equal(rebuilt.draft.exam[0].prompt,good.prompt);
 assert.deepEqual(rebuilt.recovery.issues,[{slot:2,reason:'引用的原句編號不存在或重複'}]);
-const detail=numbered({...make(),prompt:'最後一班船幾點開出？',skill:'detail'},[1]);
+const detail=numbered({...make(),level:undefined,type:undefined,tocflType:undefined,answer:'0',prompt:'最後一班船幾點開出？',skill:'detail'},[1]);
 replies=[{exam:[detail]}];r=await request({...b2,examBatch:{...b2.examBatch,allowPartial:true,hasInference:true}});
 assert.equal(r.status,200);
 assert.match((await r.json()).draft.exam[0].reason,/【明示資訊】.*小船最後一班下午三點開出/);
