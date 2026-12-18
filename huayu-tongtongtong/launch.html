@@ -7162,8 +7162,7 @@ function studyResponseAudioData(file,seconds){
 }
 function audioData(file,mime){return new Promise((res,rej)=>{if(file.size>345000)return rej(Error('音檔太大，請使用較短的音檔'));const f=new FileReader();f.onerror=()=>rej(Error('無法讀取音檔'));f.onload=()=>{const out='data:'+mime.split(';')[0]+';base64,'+String(f.result).split(',').pop();okAudio(out)?res(out):rej(Error('不支援的音檔格式'))};f.readAsDataURL(file)})}
 async function updateDash(){
- const [data, archive]=await Promise.all([api('dashboard'),readTeacherArchive('version')]);
- teacherView={...await withHistory(data),versionArchive:archive};renderDashboard(teacherView);
+ teacherView=await withHistory(await api('dashboard'));renderDashboard(teacherView);
 }
 const classInviteCache=new Map();
 function showClassInvite(id,className,course,kind){
@@ -8108,10 +8107,12 @@ function learningHistory(root,data,services){
  }
 }
 async function withHistory(d){
+ const archive=readTeacherArchive('version');
  try{
   const rows=await api('snapshot_list',{});
   if(Array.isArray(rows)&&rows.every(r=>typeof r?.id==='string'&&['study','exam'].includes(r.kind)))d={...d,snapshotKinds:Object.fromEntries(rows.map(r=>[r.id,r.kind]))};
  }catch{/* Existing units remain usable; DB enforces snapshot scope. */}
+ d={...d,versionArchive:await archive};
  try{
   const [h,r]=await Promise.all([api('history',{p_action:'list'}),api('class_links').catch(()=>null)]);if(!h||!Array.isArray(h.work))return d;
   const by=new Map(A(h.assignments).map(x=>[x.id,x]));
