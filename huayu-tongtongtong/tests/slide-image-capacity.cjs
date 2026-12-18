@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
-const html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8'),src=html.slice(html.indexOf('const SLIDE_PACKAGE_TARGET'),html.indexOf('async function prepareSlideDraftImages'));
+const html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8'),src=html.slice(html.indexOf('const SLIDE_PACKAGE_TARGET'),html.indexOf('// end legacy image capacity helper'));
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.HUAYU_CHROME||undefined,args:['--no-sandbox']});
  try{

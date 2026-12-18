@@ -9,7 +9,7 @@ const releasePath=[]
 ;(async()=>{
 const b=await chromium.launch({executablePath:process.env.HUAYU_CHROME||undefined,args:['--no-sandbox']})
 try{
- let issued=false;const token='e'.repeat(64);const p=await b.newPage({viewport:{width:1024,height:767}}), errors=[]
+ let issued=false,canSkipBlocked=false;const token='e'.repeat(64);const p=await b.newPage({viewport:{width:1024,height:767}}), errors=[]
  p.on('pageerror',e=>errors.push(e.message)); p.on('dialog',x=>x.accept());p.setDefaultTimeout(5000)
  let calls=0, failure=false; const reqBodies=[]
  await p.route('**/*',r=>r.abort())
@@ -32,6 +32,7 @@ try{
     await new Promise(r=>setTimeout(r,300));
     json={draft:{study:[{prompt: calls===1?prompt:'這個改題不應套用',hint:'交通方式',stimulus:'甲：你想開車嗎？\n乙：我想搭公車。',example:'我想搭車去。',material:failure?{}:guidance}]}}
   }else if(op==='snapshot'){releasePath.push(req);json={id:'22222222-2222-4222-8222-222222222222',kind:'study'}}
+  if(op==='slide_scene_readiness'){if(!canSkipBlocked)return r.fulfill({status:404,headers,json:{}});json={partialSceneSharing:true};}
   if(op==='deck_share_manage'){
     assert.equal(r.request().headers().authorization,'Bearer isolated');
     if(req.p_action==='issue'){issued=true;calls++;assert.equal(req.p_class,'class1');json={ok:true,id:'share1',token}}
@@ -44,7 +45,7 @@ try{
  await $('#prep-library').click();await $('article').getByText('開啟課程',{exact:true}).click();
 
  await p.evaluate(()=>showStage('materials'));
- assert.deepEqual(await p.locator('#source-scene-plan option').allTextContents(),['依活動需要','先不生圖']);
+ assert.equal(await p.locator('#source-scene-plan').count(),0,'image setup no longer gates text generation');
  await p.locator('#preview-classroom').click();
  await p.getByRole('dialog',{name:'教師預覽簡報'}).waitFor();
  assert.equal(await p.locator('.classroom-projection-live').count(),0);
@@ -58,6 +59,15 @@ try{
  await p.getByText('QR Code：觀看班級簡報',{exact:true}).click();
  assert.equal(await p.locator('#classroom-question-controls a').getAttribute('href'),app+'#slides='+token);
  assert.equal(calls,1);assert.deepEqual(errors,[]);
- console.log('PASS read-only preview, navigation, no live interaction UI, two scene modes, persistent class QR');
+ await p.evaluate(()=>{unit.slides[0].sceneRequired=true;rememberApprovedEditor();classQuestionTeacher()});
+ await p.waitForFunction(()=>document.getElementById('classroom-question-controls').textContent.includes('暫不建立新連結'));
+ assert.equal(await p.getByRole('button',{name:'建立班級 QR Code'}).isDisabled(),true);
+ assert.equal(calls,1);
+ canSkipBlocked=true;
+ await p.evaluate(()=>classQuestionTeacher());
+ await p.waitForFunction(()=>document.getElementById('classroom-question-controls').textContent.includes('其他頁可正常分享'));
+ await p.locator('#classroom-question-controls select').selectOption('class1');
+ assert.equal(await p.getByRole('button',{name:'建立班級 QR Code'}).isEnabled(),true);
+ console.log('PASS read-only preview, navigation, no live interaction UI, persistent class QR, scene readiness handshake');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
