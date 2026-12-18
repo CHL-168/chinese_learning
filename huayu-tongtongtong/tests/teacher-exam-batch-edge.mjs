@@ -65,7 +65,7 @@ console.log('PASS: exact cloze slot diagnostics; B2 evidence, copied answer and 
 
 const two={...b2,examBatch:{...b2.examBatch,count:2,allowPartial:true}};
 const good=make(), bad={...make(),prompt:'最可能是什麼原因？',evidence:[e1,'碼頭的船今天故障了']};
-const frozen=e1+'。學生'+e2+'。';
+const frozen=e1+'\n學生'+e2+'。';
 bad.stimulus=frozen;
 replies=[{exam:[good,bad]},{exam:[{...make(),slot:2,prompt:'為什麼學生沒有搭原本的船？',stimulus:'不可套用的改寫',evidenceIds:[1,2]}]}];
 const before=calls.length;
