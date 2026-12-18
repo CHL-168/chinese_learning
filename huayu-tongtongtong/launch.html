@@ -4103,7 +4103,7 @@ function guideTranslations(value,base=''){
  }
  return m;
 }
-function guideMarkup(zh,py,tr,terms=[],{lexeme=false,pointWords=null}={}){
+function guideMarkup(zh,py,tr,terms=[],{lexeme=false,pointWords=null,lexemeFullTranslation=false}={}){
  const body=String(zh??'');if(!body)return '';
  const han=/\p{Script=Han}/u;
  const ordered=terms.filter(t=>t.zh&&t.zh.length<=120).sort((a,b)=>b.zh.length-a.zh.length);
@@ -4131,7 +4131,7 @@ function guideMarkup(zh,py,tr,terms=[],{lexeme=false,pointWords=null}={}){
  }).join('');
  const fallback=!canAlign&&cleanPy&&!lexeme?'<span class="guide-sentence-tr guide-full-py-fallback" data-aid="py" data-aid-mode="full-fallback" lang="zh-Latn" hidden>'+Q(cleanPy)+'</span>':'';
  const v=guideTranslations(tr,body).en;
- return '<span class="guide-inline">'+'<span class="guide-sentence-zh">'+html+'</span>'+fallback+'</span>'+(lexeme?'':label('tr','full',v,'en'));
+ return '<span class="guide-inline">'+'<span class="guide-sentence-zh">'+html+'</span>'+fallback+'</span>'+(lexeme&&!lexemeFullTranslation?'':label('tr','full',v,'en'));
 }
 function paintInlineGuides(root,state){
  const nodes=Array.from(root.querySelectorAll('[data-aid]'));
@@ -4157,21 +4157,20 @@ const slideGuideTeacher={};
 function guideLanguagePicker(){return '<label data-guide-lang-wrap hidden>關鍵詞翻譯語言<select data-guide-lang aria-label="關鍵詞翻譯語言">'+Object.entries(GUIDE_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label>';}
 function slideGuideControls(){
  const select=(k,l)=>'<label>'+l+'<select aria-label="'+l+'" data-slide-guide-mode="'+k+'"><option value="none">不顯示</option><option value="keyword">關鍵詞</option><option value="full">完整</option></select></label>';
- return '<details class="slide-guide"><summary>語言輔助</summary><div class="slide-guide-controls">'+select('py','拼音')+select('tr','翻譯')+guideLanguagePicker()+'<p data-slide-guide-empty aria-live="polite">只顯示教材已有或教師已補充的內容。</p></div></details>';
+ return '<details class="slide-guide"><summary>語言輔助</summary><div class="slide-guide-controls">'+select('py','拼音')+select('tr','英文翻譯')+'<p data-slide-guide-empty aria-live="polite">只顯示教材已有或教師已補充的英文及拼音。</p></div></details>';
 }
 function mountSlideGuide(root,state,render=paintInlineGuides){
- const box=root?.querySelector('.slide-guide');if(!box)return;state.strictSlideLanguage=true;
+ const box=root?.querySelector('.slide-guide');if(!box)return;state.strictSlideLanguage=true;state.lang='en';
  function paint(){
   for(const x of box.querySelectorAll('[data-slide-guide-mode]'))x.value=state[x.dataset.slideGuideMode]||'none';
   render(root,state);
   const missing=[];
-  for(const [key,label] of [['py','拼音'],['tr','翻譯']]){
+  for(const [key,label] of [['py','拼音'],['tr','英文翻譯']]){
    if(state[key]&&state[key]!=='none'&&![...root.querySelectorAll('[data-aid="'+key+'"]')].some(el=>!el.hidden))missing.push(label+(state[key]==='keyword'?'關鍵詞':'完整內容'));
   }
-  box.querySelector('[data-slide-guide-empty]').textContent=missing.length?'本頁沒有可用的'+missing.join('、')+'。':'只顯示教材已有或教師已補充的內容。';
+  box.querySelector('[data-slide-guide-empty]').textContent=missing.length?'本頁沒有可用的'+missing.join('、')+'，未補入其他語言。':'只顯示教材已有或教師已補充的英文及拼音。';
  }
  for(const x of box.querySelectorAll('[data-slide-guide-mode]'))x.onchange=()=>{state[x.dataset.slideGuideMode]=x.value;paint()};
- const lang=box.querySelector('[data-guide-lang]');if(lang)lang.onchange=()=>{state.lang=lang.value;paint()};
  paint();
 }
 // Only teacher-reviewed glossary text is reusable. A different source sentence
@@ -4216,20 +4215,66 @@ function slideGlossApprovalPayload(d){
    if(at.length||card)terms.push({w,at,card,values});
    if(terms.length>=60)break;
   }
-  return terms.length?{...original,slideKeywordGloss:terms}:original;
+  // Carry only source-backed English fallbacks into a newly approved, independent classroom snapshot.
+  // Do not write over the teacher's original multilingual data.
+  const vocab=A(original.vocab).map(v=>{
+   const item=slideGuideVocab(v), fallback=slideTermAid(d,item.w);
+   if(!item.w||!((fallback.tr&&!slideEnglish(item.tr,item.w))||(fallback.py&&!item.py)))return v;
+   return {...(typeof v==='object'?v:{w:item.w}),tr:slideWithEnglish(item.tr,fallback.tr,item.w),py:item.py||fallback.py};
+  });
+  const withLines=A(original.lines).map(v=>{
+   const fallback=slideLineEnglish(d,v?.zh);
+   return fallback&&!slideEnglish(v?.tr??v?.translation,v?.zh)?{...v,tr:slideWithEnglish(v?.tr??v?.translation,fallback,v?.zh)}:v;
+  });
+  const transport={...original,vocab,lines:withLines};
+  return terms.length?{...transport,slideKeywordGloss:terms}:transport;
  });
  const packet={...d,slides};
  if(new TextEncoder().encode(JSON.stringify(packet)).length>1850000)throw Error('本單元的圖音與語言輔助超過後台容量；請縮小檔案後再儲存。');
  return packet;
 }
 
-function slideGuideVocab(v){return {w:T(v?.w??v?.word??(typeof v==='string'?v:''),120),py:T(v?.py??v?.pinyin,240),tr:T(v?.tr??v?.translation,500)}}
+function slideGuideVocab(v){return {w:T(v?.w??v?.word??(typeof v==='string'?v:''),120),py:T(v?.py??v?.pinyin,240),tr:T(v?.tr??v?.translation??v?.en,500)}}
+const slideSourceEnglishCache=new WeakMap();
+function slideEnglish(value,zh){
+ return guideTranslations(String(value??'').replace(/^(?:English|英文翻譯|英譯)\s*[：:]\s*/iu,''),zh).en||'';
+}
+function slideWithEnglish(old,english,zh){
+ if(!english||slideEnglish(old,zh))return old||'';
+ const extra=Object.entries(guideTranslations(old,zh)).filter(([k])=>k!=='en').map(([k,v])=>'['+k+'] '+v);
+ return extra.length?'[en] '+english+' | '+extra.join(' | '):english;
+}
+function slideSourceEnglish(d){
+ if(d?.sourceChecked!==true||!T(d.source))return null;
+ const cached=slideSourceEnglishCache.get(d);if(cached?.source===d.source)return cached.reader;
+ const reader=readApprovedStudy({sourceChecked:true,source:d.source},true).reader;
+ slideSourceEnglishCache.set(d,{source:d.source,reader});
+ return reader;
+}
+function slideTermAid(d,word,review=null){
+ if(!word)return {};
+ const slot=r=>A(r?.vocab).find(v=>T(v?.w,120)===word);
+ const source=slot(slideSourceEnglish(d)),verified=slot(review||activeStudyReader(d));
+ return {tr:slideEnglish(verified?.tr,word)||slideEnglish(source?.tr,word),py:T(verified?.py,240)||T(source?.py,240)};
+}
+function slideLineEnglish(d,zh,review=null){
+ if(!zh)return '';
+ const exact=[...A((review||activeStudyReader(d))?.lines),...A(slideSourceEnglish(d)?.lines)].filter(l=>l?.zh===zh);
+ const found=[...new Set(exact.map(l=>slideEnglish(l.tr,zh)).filter(Boolean))];
+ return found.length===1?found[0]:'';
+}
 function slideGuideText(s,zh,py,tr,{lexeme=false,context=false,review=null}={}){
- const terms=new Map(A(s.vocab).map(slideGuideVocab).filter(v=>v.w).map(v=>[v.w,{zh:v.w,py:v.py,tr:v.tr}]));
+ const d=unit?.slides?.includes(s)?unit:null;
+ const terms=new Map(A(s.vocab).map(slideGuideVocab).filter(v=>v.w).map(v=>{
+  const aid=slideTermAid(d,v.w,review);
+  return [v.w,{zh:v.w,py:v.py||aid.py,tr:slideEnglish(v.tr,v.w)||aid.tr}];
+ }));
  if(lexeme||context)for(const v of slideApprovedGlosses(s,zh,{lexeme,review})){
-  const row=terms.get(v.w)||{zh:v.w};terms.set(v.w,{...row,translations:v.values});
+  const row=terms.get(v.w)||{zh:v.w},english=slideEnglish(v.values.en,v.w);
+  if(english)terms.set(v.w,{...row,tr:english});
  }
- return guideMarkup(zh,py,tr,[...terms.values()],{lexeme});
+ const english=lexeme?terms.get(zh)?.tr||slideEnglish(tr,zh):slideEnglish(tr,zh)||(context?slideLineEnglish(d,zh,review):'');
+ return guideMarkup(zh,py,english,[...terms.values()],{lexeme,lexemeFullTranslation:true});
 }
 function lessonVocabulary(s){
  const terms=A(s.vocab).filter(Boolean).map(slideGuideVocab).filter(v=>v.w);
@@ -4246,7 +4291,7 @@ function nativeAssist(s){
 function slideLanguageCandidates(s){
  const rows=[], clean=t=>typeof t==='string'?t.trim():'';
  function put(id,item,text,py,tr,caption){
-  text=clean(text);const needPy=!clean(item[py]),needTr=!clean(item[tr]);
+  text=clean(text);const needPy=!clean(item[py]),needTr=!slideEnglish(item[tr],text);
   if(!text||text.length>1000||(!needPy&&!needTr))return;
   rows.push({id,text,needPy,needTr,item,py,tr,caption});
  }
@@ -4278,7 +4323,7 @@ function reviewSlideLanguage(s,repaint,trigger){
     const exact=proposed.filter(p=>p?.id===f.id);
     if(exact.length!==1||exact[0].text!==f.text)continue;
     if(f.needPy&&T(exact[0].py,1600))rows.push({caption:f.caption,original:f.text,label:'拼音',proposal:T(exact[0].py,1600),item:f.item,key:f.py});
-    if(f.needTr&&T(exact[0].tr,1600))rows.push({caption:f.caption,original:f.text,label:'英文翻譯',proposal:T(exact[0].tr,1600),item:f.item,key:f.tr});
+    if(f.needTr&&slideEnglish(exact[0].tr,f.text))rows.push({caption:f.caption,original:f.text,label:'英文翻譯',proposal:slideEnglish(exact[0].tr,f.text),item:f.item,key:f.tr,translation:true});
    }
    const questions=suggestQuestions?normalizedSlideQuestions(A(r?.questions).slice(0,4).map(q=>({
     prompt:q?.prompt,answer:q?.answer,promptPy:q?.promptPy,promptTr:q?.promptTr,answerPy:q?.answerPy,answerTr:q?.answerTr
@@ -4298,7 +4343,7 @@ function reviewSlideLanguage(s,repaint,trigger){
     const l=el('label',label),input=el('textarea');l.className='field';input.value=value||'';input.maxLength=max;input.rows=2;l.append(input);group.append(l);return input;
    }
    for(const row of rows)choice(row.caption+' · '+row.label,row.original,g=>{
-    const x=field(g,row.label,row.proposal,1600);return ()=>{const v=T(x.value,1600);if(!v||T(row.item[row.key],1600))return false;row.item[row.key]=v;return true;};
+    const x=field(g,row.label,row.proposal,1600);return ()=>{const v=T(x.value,1600);if(row.translation){const english=slideEnglish(v,row.original);if(!english||slideEnglish(row.item[row.key],row.original))return false;row.item[row.key]=slideWithEnglish(row.item[row.key],english,row.original);return true;}if(!v||T(row.item[row.key],1600))return false;row.item[row.key]=v;return true;};
    });
    questions.forEach((q,i)=>choice('課堂提問建議 '+(i+1),'',g=>{
     const p=field(g,'提問',q.prompt,800),a=field(g,'參考回答',q.answer,1200);
@@ -4730,8 +4775,13 @@ function lessonSourceMarkup(s){
  let r;try{r=lessonSurvey(unit)}catch{return ''}
  const k=lessonTrack(s),pieces=[],esc=x=>Q(String(x??'')),btn=(v,label)=>'<button type="button" data-book="'+v+'">'+esc(label)+'</button>';
  const line=(l,i)=>'<p data-book-line="'+i+'">'+(l.sp?'<strong>'+esc(l.sp)+'：</strong>':'')+slideGuideText({vocab:r.vocab},l.zh,l.py,l.tr,{context:true,review:activeStudyReader(unit)})+'</p>';
- const title={lex:'課本裡的詞',form:'這樣說，意思有什麼不同？',dialog:'先聽他們怎麼說',text:'讀一讀，再說一說'}[k];
- if(!title)return '';
+ const readerKind={
+  lex:{title:'查看教材詞彙',unit:'詞組'},
+  form:{title:'查看教材句型',unit:'句型'},
+  dialog:{title:'查看原文對話',unit:'段'},
+  text:{title:'查看原文篇章',unit:'段'}
+ }[k];
+ if(!readerKind)return '';
  let listen='';
  if(k==='lex'){
   const plans=practicePlans(r,'ppp-lex');
@@ -4759,7 +4809,8 @@ function lessonSourceMarkup(s){
   }
  }
  if(!pieces.length)return '';
- return '<div class="book-lab"><h2>'+title+'</h2>'+listen+'<div data-book-body'+(listen?' hidden':'')+'><div class="book-tabs">'+btn('back','上一段')+'<span aria-live="polite">1 / '+pieces.length+'</span>'+btn('next','下一段')+'</div>'+pieces.map((p,i)=>'<div class="book-page"'+(i?' hidden':'')+'>'+p+'</div>').join('')+'</div></div>';
+ const {title,unit:piece}=readerKind;
+ return '<details class="book-transfer" data-book-reader="'+k+'"><summary>'+title+'</summary><div class="book-lab">'+listen+'<div data-book-body'+(listen?' hidden':'')+'><div class="book-tabs" role="group" aria-label="'+title+'導覽">'+btn('back','上一'+piece)+'<span aria-live="polite">1 / '+pieces.length+'</span>'+btn('next','下一'+piece)+'</div>'+pieces.map((p,i)=>'<div class="book-page"'+(i?' hidden':'')+'>'+p+'</div>').join('')+'</div></div></details>';
 }
 function lessonAuditPanel(deck){
  const s=unit.slides[deckIndex];if(!s||unit.sourceChecked!==true||!unit.source)return;
@@ -4823,8 +4874,8 @@ function slideMarkup(s,{learnerView=false}={}){
  }
  const original=lessonSourceMarkup(s);
  const image=okImage(s.image)?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+Q(s.alt||'教學情境圖')+'"></figure>':'';
- return (original?original+'<details class="book-transfer"><summary>換個情境試試看</summary>':s.sourceLesson?'<small>情境練習</small>':'')+'<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div>'+
- '<p class="slide-student-action"'+(T(s.studentTask,400)?'':' hidden')+'>'+Q(T(s.studentTask,400))+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div>'+(original?'</details>':'')+taskCardMarkup(s.taskCard);
+ return '<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div>'+
+ '<p class="slide-student-action"'+(T(s.studentTask,400)?'':' hidden')+'>'+Q(T(s.studentTask,400))+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div>'+taskCardMarkup(s.taskCard)+original;
 }
 function deckExport(title,slides,start=0){
  const css='#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
@@ -6408,8 +6459,8 @@ function readApprovedStudy(d,retainRepeatedSource=false){
  const mark=/^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(課文|會話|本文|對話|短文|閱讀|篇章|生詞|詞彙|語法點?|文法|句型|練習|課後練習|習題|作業|問題)(?:[一二三四五六七八九十\d]*)[：:]?$/u;
  const classify=label=>/練習|習題|作業|測驗|解答|正確答案|選擇題|段落重組/.test(label)?'skip':/補充(?:詞彙|生詞|地名)|地名與景點/.test(label)?'supplement':materialCardKind(label)||(/課文|會話|本文|對話|短文|閱讀|篇章|文本/.test(label)?'text':'');
  if(d.sourceChecked===true)for(const raw of splitTeacherUnits(String(d.source||''))){
-  const sec=readMaterialUnit(raw),rows=sec.text.split('\n').map(v=>v.trim());
-  let group=[],groupKind=classify(sec.label),vocabOpen=false;
+  const sec=readMaterialUnit(raw),rows=sec.text.split('\n');
+  let group=[],groupLayout=[],groupKind=classify(sec.label),vocabOpen=false;
   function consume(){
    if(!group.length)return;
    if(groupKind==='vocab'||groupKind==='supplement'||vocabOpen){
@@ -6421,6 +6472,21 @@ function readApprovedStudy(d,retainRepeatedSource=false){
      const m=group[i].match(/^\s*(\d{1,4})[.)、．]?\s+([\p{Script=Han}]{1,15})\s+([\p{Script=Latin}\p{M}’' 1-5-]{1,48}?)\s+(?:N|V|Vs|Vi|Vt|Adj|Adv|Conj|Prep|Pron|Num|M|Aux|Det|Part|Int|P|VA|VC|Vst)\.?(?:\s+|$)(.*)$/iu);
      if(!m)continue;
      let meaning=m[4];
+     // Only join a centered English cell when both neighbors are unnumbered
+     // Latin fragments in the same PDF column. Never guess from a Chinese example.
+     if(!/^[A-Za-z(]/u.test(meaning)){
+      const centered=row=>{
+       const col=row?.match(/^( {20,60})([A-Za-z(][^|｜\t]*?)(?= {2,}|$)/u);
+       if(!col)return null;
+       const text=col[2].trim();
+       return text.length<=42&&/[A-Za-z]/.test(text)&&!/[\p{Script=Han}]/u.test(text)&&!/^English(?:\s|$)/iu.test(text)?{at:col[1].length,text}:null;
+      };
+      const above=centered(groupLayout[i-1]),below=centered(groupLayout[i+1]);
+      if(above&&below&&Math.abs(above.at-below.at)<=8){
+       putWord({w:m[2],py:m[3].replace(/\s+/g,''),tr:above.text+' '+below.text});
+       continue;
+      }
+     }
      for(let j=i+1;j<group.length&&!/[\p{Script=Han}「」]/u.test(meaning)&&!(/^\d+/.test(group[j]));j++){
       const more=group[j].split(/\s{2,}|[「」\p{Script=Han}]/u)[0];
       if(!more||!/[A-Za-z]/.test(more))break;
@@ -6479,15 +6545,15 @@ function readApprovedStudy(d,retainRepeatedSource=false){
     }
     flush();
    }
-   group=[];
+   group=[];groupLayout=[];
   }
-  for(const row of rows){
-   const title=row.replace(/\s/g,''),m=title.match(mark);
+  for(const physical of rows){
+   const row=physical.trim(),title=row.replace(/\s/g,''),m=title.match(mark);
    if(m||(/(?:生詞|詞彙|詞語)/.test(title)&&/(?:拼音|pinyin)/i.test(title))){
     const previousKind=groupKind;consume();groupKind=m?classify(m[1]):previousKind==='supplement'?'supplement':previousKind==='skip'?'skip':'vocab';vocabOpen=!m&&groupKind!=='skip';
     if(m)continue;
    }
-   if(row&&!studyBookHeading(row))group.push(row);
+   if(row&&!studyBookHeading(row)){group.push(row);groupLayout.push(physical);}
   }
   consume();
  }
