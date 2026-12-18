@@ -1,0 +1,10 @@
+const fs=require('fs'),a=require('node:assert/strict'),vm=require('node:vm');
+const h=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'../launch.html'),'utf8');new Function([...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].at(-1)[1]);
+const s=h.slice(h.indexOf('function paperClozeNormalize'),h.indexOf('const PAPER_SHAPE'));
+const fn=vm.runInNewContext(s+'\npaperClozeNormalize');
+const rows=['第 4 空應填入哪個選項？','第２個空','空格 3','〔1〕請選一個'].map((prompt,i)=>({prompt,stimulus:i%2?'台灣〔1〕有〔2〕，也有〔3〕和〔4〕。':'台灣[1]有［2］，也有（3）＿＿和〔4〕。',answer:i}));
+const result=fn(rows,4);a.equal(result.rows.map(x=>x.answer).join(','),'3,1,2,0');a(rows[0].stimulus.includes('[1]'));
+a.match(fn(rows.map(x=>({...x,prompt:'第一題'})),4).issue,/題幹/);
+a.match(fn(rows.map((x,i)=>({...x,stimulus:i===1?x.stimulus+'多一句。':x.stimulus})),4).issue,/相同段落/);
+a.match(fn(rows.map(x=>({...x,stimulus:x.stimulus.replace('〔4〕','＿＿')})),4).issue,/各一次/);
+a.match(h,/實際收到/);console.log('PASS exact PR72 script parse, safe blank normalization, distinct ordering, controlled rejection diagnostics');

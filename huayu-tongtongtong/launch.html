@@ -6030,12 +6030,34 @@ function paperDifficultyContract(u,band){
  if(tbclLevel!==level)throw Error('教材級別與 TBCL 不一致。請回備課核對；系統不會替你調高或更改難度。');
  return {level,tbcl,band,goals:bandGoals(u),instruction:'難度固定為教師預選的 '+level+'（TBCL 第 '+tbcl+' 級），不得升級或降級。Band '+band+' 只決定題型，不決定難度。20 與 50 題用同一難度。沿已核對教材的主題、溝通目標、詞句和語法擴展平行情境；可改人物、日期、地點，不加入高於教材級別的關鍵詞、句型或推論。必要的專名可加簡短解釋，不列為評分重點。文本、提問、選項均用目標級別可理解的臺灣正體中文。只出可由材料推出且答案唯一的題目。'};
 }
+// Accept unambiguous notation only; no insertion of missing passage or questions.
+function paperClozeNormalize(rows,count){
+ const markers=/〔\s*([1-9]\d*)\s*〕|\[\s*([1-9]\d*)\s*\]|［\s*([1-9]\d*)\s*］|[（(]\s*([1-9]\d*)\s*[）)]\s*[＿_]{2,}/gu;
+ const scanned=rows.map(q=>{
+  const found=[],text=q.stimulus.normalize('NFC').replace(/\s+/gu,' ').trim().replace(markers,(all,...m)=>{const n=Number(m.slice(0,4).find(Boolean));found.push(n);return '〔'+n+'〕'});
+  const prompt=String(q.prompt||'').normalize('NFKC');
+  const slots=[...prompt.matchAll(/(?:〔|\[|\()\s*([1-9]\d*)\s*(?:〕|\]|\))|第\s*([1-9]\d*)\s*(?:個)?\s*(?:空格|空)|空格\s*([1-9]\d*)/gu)].map(x=>Number(x[1]||x[2]||x[3]));
+  return {q,text,found,slot:new Set(slots)};
+ });
+ if(scanned.some(x=>x.found.length!==count||x.found.some((n,i)=>n!==i+1)))return {issue:'共同段落須依序含 1～'+count+' 各一次的編號空格'};
+ if(scanned.some(x=>x.text!==scanned[0].text))return {issue:'各題未共用相同段落'};
+ if(scanned.some(x=>x.slot.size!==1)||new Set(scanned.flatMap(x=>[...x.slot])).size!==count||scanned.some(x=>[...x.slot][0]>count))return {issue:'各題題幹須各自指向一個不同的空格'};
+ return {rows:scanned.sort((a,b)=>[...a.slot][0]-[...b.slot][0]).map(x=>({...x.q,stimulus:x.text}))};
+}
+async function wholePaperBatchDraft(data){
+ return guardedGeneration(async()=>{
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
+  try{return await req('/functions/v1/huayu-exam-batch',data,true,abort.signal);}
+  catch(e){if(e?.status===404)throw Error('整卷出題服務尚未部署；原題目保留。');if(e?.code==='exam_provider_limit')throw Error(T(e.message,80)||'OpenAI 暫時限制本批出題。');if(e?.name==='AbortError')throw Error('整卷出題逾時；請再試本批。');throw e;}
+  finally{clearTimeout(timer);}
+ },'整卷出題',{retained:' 原評量草稿未更動。'});
+}
 const PAPER_SHAPE={
  'a-read-sentence':'題幹提供一個完整敘述；stimulus 簡述同一場景的出圖條件。三個 options 分別是三張候選圖片的教師用簡述，只能有一張符合敘述。',
  'a-read-picture':'stimulus 是教師用題圖簡述；三個 options 為長度與句型相近的敘述，只一個符合圖面。',
  'a-read-cloze':'五題共用完全相同的 stimulus（情境出圖簡述）；各題 prompt 是不同的一個挖空句，使用＿＿標出一空，三選一。',
  'a-read-complete':'恰好五題；所有題的 stimulus 必須逐字相同，為一段含〔1〕到〔5〕五個空格的連貫短文；所有題逐字共用同一組六個 options、順序不得改動。各題 prompt 指定不同空格，五個 answer 不可重複。',
- 'b-read-cloze':'本批為同一篇段落的完整題組，所有題的 stimulus 必須逐字相同，段落有依序編號的空格〔1〕等，題數與空格數相同；各題 prompt 指定不同空格，各有四個選項。',
+ 'b-read-cloze':'本批為同一篇段落的完整題組。先寫好一份共同段落，依序用〔1〕、〔2〕等編號，各一次，空格數等於題數。每個 exam 物件都完整複製同一段落到 stimulus，不可寫「同上」或重寫。各題 prompt 分別寫「第 1 空應填入哪個選項？」等，各指一個不同空格並有四個選項；reason 寫正解依據。',
  'a-list-picture':'prompt 是與圖片有關的可朗讀提問，stimulus 是教師用題圖描述，不是給學生看的線索、不得朗讀。三個 options 是可朗讀的短敘述。',
  'a-list-qa':'stimulus 為兩人一問一答，兩行，一行一句，各行標「男生：」或「女生：」，交替。三個 options 是教師用候選圖片簡述。',
  'a-list-dialogue-picture':'stimulus 為兩人各兩次共四行，一行一句，各行標「男生：」或「女生：」，交替。prompt 是另行播放的問題，三個 options 是教師用候選圖片簡述。',
@@ -6589,10 +6611,7 @@ return (area,paper,u)=>{
     for(const {type,subtype,count,optionCount,group} of batches){
      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
      const label=BAND_SKILLS[type];
-     const focus='只回傳 exam，恰好 '+count+' 題，全部 type='+type+'，tocflType='+subtype+'。'+difficulty.instruction+' 教學目標：'+goals.join('；')+'。 '+(PAPER_SHAPE[subtype]||'每題是連貫短文及一題理解提問。')+
-      (type==='speaking'?'回傳 stimulus、prompt、教學用解析或參考說法 reason；不給選項。':'每題回傳 stimulus、prompt、'+optionCount+' 個不同且具誘答性的文字 options、唯一 0 起算整數 answer、具文本或圖面依據的 reason。')+
-      ' 不回傳任何網址、音檔、影片或圖片。請勿與已生成題目重複：'+items.filter(x=>x.type===type).map(x=>x.prompt.slice(0,65)).join('｜');
-     if(source.length+focus.length>39200)throw Error('教材過長，請先縮小教材選取範圍。');
+     const avoid=items.filter(x=>x.type===type).map(x=>T(x.prompt,65)).filter(Boolean).slice(-50);
      state.textContent='製作'+label+'題：已完成 '+items.length+'／'+total+' 題。';
      const canonical=paperCanonical;
      const answerIndex=(raw,options)=>{
@@ -6604,22 +6623,25 @@ return (area,paper,u)=>{
       options.forEach((option,i)=>{if(option.normalize('NFKC').trim()===value)candidates.add(i)});
       return candidates.size===1?[...candidates][0]:-1;
      };
-     let accepted;
+     let accepted,lastIssue="未取得符合格式的題目";
      for(let attempt=0;attempt<2;attempt++){
-      const retry=attempt?'\n上次回傳有重複或欄位不合規。請重新產生本批，維持指定題數及題型；異同以刺激文本、提問、選項共同判定。正解請回傳 0 起算整數，不要回傳一基題號；選項須彼此不同，並遵守本次指定題型結構。':'';
       if(attempt){
        state.textContent='重新製作'+label+'批次，保留已驗證的 '+items.length+' 題。';
        await new Promise(resolve=>setTimeout(resolve,2300));
       }
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
-      const response=await assessmentDraft({source:source+'\n\n【本次工作區需求】'+focus+retry,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true});
+      const response=await wholePaperBatchDraft({source,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true,examBatch:{type,subtype,count,optionCount,band:plan.band,tbcl,goals,group:!!group,avoid,revision:attempt?T(lastIssue,300):''}});
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
       const rows=A(response?.draft?.exam),batchKeys=new Set(),parsed=[],groupId=group?'group-'+examNewId():null;
-      if(rows.length!==count)continue;
+      if(rows.length!==count){lastIssue='應回傳 '+count+' 題，實際收到 '+rows.length+' 題';continue;}
       for(const q of rows){
        const {prompt,stimulus}=separateAssessmentFields(q),reason=T(q?.reason,1500),options=type==='speaking'?[]:A(q?.options).map(x=>T(x,300).trim()),answer=answerIndex(q?.answer,options);
        const choices=options.map(canonical),key=paperRowKey(type,stimulus,prompt,options);
-       if(q?.type!==type||draftAssessmentIssue({type,prompt,stimulus,options,answer,reason,tocflType:subtype})||(q.tocflType&&q.tocflType!==subtype)||(q.level&&q.level!==level)||!canonical(prompt)||!canonical(stimulus)||keys.has(key)||batchKeys.has(key)||(type!=='speaking'&&(!reason||options.length!==optionCount||choices.some(x=>!x)||new Set(choices).size!==optionCount||answer<0||answer>=optionCount)))break;
+       const rowIssue=q?.type!==type||q.tocflType&&q.tocflType!==subtype?'回傳題型不符':q.level&&q.level!==level?'回傳級別與核准級別不符':
+        draftAssessmentIssue({type,prompt,stimulus,options,answer,reason,tocflType:subtype})||
+        (!canonical(prompt)||!canonical(stimulus)?'缺題幹或材料':keys.has(key)||batchKeys.has(key)?'題目重複':
+        type!=='speaking'&&(!reason||options.length!==optionCount||choices.some(x=>!x)||new Set(choices).size!==optionCount||answer<0||answer>=optionCount)?'選項數、唯一正解或解析不符':'');
+       if(rowIssue){lastIssue='第 '+(parsed.length+1)+' 題：'+rowIssue;break;}
        if(['a-list-qa','a-list-dialogue-picture'].includes(subtype)){
         const lines=stimulus.split(/\r?\n/).filter(x=>x.trim()),expected=subtype==='a-list-qa'?2:4;
         const roles=lines.map(l=>l.match(/^\s*(男生|女生|男|女|甲|乙|A|B|[\p{Script=Han}]{2,5})[：:]\s*(.+)$/u));
@@ -6635,14 +6657,22 @@ return (area,paper,u)=>{
        if(type==='listening')row.audioRead=subtype==='a-list-picture'?{stimulus:false,prompt:true,options:true}:{stimulus:true,prompt:subtype!=='a-list-qa',options:false};
        parsed.push(row);
       }
+      if(parsed.length!==count)continue;
+      if(subtype==='b-read-cloze'){
+       const result=paperClozeNormalize(parsed,count);
+       if(result.issue){lastIssue=result.issue;continue;}
+       const canonKeys=result.rows.map(q=>paperRowKey(type,q.stimulus,q.prompt,q.options));
+       if(canonKeys.some(k=>keys.has(k))||new Set(canonKeys).size!==count){lastIssue='題組整理後仍有重複試題';continue;}
+       accepted=result.rows;canonKeys.forEach(k=>keys.add(k));break;
+      }
       const first=parsed[0];
-      if(group&&(!first||parsed.some(q=>q.stimulus!==first.stimulus)))continue;
+      if(group&&(!first||parsed.some(q=>q.stimulus!==first.stimulus))){lastIssue='題組未共用相同材料';continue;}
       if(subtype==='a-read-complete'&&(new Set(parsed.map(q=>q.answer)).size!==count||parsed.some(q=>JSON.stringify(q.options)!==JSON.stringify(first.options))))continue;
       if(['a-read-complete','b-read-cloze'].includes(subtype)&&Array.from({length:count},(_,i)=>'〔'+(i+1)+'〕').some(blank=>first.stimulus.split(blank).length!==2))continue;
       if(subtype==='a-read-cloze'&&parsed.some(q=>!q.prompt.includes('＿＿')))continue;
       if(parsed.length===count){accepted=parsed;batchKeys.forEach(k=>keys.add(k));break;}
      }
-     if(!accepted)throw Error(label+'｜'+stageTitle(stage)+'仍有重複或不合規，本批未套用。先前完成的題目不變。');
+     if(!accepted)throw Error(label+'｜'+stageTitle(stage)+'未通過：'+lastIssue+'。本批未套用；先前完成的題目不變。');
      items.push(...accepted);
 
     }
