@@ -71,7 +71,7 @@ const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!htm
 await page2.locator('[data-book=next]').first().click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
 await page.keyboard.press('Escape');
 await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
-await page.selectOption('#source-scene-plan','0');await page.locator('#generate').click();
+await page.locator('#generate').click(); // Text generation is intentionally independent of images.
 await page.waitForFunction(()=>!busy,null,{timeout:22000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,14);A.equal(generated.h,4);A.equal(images,0);A.equal(calls,4);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
