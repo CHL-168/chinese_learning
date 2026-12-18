@@ -6606,6 +6606,7 @@ return (area,paper,u)=>{
     if(A(u.exam).length+target-existing>total)throw Error('本卷已有其他題目，請先刪除或調整題型；不能超過 '+total+' 題。');
     const source=tbclDraftSource(sourceForAI(),A(u.tbclExtras));
     if(!source.trim())throw Error('已核對教材沒有可用文字。');
+    let readingRecovery=null;
     const batches=[{...stage,count:target-existing}],items=[...A(u.exam)],keys=new Set(items.map(q=>paperRowKey(q.type,q.stimulus,q.prompt,q.options)));const originalCount=items.length;
     const stillCurrent=()=>unit===u&&examPaperPlan(u)===paper&&bandSelected(u)===plan.band&&u.level===level&&String(u.tbcl)===tbcl&&ctl.isConnected;
     for(const {type,subtype,count,optionCount,group} of batches){
@@ -6623,6 +6624,8 @@ return (area,paper,u)=>{
       options.forEach((option,i)=>{if(option.normalize('NFKC').trim()===value)candidates.add(i)});
       return candidates.size===1?[...candidates][0]:-1;
      };
+     const recoverReading=subtype==='b-read-comprehension';
+     const hasInference=paperStageRows(u,stage).some(q=>String(q.reason||'').startsWith('【推論】'));
      let accepted,lastIssue="未取得符合格式的題目";
      for(let attempt=0;attempt<2;attempt++){
       if(attempt){
@@ -6630,10 +6633,13 @@ return (area,paper,u)=>{
        await new Promise(resolve=>setTimeout(resolve,2300));
       }
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
-      const response=await wholePaperBatchDraft({source,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true,examBatch:{type,subtype,count,optionCount,band:plan.band,tbcl,goals,group:!!group,avoid,revision:attempt?T(lastIssue,300):''}});
+      const response=await wholePaperBatchDraft({source,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true,examBatch:{type,subtype,count,optionCount,band:plan.band,tbcl,goals,group:!!group,avoid,revision:attempt?T(lastIssue,300):'',...(recoverReading?{allowPartial:true,hasInference}:{})}});
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
       const rows=A(response?.draft?.exam),batchKeys=new Set(),parsed=[],groupId=group?'group-'+examNewId():null;
-      if(rows.length!==count){lastIssue='應回傳 '+count+' 題，實際收到 '+rows.length+' 題';continue;}
+      const repair= recoverReading ? response?.recovery : null;
+      const missing=A(repair?.issues);
+      const partial=!!repair&&rows.length>0&&rows.length<count&&missing.length===count-rows.length;
+      if(rows.length!==count&&!partial){lastIssue='應回傳 '+count+' 題，實際收到 '+rows.length+' 題';continue;}
       for(const q of rows){
        const {prompt,stimulus}=separateAssessmentFields(q),reason=T(q?.reason,1500),options=type==='speaking'?[]:A(q?.options).map(x=>T(x,300).trim()),answer=answerIndex(q?.answer,options);
        const choices=options.map(canonical),key=paperRowKey(type,stimulus,prompt,options);
@@ -6657,7 +6663,7 @@ return (area,paper,u)=>{
        if(type==='listening')row.audioRead=subtype==='a-list-picture'?{stimulus:false,prompt:true,options:true}:{stimulus:true,prompt:subtype!=='a-list-qa',options:false};
        parsed.push(row);
       }
-      if(parsed.length!==count)continue;
+      if(parsed.length!==rows.length)continue;
       if(subtype==='b-read-cloze'){
        const result=paperClozeNormalize(parsed,count);
        if(result.issue){lastIssue=result.issue;continue;}
@@ -6670,7 +6676,7 @@ return (area,paper,u)=>{
       if(subtype==='a-read-complete'&&(new Set(parsed.map(q=>q.answer)).size!==count||parsed.some(q=>JSON.stringify(q.options)!==JSON.stringify(first.options))))continue;
       if(['a-read-complete','b-read-cloze'].includes(subtype)&&Array.from({length:count},(_,i)=>'〔'+(i+1)+'〕').some(blank=>first.stimulus.split(blank).length!==2))continue;
       if(subtype==='a-read-cloze'&&parsed.some(q=>!q.prompt.includes('＿＿')))continue;
-      if(parsed.length===count){accepted=parsed;batchKeys.forEach(k=>keys.add(k));break;}
+      if(parsed.length===count||partial){accepted=parsed;readingRecovery=repair;batchKeys.forEach(k=>keys.add(k));break;}
      }
      if(!accepted)throw Error(label+'｜'+stageTitle(stage)+'未通過：'+lastIssue+'。本批未套用；先前完成的題目不變。');
      items.push(...accepted);
@@ -6687,7 +6693,11 @@ return (area,paper,u)=>{
     assessmentEditorUnit=u;assessmentEditorIndex=Math.max(0,u.exam.indexOf(newFirst));$('reviewed').checked=false;renderItems();
     try{
      const saved=await savePaperWorking(u,paper);
-     message='本批 '+target+'／'+target+' 題完成，整卷 '+items.length+'／'+total+' 題。'+(saved?'已存為私人草稿。':'已保留在本分頁。')+' 請逐題核對。';
+     const stageDone=existing+newRows.length, remaining=target-stageDone;
+     const autoFixed=Number(readingRecovery?.repaired)||0;
+     const note=readingRecovery?.issues?.[0]?.reason;
+     message='本批 '+stageDone+'／'+target+' 題完成，整卷 '+items.length+'／'+total+' 題。'+(saved?'已存為私人草稿。':'已保留在本分頁。')+(autoFixed?' 已自動補好 '+autoFixed+' 題。':'')+
+      (remaining?' 尚缺 '+remaining+' 題'+(note?'（'+T(note,75)+'）':'')+'，可按「補做未完成」，已存題目不會重出。':' 請逐題核對。');
     }catch(err){message='本批已保留，尚未寫入資料庫：'+T(err?.message,130);}
     if(unit===u&&examPaperPlan(u)===paper){status(message);document.querySelector('[data-exam-paper-progress]')?.replaceChildren(message);}
    }catch(e){message='未完成：'+T(e.message,155);status(message);}
