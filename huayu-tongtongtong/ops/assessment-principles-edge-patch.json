@@ -17,7 +17,7 @@
       ],
       [
         "   +' JSON 欄位示例：'+JSON.stringify(schema);",
-        "   +(applies?asBatchGuidance(level,kind):'')\n   +' JSON 欄位示例：'+JSON.stringify(schema);"
+        "   +(applies?asBatchGuidance(level,kind):'')\n   +' JSON 欄位示例：'+JSON.stringify(applies?{exam:[{...schema.exam[0],authorNotes:{targetSkill:'說明單一考點',evidence:['stimulus 中逐字可找到的片段'],sourceProvenance:'教材主題／新編情境',distractorRationales:Array.from({length:s.count},(_,i)=>i===0?'':'為何這個選項可排除')}}]}:schema);"
       ],
       [
         "     reason:'【'+label+'】'+reason",
