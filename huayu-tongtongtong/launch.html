@@ -96,6 +96,7 @@ body.staff{background:#f3f5ef}
 .staff .hub-course{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #d6e1d5;padding:12px 0}
 .staff .hub-course h4,.staff .hub-course p{margin:0}.staff .hub-course h4{line-height:1.5;overflow-wrap:anywhere}.staff .hub-course p{font-size:.81rem;color:#496253}
 .staff .hub-course-actions{display:flex;gap:6px;flex-wrap:wrap}.staff .hub-course-actions button{min-height:44px}
+.material-outcome-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.7rem 0}.material-outcome-grid section{min-width:0}.material-outcome-grid select{max-width:100%;margin:.3rem 0}.material-outcome-grid button{min-height:44px}@media(max-width:640px){.material-outcome-grid{grid-template-columns:1fr}}
 .staff .hub-settings>div{padding:0 8px;min-width:0}.staff .hub-settings input{max-width:100%}
 .staff .hub-settings details{margin-top:.6em}.staff .hub-settings summary{padding:8px 0}
 .staff .release-row select{width:auto;min-height:44px;max-width:100%}
@@ -2374,14 +2375,14 @@ async function finishApprovedPrepDraft(ref){
   return '';
  }catch(e){return e.code==='40001'?' 另一分頁可能已更新這份草稿，未刪除。':' 草稿未清除，可在教材庫捨棄；核准版本已儲存。';}
 }
-function addPrepDraftRows(host,drafts,auth){
+function addPrepDraftRows(host,drafts,auth,inline=false){
  const block=document.createElement('section');block.setAttribute('aria-label','未完成教材');
- const h=document.createElement('h3');h.textContent='未完成教材';block.append(h);
+ const h=document.createElement('h3');h.textContent='未完成教材';if(!inline)block.append(h);else block.setAttribute('aria-label','備課草稿');
  if(!drafts){const p=document.createElement('p');p.className='small';p.textContent='暫時無法讀取備課草稿，已核對的教材仍可使用。';block.append(p);}
  for(const item of A(drafts?.items)){
   const row=document.createElement('article');row.className='hub-course';
   const info=document.createElement('div'), title=document.createElement('strong'), note=document.createElement('p');
-  title.textContent=item.title;note.className='small';note.textContent='未完成｜上次停在第 '+item.step+' 步：'+(PREP_LABELS[item.step-1]||'教材核對');
+  title.textContent=item.title;note.className='small';note.textContent=(inline?'暫存｜':'未完成｜')+'上次停在第 '+item.step+' 步：'+(PREP_LABELS[item.step-1]||'教材核對');
   info.append(title,note);if(slideAssetId(item.id))info.append(slideImageCatalogButton('查看草稿圖片與使用頁',{p_draft:item.id}));row.append(info);
   const actions=document.createElement('div');actions.className='hub-course-actions';row.append(actions);
   const open=document.createElement('button');open.type='button';open.textContent='繼續備課';
@@ -3769,8 +3770,8 @@ function teacher(d,authenticatedTeacher){
  on('save',()=>work('正在儲存核准版本…',async()=>{takeHeader();verifyMaterialLimit();if(mic||mediaPromise)throw Error('請先停止錄音');if(A(unit.slides).some(s=>A(s.questions).some(q=>q?.liveChoices&&(!T(q.prompt,800)||q.liveChoices.length!==4||q.liveChoices.some(v=>!T(v,100))||new Set(q.liveChoices.map(v=>T(v,100).normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase())).size!==4))))throw Error('請先填妥每道班級單選題的四個不同選項。');if(!planOK||!$('reviewed').checked)throw Error('請先核准目標與生成內容');if(prepMinuteEdits.has(unit)){const sum=unit.slides.reduce((n,s)=>n+Number(s.lessonTiming?.minutes||0),0);if(sum!==unit.minutes||unit.slides.some(s=>!Number.isInteger(s.lessonTiming?.minutes)))throw Error('請補齊每項活動時間，合計應為 '+unit.minutes+' 分鐘。目前共 '+sum+' 分鐘。')}verifiedSetup();if(A(unit.slides).some(s=>s.taskCard&&!parseTaskCard(s.taskCard,taskCardContract(unit),{checkTerms:false})))throw Error('教師備課設定已變更，請重新核對與套用本課任務卡。');if(new TextEncoder().encode(JSON.stringify(unit)).length>1850000)throw Error('本單元的圖音超過目前後台容量；請縮小檔案後再儲存。');assertStudyReleaseReady(unit);assertExamReleaseReady(unit);if(unit.exam.some(x=>assessmentPendingChoice.has(x)))throw Error('有題目的選項已變更。請先核對並確認正確選項。');if(unit.exam.some(pendingAssessmentAudio))throw Error('聽力內容已變更。請試聽並確認沿用，或替換被標記的音檔，再核准儲存。');if(unit.exam.some(x=>x.type==='listening'&&!teacherActivityAudioKey(x)))throw Error('每題聽力都需要音檔');const finishingDraft=durablePrep;active=await api('save',{p_data:slideGlossApprovalPayload(unit)});rememberApprovedEditor();explicitReleaseVersion='';$('units').value='';slideDirtyUnits.delete(unit);prepMinuteEdits.delete(unit);setSlideStatus();await updateDash();const cleanup=await finishApprovedPrepDraft(finishingDraft);status('已儲存核准單元，可在自學或評量發放。'+cleanup);$('save-dialog').open=false}));
  on('reopen',()=>openSavedPackage($('units').value));
  $('reopen').openPackage=openSavedPackage;
- function openSavedPackage(id,materialId){
-  const auth=prepUserKey;
+ function openSavedPackage(id,materialId,action){
+  const auth=prepUserKey;let loaded=false;
   return work('正在讀回已存的單元與圖音…',async()=>{if(mic||mediaPromise)throw Error('請先停止錄音');if(!id)throw Error('請先選單元');if(currentReleaseEditorState()==='draft'&&!confirm('開啟課程將取代此分頁尚未核准的備課草稿。確定切換？'))return;const d=materialId?await api('material_packages',{p_material:materialId,p_unit:id}):await api('reload',{p_unit:id});
   if(auth!==prepUserKey)return;
   if(materialId){
@@ -3782,8 +3783,16 @@ function teacher(d,authenticatedTeacher){
   active=id;deckIndex=0;slideEditMode=false;planOK=unit.sourceChecked&&unit.goals.length>0;sourceReview.at=0;syncHeader(true);
   $('reviewed').checked=false;renderItems();drawDeck();rememberApprovedEditor();
   status('已開啟核准課程；重新儲存才會建立新版本。');
-  const to=materialId?'materials':savedCourseTarget||'materials';savedCourseTarget='';showStage(to);
+  const to=action==='slides'?'materials':action|| (materialId?'materials':savedCourseTarget||'materials');savedCourseTarget='';showStage(to);loaded=true;
   if(materialId){$('materials').open=true;status('已開啟完整課程：簡報 '+unit.slides.length+' 張、自學 '+unit.study.length+' 項、評量 '+unit.exam.length+' 題。');}
+ }).then(()=>{
+  if(!loaded||auth!==prepUserKey||active!==id)return;
+  if(action==='slides'){openClassroom(false);return;}
+  if(action==='study'||action==='exam'){
+   const picker=$('units'), group=$('publish-class');
+   if([...picker.options].some(o=>o.value===id)){picker.value=id;picker.onchange();group.focus();group.scrollIntoView({block:'center'});status('已選用這份核准版本。請選班級；尚未發放。');}
+   else status('已開啟版本；發放清單尚未同步，請先重新整理班級清單。');
+  }
  });
  }
  on('student-new',()=>work('建立獨立學習者帳號…',async()=>{const label=T($('student-label').value,40);if(!label)throw Error('請填示範代號');const c=await ai('learner',{label});$('credential').innerHTML='<p class="heroNote">只顯示一次，請個別交給該學生。不要貼進公開教案。</p>'+field('once-code','登入代號')+field('once-pw','一次顯示的密碼','password')+button('reveal-pw','顯示密碼','');$('once-code').value=c.code;$('once-code').readOnly=true;$('once-pw').value=c.password;$('once-pw').readOnly=true;on('reveal-pw',()=>$('once-pw').type=$('once-pw').type==='password'?'text':'password');await updateDash();status('已建立。發放邀請後，學生用這組帳號登入。')}));
@@ -3858,14 +3867,81 @@ function teacherArchivePanel(kind,list,options={}){
  }
  return wrap;
 }
+const MATERIAL_PARTS=[['slides','簡報','立即投影','張'],['study','學生自學','分享自學','項'],['exam','學習評量','發放評量','題']];
+function materialOutcomeCards(materials,rows){
+ const cards=new Map(materials.map(m=>[m.id,{key:m.id,material:m,title:m.title,drafts:[],versions:[]}]));
+ for(const r of rows){
+  if(!r?.groupKey)continue;
+  if(!cards.has(r.groupKey))cards.set(r.groupKey,{key:r.groupKey,material:null,title:r.title,drafts:[],versions:[]});
+  const card=cards.get(r.groupKey);
+  (r.scope==='draft'?card.drafts:card.versions).push(r);
+ }
+ return [...cards.values()].map(card=>{
+  const components=MATERIAL_PARTS.map(([k])=>[k,card.versions.filter(v=>v[k]>0).sort((a,b)=>String(b.changed).localeCompare(String(a.changed)))]);
+  const count=components.filter(([,v])=>v.length).length;
+  return {...card,components,count};
+ }).sort((a,b)=>Number(b.count===3)-Number(a.count===3)||b.count-a.count);
+}
+function drawMaterialReadiness(host,materials,readiness,auth){
+ const make=(tag,msg)=>{const e=document.createElement(tag);if(msg)e.textContent=msg;return e;};
+ const cards=materialOutcomeCards(A(materials),readiness);
+ if(!cards.length){host.append(make('p','還沒有可用教材。可先新增教材或繼續備課。'));return;}
+ for(const card of cards){
+  const node=make('article');node.className='goal-block';node.dataset.materialOutcomes='';
+  node.append(make('h3',card.title),make('p',card.count===3?'三項成果已就緒':card.count+'／3 項已就緒'+(card.count?' · 已就緒的成果可先用':' · 完成並核准後即可使用')));
+  const grid=make('div');grid.className='material-outcome-grid';
+  for(const [key,title,caption,unitCount] of MATERIAL_PARTS){
+   const item=make('section');item.className='tile';const list=card.components.find(([k])=>k===key)[1];
+   item.append(make('h4',title));grid.append(item);
+   if(!list.length){item.append(make('p',card.drafts.some(d=>d[key]>0)?'有草稿 · 尚未核准':'尚無可用版本'));continue;}
+   const select=make('select');select.setAttribute('aria-label',title+'版本｜'+card.title);
+   for(const v of list)select.append(new Option([v.level,v[key]+unitCount,savedAt(v.changed)].filter(Boolean).join(' · '),v.id));
+   const note=make('p');note.className='small';
+   const update=()=>{const v=list.find(x=>x.id===select.value);note.textContent=v?'已核准 · '+v[key]+unitCount:'';};
+   update();select.onchange=update;item.append(note);
+   if(list.length>1)item.append(select);
+   const use=examDraftButton(caption,()=>{
+    if(busy||mic||mediaPromise||prepUserKey!==auth||!node.isConnected)return;
+    $('reopen').openPackage(select.value,null,key);
+   });item.append(use);
+  }
+  node.append(grid);
+  if(card.drafts.length){
+   const d=make('details');d.append(make('summary','有備課草稿（'+card.drafts.length+'） · 不影響已核准的版本'));
+   addPrepDraftRows(d,{items:card.drafts},auth,true);node.append(d);
+  }
+  if(card.material){
+   const m=card.material,more=make('details');more.append(make('summary','教材管理'));
+   if(slideAssetId(m.id))more.append(slideImageCatalogButton('查看教材圖片與使用頁',{p_material:m.id}));
+   const prep=examDraftButton(card.count?'從本教材另做備課':'從教材備課',()=>{
+    if(busy||mic||mediaPromise||auth!==prepUserKey||currentReleaseEditorState()==='draft'&&!confirm('將切換目前備課草稿。要繼續嗎？'))return;
+    work('讀取教材…',async()=>{
+     const data=await api('material_library',{p_action:'read',p_id:m.id});
+     if(auth!==prepUserKey||!data?.source)throw Error('這份教材目前無法讀取。');
+     active='';upload=null;materialResult=null;materialRun=null;materialPending=false;$('upload').value='';
+     newSource(data.source,data.title,[]);unit.title=data.title;unit.materialLibraryId=m.id;unit.sourceMeta=A(data.sourceMeta);unit.sourceRawReview=data.sourceRawReview;unit.materialReviewAudit=data.materialReviewAudit;
+     unit.sourceChecked=true;syncHeader(true);$('file-name').textContent='已載入核對教材，不需重新辨識。';$('material-info').replaceChildren();
+     showStage('prepare');prepShow(1,false);queuePrepDraft();status('已取用教材；原有成果不變。');
+    });
+   });
+   const archive=examDraftButton('封存教材',()=>{
+    if(busy||!confirm('封存教材「'+m.title+'」？可恢復。既有核准課程和學生紀錄不變。'))return;
+    work('封存教材…',async()=>{const x=await api('material_library',{p_action:'archive',p_id:m.id});if(x?.id!==m.id)throw Error('未確認封存。');if(unit.materialLibraryId===m.id)delete unit.materialLibraryId;await loadMaterialLibrary();status('已封存教材。');});
+   });
+   more.append(prep,archive);node.append(more);
+  }
+  host.append(node);
+ }
+}
+
 let materialLibraryRequest=0;
 async function loadMaterialLibrary(){
  const host=$('material-library-results'),run=++materialLibraryRequest,auth=prepUserKey;
  if(!host)return;const expanded=host.querySelector('[data-archive-kind=material]')?.open;host.textContent='正在讀取教材與未完成草稿…';
  try{
-  const [result,packages,drafts,archived]=await Promise.all([api('material_library',{p_action:'list'}),api('material_packages',{}).catch(()=>null),api('prep_drafts',{p_action:'list'}).catch(()=>null),readTeacherArchive('material')]);if(run!==materialLibraryRequest||!host.isConnected||auth!==prepUserKey)return;
+  const [result,packages,drafts,archived,ready]=await Promise.all([api('material_library',{p_action:'list'}),api('material_packages',{}).catch(()=>null),api('prep_drafts',{p_action:'list'}).catch(()=>null),readTeacherArchive('material'),api('material_readiness',{}).catch(()=>null)]);if(run!==materialLibraryRequest||!host.isConnected||auth!==prepUserKey)return;
   if(!Array.isArray(result?.items))throw Error('無法讀取清單');
-  host.replaceChildren();addPrepDraftRows(host,drafts,auth);
+  host.replaceChildren();if(Array.isArray(ready)){drawMaterialReadiness(host,result.items,ready,auth);host.append(teacherArchivePanel('material',archived,{expanded,refresh:loadMaterialLibrary}));return;}addPrepDraftRows(host,drafts,auth);
   if(!result.items.length){const empty=document.createElement('p');empty.textContent='還沒有使用中的已核對教材。可新增教材，或從已封存教材恢復。';host.append(empty);}
   for(const item of result.items){
    const row=document.createElement('article');row.className='hub-course';
