@@ -7022,7 +7022,7 @@ return (area,paper,u)=>{
       options.forEach((option,i)=>{if(option.normalize('NFKC').trim()===value)candidates.add(i)});
       return candidates.size===1?[...candidates][0]:-1;
      };
-     const recoverReading=subtype==='b-read-comprehension';
+     const recoverReading=['a-read-comprehension','b-read-comprehension','a-list-qa','a-list-dialogue-picture','a-list-dialogue-text','b-list-dialogue','b-list-monologue'].includes(subtype);
      const hasInference=paperStageRows(u,stage).some(q=>String(q.reason||'').startsWith('【推論】'));
      let accepted,lastIssue="未取得符合格式的題目";
      for(let attempt=0;attempt<2;attempt++){
@@ -7031,7 +7031,7 @@ return (area,paper,u)=>{
        await new Promise(resolve=>setTimeout(resolve,2300));
       }
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
-      const response=await wholePaperBatchDraft({source,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true,examBatch:{type,subtype,count,optionCount,band:plan.band,tbcl,goals,group:!!group,avoid,revision:attempt?T(lastIssue,300):'',...(recoverReading?{allowPartial:true,hasInference}:{})}});
+      const response=await wholePaperBatchDraft({source,level,tbcl,minutes:u.minutes,method:u.method,goal:u.goal,evidence:'教師用草稿，使用核准教材',approved:true,examBatch:{assessmentPrinciples:1,type,subtype,count,optionCount,band:plan.band,tbcl,goals,group:!!group,avoid,revision:attempt?T(lastIssue,300):'',...(recoverReading?{allowPartial:true,...(subtype==='b-read-comprehension'?{hasInference}:{})}:{})}});
       if(!stillCurrent())throw Error('工作區已變更，停止製作。');
       const rows=A(response?.draft?.exam),batchKeys=new Set(),parsed=[],groupId=group?'group-'+examNewId():null;
       const repair= recoverReading ? response?.recovery : null;
