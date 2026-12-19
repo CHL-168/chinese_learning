@@ -2203,7 +2203,8 @@ function syncTBCL(){
 function tbclLessonTargets(d){
  let parsed={vocab:[],grammar:[]};
  if(d?.sourceChecked===true)try{parsed=readApprovedStudy({...d,slides:[]}).reader}catch{}
- return {words:[...new Set(A(parsed.vocab).filter(v=>v.origin).map(v=>normalizeWord(v.w)).filter(Boolean))],grammar:A(parsed.grammar)};
+ let survey;try{if(d?.sourceChecked===true)survey=lessonSurvey(d);}catch{}
+ return {words:[...new Set(A(parsed.vocab).filter(v=>v.origin).map(v=>normalizeWord(v.w)).filter(Boolean))],grammar:[...new Set([...A(parsed.grammar),...A(survey?.grammar)])]};
 }
 // Keep these editorial task routes separate from the official TBCL catalogue.
 const TBCL_TASK_ROUTES=[
@@ -3974,13 +3975,15 @@ function tbclAnalysisSources(kind,d){
    if(tc){for(const field of ['mission','task','prompt','studentPrompt','studentInstructions'])append(i,tag+' 任務卡',tc[field],'practice',g);}
    if(s.sourceLesson===true&&survey){const track=lessonTrack(s);
     if(track==='lex')A(survey.groups).forEach(group=>{A(group.words).forEach(z=>append('book',tag+' 教材詞卡',z?.w));A(group.context).forEach(z=>append('book',tag+' 情境',z?.zh));});
-    if(track==='dialog'||track==='text')A(survey.lines).forEach(z=>append('book',tag+' 原文',z?.zh));
+    if(track==='form')A(survey.grammar).forEach(z=>{const example=lessonExample(z,[...A(survey.lines),...A(survey.illustrations)]);append('book',tag+' 教材句型例句',example?.zh);});
+    if(track==='dialog'||track==='text')A(survey[track]).forEach(z=>append('book',tag+' 原文',z?.zh));
    }
   });
  }else if(kind==='study'){
   const reader=activeStudyReader(d);
   A(reader?.lines?.length?reader.lines:d.textLines).forEach(z=>append('reader','完整課文',z?.zh));
   A(reader?.vocab).forEach(z=>append('reader','詞卡',z?.w??z));
+  for(const g of A(reader?.grammar)){const sample=lessonExample(g,A(reader.lines));append('reader','結構單元例句',sample?.zh);}
   entries.forEach((q,i)=>{
    const label='自學第 '+(i+1)+' 項',g=q.goalIndex;
    append(i,label+' 情境',q.stimulus);append(i,label+' 提問',q.prompt,'practice',g);
@@ -4076,14 +4079,14 @@ async function openTbclMaterialAnalysis(title,choice){
   selected.forEach((k,i)=>{const d=loaded[i+1];if(!d||!A(d[k]).length)unread.add(k);else data[k]={doc:d,version:choice[k]};});
  }catch(e){notice.textContent='目前無法讀取 TBCL 詞表與核准成果：'+T(e?.message,100);return;}
  const m=makeTbclAnalysis(data,catalog),covered=w=>keys.some(k=>m.counts[k]?.get(w.word)?.count>0);
- const termCount=source=>{const list=m.words.filter(w=>w.source===source);return list.filter(covered).length+'／'+list.length;};
+ const termCount=source=>{const list=m.words.filter(w=>w.source===source);return list.length?list.filter(covered).length+'／'+list.length:'無可辨識資料';};
  const formCounts=m.grammar.map(g=>({g,views:Object.fromEntries(Object.entries(m.records).map(([k,r])=>[k,tbclPatternTraces(g.pattern,r)]))}));
  const withForm=formCounts.filter(x=>Object.values(x.views).some(v=>v.strong.length)).length;
  const usedInTwo=m.words.filter(w=>keys.filter(k=>m.counts[k]?.get(w.word)?.count>0).length>=2).length;
  notice.textContent=Object.keys(data).length+'／3 個核准成果納入；'+usedInTwo+' 個詞跨至少兩個環節出現。';
  const versions=make('ul');keys.forEach(k=>versions.append(make('li',TBCL_ANALYSIS_PHASES[k]+'：'+(data[k]?(data[k].version.level||'')+' · '+savedAt(data[k].version.changed):unread.has(k)?'目前無法讀取':'尚未核准'))));
  const metrics=make('div');metrics.className='material-outcome-grid';content.append(metrics,versions);
- for(const [title,num,description] of [['教材生詞覆蓋',termCount('教材生詞'),'出現詞數／已辨識的教材生詞'],['TBCL 補充詞覆蓋',termCount('TBCL 補充詞'),'出現詞數／所選版本的 TBCL 補充詞'],['語法點形式線索',withForm+'／'+m.grammar.length,'找到多段形式線索／語法點數，非語意判定']]){
+ for(const [title,num,description] of [['教材生詞覆蓋',termCount('教材生詞'),'出現詞數／已辨識的教材生詞'],['TBCL 補充詞覆蓋',termCount('TBCL 補充詞'),'出現詞數／所選版本的 TBCL 補充詞'],['語法點形式線索',m.grammar.length?withForm+'／'+m.grammar.length:'無可辨識資料','找到多段形式線索／語法點數，非語意判定']]){
   const c=make('section');c.className='tile';let n=make('strong',num);n.className='tbcl-count';c.append(make('h3',title),n,make('p',description));metrics.append(c);
  }
  const words=make('section'),filter=make('select'),sort=make('select'),rows=make('div'),evidence=make('section');
