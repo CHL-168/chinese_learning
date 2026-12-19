@@ -252,3 +252,12 @@ git diff e6184ce86c7e...HEAD
 - `huayu-tongtongtong/launch.html`：短評量依核定教材級別編題；閱讀與聽力新題至少要有可在作答材料比對的原句。部分不合格不套用；全不合格保留原草稿。逐題與整卷教師檢視展示出題重點、正解依據、來源、誘答理由；發放快照去除教師備註，私人草稿保留。既有音檔核對和 50 題組卷路徑不變。
 - 測試：完整瀏覽器腳本語法、教師備註及級別指引單元測試；正式 AI、教師登入重開草稿及學生入口本次尚未實測。詳見 `huayu-tongtongtong/docs/assessment-author-review.md`。
 - 回退：發佈後可 revert 本次前端提交，不需移除資料表或刪除既有題庫；新版教師備註是選填欄位。
+
+## 閱讀／對話命題原則：後端發布與驗收（2026-12-20）
+
+- 目標：短評量及 20 題課堂合卷的新生閱讀／聽力題依教材級別命題；工具核對證據，教師仍審定語意；既有核准題、媒體及 50 題跨教材組卷不變。
+- 變更：`huayu-tongtongtong/launch.html`（審題欄、局部結果與失敗原因）；`huayu-tongtongtong/ops/assessment-principles-edge-patch.json`（Supabase `huayu-launch/index.ts` 和 `huayu-exam-batch/index.ts` 的相容修補）；`assessment-principles-edge.test.mjs`（回歸案例）。不改資料庫、不動帳號、金鑰、聲音或發放路徑。
+- 重要決定：只在明確 `draftScope: assessment`／`assessmentPrinciples: 1` 啟用；不把教材資料當指令。作答證據必須是學生材料的逐字片段，不能從說話者標籤或教師註記取得。正解理由仍在解析欄；一開始要求它對應的誘答欄固定空白，正式試跑發現模型有時會在這欄重複寫正解理由，改為清空該欄（或依錯項順序補齊空位），其他錯項仍須各有理由。
+- 放棄前端附加 prompt：舊共用閘道可能截掉放在教材之後的指示。短卷採獨立的系統指令，缺少能力型時最多一次限時補題，只保留逐題通過者。既有短評量不被局部結果覆寫。
+- 執行 `node huayu-tongtongtong/ops/assessment-principles-edge.test.mjs`（需支援 `module.stripTypeScriptTypes` 的 Node），已通過短卷 10 項、分批 8 項斷言。正式首先確認兩支部署成功訊息；若要回滾，先回滾前端選用旗標，再使用部署前已備份的 index.ts 或針對補丁反套每組唯一錨點重部署。切勿在已修補版本再 prepend。
+- 測試限制：生成與審題流程不等同於實際學生發放或音檔試聽；本次沒有發給學生。班級發放與既有長卷使用限制不變。
