@@ -3573,7 +3573,7 @@ function separateAssessmentFields(v){
 // Teacher-only authoring notes; never shown as an answer cue in student preview.
 function assessmentAuthorNotes(q){
  const x=q?.authorNotes||q||{};
- const targetSkill=T(x.targetSkill,140),answerEvidence=T(x.answerEvidence,900),sourceProvenance=T(x.sourceProvenance,400);
+ const targetSkill=T(x.targetSkill,140),answerEvidence=T(x.answerEvidence,900)||A(x.evidence).slice(0,4).map(y=>T(y,220)).filter(Boolean).join('／'),sourceProvenance=T(x.sourceProvenance,400);
  const distractorRationales=A(x.distractorRationales).slice(0,6).map(y=>T(y,280));
  return targetSkill||answerEvidence||sourceProvenance||distractorRationales.some(Boolean)?{authorNotes:{targetSkill,answerEvidence,sourceProvenance,distractorRationales}}:{};
 }
@@ -3589,7 +3589,7 @@ function showAssessmentAuthorNotes(host,row){
 }
 function shortAssessmentPrinciples(level){
  const levelRule={A1:'優先明示細節、短訊息或一來一往。',A2:'可整合相鄰、容易連結的資訊或生活對話，避免無線索推論。',B1:'可跨句／段落辨認變動的計畫、條件或觀點，保持線索清楚。',B2:'可整合篇章或多輪對話中的立場變化與條件，推論須有可指出的線索。'};
- return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、answerEvidence、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
+ return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、evidence（學生材料中的原句陣列）、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
 }
 function draftAssessmentIssue(v){
  if(!T(v?.prompt,800))return '缺少明確的學生提問';
