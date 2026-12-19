@@ -286,6 +286,7 @@ body.staff{background:#f3f5ef}
 .huayu-journey [hidden],#study-legacy-reader[hidden]{display:none!important}.huayu-journey *{box-sizing:border-box}.huayu-journey h2,.huayu-journey h3,.huayu-journey h4{color:var(--j-ink);line-height:1.35;margin:.35em 0}.huayu-journey h2{font-size:clamp(1.35rem,5vw,2.1rem)}.huayu-journey h3{font-size:clamp(1.15rem,4vw,1.55rem)}.huayu-journey p{margin:.5rem 0;line-height:1.65}.huayu-journey .j-kicker{font-size:.88rem;font-weight:700;letter-spacing:.03em;color:var(--j-muted)}.huayu-journey .j-hero{background:#e9f4ec;border-radius:.95rem;padding:clamp(.75rem,3vw,1.4rem);margin-block-end:1rem}.huayu-journey .j-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.huayu-journey button{text-align:start;padding:.6rem .82rem;min-height:44px;background:#fff;color:var(--j-ink);border:1px solid var(--j-line);border-radius:.68rem;line-height:1.35;white-space:normal}.huayu-journey button:hover:not(:disabled){background:#eef6f2}.huayu-journey :is(button,summary):focus-visible{outline:3px solid #9a5624;outline-offset:2px}.huayu-journey .j-primary{background:var(--j-accent);color:#fff;border-color:var(--j-accent);font-weight:700}.huayu-journey .j-primary:hover:not(:disabled){background:#194a37}.huayu-journey .j-card{display:grid;align-content:start;gap:.32rem;min-height:6rem}.huayu-journey .j-card small,.huayu-journey .j-muted{color:var(--j-muted);font-size:.87rem}.huayu-journey .j-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem;margin:.7rem 0}.huayu-journey .j-bar label{display:inline-flex;gap:.35rem;align-items:center;min-height:44px;margin:0;color:var(--j-muted)}.huayu-journey .j-chunk,.huayu-journey .j-exercise{border:1px solid var(--j-line);border-radius:.85rem;padding:clamp(.65rem,2vw,1rem);margin:.65rem 0;background:#fff}.huayu-journey .j-reading{margin:.4rem 0;padding:0;list-style:none}.huayu-journey .j-reading li{padding:.55rem 0;border-bottom:1px solid #edf2ee}.huayu-journey .j-reading p{margin:.25rem 0;white-space:pre-wrap}.huayu-journey .j-reading strong{font-size:.86rem;color:var(--j-accent)}.huayu-journey .j-exercise{background:#fcf3e3;border-color:#e6d3ad}.huayu-journey .j-answers{display:grid;gap:.45rem}.huayu-journey .j-answers button[aria-pressed=true]{background:#dceee3;border-color:#42735c}.huayu-journey .j-feedback:not(:empty){padding:.5rem .65rem;border-left:3px solid #528269;background:#fff}.huayu-journey details{margin-block:.65rem;padding:.42rem .55rem}.huayu-journey summary{cursor:pointer;font-weight:650;min-height:40px;align-content:center}.huayu-journey audio{max-width:100%}.huayu-journey img{display:block;max-width:100%;max-height:24rem;object-fit:contain;border-radius:.75rem;margin:.55rem auto}.huayu-journey .j-term-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.45rem;padding:0;list-style:none}.huayu-journey .j-term-grid li{padding:.55rem;border-radius:.62rem;border:1px solid var(--j-line);background:#eff7f2}.huayu-journey .j-steps{justify-content:space-between}.huayu-journey .j-source{border-top:1px solid var(--j-line);margin-top:1rem}.huayu-journey .j-py,.huayu-journey .j-tr{display:block;color:var(--j-muted);font-size:.9em}.huayu-journey[data-pinyin=false] .j-py,.huayu-journey[data-translation=false] .j-tr{display:none!important}
 @media(max-width:500px){.huayu-journey .j-card-grid{grid-template-columns:1fr}.huayu-journey .j-card{min-height:4.9rem}.huayu-journey .j-steps button{flex:1}}
 .huayu-journey .j-exercise input[type=text]{display:block;width:100%;min-height:44px;margin:.3rem 0 .6rem;}
+.tbcl-analysis .tbcl-count{font-size:clamp(1.4rem,4vw,2.1rem);color:#154d44}.tbcl-heat{width:100%;border-collapse:collapse;margin:.75rem 0}.tbcl-heat :is(th,td){padding:.42rem .30rem;border-bottom:1px solid #d7e5de;text-align:left;overflow-wrap:anywhere}.tbcl-heat small{display:block;font-weight:400}.tbcl-heat button{min-height:44px;font-weight:700}.tbcl-heat [data-heat="1"]{background:#e4f3ed;color:#153b30}.tbcl-heat [data-heat="2"]{background:#bfe6d6;color:#143b31}.tbcl-heat [data-heat="3"]{background:#7ac4ae;color:#0c3128}.tbcl-heat [data-heat="4"]{background:#226d5c;color:white}.tbcl-analysis section.tile{margin:.45rem 0}.tbcl-evidence:not(:empty){background:#eef7f2;border-left:4px solid #32745c;padding:.6rem 1rem;margin:.7rem 0}.tbcl-evidence p{white-space:pre-wrap}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -2138,11 +2139,14 @@ function syncTBCL(){
  approve.hidden=!review||review.approved||!review.items.some(x=>x.use);
  c.textContent=review?'重新推送建議':'取得補充建議';
  if(!review)return;
- for(const [k,title] of [['w','補充詞彙'],['g','補充語法點／句型']]){
+ if(review.aiFailed){const p=document.createElement('p');p.className='small';p.textContent='AI 建議暫無法取得；以下是情境規則從官方索引挑出的候選，請核對後使用。';root.append(p);}
+ if(A(review.revisit).length){const d=document.createElement('details'),h=document.createElement('summary'),p=document.createElement('p');h.textContent='課文已出現｜供複習，不重複推送';p.textContent=review.revisit.join('、');d.append(h,p);root.append(d);}
+ for(const [k,title] of [['w','TBCL 補充詞'],['g','補充語法點／句型']]){
   const rows=review.items.filter(x=>x.kind===k);if(!rows.length)continue;
   const h=document.createElement('h4');h.textContent=title;root.append(h);
-  const list=document.createElement('ul');list.className='tbcl-recs';root.append(list);
-  for(const x of rows){
+  const list=document.createElement('ul'),more=document.createElement('details'),tail=document.createElement('ul');list.className=tail.className='tbcl-recs';root.append(list);
+  const limit=k==='w'?8:3;if(rows.length>limit){const summary=document.createElement('summary');summary.textContent='展開更多'+(k==='w'?'補充詞':'語法點')+'（'+(rows.length-limit)+'）';more.append(summary,tail);root.append(more);}
+  for(const [n,x] of rows.entries()){
    const li=document.createElement('li');li.className='tbcl-card';
    const tag=document.createElement('span');tag.className='tbcl-level';tag.textContent=x.author==='teacher'?'教師自補（未標 TBCL 級別）':'TBCL '+x.level+' 級 · '+(k==='w'?'詞表':'語法點表')+' #'+x.id;
    const name=document.createElement('strong');name.textContent=x.name;li.append(name,tag);
@@ -2155,10 +2159,10 @@ function syncTBCL(){
    const anchor=normalizeWord(x.sourceAnchor);
    pair('教材對照',anchor&&normalizeWord($('source').value).includes(anchor)?x.sourceAnchor:'未定位原文，請核對');
    if(x.author!=='teacher')pair('分級依據',Number(String(x.level)[0])===Number($('tbcl').value)?'與本課同級':'較低級別，供複習銜接');
-   pair(x.author==='teacher'?'教師補充理由':'推薦理由（AI 建議）',x.why||'缺少理由，請核對情境與目標');
+   pair(x.author==='teacher'?'教師補充理由':x.local?'推薦理由（情境規則）':'推薦理由（AI 建議）',x.why||'缺少理由，請核對情境與目標');
    pair('如何在同一任務搭配使用',x.jointUse);
    li.append(links);
-   const ex=document.createElement('p');ex.textContent=(x.author==='teacher'?'教師例句：':'本課例句（AI 草擬）：')+x.example;li.append(ex);
+   const ex=document.createElement('p');ex.textContent=(x.author==='teacher'?'教師例句：':x.local?(k==='g'?'語法表例：':'情境例句（預先設計）：'):'本課例句（AI 草擬）：')+x.example;li.append(ex);
    if(k==='g'&&x.officialExample){const e=document.createElement('p');e.textContent='語法點表例句：'+x.officialExample;li.append(e)}
    if(k==='g'&&x.author!=='teacher'&&x.exampleCheck){
     const note=document.createElement('p');note.className='small';note.setAttribute('role','status');
@@ -2192,10 +2196,76 @@ function syncTBCL(){
      remove.onclick=()=>{if(busy)return;review.items=review.items.filter(r=>r!==x);if(review.items.some(r=>r.use))approveTBCL();else{review.approved=false;unit.tbclConfirmed=false;unit.tbclExtras=[];$('reviewed').checked=false;syncTBCL();queuePrepDraft()}};
      opts.append(remove);
     }
-    li.append(opts);list.append(li);
+    li.append(opts);(n<limit?list:tail).append(li);
   }
  }
 }
+function tbclLessonTargets(d){
+ let parsed={vocab:[],grammar:[]};
+ if(d?.sourceChecked===true)try{parsed=readApprovedStudy({...d,slides:[]}).reader}catch{}
+ return {words:[...new Set(A(parsed.vocab).filter(v=>v.origin).map(v=>normalizeWord(v.w)).filter(Boolean))],grammar:A(parsed.grammar)};
+}
+// Keep these editorial task routes separate from the official TBCL catalogue.
+const TBCL_TASK_ROUTES=[
+ {cue:/休閒|興趣|相約|週末|計畫|行程|邀請|活動|安排|假期/u,label:'約時間', words:{'有空':'你星期六下午有空嗎？','見面':'我們下午兩點在車站見面。','一起':'你要不要和我一起去？','時間':'我們再確認一次見面的時間。','提早':'我們可以提早十分鐘見面。','晚點':'如果你現在沒空，我們晚點再約。','方便':'哪個時間對你比較方便？','約':'我們約在車站門口，好不好？','地點':'我們先決定見面的地點。'}},
+ {cue:/休閒|旅行|週末|計畫|行程|安排|備案|天氣/u,label:'改約與備案',words:{'改天':'今天下雨，我們改天再去吧。','取消':'雨太大，今天的活動只好取消。','下雨':'如果下午下雨，我們就去看電影。','臨時':'我臨時有事，可以晚一點見嗎？','如果':'如果你沒空，我們就改成星期日。','只好':'公園沒開，我們只好去別的地方。','改變':'天氣不好，我們得改變行程。','延後':'雨還很大，我們把出發時間延後吧。'}},
+ {cue:/選擇|比較|交通|路線|旅行|景點|旅遊|到達|價格/u,label:'比較方案再決定',words:{'轉乘':'到車站後，我們要轉乘公車。','車程':'搭公車的車程比搭捷運長。','直達':'這班車可以直達目的地。','遠':'這個景點比較遠，要早一點出門。','省':'搭捷運可以省很多時間。','合適':'這個時間對大家都合適。','便宜':'搭公車比搭計程車便宜。','安全':'下雨天搭車比騎車安全。','票價':'我們先查兩種車的票價，再決定。','附近':'目的地附近有捷運站。'}},
+ {cue:/吃|餐|飲食|菜單|口味/u,label:'點餐時確認需求',words:{'口味':'你喜歡什麼口味？','推薦':'請問你推薦哪一道菜？','外帶':'我想外帶一份麵。','訂位':'我們想訂星期六晚上的位子。','少':'我的麵可以少一點辣椒嗎？','份':'我要點兩份。'}},
+ {cue:/介紹|興趣|習慣|平常|休閒/u,label:'說自己的習慣',words:{'平常':'我平常喜歡騎腳踏車。','常常':'我週末常常去爬山。','有時候':'我有時候會跟同學去運動。','參加':'你平常會參加什麼活動？','每次':'我每次去公園都會帶水。','放假':'放假的時候，我喜歡去散步。'}},
+ {cue:/購物|付款|價錢|市場|買/u,label:'購物時詢問與選擇',words:{'折扣':'買兩件有折扣嗎？','試穿':'請問這件衣服可以試穿嗎？','價錢':'請問這兩件衣服的價錢一樣嗎？','合適':'這件衣服的大小很合適。','現金':'請問這裡可以付現金嗎？','退貨':'如果不合適，可以退貨嗎？'}},
+ {cue:/健康|醫生|看病|身體|症狀/u,label:'描述身體狀況',words:{'休息':'我今天不舒服，想先休息。','發燒':'我從昨天晚上開始發燒。','咳嗽':'我這兩天常常咳嗽。','掛號':'請問要在哪裡掛號？','照顧':'不舒服的時候要照顧好自己。','症狀':'請先說明你現在的症狀。'}}
+];
+const TBCL_FORM_ROUTES=[
+ [/備案|條件|行程|改約|計畫|安排|天氣/u,/如果|要是|只要|萬一|除非/u,'確認條件與備案'],
+ [/比較|選擇|差異|優缺點|方案/u,/與其|比起|不如|越.+越|或者|還是/u,'比較或選擇方案'],
+ [/理由|原因|為什麼|解釋|介紹|說服/u,/因為|由於|既然|為了/u,'說明理由與目的'],
+ [/時間|順序|行程|步驟|規劃/u,/先.+再|之後|以後|一.+就/u,'交代時間與先後順序'],
+ [/邀請|建議|提議|互動|見面/u,/要不要|可不可以|不妨|何不|不如/u,'提出邀請或建議']
+];
+function localTbclOptions(catalog,source,goals,level,themes,core,excluded,allowForms){
+ const norms=normalizeWord(source),taught=new Set(core.words),taughtForms=new Set(core.grammar.map(grammarFormKey));
+ const used=new Set(excluded.map(x=>x.kind+':'+x.id)),words=new Set(excluded.filter(x=>x.kind==='w').map(x=>normalizeWord(x.name))),forms=new Set(excluded.filter(x=>x.kind==='g').map(x=>grammarFormKey(x.name)));
+ const matches=new Map(),result=[],review=[];
+ for(const x of catalog.words){
+  if(Number(x[2][0])>level)continue;
+  for(const key of aliasesFor(x))if(!matches.has(key))matches.set(key,[x]);else matches.get(key).push(x);
+ }
+ function resolve(w){
+  const found=matches.get(w)||[], exact=found.filter(x=>normalizeWord(x[1])===w);
+  const pool=exact.length?exact:found;
+  return pool.length===1?pool[0]:null;
+ }
+ const themeText=themes.join(' '),context=goals.join(' ')+' '+themeText;
+ const chosen=TBCL_TASK_ROUTES.filter(r=>r.cue.test(context)||r.cue.test(source.slice(0,2000)));
+ const countW=()=>result.filter(x=>x.kind==='w').length;
+ for(const route of chosen){
+  const i=goals.findIndex(g=>route.cue.test(g));const goal=i>=0?i+1:1;
+  const anchor=core.words.find(w=>w.length>1&&Object.values(route.words).some(ex=>ex.includes(w)))||'';
+  let n=0;
+  for(const sameLevel of [true,false])for(const [name,example] of Object.entries(route.words)){
+   if(n>=4||countW()>=12)break;
+   const row=resolve(name);
+   if(!row||(Number(row[2][0])===level)!==sameLevel||used.has('w:'+row[0])||words.has(name)||taught.has(name)||aliasesFor(row).some(w=>taught.has(w)))continue;
+   if(norms.includes(name)){if(!review.includes(name)&&review.length<12)review.push(name);continue;}
+   used.add('w:'+row[0]);words.add(name);n++;
+   result.push({kind:'w',id:row[0],name,official:row[1],level:row[2],goal,situation:route.label,learnerAction:'在這個情境說出自己的做法',example,assessment:'在相近情境說一句自己的回答',why:'可用來'+route.label+'；請核對是否符合本課目標。',sourceAnchor:anchor,jointUse:anchor?'和教材中的「'+anchor+'」放在同一輪對話。':'把這組詞放進同一輪問答。',local:true,use:false,assess:false});
+  }
+ }
+ for(const [cue,form,label] of TBCL_FORM_ROUTES){
+  const i=goals.findIndex(g=>cue.test(g));if(i<0)continue;
+  const ordered=catalog.grammar.filter(row=>allowForms.has(row[0])&&form.test(row[1])&&row[3]&&Number(row[2][0])<=level)
+   .sort((a,b)=>Number(b[2][0])-Number(a[2][0]));
+  for(const row of ordered){
+   if(result.filter(x=>x.kind==='g').length>=6)break;
+   const key=grammarFormKey(row[1]);if(!key||taughtForms.has(key)||forms.has(key)||used.has('g:'+row[0])||lessonAlreadyTeachesGrammar(row[1],source)||source.includes(row[1]))continue;
+   forms.add(key);used.add('g:'+row[0]);
+   result.push({kind:'g',id:row[0],name:row[1],official:row[1],officialExample:row[3],level:row[2],goal:i+1,situation:label,learnerAction:label,example:T(row[3],110),why:'這個結構可用於'+label+'；請將表例改用本課情境。',jointUse:'先看表例，再用本課詞彙說一個平行情境。',assessment:'用相近情境引導學生口頭應用',exampleCheck:'review',local:true,use:false,assess:false});
+   break;
+  }
+ }
+ return {items:result,review};
+}
+
 async function requestTBCL(){
  if(!planOK)throw Error('請先核對教材與教學目標。');takeHeader();verifiedSetup();if(!unit.sourceChecked)throw Error('請先逐區確認教材，再確認教學目標。');
  const key=tbclKey(),lv=Number(unit.tbcl),source=sourceForAI(),goals=unit.goals;
@@ -2203,17 +2273,19 @@ async function requestTBCL(){
  // Give each teacher-verified material section a share of the excerpt instead of cutting off later sections.
  const parts=splitTeacherUnits(source),fallback=source.length>6800?source.slice(0,4800)+'\n…\n'+source.slice(-1900):source;
  const excerpt=parts.length>1?parts.slice(0,18).map(v=>v.slice(0,Math.floor(6700/Math.min(parts.length,18)))).join('\n\n').slice(0,7100):fallback;
- const grammar=grammarShortlist(catalog,goals,excerpt,lv),themes=readTBCLThemes(),wordCandidates=vocabShortlist(catalog,goals,source,lv,themes);
+ const core=tbclLessonTargets({source,sourceChecked:true,vocab:A(unit.vocab)}), grammar=grammarShortlist(catalog,goals,source,lv).filter(x=>!core.grammar.some(g=>grammarFormKey(g)===grammarFormKey(x[1]))),themes=readTBCLThemes(),wordCandidates=vocabShortlist(catalog,goals,source,lv,themes);
  // Preserve compatibility with the existing function, which accepts a single theme, and pass
  // the full selection as explicitly separate teacher context, never as attributed textbook wording.
  const teacherContext=themes.length>1?'【教師指定情境（非教材原句）】'+themes.join('、')+'。請把候選詞放入同一生活任務，補上搭配方式。\n\n':'';
- const data=await req('/functions/v1/huayu-tbcl',{level:lv,goals,source:(teacherContext+excerpt).slice(0,7100),grammar,wordCandidates,theme:themes[0]||''});
+ let data=null,aiFailed=false;try{data=await req('/functions/v1/huayu-tbcl',{level:lv,goals,source:(teacherContext+excerpt).slice(0,7100),grammar,wordCandidates,theme:themes[0]||'',themes});}catch{aiFailed=true;}
  if(owner!==unit||!planOK||key!==tbclKey())return;
  const keep=tbclReview?.key===key?tbclReview.items.filter(x=>x.use):[];
- const fresh=verifiedTBCL(data,catalog,lv,source,new Set(grammar.map(g=>g[0])),new Set(wordCandidates.map(w=>w[0])),goals.length);
+ const allowed=new Set(grammar.map(g=>g[0]));const fresh=data?verifiedTBCL(data,catalog,lv,source,allowed,new Set(wordCandidates.map(w=>w[0])),goals.length):[];
  const items=keep.concat(fresh.filter(x=>!keep.some(y=>x.kind===y.kind&&(x.id===y.id||(x.kind==='g'&&grammarFormKey(x.name)===grammarFormKey(y.name))))));
- items.sort((a,b)=>(Number(String(b.level)[0])||0)-(Number(String(a.level)[0])||0));
- tbclReview={key,items,approved:keep.length>0&&tbclReview.approved};
+ const local=localTbclOptions(catalog,source,goals,lv,themes,core,items,allowed);
+ for(const v of local.items)if(items.filter(x=>x.kind===v.kind).length<(v.kind==='w'?14:8))items.push(v);
+ items.sort((a,b)=>Number(!!b.use)-Number(!!a.use)||(Number(String(b.level)[0])||0)-(Number(String(a.level)[0])||0));
+ tbclReview={key,items,revisit:local.review,aiFailed,approved:keep.length>0&&tbclReview.approved};
  if(!tbclReview.approved){unit.tbclConfirmed=false;unit.tbclExtras=[]}
  syncTBCL();queuePrepDraft();status(tbclReview.items.length?'補充詞條已依官方表核對；請確認例句是否符合目標，再按情境採用。':'沒有通過查表的建議；可不加補充。');
 }
@@ -3882,6 +3954,207 @@ function materialOutcomeCards(materials,rows){
   return {...card,components,count};
  }).sort((a,b)=>Number(b.count===3)-Number(a.count===3)||b.count-a.count);
 }
+const TBCL_ANALYSIS_PHASES={slides:'簡報',study:'自學',exam:'評量'};
+function tbclAnalysisSources(kind,d){
+ const records=[],take=x=>typeof x==='string'?x.trim():'';
+ const entries=A(d[kind]),append=(slot,label,text,role='input',goal=null)=>{
+  const raw=take(text);if(raw)records.push({slot,label,text:raw,role,goal:Number.isInteger(goal)&&goal>=0?goal:null});
+ };
+ if(kind==='slides'){
+  let survey=null;try{survey=lessonSurvey(d)}catch{}
+  entries.forEach((s,i)=>{
+   const tag='第 '+(i+1)+' 張',g=s.lessonTiming?.goalIndex;
+   append(i,tag+' 標題',slideDirectTitle(s),'input',g);
+   if(sceneNeedsImage(s)&&!slideHasImage(s))return;
+   append(i,tag+' 任務',s.studentTask,'practice',g);
+   A(s.vocab).forEach(v=>append(i,tag+' 詞卡',v?.w??v?.word??v));
+   A(s.lines).forEach(v=>append(i,tag+' 示範',v?.zh));
+   A(s.questions).forEach(q=>{append(i,tag+' 提問',q?.prompt,'practice',g);A(q?.liveChoices).forEach(z=>append(i,tag+' 選項',z));});
+   const tc=s.taskCard;
+   if(tc){for(const field of ['mission','task','prompt','studentPrompt','studentInstructions'])append(i,tag+' 任務卡',tc[field],'practice',g);}
+   if(s.sourceLesson===true&&survey){const track=lessonTrack(s);
+    if(track==='lex')A(survey.groups).forEach(group=>{A(group.words).forEach(z=>append('book',tag+' 教材詞卡',z?.w));A(group.context).forEach(z=>append('book',tag+' 情境',z?.zh));});
+    if(track==='dialog'||track==='text')A(survey.lines).forEach(z=>append('book',tag+' 原文',z?.zh));
+   }
+  });
+ }else if(kind==='study'){
+  const reader=activeStudyReader(d);
+  A(reader?.lines?.length?reader.lines:d.textLines).forEach(z=>append('reader','完整課文',z?.zh));
+  A(reader?.vocab).forEach(z=>append('reader','詞卡',z?.w??z));
+  entries.forEach((q,i)=>{
+   const label='自學第 '+(i+1)+' 項',g=q.goalIndex;
+   append(i,label+' 情境',q.stimulus);append(i,label+' 提問',q.prompt,'practice',g);
+   append(i,label+' 提示',q.hint);append(i,label+' 參考說法',q.example);
+   A(q.options).forEach(o=>append(i,label+' 選項',o));
+   for(const k of ['focus','practice','transfer'])append(i,label+' '+STUDY_MATERIAL_FIELDS[k],q.material?.[k],k==='focus'?'input':'practice',g);
+  });
+ }else if(kind==='exam'){
+  entries.forEach((q,i)=>{
+   const label='第 '+(i+1)+' 題';
+   append(q.group?'group:'+q.group:i,label+(q.type==='listening'?' 聽力素材':' 題材'),q.stimulus);
+   append(i,label+' 題幹',q.prompt,q.type==='speaking'?'practice':'understand',q.goalIndex);
+   A(q.options).forEach(o=>append(i,label+' 選項',o));
+  });
+ }
+ const seen=new Set();
+ return records.filter(r=>{const fp=r.slot+'|'+r.text;if(seen.has(fp))return false;seen.add(fp);return true;});
+}
+function tbclAnalysisMatch(rows,terms){
+ const keys=terms.map(x=>x.word).sort((a,b)=>b.length-a.length),by=new Map(keys.map(k=>[k,{count:0,evidence:[],tasks:new Set()}]));
+ if(!keys.length)return by;
+ const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\function drawMaterialReadiness(host,materials,readiness,auth){');
+ const rx=new RegExp(keys.map(escape).join('|'),'gu');
+ const segment=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null;
+ for(const r of rows){
+  const text=r.text.normalize('NFKC'), units=segment?new Set([...segment.segment(text)].filter(s=>s.segment.length===1).map(s=>s.index)):null;
+  for(const m of text.matchAll(rx)){
+   const key=m[0];if(key.length===1&&(units?!units.has(m.index):true))continue;
+   const y=by.get(key);y.count++;if(y.evidence.length<24&&!y.evidence.includes(r))y.evidence.push(r);
+   const before=text.slice(Math.max(0,m.index-9),m.index);
+   if(r.role==='practice'&&/(?:用|運用|使用|選用|說出)\s*[「『“（(]?\s*$/u.test(before))y.tasks.add(r.slot);
+  }
+ }
+ return by;
+}
+function tbclPatternTraces(pattern,rows){
+ const chunks=pattern.normalize('NFKC').split(/(?:\.{2,}|[…⋯～~＿_]+)/u)
+  .map(p=>p.trim().split('/').map(z=>z.trim()).filter(z=>/^\p{Script=Han}{1,9}$/u.test(z))).filter(x=>x.length);
+ if(!chunks.length||!chunks.some(x=>x.some(y=>y.length>=2)))return {strong:[],possible:[],manual:true};
+ const strong=[],possible=[];
+ for(const r of rows){
+  const match=(line)=>{let pos=0;for(const slot of chunks){
+   const found=slot.map(w=>[line.indexOf(w,pos),w.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
+   if(!found)return false;pos=found[0]+found[1];
+  }return true;};
+  if(r.text.split(/[。！？!?\n]/u).some(match))(chunks.length>=2?strong:possible).push(r);
+ }
+ return {strong,possible,manual:chunks.length<2};
+}
+function makeTbclAnalysis(data,catalog){
+ const terms=new Map(),grammar=new Map(),goals=[];
+ const levels=new Map(),glevels=new Map();
+ for(const row of A(catalog?.words))for(const name of aliasesFor(row)){if(!levels.has(name))levels.set(name,new Set());levels.get(name).add(String(row[2]));}
+ for(const row of A(catalog?.grammar)){const k=grammarFormKey(row[1]);if(!glevels.has(k))glevels.set(k,new Set());glevels.get(k).add(String(row[2]));}
+ const only=set=>set?.size===1?[...set][0]:'';
+ function addWord(v,source,level=''){
+  const word=normalizeWord(v);if(!/^[\p{Script=Han}·]{1,15}$/u.test(word))return;
+  const old=terms.get(word);if(old&&old.source==='教材生詞')return;
+  terms.set(word,{word,source,level:level||only(levels.get(word))});
+ }
+ function addGrammar(v,source,level=''){
+  const key=grammarFormKey(v);if(!key||!/\p{Script=Han}/u.test(v)||grammar.has(key))return;
+  grammar.set(key,{pattern:v,source,level:level||only(glevels.get(key))});
+ }
+ for(const {doc:d} of Object.values(data)){
+  const core=tbclLessonTargets(d);core.words.forEach(w=>addWord(w,'教材生詞'));core.grammar.forEach(g=>addGrammar(g,'教材語法點'));
+  A(d.goals).forEach(g=>{const t=T(g,300);if(t&&!goals.includes(t))goals.push(t);});
+ }
+ for(const {doc:d} of Object.values(data))if(d.tbclConfirmed===true)for(const r of A(d.tbclExtras)){
+  if(r.use===false||r.author==='teacher'||!r.id)continue;
+  if(r.kind==='w'&&A(catalog?.words).some(x=>x[0]===Number(r.id)&&aliasesFor(x).includes(normalizeWord(r.name))))addWord(r.name,'TBCL 補充詞',String(r.level));
+  if(r.kind==='g'&&A(catalog?.grammar).some(x=>x[0]===Number(r.id)&&grammarFormKey(x[1])===grammarFormKey(r.name)))addGrammar(r.name,'TBCL 補充語法點',String(r.level));
+ }
+ const keys=Object.keys(TBCL_ANALYSIS_PHASES);
+ const records=Object.fromEntries(keys.filter(k=>data[k]).map(k=>[k,tbclAnalysisSources(k,data[k].doc)]));
+ const words=[...terms.values()],counts=Object.fromEntries(Object.entries(records).map(([k,rows])=>[k,tbclAnalysisMatch(rows,words)]));
+ return {words,grammar:[...grammar.values()],goals,records,counts};
+}
+async function openTbclMaterialAnalysis(title,choice){
+ if(busy||mic||mediaPromise||document.querySelector('[data-tbcl-analysis]'))return;
+ const make=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
+ const box=make('dialog');box.className='exam-theatre tbcl-analysis';box.dataset.tbclAnalysis='';box.setAttribute('aria-label','TBCL 學習分析');
+ const content=make('div'),notice=make('p','正在讀取本卡所選的核准版本…');notice.setAttribute('role','status');
+ box.append(examDraftButton('關閉分析',()=>box.close()),make('h2','TBCL 學習分析｜'+title),make('p','教材與活動分析。只分析所選核准版本，不代表個別學生已習得。'),notice,content);
+ document.body.append(box);box.showModal();box.addEventListener('close',()=>box.remove(),{once:true});
+ const user=prepUserKey,keys=Object.keys(TBCL_ANALYSIS_PHASES),data={},unread=new Set();
+ const selected=keys.filter(k=>choice[k]);
+ if(!selected.length){notice.textContent='目前沒有核准成果可以分析。備課草稿不列入。';return;}
+ let catalog;
+ try{
+  const loaded=await Promise.all([tbclCatalog(),...selected.map(k=>api('reload',{p_unit:choice[k].id}).catch(()=>null))]);
+  if(!box.isConnected||user!==prepUserKey)return;catalog=loaded[0];
+  selected.forEach((k,i)=>{const d=loaded[i+1];if(!d||!A(d[k]).length)unread.add(k);else data[k]={doc:d,version:choice[k]};});
+ }catch(e){notice.textContent='目前無法讀取 TBCL 詞表與核准成果：'+T(e?.message,100);return;}
+ const m=makeTbclAnalysis(data,catalog),covered=w=>keys.some(k=>m.counts[k]?.get(w.word)?.count>0);
+ const termCount=source=>{const list=m.words.filter(w=>w.source===source);return list.filter(covered).length+'／'+list.length;};
+ const formCounts=m.grammar.map(g=>({g,views:Object.fromEntries(Object.entries(m.records).map(([k,r])=>[k,tbclPatternTraces(g.pattern,r)]))}));
+ const withForm=formCounts.filter(x=>Object.values(x.views).some(v=>v.strong.length)).length;
+ const usedInTwo=m.words.filter(w=>keys.filter(k=>m.counts[k]?.get(w.word)?.count>0).length>=2).length;
+ notice.textContent=Object.keys(data).length+'／3 個核准成果納入；'+usedInTwo+' 個詞跨至少兩個環節出現。';
+ const versions=make('ul');keys.forEach(k=>versions.append(make('li',TBCL_ANALYSIS_PHASES[k]+'：'+(data[k]?(data[k].version.level||'')+' · '+savedAt(data[k].version.changed):unread.has(k)?'目前無法讀取':'尚未核准'))));
+ const metrics=make('div');metrics.className='material-outcome-grid';content.append(metrics,versions);
+ for(const [title,num,description] of [['教材生詞覆蓋',termCount('教材生詞'),'出現詞數／已辨識的教材生詞'],['TBCL 補充詞覆蓋',termCount('TBCL 補充詞'),'出現詞數／所選版本的 TBCL 補充詞'],['語法點形式線索',withForm+'／'+m.grammar.length,'找到多段形式線索／語法點數，非語意判定']]){
+  const c=make('section');c.className='tile';let n=make('strong',num);n.className='tbcl-count';c.append(make('h3',title),n,make('p',description));metrics.append(c);
+ }
+ const words=make('section'),filter=make('select'),sort=make('select'),rows=make('div'),evidence=make('section');
+ filter.setAttribute('aria-label','篩選詞彙來源');['全部詞彙','教材生詞','TBCL 補充詞'].forEach(k=>filter.append(new Option(k,k)));
+ sort.setAttribute('aria-label','詞彙顯示順序');['跨環節優先','缺表達機會優先','未出現優先'].forEach(k=>sort.append(new Option(k,k)));
+ const search=make('input');search.type='search';search.placeholder='輸入詞語';search.setAttribute('aria-label','查找詞語');
+ const helpers=make('div');helpers.className='flexrow';helpers.append(filter,sort,search);
+ evidence.tabIndex=-1;evidence.setAttribute('aria-live','polite');evidence.className='tbcl-evidence';
+ function showEvidence(title,rs){
+  evidence.replaceChildren(make('h4',title));
+  if(!rs.length)evidence.append(make('p','沒有可定位的原句。'));
+  for(const r of rs.slice(0,24)){evidence.append(make('p',r.label+'｜'+r.text));}
+  evidence.focus();evidence.scrollIntoView({block:'nearest'});
+ }
+ function renderWords(){
+  const spread=w=>keys.filter(k=>m.counts[k]?.get(w.word)?.count>0).length,tasks=w=>keys.reduce((n,k)=>n+(m.counts[k]?.get(w.word)?.tasks.size||0),0);
+  const list=m.words.filter(w=>(filter.selectedIndex===0||w.source===filter.value)&&(!search.value||w.word.includes(normalizeWord(search.value))));
+  list.sort((a,b)=>sort.selectedIndex===1?tasks(a)-tasks(b)||spread(b)-spread(a):sort.selectedIndex===2?spread(a)-spread(b):spread(b)-spread(a)||tasks(b)-tasks(a));
+  const table=make('table');table.className='tbcl-heat';const head=make('tr');for(const z of ['詞語／來源',...keys.map(k=>TBCL_ANALYSIS_PHASES[k]),'表達任務']){let th=make('th',z);th.scope='col';head.append(th);}const thead=make('thead');thead.append(head);table.append(thead);
+  const tbody=make('tbody');table.append(tbody);
+  for(const w of list){
+   const row=make('tr'),name=make('th',w.word);name.scope='row';name.append(make('small',w.source+' · '+(w.level?'TBCL '+w.level+' 級':'級別待核對')));row.append(name);
+   for(const k of keys){
+    const rec=m.counts[k]?.get(w.word),cell=make('td');
+    if(rec?.count){const b=examDraftButton(rec.count+' 次',()=>showEvidence(w.word+'｜'+TBCL_ANALYSIS_PHASES[k],rec.evidence));
+      b.dataset.heat=String(Math.min(4,rec.count));b.setAttribute('aria-label',w.word+' 在'+TBCL_ANALYSIS_PHASES[k]+'出現 '+rec.count+' 次');cell.append(b);
+    }else cell.textContent=rec?'0 次':unread.has(k)?'無法讀取':'尚未核准';
+    row.append(cell);
+   }
+   row.append(make('td',String(tasks(w))));tbody.append(row);
+  }
+  rows.replaceChildren(...(list.length?[table]:[make('p','沒有符合的詞語。若未辨識出教材詞表，請先核對教材分區。')]));
+ }
+ filter.onchange=sort.onchange=search.oninput=renderWords;
+ words.append(make('h3','詞彙覆現熱圖'),make('p','同一頁或同一活動中，重複的逐字內容只計一次；不另計音檔、拼音、翻譯或教師解析。「表達任務」只計明確要求用該詞的活動。'),helpers,rows,evidence);content.append(words);renderWords();
+ const forms=make('section');forms.append(make('h3','語法點運用'),make('p','多段形式吻合提供可點查的語言線索；只有一個標記的用法，或無法確定功能的語法點，保留待核對。'));
+ for(const {g,views} of formCounts){
+   const row=make('div');row.className='tile';
+   row.append(make('strong',g.pattern),make('p',g.source+' · '+(g.level?'TBCL '+g.level+' 級':'級別待核對')));
+   const chart=make('div');chart.className='material-outcome-grid';row.append(chart);
+   const evidenceRows=Object.values(views).flatMap(v=>v.strong);
+   for(const [name,role] of [['示範／輸入','input'],['理解題幹','understand'],['表達指令','practice']]){
+    const matching=evidenceRows.filter(r=>r.role===role);const p=make('section');p.className='tile';p.append(make('strong',name));
+    if(matching.length)p.append(examDraftButton(matching.length+' 處形式線索',()=>showEvidence(g.pattern+'｜'+name,matching)));
+    else p.append(make('p','未找到形式線索'));chart.append(p);
+   }
+   for(const k of keys){
+    const v=views[k],strong=v?.strong||[],possible=v?.possible||[];
+    const label=TBCL_ANALYSIS_PHASES[k]+'：';
+    if(!v)row.append(make('p',label+(unread.has(k)?'無法讀取':'尚未核准')));
+    else if(strong.length||possible.length)row.append(examDraftButton(label+(strong.length?strong.length+' 處形式線索':'待核對 '+possible.length+' 處'),()=>showEvidence(g.pattern+'｜'+TBCL_ANALYSIS_PHASES[k],[...strong,...possible])));
+    else row.append(make('p',label+(v.manual?'需人工核對':'未找到形式線索')));
+   }
+   forms.append(row);
+ }
+ if(!formCounts.length)forms.append(make('p','所選核准版本未提供可辨識的教材語法點或 TBCL 補充語法點。'));
+ const goal=make('section');goal.append(make('h3','教學目標對照'),make('p','只顯示儲存時明確標記的目標連結，不用相似度猜測。未標記不代表沒有教。'));
+ for(const text of m.goals){
+  const row=make('div');row.className='tile';row.append(make('strong',text));
+  for(const k of keys){
+   const d=data[k]?.doc,idx=A(d?.goals).findIndex(g=>T(g,300)===text),matches=idx<0?[]:A(m.records[k]).filter(r=>r.goal===idx);
+   const count=new Set(matches.map(r=>r.slot)).size;
+   if(count)row.append(examDraftButton(TBCL_ANALYSIS_PHASES[k]+'｜'+count+' 項明確連結',()=>showEvidence(text+'｜'+TBCL_ANALYSIS_PHASES[k],matches)));
+   else row.append(make('p',TBCL_ANALYSIS_PHASES[k]+'｜'+(!d?(unread.has(k)?'無法讀取':'尚未核准'):'未明確標記')));
+  }
+  goal.append(row);
+ }
+ if(!m.goals.length)goal.append(make('p','未讀到可對照的教學目標。'));
+ content.append(forms,goal);
+}
+
 function drawMaterialReadiness(host,materials,readiness,auth){
  const make=(tag,msg)=>{const e=document.createElement(tag);if(msg)e.textContent=msg;return e;};
  const cards=materialOutcomeCards(A(materials),readiness);
@@ -3889,7 +4162,7 @@ function drawMaterialReadiness(host,materials,readiness,auth){
  for(const card of cards){
   const node=make('article');node.className='goal-block';node.dataset.materialOutcomes='';
   node.append(make('h3',card.title),make('p',card.count===3?'三項成果已就緒':card.count+'／3 項已就緒'+(card.count?' · 已就緒的成果可先用':' · 完成並核准後即可使用')));
-  const grid=make('div');grid.className='material-outcome-grid';
+  const grid=make('div');grid.className='material-outcome-grid';const versions={};
   for(const [key,title,caption,unitCount] of MATERIAL_PARTS){
    const item=make('section');item.className='tile';const list=card.components.find(([k])=>k===key)[1];
    item.append(make('h4',title));grid.append(item);
@@ -3898,14 +4171,14 @@ function drawMaterialReadiness(host,materials,readiness,auth){
    for(const v of list)select.append(new Option([v.level,v[key]+unitCount,savedAt(v.changed)].filter(Boolean).join(' · '),v.id));
    const note=make('p');note.className='small';
    const update=()=>{const v=list.find(x=>x.id===select.value);note.textContent=v?'已核准 · '+v[key]+unitCount:'';};
-   update();select.onchange=update;item.append(note);
+   update();select.onchange=update;item.append(note);versions[key]=()=>list.find(x=>x.id===select.value);
    if(list.length>1)item.append(select);
    const use=examDraftButton(caption,()=>{
     if(busy||mic||mediaPromise||prepUserKey!==auth||!node.isConnected)return;
     $('reopen').openPackage(select.value,null,key);
    });item.append(use);
   }
-  node.append(grid);
+  node.append(grid,examDraftButton('TBCL 學習分析',()=>void openTbclMaterialAnalysis(card.title,Object.fromEntries(Object.entries(versions).map(([k,v])=>[k,v()])))));
   if(card.drafts.length){
    const d=make('details');d.append(make('summary','有備課草稿（'+card.drafts.length+'） · 不影響已核准的版本'));
    addPrepDraftRows(d,{items:card.drafts},auth,true);node.append(d);
