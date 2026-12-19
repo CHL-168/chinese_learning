@@ -3589,7 +3589,19 @@ function showAssessmentAuthorNotes(host,row){
 }
 function shortAssessmentPrinciples(level){
  const levelRule={A1:'優先明示細節、短訊息或一來一往。',A2:'可整合相鄰、容易連結的資訊或生活對話，避免無線索推論。',B1:'可跨句／段落辨認變動的計畫、條件或觀點，保持線索清楚。',B2:'可整合篇章或多輪對話中的立場變化與條件，推論須有可指出的線索。'};
- return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、evidence（學生材料中的原句陣列）、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
+ return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、evidence（學生材料中的原句陣列；reason 也用「」引用原句）、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
+}
+function shortAssessmentEvidence(q){
+ if(!['reading','listening'].includes(q?.type))return true;
+ const source=separateAssessmentFields(q).stimulus;
+ const normalized=x=>String(x??'').normalize('NFKC').replace(/[\s\p{P}]/gu,'');
+ const body=normalized(source);
+ if(!body)return false;
+ const note=q.authorNotes||q;
+ const snippets=[...A(note.evidence),...String(note.answerEvidence||'').split('／')].map(normalized).filter(x=>x.length>=2);
+ if(snippets.length)return snippets.every(x=>body.includes(x));
+ const quotes=[...String(q.reason||'').matchAll(/[「『“"]([^」』”"]+)[」』”"]/gu)].map(x=>normalized(x[1])).filter(x=>x.length>=2);
+ return quotes.some(x=>body.includes(x));
 }
 function draftAssessmentIssue(v){
  if(!T(v?.prompt,800))return '缺少明確的學生提問';
@@ -3839,7 +3851,14 @@ function teacher(d,authenticatedTeacher){
    if(unit!==before||studyFingerprint(unit)!==studyBase)throw Error('教材、目標或活動已變更，未套用草稿。');
    if(!A(result?.study).some(x=>T(x?.prompt)))throw Error('沒有取得含提問的活動。原草稿已保留；可先帶入已核對教材，或新增個別活動。');
   }
-  if(!result)throw Error('沒有收到草稿。');if(scope==='exam')unit.examBand=band;cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status(scope==='exam'?'評量草稿已生成。'+(unit.exam.some(draftAssessmentIssue)?'有題目待修正，請逐題檢視；尚不可發放。':'請逐題核對題目與正解；聽力需另行配音。'):'此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const missing=A(unit.study).filter(x=>x.studyGuidePending&&studyGuidanceMissing(x.material).length).length;studyGenerationNote(totalStudyGenerationMessage(A(unit.study).length,missing));const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
+  if(!result)throw Error('沒有收到草稿。');let missingEvidence=0;
+  if(scope==='exam'){
+   const original=A(result.exam),supported=original.filter(shortAssessmentEvidence);
+   missingEvidence=original.length-supported.length;
+   if(!supported.length)throw Error('新題未提供可在作答材料查到的正解依據；原評量草稿保留。');
+   result.exam=supported;unit.examBand=band;
+  }
+  cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status(scope==='exam'?'評量草稿已生成。'+(missingEvidence?' 有 '+missingEvidence+' 題未能核對材料證據，未加入草稿。':'')+(unit.exam.some(draftAssessmentIssue)?'有題目待修正，請逐題檢視；尚不可發放。':'請逐題核對題目與正解；聽力需另行配音。'):'此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const missing=A(unit.study).filter(x=>x.studyGuidePending&&studyGuidanceMissing(x.material).length).length;studyGenerationNote(totalStudyGenerationMessage(A(unit.study).length,missing));const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
  });
  function startSlideGeneration(buttonId){return generateOne('slides',(_,run)=>slideWork(buttonId,run));}
  on('generate',()=>startSlideGeneration('generate'));on('study-generate',async()=>{
@@ -8835,7 +8854,7 @@ function independentData(kind){
  const u=unit, d={
   title:u.title,source:u.source,sourceChecked:true,goal:u.goal,goals:A(u.goals),level:u.level,tbcl:u.tbcl,
   ...(kind==='study'?studyTransportFields(u,true):{method:u.method,minutes:u.minutes}),evidence:u.evidence,tbclTheme:u.tbclTheme,tbclThemes:u.tbclThemes,tbclConfirmed:u.tbclConfirmed===true,tbclExtras:u.tbclConfirmed===true?A(u.tbclExtras):[],translationLanguage:u.translationLanguage,sourceMeta:A(u.sourceMeta),textLines:kind==='study'&&!A(u.study[0]?.reader?.lines).length?A(u.textLines):[],
-  slides:[],study:kind==='study'?studyGlossActivities(u.study):[],exam:kind==='exam'?A(u.exam):[],examPaper:'lesson',examBand:u.examBand||bandForLevel(u.level)
+  slides:[],study:kind==='study'?studyGlossActivities(u.study):[],exam:kind==='exam'?A(u.exam).map(({authorNotes,...item})=>item):[],examPaper:'lesson',examBand:u.examBand||bandForLevel(u.level)
  };
  // Explicitly confirmed borrowed sound is copied into the snapshot; no mutable slide reference is left.
  return {u,d};
