@@ -7058,7 +7058,7 @@ return (area,paper,u)=>{
       const repair= recoverReading ? response?.recovery : null;
       const missing=A(repair?.issues);
       const partial=!!repair&&rows.length>0&&rows.length<count&&missing.length===count-rows.length;
-      if(rows.length!==count&&!partial){lastIssue='應回傳 '+count+' 題，實際收到 '+rows.length+' 題';continue;}
+      if(rows.length!==count&&!partial){const why=T(missing[0]?.reason,75);lastIssue=why?'第 '+(missing[0]?.slot||'批')+'：'+why:'應回傳 '+count+' 題，實際收到 '+rows.length+' 題';continue;}
       for(const q of rows){
        const {prompt,stimulus}=separateAssessmentFields(q),reason=T(q?.reason,1500),options=type==='speaking'?[]:A(q?.options).map(x=>T(x,300).trim()),answer=answerIndex(q?.answer,options);
        const choices=options.map(canonical),key=paperRowKey(type,stimulus,prompt,options);
