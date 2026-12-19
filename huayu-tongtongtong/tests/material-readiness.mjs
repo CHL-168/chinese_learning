@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../launch.html',import.meta.url),'utf8');
+const from=html.indexOf('const MATERIAL_PARTS='),to=html.indexOf('function drawMaterialReadiness(',from);
+const cards=new Function(html.slice(from,to)+'return materialOutcomeCards;')();
+const bank=[{id:'a',title:'教材甲'},{id:'b',title:'教材乙'}];
+const line=(g,id,scope,slides,study,exam,changed='2026-12-18')=>({id,groupKey:g,title:'教材',scope,slides,study,exam,changed});
+const d=cards(bank,[line('a','1','unit',12,0,0),line('a','2','study',0,5,0),line('a','3','exam',0,0,8),line('a','4','draft',15,8,20,'2026-12-19'),line('b','5','draft',14,10,20)]);
+assert.equal(d[0].key,'a');assert.equal(d[0].count,3);
+assert.deepEqual(d[0].components.map(([k,v])=>[k,v.map(x=>x.id)]),[['slides',['1']],['study',['2']],['exam',['3']]]);
+assert.equal(d[0].drafts.length,1);assert.equal(d[1].count,0);
+assert.ok(cards([], [line('source:exact','6','study',0,5,0),line('source:exact','7','exam',0,0,3)])[0].count===2);
+assert.ok(cards([], [line('source:a','8','study',0,5,0),line('source:b','9','exam',0,0,3)]).length===2);
+console.log('PASS: independent verified outputs, draft excluded from readiness, exact grouping and virtual material cards.');
