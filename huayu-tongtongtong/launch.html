@@ -3587,9 +3587,26 @@ function showAssessmentAuthorNotes(host,row){
  n.distractorRationales.forEach((v,i)=>{if(i!==row.answer)append('選項 '+String.fromCharCode(65+i)+' 的誘答理由',v);});
  if(box.childNodes.length)host.append(box);
 }
-function shortAssessmentPrinciples(level){
- const levelRule={A1:'優先明示細節、短訊息或一來一往。',A2:'可整合相鄰、容易連結的資訊或生活對話，避免無線索推論。',B1:'可跨句／段落辨認變動的計畫、條件或觀點，保持線索清楚。',B2:'可整合篇章或多輪對話中的立場變化與條件，推論須有可指出的線索。'};
- return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、evidence（學生材料中的原句陣列；reason 也用「」引用原句）、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
+function shortAssessmentRecovery(original,issues){
+ const registered=A(issues).map(x=>({slot:Number(x?.slot),reason:T(x?.reason,200)||'未提供原因'}));
+ const supported=[];
+ for(const [i,q] of A(original).entries()){
+  if(shortAssessmentEvidence(q))supported.push(q);
+  else registered.push({slot:-1,reason:'回傳第 '+(i+1)+' 筆題目在學生作答材料中找不到可核對的正解依據。'});
+ }
+ const missing=['reading','listening','speaking'].filter(kind=>!supported.some(q=>q.type===kind)).map(kind=>BAND_SKILLS[kind]);
+ return {supported,missing,issues:registered,rejected:registered.filter(x=>x.slot!==0).length};
+}
+function showShortAssessmentRecovery(r,keep){
+ const box=$('exam-recovery');if(!box)return;
+ box.replaceChildren();box.hidden=false;
+ const summary=document.createElement('p');
+ summary.textContent=(keep?'本次未套用，已保留原草稿。':r.supported.length?'這次只取得 '+r.supported.length+' 題，已保留為不完整草稿。':'本次沒有可保留的題目。')+
+  (r.missing.length?' 缺少題型：'+r.missing.join('、')+'。':'')+(r.rejected?' '+r.rejected+' 題未通過核對。':'')+' 這不是可直接發放的完整評量。';
+ box.append(summary);
+ const ul=document.createElement('ul');
+ for(const x of r.issues){const li=document.createElement('li');li.textContent=(x.slot>0?'第 '+x.slot+' 題：':x.slot===0?'題型缺項：':'')+x.reason;ul.append(li)}
+ if(ul.childNodes.length)box.append(ul);
 }
 function shortAssessmentEvidence(q){
  if(!['reading','listening'].includes(q?.type))return true;
@@ -3673,7 +3690,7 @@ function teacher(d,authenticatedTeacher){
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study">'+stageHead('02','學生自學','核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox">選用已核准的課堂簡報作為參考</label><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
- '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
+ '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
  '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
@@ -3839,9 +3856,8 @@ function teacher(d,authenticatedTeacher){
   if(referenceSlides&&(!A(unit.slides).length||slideDirtyUnits.has(unit)))throw Error('目前沒有已核准的簡報可帶入。取消勾選即可直接依教材生成。');
   const slideRefs=referenceSlides?A(unit.slides).map(sl=>[slideDirectTitle(sl),...A(sl.questions).slice(0,4).map(q=>T(q.prompt,130))].filter(Boolean).join('／')).join('；').slice(0,1550):'';
   const band=(unit.examBand==='B'||unit.examBand==='A')?unit.examBand:([ 'B1','B2' ].includes(unit.level)?'B':'A');
-  const context=scope==='exam'&&typeof window.huayuBandDraftContext==='function'?window.huayuBandDraftContext(unit):'';const bandContext=T(typeof context==='string'?context:JSON.stringify(context),900);
-  const goalContext=A(unit.goals).map((x,i)=>i+':'+T(x,100)).join('；').slice(0,450);
-  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題 prompt 只放學生要回答的明確提問，stimulus 另放必要閱讀全文或實際可朗讀的聽力逐字稿。聽力逐字稿嚴禁放進 prompt，禁止使用「教師用：錄音對話內容」等占位文字；雙人對話逐行標角色與男／女，作答問題不暴露正解。閱讀要有明確問句、選擇指令或填空。reason 要有可核對的文本依據，不要只寫正確選項編號。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜'+shortAssessmentPrinciples(unit.level)+'｜教學目標編號：'+goalContext}[scope];
+  if(scope==='exam')window.huayuBandDraftContext(unit); // validate the teacher-selected level and format
+  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs}[scope]||'';
   const raw=tbclDraftSource(sourceForAI(),scope==='study'&&unit.tbclConfirmed!==true?[]:A(unit.tbclExtras));
   if((raw.length+(scope==='exam'?0:focus.length))>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
@@ -3851,19 +3867,24 @@ function teacher(d,authenticatedTeacher){
    if(unit!==before||studyFingerprint(unit)!==studyBase)throw Error('教材、目標或活動已變更，未套用草稿。');
    if(!A(result?.study).some(x=>T(x?.prompt)))throw Error('沒有取得含提問的活動。原草稿已保留；可先帶入已核對教材，或新增個別活動。');
   }
-  if(!result)throw Error('沒有收到草稿。');let missingEvidence=0;
+  let recovery=null;
   if(scope==='exam'){
-   const original=A(result.exam),supported=original.filter(shortAssessmentEvidence);
-   const issues=A(draftResponse?.recovery?.issues);
-   missingEvidence=original.length-supported.length+issues.length;
-   if(!supported.length)throw Error('新題未提供可在作答材料查到的正解依據；原評量草稿保留。');
-   if(missingEvidence&&A(unit.exam).length){
-    const list=issues.slice(0,3).map(x=>'第 '+T(String(x.slot??''),6)+' 題 '+T(x.reason,45)).join('；');
-    throw Error('新稿有 '+missingEvidence+' 題未通過；保留原草稿。'+(list?' '+list:' 請確認作答材料中的正解依據。'));
+   recovery=shortAssessmentRecovery(result?.exam,draftResponse?.recovery?.issues);
+   const incomplete=!recovery.supported.length||recovery.missing.length||recovery.issues.length;
+   if(!recovery.supported.length||(incomplete&&A(unit.exam).length)){
+    showShortAssessmentRecovery(recovery,A(unit.exam).length>0);
+    status('本次評量出題未完成；請看學習評量的詳細原因。');return;
    }
-   result.exam=supported;unit.examBand=band;
-  }
-  cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status(scope==='exam'?'評量草稿已生成。'+(missingEvidence?' 有 '+missingEvidence+' 題未能核對材料證據，未加入草稿。':'')+(unit.exam.some(draftAssessmentIssue)?'有題目待修正，請逐題檢視；尚不可發放。':'請逐題核對題目與正解；聽力需另行配音。'):'此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const missing=A(unit.study).filter(x=>x.studyGuidePending&&studyGuidanceMissing(x.material).length).length;studyGenerationNote(totalStudyGenerationMessage(A(unit.study).length,missing));const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
+   result.exam=recovery.supported;unit.examBand=band;
+  }else if(!result)throw Error('沒有收到草稿。');
+  cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);
+  if(recovery&&(recovery.issues.length||recovery.missing.length)){
+   showShortAssessmentRecovery(recovery,false);status('本次評量出題未完成；已保留通過核對的部分題目。');
+  }else if(scope==='exam'){
+   const box=$('exam-recovery');if(box){box.replaceChildren();box.hidden=true;}
+   status('評量草稿已生成。請逐題核對；聽力需另行配音。');
+  }else status('此工作區的草稿已生成；其他工作區沒有改動。');
+  if(scope==='study'){const missing=A(unit.study).filter(x=>x.studyGuidePending&&studyGuidanceMissing(x.material).length).length;studyGenerationNote(totalStudyGenerationMessage(A(unit.study).length,missing));const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
  });
  function startSlideGeneration(buttonId){return generateOne('slides',(_,run)=>slideWork(buttonId,run));}
  on('generate',()=>startSlideGeneration('generate'));on('study-generate',async()=>{
