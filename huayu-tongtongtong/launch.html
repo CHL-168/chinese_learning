@@ -3570,6 +3570,27 @@ function separateAssessmentFields(v){
  }
  return {prompt,stimulus};
 }
+// Teacher-only authoring notes; never shown as an answer cue in student preview.
+function assessmentAuthorNotes(q){
+ const x=q?.authorNotes||q||{};
+ const targetSkill=T(x.targetSkill,140),answerEvidence=T(x.answerEvidence,900),sourceProvenance=T(x.sourceProvenance,400);
+ const distractorRationales=A(x.distractorRationales).slice(0,6).map(y=>T(y,280));
+ return targetSkill||answerEvidence||sourceProvenance||distractorRationales.some(Boolean)?{authorNotes:{targetSkill,answerEvidence,sourceProvenance,distractorRationales}}:{};
+}
+function showAssessmentAuthorNotes(host,row){
+ const n=assessmentAuthorNotes(row).authorNotes;
+ if(!n)return;
+ const box=document.createElement('aside');box.className='small exam-author-notes';
+ const append=(label,value)=>{if(value){const p=document.createElement('p');p.textContent=label+'：'+value;box.append(p);}};
+ append('本題評量重點',n.targetSkill);append('正解依據（請對照學生看到／聽到的材料）',n.answerEvidence);
+ append('教材來源（不是正解依據）',n.sourceProvenance);
+ n.distractorRationales.forEach((v,i)=>{if(i!==row.answer)append('選項 '+String.fromCharCode(65+i)+' 的誘答理由',v);});
+ if(box.childNodes.length)host.append(box);
+}
+function shortAssessmentPrinciples(level){
+ const levelRule={A1:'優先明示細節、短訊息或一來一往。',A2:'可整合相鄰、容易連結的資訊或生活對話，避免無線索推論。',B1:'可跨句／段落辨認變動的計畫、條件或觀點，保持線索清楚。',B2:'可整合篇章或多輪對話中的立場變化與條件，推論須有可指出的線索。'};
+ return '依已核對教材的主題及指定級別 '+level+' 命題。'+(levelRule[level]||'')+' 每題只測一項能力。正解必須能從學生實際看到的文本或會聽到的逐字音稿查證；教材來源另列，不能代替正解依據。各錯項應反映合理的誤讀／誤聽；僅一個正解，別題不得洩漏答案。對話長度與輪次隨題型和情境，不強套四輪或題型比例；短評量對話用臺灣華語、男女人聲角色各一，逐行標示。教師用欄位 targetSkill、answerEvidence、sourceProvenance、distractorRationales（依選項順序，正解留空）與學生題幹分開。';
+}
 function draftAssessmentIssue(v){
  if(!T(v?.prompt,800))return '缺少明確的學生提問';
  if(v.type==='listening'&&(!explicitExamQuestion(v.prompt)||examRoleStart.test(v.prompt)))return '聽力題須把逐字稿與作答提問分開';
@@ -3612,7 +3633,7 @@ function cleanDraft(d,scope='all'){
   unit.study=practice;
  }
  if(scope==='all'||scope==='exam'){
-  const exams=A(d.exam).slice(0,12).map(v=>({type:['reading','listening','speaking'].includes(v.type)?v.type:'reading',...separateAssessmentFields(v),options:A(v.options).slice(0,5).map(q=>T(q,300).trim()),answer:Number.isInteger(v.answer)?v.answer:null,reason:T(v.reason,1500),...(Number.isInteger(v.goalIndex)&&v.goalIndex>=0&&v.goalIndex<A(unit.goals).length?{goalIndex:v.goalIndex,goalRef:unit.goals[v.goalIndex]}:{}),...(T(v.tocflType,100)?{tocflType:T(v.tocflType,100)}:{})}));
+  const exams=A(d.exam).slice(0,12).map(v=>({type:['reading','listening','speaking'].includes(v.type)?v.type:'reading',...separateAssessmentFields(v),...assessmentAuthorNotes(v),options:A(v.options).slice(0,5).map(q=>T(q,300).trim()),answer:Number.isInteger(v.answer)?v.answer:null,reason:T(v.reason,1500),...(Number.isInteger(v.goalIndex)&&v.goalIndex>=0&&v.goalIndex<A(unit.goals).length?{goalIndex:v.goalIndex,goalRef:unit.goals[v.goalIndex]}:{}),...(T(v.tocflType,100)?{tocflType:T(v.tocflType,100)}:{})}));
   if(!exams.length)throw Error('未回傳可用的評量題目，原題庫未更改。');
   for(const v of exams){if(v.type!=='speaking')assessmentPendingChoice.add(v);}
   unit.exam=exams;
@@ -3808,7 +3829,7 @@ function teacher(d,authenticatedTeacher){
   const band=(unit.examBand==='B'||unit.examBand==='A')?unit.examBand:([ 'B1','B2' ].includes(unit.level)?'B':'A');
   const context=scope==='exam'&&typeof window.huayuBandDraftContext==='function'?window.huayuBandDraftContext(unit):'';const bandContext=T(typeof context==='string'?context:JSON.stringify(context),900);
   const goalContext=A(unit.goals).map((x,i)=>i+':'+T(x,100)).join('；').slice(0,450);
-  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題 prompt 只放學生要回答的明確提問，stimulus 另放必要閱讀全文或實際可朗讀的聽力逐字稿。聽力逐字稿嚴禁放進 prompt，禁止使用「教師用：錄音對話內容」等占位文字；雙人對話逐行標角色與男／女，作答問題不暴露正解。閱讀要有明確問句、選擇指令或填空。reason 要有可核對的文本依據，不要只寫正確選項編號。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜教學目標編號：'+goalContext}[scope];
+  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題 prompt 只放學生要回答的明確提問，stimulus 另放必要閱讀全文或實際可朗讀的聽力逐字稿。聽力逐字稿嚴禁放進 prompt，禁止使用「教師用：錄音對話內容」等占位文字；雙人對話逐行標角色與男／女，作答問題不暴露正解。閱讀要有明確問句、選擇指令或填空。reason 要有可核對的文本依據，不要只寫正確選項編號。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜'+shortAssessmentPrinciples(unit.level)+'｜教學目標編號：'+goalContext}[scope];
   const raw=tbclDraftSource(sourceForAI(),scope==='study'&&unit.tbclConfirmed!==true?[]:A(unit.tbclExtras));
   if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
@@ -6601,7 +6622,7 @@ function examInspect(u){
    if(x.type==='listening'&&(!teacherActivityAudioKey(x)||pendingAssessmentAudio(x)||x.reviewAudio))body.append(el('p',teacherActivityAudioKey(x)?'聽力音檔待核對。':'尚未加入聽力音檔。'));
    if(/^data:video\/(mp4|webm);base64,[A-Za-z0-9+/]+=*$/.test(x.videoUrl||'')){const v=el('video','');v.src=x.videoUrl;v.controls=true;v.preload='none';body.append(v);}
    A(x.options).forEach((text,k)=>{body.append(el('p',String.fromCharCode(65+k)+'　'+text+(k===x.answer?' ✓':'')));image(x.choiceMedia?.[k],'選項圖片',A(x.choiceImageIds)[k]);});
-   body.append(el('p',x.reason||x.evidence||'尚無解析'));
+   body.append(el('p',x.reason||x.evidence||'尚無解析'));showAssessmentAuthorNotes(body,x);
    const edit=examDraftButton('編輯第 '+(i+1)+' 題',()=>{
     if(!alertEdit()||unit!==u)return;
     body.querySelectorAll('audio,video').forEach(v=>v.pause());body.replaceChildren();
@@ -7008,7 +7029,7 @@ return (area,paper,u)=>{
        }
        if(subtype==='b-list-monologue'&&stimulus.split(/\r?\n/).filter(l=>/^\s*(?:男生|女生|男|女|甲|乙|A|B|[\p{Script=Han}]{2,5})[：:]/u.test(l)).length>=2)break;
        batchKeys.add(key);
-       const row={type,tocflType:subtype,itemId:examNewId(),paperBatch:stage.stageKey,prompt,stimulus,reason,options,answer:type==='speaking'?null:answer,sourceLevel:level,sourceTbcl:tbcl};
+       const row={type,tocflType:subtype,itemId:examNewId(),paperBatch:stage.stageKey,...assessmentAuthorNotes(q),prompt,stimulus,reason,options,answer:type==='speaking'?null:answer,sourceLevel:level,sourceTbcl:tbcl};
        if(groupId)row.group=groupId;
        if(EXAM_PROMPT_IMG.has(subtype))row.imageBrief=stimulus;
        if(EXAM_CHOICE_IMG.has(subtype))row.choiceBriefs=options.slice();
@@ -7362,7 +7383,7 @@ function mountAssessmentEditor(host,renderRow){
  toolbar.append(nav('上一題',-1),picker,nav('下一題',1));host.append(toolbar);appendExamItemOrder(host,i,item);
  const area=document.createElement('div');area.className='exam-next-area';host.append(area);
  const student=document.createElement('section');student.className='exam-next-student';student.setAttribute('aria-label','學生視角預覽');area.append(student);
- const staff=document.createElement('details');staff.className='exam-next-staff';staff.open=teacherAssessmentOpen.has(item);staff.ontoggle=()=>{if(staff.open)teacherAssessmentOpen.add(item);else teacherAssessmentOpen.delete(item)};const summary=document.createElement('summary');summary.textContent='教師設定：答案、解析、題型與音檔';staff.append(summary);area.append(staff);renderRow(item,i,staff);
+ const staff=document.createElement('details');staff.className='exam-next-staff';staff.open=teacherAssessmentOpen.has(item);staff.ontoggle=()=>{if(staff.open)teacherAssessmentOpen.add(item);else teacherAssessmentOpen.delete(item)};const summary=document.createElement('summary');summary.textContent='教師設定：答案、解析、題型與音檔';staff.append(summary);area.append(staff);renderRow(item,i,staff);showAssessmentAuthorNotes(staff,item);
  for(const k of ['prompt','options',...(item.type==='listening'?[]:['stimulus'])]){
   const c=staff.querySelector('[data-exam-next-source="'+k+'"]');if(c)c.closest('label').hidden=true;
  }
