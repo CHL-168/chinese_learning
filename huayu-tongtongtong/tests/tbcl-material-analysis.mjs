@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../launch.html',import.meta.url),'utf8');
+const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const pre="const A=v=>Array.isArray(v)?v:[],T=(x,n=1200)=>typeof x==='string'?x.trim().slice(0,n):'',normalizeWord=s=>String(s??'').normalize('NFKC').replace(/\\s+/g,'').trim(),grammarFormKey=s=>normalizeWord(s).replace(/[～…]/g,'');const aliasesFor=r=>[r[1],r[3]].filter(Boolean);const lessonAlreadyTeachesGrammar=(p,s)=>s.includes(p);const sceneNeedsImage=()=>false,slideDirectTitle=s=>s.title,activeStudyReader=d=>d.study?.[0]?.reader,STUDY_MATERIAL_FIELDS={focus:'提示',practice:'練習',transfer:'換情境'};";
+const {localTbclOptions,tbclAnalysisSources,tbclAnalysisMatch,tbclPatternTraces}=new Function(pre+slice('const TBCL_TASK_ROUTES=','async function requestTBCL')+slice('const TBCL_ANALYSIS_PHASES=','function makeTbclAnalysis')+'return {localTbclOptions,tbclAnalysisSources,tbclAnalysisMatch,tbclPatternTraces};')();
+const catalog={words:[[1,'取消','3',''],[2,'改天','3',''],[3,'有空','2',''],[4,'見面','4',''],[5,'下雨','2','']],grammar:[[1,'如果……就……','3','如果下雨，我們就改約。'],[2,'要是……就……','3','要是下雨，我們就改約。']]};
+const opts=localTbclOptions(catalog,'教材已教如果……就……，課文提過下雨。',['規劃週末活動與備案'],3,['休閒、娛樂'],{words:['取消'],grammar:['如果……就……']},[],new Set([1,2]));
+assert.ok(opts.items.some(x=>x.name==='改天'));assert.ok(!opts.items.some(x=>['取消','見面','下雨','如果……就……'].includes(x.name)));assert.ok(opts.review.includes('下雨'));
+const d={study:[{prompt:'用「改天」說一句話。',stimulus:'可以改天再去。',example:'可以改天再去。',reader:{lines:[{zh:'我們改天再去。',voice:'not counted'}]}}]};
+const sr=tbclAnalysisSources('study',d);const words=tbclAnalysisMatch(sr,[{word:'改天'}]);assert.equal(words.get('改天').count,3);assert.equal(words.get('改天').tasks.size,1);
+const g=tbclPatternTraces('如果……就……',[{text:'如果下雨，我們就改約。'},{text:'如果下雨呢？'}]);assert.equal(g.strong.length,1);
+const weak=tbclPatternTraces('還是',[{text:'你還是來了。'}]);assert.equal(weak.strong.length,0);assert.equal(weak.possible.length,1);
+console.log('PASS: official capped nonduplicate candidates, repeated playback/text not double counted, production evidence and ambiguous grammar flagged.');
