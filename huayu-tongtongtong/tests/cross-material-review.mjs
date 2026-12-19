@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../launch.html',import.meta.url),'utf8');
+const from=html.indexOf('function reviewPlan('),to=html.indexOf('async function openReviewPaper(',from);
+const reviewPlan=new Function(html.slice(from,to)+';return reviewPlan;')();
+const targets={reading:23,listening:23,speaking:4};
+const make=(bank,r,l,o)=>({bank,rows:[...Array(r).fill('reading'),...Array(l).fill('listening'),...Array(o).fill('speaking')].map((type,i)=>({index:i+1,block:i<2?1:i+1,item:{type,prompt:'同樣題幹不去重',voiceId:type==='listening'?bank:null}}))});
+const pool=[make('one',10,10,2),make('two',10,10,2),make('three',10,10,2)];
+const good=reviewPlan(pool,targets);assert.deepEqual(good.short,[]);
+const rows=good.chosen.flatMap(x=>x.rows);assert.equal(rows.length,50);
+assert.equal(new Set(rows.map(x=>x.bank+':'+x.index)).size,50);
+assert.ok(good.chosen.some(x=>x.rows.length===2));
+for(const k of Object.keys(targets))assert.equal(rows.filter(x=>x.item.type===k).length,targets[k]);
+assert.ok(reviewPlan(pool.slice(0,2),targets).short.some(x=>x.skill==='reading'&&x.best===20));
+const odd=reviewPlan([make('x',2,0,0),make('y',2,0,0)],{reading:3,listening:0,speaking:0});assert.equal(odd.short[0].best,2);assert.equal(odd.short[0].available,4);
+assert.equal(pool[0].rows[10].item.voiceId,'one');
+console.log('PASS: exact section counts, full bundles, no semantic deduplication, unchanged sources, explicit shortages.');
