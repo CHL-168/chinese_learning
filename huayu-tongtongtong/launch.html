@@ -3843,10 +3843,10 @@ function teacher(d,authenticatedTeacher){
   const goalContext=A(unit.goals).map((x,i)=>i+':'+T(x,100)).join('；').slice(0,450);
   const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs,exam:'只採用 exam，以 Band '+band+' 的選題方向出課堂評量，不冒充完整卷。每題 prompt 只放學生要回答的明確提問，stimulus 另放必要閱讀全文或實際可朗讀的聽力逐字稿。聽力逐字稿嚴禁放進 prompt，禁止使用「教師用：錄音對話內容」等占位文字；雙人對話逐行標角色與男／女，作答問題不暴露正解。閱讀要有明確問句、選擇指令或填空。reason 要有可核對的文本依據，不要只寫正確選項編號。每題若可靠對應目標，標註 goalIndex（0 起算）；'+bandContext+'｜'+shortAssessmentPrinciples(unit.level)+'｜教學目標編號：'+goalContext}[scope];
   const raw=tbclDraftSource(sourceForAI(),scope==='study'&&unit.tbclConfirmed!==true?[]:A(unit.tbclExtras));
-  if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
+  if((raw.length+(scope==='exam'?0:focus.length))>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
   const before=unit, studyBase=scope==='study'?studyFingerprint(unit):'';
-  const result=(await askDraft({...(scope==='exam'?{draftScope:'assessment'}:{}),source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
+  const draftResponse=(await askDraft({...(scope==='exam'?{draftScope:'assessment',goals:A(unit.goals)}:{}),source:scope==='exam'?raw:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}));const result=draftResponse?.draft;
   if(scope==='study'){
    if(unit!==before||studyFingerprint(unit)!==studyBase)throw Error('教材、目標或活動已變更，未套用草稿。');
    if(!A(result?.study).some(x=>T(x?.prompt)))throw Error('沒有取得含提問的活動。原草稿已保留；可先帶入已核對教材，或新增個別活動。');
@@ -3854,8 +3854,13 @@ function teacher(d,authenticatedTeacher){
   if(!result)throw Error('沒有收到草稿。');let missingEvidence=0;
   if(scope==='exam'){
    const original=A(result.exam),supported=original.filter(shortAssessmentEvidence);
-   missingEvidence=original.length-supported.length;
+   const issues=A(draftResponse?.recovery?.issues);
+   missingEvidence=original.length-supported.length+issues.length;
    if(!supported.length)throw Error('新題未提供可在作答材料查到的正解依據；原評量草稿保留。');
+   if(missingEvidence&&A(unit.exam).length){
+    const list=issues.slice(0,3).map(x=>'第 '+T(String(x.slot??''),6)+' 題 '+T(x.reason,45)).join('；');
+    throw Error('新稿有 '+missingEvidence+' 題未通過；保留原草稿。'+(list?' '+list:' 請確認作答材料中的正解依據。'));
+   }
    result.exam=supported;unit.examBand=band;
   }
   cleanDraft(result,scope);showStage(scope==='slides'?'materials':scope);status(scope==='exam'?'評量草稿已生成。'+(missingEvidence?' 有 '+missingEvidence+' 題未能核對材料證據，未加入草稿。':'')+(unit.exam.some(draftAssessmentIssue)?'有題目待修正，請逐題檢視；尚不可發放。':'請逐題核對題目與正解；聽力需另行配音。'):'此工作區的草稿已生成；其他工作區沒有改動。');if(scope==='study'){const missing=A(unit.study).filter(x=>x.studyGuidePending&&studyGuidanceMissing(x.material).length).length;studyGenerationNote(totalStudyGenerationMessage(A(unit.study).length,missing));const d=unit;setTimeout(()=>{if(unit===d&&!busy)studyAssistFill(d,[...d.study],false).then(r=>{if(unit===d){A(d.study).forEach(x=>x._studyAssistSync?.());if(r.changed)status('自學草稿已生成，並暫存 '+r.changed+' 欄拼音；請核對。');}}).catch(()=>{});},2200);}
