@@ -3974,9 +3974,9 @@ function tbclAnalysisSources(kind,d){
    const tc=s.taskCard;
    if(tc){for(const field of ['mission','task','prompt','studentPrompt','studentInstructions'])append(i,tag+' 任務卡',tc[field],'practice',g);}
    if(s.sourceLesson===true&&survey){const track=lessonTrack(s);
-    if(track==='lex')A(survey.groups).forEach(group=>{A(group.words).forEach(z=>append('book',tag+' 教材詞卡',z?.w));A(group.context).forEach(z=>append('book',tag+' 情境',z?.zh));});
-    if(track==='form')A(survey.grammar).forEach(z=>{const example=lessonExample(z,[...A(survey.lines),...A(survey.illustrations)]);append('book',tag+' 教材句型例句',example?.zh);});
-    if(track==='dialog'||track==='text')A(survey[track]).forEach(z=>append('book',tag+' 原文',z?.zh));
+    if(track==='lex')A(survey.groups).forEach(group=>{A(group.words).forEach(z=>append(i,tag+' 教材詞卡',z?.w));A(group.context).forEach(z=>append(i,tag+' 情境',z?.zh));});
+    if(track==='form')A(survey.grammar).forEach(z=>{const example=lessonExample(z,[...A(survey.lines),...A(survey.illustrations)]);append(i,tag+' 教材句型例句',example?.zh);});
+    if(track==='dialog'||track==='text')A(survey[track]).forEach(z=>append(i,tag+' 原文',z?.zh));
    }
   });
  }else if(kind==='study'){
