@@ -3846,7 +3846,7 @@ function teacher(d,authenticatedTeacher){
   if((raw.length+focus.length)>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
   const before=unit, studyBase=scope==='study'?studyFingerprint(unit):'';
-  const result=(await askDraft({source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
+  const result=(await askDraft({...(scope==='exam'?{draftScope:'assessment'}:{}),source:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}))?.draft;
   if(scope==='study'){
    if(unit!==before||studyFingerprint(unit)!==studyBase)throw Error('教材、目標或活動已變更，未套用草稿。');
    if(!A(result?.study).some(x=>T(x?.prompt)))throw Error('沒有取得含提問的活動。原草稿已保留；可先帶入已核對教材，或新增個別活動。');
