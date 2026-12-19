@@ -3566,7 +3566,7 @@ function teacher(d,authenticatedTeacher){
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study">'+stageHead('02','學生自學','核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox">選用已核准的課堂簡報作為參考</label><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
- '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+'</div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
+ '<section class="pane publish-hub" id="exam">'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
  '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
@@ -3582,6 +3582,7 @@ function teacher(d,authenticatedTeacher){
  on('archive-material',()=>work('正在儲存核對教材…',saveStandaloneMaterial));
  $('course-search').oninput=()=>drawCourseLibrary(teacherView);
  document.querySelectorAll('[data-course-save]').forEach(b=>b.onclick=()=>{const box=$('save-dialog');b.after(box);box.open=true;box.scrollIntoView({block:'nearest'});$('reviewed').focus()});
+ on('exam-review-paper',()=>void openReviewPaper());
  on('study-new-activity',()=>{if(busy||mic||mediaPromise)return;if(unit.study.length>=50)return status('本單元已有 50 項活動。');unit.study.push(studyNewActivity());studyAuthorList=unit.study;studyAuthorIndex=unit.study.length-1;$('reviewed').checked=false;renderItems();$('study-edits').querySelector('[data-study-author-prompt]')?.focus()});
  on('study-learner-preview',()=>{if(!busy&&!mic&&!mediaPromise)previewStudyAsLearner()});
  on('study-save-private',()=>work('儲存私人自學草稿…',()=>ownStudyDraft('save')));
@@ -6748,10 +6749,149 @@ return (area,paper,u)=>{
 };
 
 })();
+// Cross-material review papers only compose approved bank references. No item generation or editing.
+function reviewPlan(banks,targets){
+ const skillNames=['reading','listening','speaking'],all=[],chosen=[],short=[];
+ for(const b of banks){
+  const bundles=new Map();
+  for(const r of b.rows){
+   if(!bundles.has(r.block))bundles.set(r.block,[]);
+   bundles.get(r.block).push({...r,bank:b.bank,title:b.title});
+  }
+  for(const [key,rows] of bundles)all.push({id:b.bank+':'+key,bank:b.bank,skill:rows[0].item.type,rows});
+ }
+ for(const skill of skillNames){
+  const want=targets[skill],pending=banks.map(b=>all.filter(x=>x.bank===b.bank&&x.skill===skill)),ordered=[];
+  while(pending.some(a=>a.length))for(const part of pending)if(part.length)ordered.push(part.shift());
+  const states=Array(want+1).fill(null);states[0]=[];
+  for(const b of ordered)for(let i=want;i>=b.rows.length;i--)if(!states[i]&&states[i-b.rows.length])states[i]=[...states[i-b.rows.length],b];
+  let best=want;while(best>0&&!states[best])best--;
+  if(best<want)short.push({skill,want,best,available:ordered.reduce((a,b)=>a+b.rows.length,0)});
+  chosen.push(...(states[best]||[]));
+ }
+ return {all,chosen,short};
+}
+async function openReviewPaper(){
+ if(busy||mic||mediaPromise||document.querySelector('[data-review-paper]'))return;
+ const el=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
+ const dlg=el('dialog');dlg.dataset.reviewPaper='';dlg.className='exam-theatre';dlg.setAttribute('aria-label','跨教材總複習');
+ const notice=el('p','正在讀取已審核題庫…');notice.setAttribute('role','status');
+ const picker=el('div'),preview=el('div'),savedList=el('div');
+ const auth=prepUserKey,live=()=>dlg.isConnected&&prepUserKey===auth;
+ let locked=false,selected=[],result=null,receipt=null,request='',lastPayload='';
+ const apiReview=(action,more={})=>api('review_paper',{p_action:action,...more});
+ const doWork=async fn=>{
+  if(!live()||locked)return;locked=true;
+  const old=[...dlg.querySelectorAll('button,input,select')].filter(x=>!x.disabled);
+  old.forEach(x=>x.disabled=true);
+  try{await fn();}catch(e){if(live())notice.textContent=e?.status===404?'總複習後台尚未就緒，原題庫不受影響。':T(e?.message,180)||'操作未完成。';}
+  finally{locked=false;if(live()){old.forEach(x=>{if(x!==save&&x.isConnected)x.disabled=false;});controlSave();}}
+ };
+ const close=examDraftButton('關閉總複習',()=>dlg.close()),name=el('input');name.maxLength=120;name.placeholder='例如：第二階段總複習';
+ const labeled=(t,x)=>{const l=el('label',t);l.className='field';l.append(x);return l;};
+ const kind=['reading','listening','speaking'],want={};
+ const inputs=el('div');inputs.className='flexrow';
+ for(const [i,key] of kind.entries()){const input=el('input');input.type='number';input.min='0';input.max='50';input.step='1';input.value=[23,23,4][i];input.style.maxWidth='6rem';want[key]=input;inputs.append(labeled(BAND_SKILLS[key],input));}
+ const controls=el('div');controls.className='flexrow';
+ const save=examDraftButton('另存為總複習評量',()=>doWork(async()=>{
+  if(!result||result.short.length||receipt)return;
+  const title=name.value.trim();if(!title){notice.textContent='請輸入總複習評量名稱。';return;}
+  const refs=result.chosen.flatMap(x=>x.rows.map(r=>({bank:r.bank,index:r.index})));
+  const payload=JSON.stringify({title,refs});if(payload!==lastPayload){request=examNewId();lastPayload=payload;}
+  notice.textContent='正在另存，不修改原題庫…';
+  const r=await apiReview('save',{p_id:request,p_banks:selected,p_data:{title,refs}});
+  if(!live())return;if(!r?.id||A(r.data?.rows).length!==50)throw Error('未確認讀回 50 題。');
+  receipt=r;notice.textContent='已另存「'+r.title+'」50 題。原題庫不受影響。';
+  await refreshSaved();
+ }));
+ const controlSave=()=>{save.disabled=locked||!result||result.short.length>0||!!receipt;};
+ function reset(){result=null;receipt=null;selected=[];preview.replaceChildren();controlSave();}
+ inputs.addEventListener('input',reset);picker.addEventListener('change',reset);
+ close.onclick=()=>{if(!locked)dlg.close()};dlg.addEventListener('cancel',e=>{if(locked)e.preventDefault()});
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ function media(body,q){
+  const im=(m,id,alt)=>{if(teacherActivityImageReady(m,id))body.append(teacherMediaNode('img',{id,legacy:activityMediaId(id)?null:m?.src,alt:examMediaAlt(m,alt)}).node);};
+  im(q.imageMedia,q.imageId,'題目圖片');
+  if(teacherActivityAudioKey(q))body.append(teacherMediaNode('audio',{id:q.voiceId,legacy:activityMediaId(q.voiceId)?null:q.audio,aria:'原題音檔'}).node);
+  if(/^data:video\/(mp4|webm);base64,[A-Za-z0-9+/]+=*$/.test(q.videoUrl||'')){const v=el('video');v.src=q.videoUrl;v.controls=true;v.preload='none';body.append(v);}
+  A(q.options).forEach((x,i)=>{body.append(el('p',String.fromCharCode(65+i)+'　'+x+(i===q.answer?' ✓':'')));im(q.choiceMedia?.[i],q.choiceImageIds?.[i],'原選項圖片');});
+ }
+ function render(blocks,editable){
+  preview.replaceChildren(el('h3',editable?'試卷預覽｜可換題或題組':'已儲存的總複習評量'));
+  let idx=0;
+  for(const [k,b] of blocks.entries()){
+   if(b.rows.length>1)preview.append(el('p',BAND_SKILLS[b.skill]+'題組｜保留完整 '+b.rows.length+' 題'));
+   for(const r of b.rows){
+    const q=r.item,d=el('details'),body=el('div');d.append(el('summary',++idx+'．'+BAND_SKILLS[q.type]+'｜'+q.prompt),body);preview.append(d);
+    d.addEventListener('toggle',()=>{if(!d.open||body.childNodes.length)return;
+     body.append(el('p','來源：'+r.title));if(q.stimulus){const p=el('p',q.stimulus);p.style.whiteSpace='pre-line';body.append(p);}
+     media(body,q);if(q.reason)body.append(el('p',q.reason));
+    });
+   }
+   if(editable){
+    const used=new Set(blocks.map(x=>x.id));
+    const swap=result.all.filter(x=>x.skill===b.skill&&x.rows.length===b.rows.length&&!used.has(x.id));
+    if(swap.length){const select=el('select');select.setAttribute('aria-label','更換至第 '+idx+' 題的'+(b.rows.length>1?'整個題組':'題目'));select.append(new Option('更換'+(b.rows.length>1?'本題組':'本題'),''));
+     for(const x of swap)select.append(new Option(x.rows[0].title+'｜'+x.rows[0].item.prompt,x.id));
+     select.onchange=()=>{const x=swap.find(x=>x.id===select.value);if(x){result.chosen[k]=x;render(result.chosen,true);controlSave();}};preview.append(select);
+    }
+   }
+  }
+ }
+ async function refreshSaved(){
+  const rows=await apiReview('list');if(!live())return;
+  savedList.replaceChildren(el('h3','已儲存的總複習評量'));
+  if(!A(rows).length)savedList.append(el('p','還沒有已另存的總複習評量。'));
+  for(const x of A(rows)){
+   const row=el('p');row.append(examDraftButton(x.title+'｜'+savedAt(x.created),()=>doWork(async()=>{
+    const data=await apiReview('load',{p_id:x.id});if(!live()||A(data?.data?.rows).length!==50)throw Error('未讀回完整評量。');
+    let blocks=[];for(const r of data.data.rows){
+     const id=r.bank+':'+r.block;
+     if(blocks.at(-1)?.id===id)blocks.at(-1).rows.push(r);else blocks.push({id,skill:r.item.type,rows:[r]});
+    }
+    reset();render(blocks,false);notice.textContent='已讀回「'+data.title+'」50 題。';
+   })));savedList.append(row);
+  }
+ }
+ const compose=examDraftButton('用已審核題目組卷',()=>doWork(async()=>{
+  const ids=[...picker.querySelectorAll('select')].map(x=>x.value).filter(Boolean);
+  const targets=Object.fromEntries(kind.map(k=>[k,Number(want[k].value)]));
+  if(ids.length<2){notice.textContent='請選至少兩份不同教材。';return;}
+  if(kind.some(k=>!want[k].value||!Number.isInteger(targets[k])||targets[k]<0)||Object.values(targets).reduce((a,b)=>a+b,0)!==50){notice.textContent='請確認各類題數，合計必須為 50 題。';return;}
+  notice.textContent='正在核對題數與完整題組，不會生成新題…';
+  const banks=await apiReview('pick',{p_banks:ids});
+  if(!live()||!Array.isArray(banks)||banks.length!==ids.length)throw Error('目前無法讀取所選題庫。');
+  selected=ids;result=reviewPlan(banks,targets);receipt=null;
+  render(result.chosen,true);
+  if(result.short.length){
+   notice.textContent='尚不能組成 50 題：'+result.short.map(x=>BAND_SKILLS[x.skill]+'缺 '+(x.want-x.best)+' 題'+(x.available>=x.want?'（保留完整題組後無法湊足）':'')).join('、')+'。可加選教材或調整配分前的各類題數。';
+  }else notice.textContent='50 題已組好。請預覽，可換題或換整組，再另存。';
+ }));
+ controls.append(compose,save);controlSave();
+ dlg.append(close,el('h2','跨教材總複習 · 50 題'),el('p','勾選教材及核准題庫版本。只選用既有試題，不重出、不改題、不拆題組。此處儲存及教師預覽，不發放給學生。'),notice,picker,inputs,labeled('評量名稱',name),controls,preview,savedList);document.body.append(dlg);dlg.showModal();
+ compose.disabled=true;
+ try{
+  const rows=await apiReview('catalog');if(!live())return;
+  if(!Array.isArray(rows))throw Error('無法讀取已審核題庫。');
+  const materials=new Map();for(const x of rows){if(!materials.has(x.material))materials.set(x.material,[]);materials.get(x.material).push(x);}
+  for(const list of materials.values()){
+   const first=list[0],card=el('div');card.className='lessonrow';
+   const select=el('select'),toggle=el('input');toggle.type='checkbox';toggle.setAttribute('aria-label','勾選教材 '+first.title);
+   select.append(new Option('不選這份教材',''));
+   for(const bank of list)select.append(new Option([bank.level,bank.count+' 題',savedAt(bank.created)].filter(Boolean).join(' · '),bank.bank));
+   toggle.onchange=()=>{select.selectedIndex=toggle.checked?1:0;reset();};select.onchange=()=>{toggle.checked=!!select.value;reset();};
+   card.append(labeled(first.title,toggle),labeled('核准題庫版本｜'+first.title,select));picker.append(card);
+  }
+  notice.textContent=materials.size<2?'目前可用的教材不足兩份。請先核准評量，並將評量與教材連結。':'選要複習的教材，再確認各類題數。';
+  compose.disabled=materials.size<2;
+  await refreshSaved();
+ }catch(e){if(live())notice.textContent=e?.status===404?'總複習後台尚未就緒。':'目前無法讀取已審核題庫。';}
+}
+
 function mountExamAuthorTools(host){
  const area=document.createElement('section');area.className='goal-block';area.dataset.examAuthors='';
  const label=document.createElement('label');label.className='field';label.textContent='卷型';
- const pick=document.createElement('select');pick.setAttribute('aria-label','卷型');for(const [v,t] of Object.entries(EXAM_PAPER))pick.append(new Option(t,v));pick.value=examPaperPlan(unit);
+ const pick=document.createElement('select');pick.setAttribute('aria-label','卷型');for(const [v,t] of Object.entries(EXAM_PAPER))if(v!=='full')pick.append(new Option(t,v));if(examPaperPlan(unit)==='full')pick.append(new Option('既有單元 50 題草稿（僅供檢視）','full'));pick.value=examPaperPlan(unit);
  pick.onchange=()=>{
   if(busy||mic||mediaPromise){pick.value=examPaperPlan(unit);return;}
   const prior=examPaperPlan(unit),next=pick.value;if(prior===next)return;
@@ -6765,7 +6905,18 @@ function mountExamAuthorTools(host){
  else if(paper==='half'){info.textContent='20 題課堂合卷。可整卷編輯、試答；不會發放或登記成績。';}
  else{info.textContent='50 題課堂合卷，可整卷編輯、試答。這不是正式分科模擬卷，不會發放或登記成績。';}
  area.append(info);
- if(paper!=='lesson')mountLocalPaperPreview(area,paper,unit);
+ if(paper==='full'){info.textContent='既有 50 題草稿保留。新 50 題請使用跨教材總複習，不再生成單元 50 題。';host.append(area);return;}
+ if(paper==='half')mountLocalPaperPreview(area,paper,unit);
+ if(draftAuthVersion())area.append(examDraftButton('查看既有單元 50 題草稿',()=>work('讀取既有 50 題草稿…',async()=>{
+  const id=draftAuthVersion();if(!id)return;
+  const old=await paperEndpoint('load',id,'full');
+  if(draftAuthVersion()!==id)return;
+  if(!A(old?.data?.items).length){status('這個單元沒有既有 50 題草稿。');return;}
+  const box=document.createElement('dialog');box.className='exam-theatre';const h=document.createElement('h2');h.textContent='既有單元 50 題草稿｜唯讀';
+  const list=document.createElement('ol');for(const q of old.data.items){const li=document.createElement('li');li.textContent=(BAND_SKILLS[q.type]||'')+'｜'+q.prompt;list.append(li);}
+  box.append(examDraftButton('關閉',()=>box.close()),h,list);box.addEventListener('close',()=>box.remove(),{once:true});
+  document.body.append(box);box.showModal();status('已讀回既有 50 題草稿。');
+ })));
  const add=document.createElement('select');add.setAttribute('aria-label','新增題目類型');for(const k of Object.keys(BAND_SKILLS))add.append(new Option(BAND_SKILLS[k],k));
  const addBtn=examDraftButton('新增評量題',()=>{if(busy||mic||mediaPromise)return;const max=paper==='lesson'?12:paper==='half'?20:50;if(unit.exam.length>=max){status('已達本卷草稿可儲存的題數。');return;}const v={itemId:examNewId(),type:add.value,prompt:'',stimulus:'',options:[],answer:null,reason:''};unit.exam.push(v);assessmentEditorUnit=unit;assessmentEditorIndex=unit.exam.length-1;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-next=picker]')?.focus();});
  area.append(add,addBtn);
