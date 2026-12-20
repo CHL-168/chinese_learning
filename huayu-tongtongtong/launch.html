@@ -287,6 +287,53 @@ body.staff{background:#f3f5ef}
 @media(max-width:500px){.huayu-journey .j-card-grid{grid-template-columns:1fr}.huayu-journey .j-card{min-height:4.9rem}.huayu-journey .j-steps button{flex:1}}
 .huayu-journey .j-exercise input[type=text]{display:block;width:100%;min-height:44px;margin:.3rem 0 .6rem;}
 .tbcl-analysis .tbcl-count{font-size:clamp(1.4rem,4vw,2.1rem);color:#154d44}.tbcl-heat{width:100%;border-collapse:collapse;margin:.75rem 0}.tbcl-heat :is(th,td){padding:.42rem .30rem;border-bottom:1px solid #d7e5de;text-align:left;overflow-wrap:anywhere}.tbcl-heat small{display:block;font-weight:400}.tbcl-heat button{min-height:44px;font-weight:700}.tbcl-heat [data-heat="1"]{background:#e4f3ed;color:#153b30}.tbcl-heat [data-heat="2"]{background:#bfe6d6;color:#143b31}.tbcl-heat [data-heat="3"]{background:#7ac4ae;color:#0c3128}.tbcl-heat [data-heat="4"]{background:#226d5c;color:white}.tbcl-analysis section.tile{margin:.45rem 0}.tbcl-evidence:not(:empty){background:#eef7f2;border-left:4px solid #32745c;padding:.6rem 1rem;margin:.7rem 0}.tbcl-evidence p{white-space:pre-wrap}
+/* P0-1 login entry split and reviewer/guest read-only demo sandbox */
+.entry-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.entry-split>section,.entry-split>aside{min-width:0;border-radius:14px;padding:15px 16px;overflow-wrap:anywhere}
+.entry-split h2{font:750 1.18rem/1.3 Georgia,"Songti TC","Noto Serif TC",serif;margin:3px 0 7px;letter-spacing:.03em}
+.entry-split p,.entry-split li{font-size:.92rem;line-height:1.65;margin:0 0 8px}.entry-split ol{margin:0 0 8px;padding-left:1.3em}
+.demo-entry{background:var(--pine);color:#fff8e6;border:1px solid #173f35}.demo-entry .kicker{color:#e5c789}.demo-entry p{color:#e8efe6}
+.demo-entry .demo-cta{display:block;width:100%;min-height:48px;margin-top:6px;background:var(--orange);color:#1d2e28;font-size:1rem;border-radius:9px;white-space:normal}
+.student-guide{background:var(--cream);border:1px solid #d7c7a8;color:var(--ink)}.student-guide .kicker{color:#7a5523}
+.login-title{font:750 1.1rem/1.3 Georgia,"Songti TC","Noto Serif TC",serif;margin:16px 0 2px;color:var(--pine)}
+body.demo-mode .wrap{max-width:1080px}body.demo-mode #app>.card{overflow-wrap:anywhere;min-width:0}
+.demo-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff1d6;border:1px solid #d9a85a;border-left:6px solid #b7741f;border-radius:12px;padding:11px 14px;margin:0 0 14px}
+.demo-banner p{margin:0;font-weight:800;color:#5c3a12;line-height:1.55;flex:1 1 260px;min-width:0}
+.demo-banner button{border:1px solid var(--pine);background:#fff;color:var(--pine);font-weight:800;border-radius:8px;min-height:44px;padding:8px 14px}
+.demo-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.demo-tabs button{min-height:52px;border:1px solid #b6ceba;border-radius:10px;background:#f1f6ef;color:#24453a;font-weight:750;padding:7px 9px;line-height:1.35;white-space:normal;min-width:0}
+.demo-tabs button[aria-selected=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.demo-card{min-width:0;border:1px solid #d6e0d5;border-radius:13px;background:#fbfcf8;padding:14px 15px;margin:0 0 12px}
+.demo-card h3{font:750 1.15rem/1.35 Georgia,"Songti TC","Noto Serif TC",serif;margin:4px 0 9px;color:#1d4136}
+.demo-card .kicker{font-size:.72rem;font-weight:800;letter-spacing:.1em;color:#3b6051;margin:0}
+.demo-dialogue p{margin:6px 0;line-height:1.75}.demo-dialogue b{color:var(--pine);margin-right:2px}
+.demo-fine{font-size:.78rem;color:#4d6255;line-height:1.6;margin:8px 0 0}
+.demo-table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}.demo-table th:nth-child(1){width:15%}.demo-table th:nth-child(2){width:17%}.demo-table th:nth-child(3){width:30%}.demo-table th,.demo-table td{border-bottom:1px solid #e1e9df;padding:7px 5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.demo-table th{font-size:.76rem;color:#47604f;letter-spacing:.05em}.demo-table td:first-child{font-weight:800;color:#1d4136}
+.demo-slide{min-height:190px;border-radius:12px;background:var(--pine);color:#fff8e6;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.demo-slide h3{color:#fff8e6;margin:0 0 8px}.demo-slide p,.demo-slide li{margin:4px 0;line-height:1.65}.demo-slide ul{margin:0;padding-left:1.2em}
+.demo-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.demo-nav button,.demo-act{min-height:44px;border:1px solid #9fbba5;border-radius:8px;background:#fff;color:#24473a;font-weight:750;padding:7px 12px}
+.demo-nav span{font-size:.85rem;color:#4d6255}
+.demo-poll{display:grid;gap:8px}
+.demo-poll button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;border:1px solid #c6d6c8;border-radius:9px;background:#fff;padding:9px 11px;min-height:56px;color:var(--ink);width:100%}
+.demo-poll button[aria-pressed=true]{border-color:var(--pine);background:#e7f0e4;box-shadow:inset 4px 0 0 var(--pine)}
+.demo-poll .demo-bar{grid-column:1/-1;height:9px;border-radius:9px;background:#e6ece3;overflow:hidden}.demo-poll .demo-bar i{display:block;height:100%;background:var(--pine);border-radius:9px;transition:width .25s}
+.demo-poll .demo-num{font-size:.82rem;color:#3c584c;font-weight:750;white-space:nowrap}
+.demo-line{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #e0e6dc}.demo-line p{margin:0;flex:1;min-width:0;line-height:1.7}
+.demo-line button{flex:none;min-height:40px;border:1px solid #9fbba5;border-radius:8px;background:#fff;color:#24473a;font-weight:700;padding:5px 10px}
+.demo-flash{border:1px solid #d5c2a0;background:var(--cream);border-radius:14px;min-height:170px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;color:var(--ink);text-align:center}
+.demo-flash strong{font:750 2.2rem/1.2 Georgia,"Songti TC","Noto Serif TC",serif;color:#1d4136}.demo-flash span{font-size:.95rem;line-height:1.6}
+.demo-q{border:1px solid #c9d5e1;border-radius:13px;background:#fff;padding:14px 15px;margin:0 0 12px;min-width:0}
+.demo-q .demo-tag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;background:#e8eef6;color:#21405f}
+.demo-q h3{font-size:1.05rem;margin:7px 0;color:#192c43}.demo-source{background:#f0f4f8;border:1px solid #d8e2ed;border-radius:8px;padding:10px 12px;line-height:1.75;white-space:pre-line;margin:8px 0}
+.demo-source mark{background:#ffe08a;color:inherit;padding:0 2px;border-radius:3px}
+.demo-options{display:grid;gap:7px;margin:8px 0}.demo-options button{text-align:left;min-height:46px;border:1px solid #cad5e1;border-radius:8px;background:#fff;color:#192c43;padding:8px 11px;width:100%}
+.demo-options button[data-state=right]{border-color:#2f7a4f;background:#e6f4ea}.demo-options button[data-state=wrong]{border-color:#a8442c;background:#fbeae5}
+.demo-feedback{border-left:4px solid #2f7a4f;background:#f3f8f2;padding:9px 12px;border-radius:0 8px 8px 0;line-height:1.65}.demo-feedback.wrong{border-color:#a8442c;background:#fdf3ef}
+.demo-feedback ul{margin:6px 0 0;padding-left:1.2em}.demo-feedback p{margin:0 0 5px}
+.demo-score{font-weight:800;color:#192c43;margin:0 0 10px}
+@media(max-width:760px){.entry-split,.demo-grid{grid-template-columns:1fr}.demo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-flash strong{font-size:1.9rem}}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -911,10 +958,155 @@ function installClassQuestionLinkImport(anchor){
 }
 
 function login(){
- view(liveStudentEntry()?'學生登入':'教師登入','<p>'+(liveStudentEntry()?(liveKey?'若你用座號免密碼登入，請回原本已登入的活動頁，按「在本分頁開啟班級簡報／作答」，貼上這個網址。若你有學習者密碼，也可在此登入。':'請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口。'):'從教材、教學目標出發，建立互動簡報、自學與評量活動。')+'</p><form id="form">'+field('who',liveStudentEntry()?'學生代號':'電子郵件',liveStudentEntry()?'text':'email')+field('pass','密碼','password')+'<button class="primary">登入</button></form>');
+ view(liveStudentEntry()?'學生登入':'教師登入','<p>'+(liveStudentEntry()?(liveKey?'若你用座號免密碼登入，請回原本已登入的活動頁，按「在本分頁開啟班級簡報／作答」，貼上這個網址。若你有學習者密碼，也可在此登入。':'請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口。'):'從教材、教學目標出發，建立互動簡報、自學與評量活動。')+'</p>'+(liveStudentEntry()?'':loginEntrySplit())+'<form id="form">'+field('who',liveStudentEntry()?'學生代號':'電子郵件',liveStudentEntry()?'text':'email')+field('pass','密碼','password')+'<button class="primary">登入</button></form>');
  $('who').required=$('pass').required=true;$('who').autocomplete='username';$('pass').autocomplete='current-password';
+ if(!liveStudentEntry())on('demo-enter-btn',demoEnter);
  $('form').onsubmit=e=>{e.preventDefault();work('正在登入…',async()=>{const u=$('who').value.trim().toLowerCase(),p=$('pass').value;if(liveStudentEntry()&&!/^h[a-f0-9]{15}$/.test(u))throw Error('請輸入老師給的學生代號');let r;try{r=await req('/auth/v1/token?grant_type=password',{email:liveStudentEntry()?u+'@students.pilot.test':u,password:p},false)}catch(e){if(liveStudentEntry()&&[400,401,403].includes(e?.status))throw Error('學生帳號或密碼不符。請核對老師提供的固定帳密。');throw e}if(!r?.access_token)throw Error('無法登入');jwt=r.access_token;if(liveKey){await classQuestionOpen();showFixedStudentLogout();return}if(invite){const session=await api('open',{p_token:invite});if(!session){jwt='';throw Error('沒有這項活動的權限，或連結已關閉')}student(session);showFixedStudentLogout()}else{const d=await api('dashboard');if(!d.allowed){jwt='';throw Error('需要教師權限')}teacher(await withHistory(d),r.user?.id||u)}})};
 }
+/* P0-1 reviewer/guest demo sandbox: begin.
+   Read-only and front-end only: no backend request helpers, no network APIs, no browser storage, no paid AI/TTS.
+   Optional reading aloud uses the browser's own window.speechSynthesis with a text fallback. */
+function loginEntrySplit(){
+ return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-entry-title"><p class="kicker">免登入體驗</p><h2 id="demo-entry-title">評審／訪客示範模式</h2><p>不需帳號，直接看教師備課、簡報投票、學生自學與 TOCFL 風格評量四個階段。全程使用內建範例，不寫入資料庫。</p><button type="button" id="demo-enter-btn" class="primary demo-cta">免登入體驗：評審／訪客示範模式</button></section>'
+ +'<aside class="student-guide" id="student-guide" aria-labelledby="student-guide-title"><p class="kicker">學生由此進</p><h2 id="student-guide-title">我是學生，要從哪裡進？</h2><p>這裡是教師登入頁，學生不用在這裡輸入帳號。</p><ol><li>打開老師提供的個人學習連結，或用手機掃描課堂上的 QR Code，就會直接進入活動。</li><li>如果是座號連結，打開後選自己的座號即可。</li><li>老師若另外發了學生帳號與密碼，請先打開老師給的活動連結，再在那一頁登入。</li></ol><p>找不到連結或 QR Code，請直接問任課老師。</p></aside></div><h2 class="login-title">教師帳號登入</h2>';
+}
+const DEMO_LESSON={
+ title:'週末去哪裡',level:'A2',tbcl:'3',
+ lines:[['小美','大衛，這個週末你有空嗎？'],['大衛','有啊！天氣好的話，我想去陽明山爬山。'],['小美','聽說星期六會下雨，星期天才是晴天。'],['大衛','那我們還是星期天去吧！星期天比較適合出門。'],['小美','好。我們早上九點在捷運劍潭站見面，好不好？'],['大衛','沒問題。山上天氣變得很快，記得帶雨傘。'],['小美','爬完山，我們再去士林夜市吃小吃！']],
+ goals:['能用「……的話」說明依天氣而定的週末計畫。','能比較兩個時間後，用「還是……吧」提出建議。','能約定見面時間、地點，並提醒對方要帶的東西。'],
+ // Levels and entry numbers are taken from data/tbcl-2026-index.json (NAER TBCL 2026, CC BY).
+ words:[
+  {w:'爬山',py:'páshān',mark:'3',no:935,ex:'天氣好的話，我想去陽明山爬山。'},
+  {w:'晴天',py:'qíngtiān',mark:'3*',no:1157,ex:'聽說星期六會下雨，星期天才是晴天。'},
+  {w:'適合',py:'shìhé',mark:'3',no:954,ex:'星期天比較適合出門。'},
+  {w:'出門',py:'chūmén',mark:'3',no:827,ex:'星期天比較適合出門。'},
+  {w:'捷運',py:'jiéyùn',mark:'3',no:889,ex:'我們早上九點在捷運劍潭站見面。'},
+  {w:'雨傘',py:'yǔsǎn',mark:'3',no:1015,ex:'山上天氣變得很快，記得帶雨傘。'},
+  {w:'聽說',py:'tīngshuō',mark:'2',no:543,ex:'聽說星期六會下雨。'},
+  {w:'夜市',py:'yèshì',mark:'2*',no:780,ex:'我們再去士林夜市吃小吃！'}
+ ],
+ grammar:[{p:'……的話',no:122,ex:'天氣好的話，我想去陽明山爬山。'},{p:'還是……吧',no:165,ex:'那我們還是星期天去吧！'}],
+ slides:[
+  {h:'暖身：你的週末',body:['你週末常去哪裡？','天氣不好的時候，你會做什麼？']},
+  {h:'今天的生詞',body:['爬山・晴天・出門','捷運・雨傘・適合']},
+  {h:'句型一：……的話',body:['天氣好的話，我想去陽明山爬山。','有空的話，我們一起去夜市。']},
+  {h:'句型二：還是……吧',body:['星期六會下雨，我們還是星期天去吧！','人太多了，我們還是搭捷運吧。']},
+  {h:'小組任務',body:['兩人一組，約好週末的時間和地點。','提醒對方帶一樣東西。']}
+ ],
+ poll:{q:'這個週末天氣好的話，你最想去哪裡？',options:['去陽明山爬山','逛士林夜市','去電影院看電影','在家休息'],seed:[7,9,4,2]},
+ exam:[
+  {kind:'聽力',script:'女生：明天下雨的話，我們還去爬山嗎？\n男生：下雨的話山路太滑，我們還是去看電影吧。',prompt:'如果明天下雨，他們打算做什麼？',
+   options:[{t:'去爬山',why:'這是原本的計畫；男生說下雨山路太滑，所以不去。'},{t:'去看電影',why:''},{t:'在家休息',why:'對話沒有提到在家休息。'}],answer:1,evidence:'我們還是去看電影吧'},
+  {kind:'閱讀',script:'週末交通公告\n星期六上午八點到十點，捷運劍潭站一號出口整修，請改走二號出口。星期日正常開放。',prompt:'星期六早上九點在劍潭站出站，應該走哪個出口？',
+   options:[{t:'一號出口',why:'公告說一號出口在這段時間整修。'},{t:'二號出口',why:''},{t:'兩個出口都不能走',why:'只有一號出口整修，二號出口可以走。'}],answer:1,evidence:'請改走二號出口'},
+  {kind:'閱讀',script:'小美：聽說星期六會下雨，星期天才是晴天。\n大衛：那我們還是星期天去吧！星期天比較適合出門。',prompt:'他們為什麼決定星期天去爬山？',
+   options:[{t:'星期六捷運人太多',why:'對話沒有提到捷運人多不多。'},{t:'星期六要上課',why:'對話沒有提到上課。'},{t:'星期天是晴天',why:''}],answer:2,evidence:'星期天才是晴天'}
+ ]
+};
+const DEMO_STAGES=[['prep','① 教材備課預覽'],['deck','② 簡報與匿名投票'],['study','③ 學生自學範例'],['exam','④ TOCFL 風格評量']];
+let demoState=null;
+function demoFresh(){return {stage:0,slide:0,votes:DEMO_LESSON.poll.seed.slice(),mine:-1,card:0,flipped:false,picked:DEMO_LESSON.exam.map(()=>-1),speech:''}}
+function demoVote(s,i){
+ if(!Number.isInteger(i)||i<0||i>=s.votes.length)return s;
+ if(s.mine>=0)s.votes[s.mine]--;
+ if(s.mine===i){s.mine=-1;return s}
+ s.votes[i]++;s.mine=i;return s;
+}
+function demoPercent(votes){const total=votes.reduce((a,b)=>a+b,0);return votes.map(v=>total?Math.round(v*100/total):0)}
+function demoMark(text,evidence,show){
+ const safe=Q(text);if(!show||!evidence||!text.includes(evidence))return safe;
+ return safe.replace(Q(evidence),'<mark>'+Q(evidence)+'</mark>');
+}
+function demoPrepHTML(){
+ const L=DEMO_LESSON;
+ return '<div class="demo-grid"><section class="demo-card"><p class="kicker">範例課文 · '+L.level+'／TBCL 第 '+L.tbcl+' 級</p><h3>《'+Q(L.title)+'》</h3><div class="demo-dialogue">'+L.lines.map(([who,line])=>'<p><b>'+Q(who)+'</b>：'+Q(line)+'</p>').join('')+'</div></section>'
+ +'<section class="demo-card"><p class="kicker">教學目標（Can-do）</p><h3>學完這課，學生能……</h3><ol>'+L.goals.map(g=>'<li>'+Q(g)+'</li>').join('')+'</ol><h3>語法點</h3><ul>'+L.grammar.map(g=>'<li>「'+Q(g.p)+'」（第 3 級，語法點 '+g.no+'）例：'+Q(g.ex)+'</li>').join('')+'</ul></section></div>'
+ +'<section class="demo-card"><p class="kicker">TBCL 分級生詞表</p><h3>本課生詞</h3><table class="demo-table"><thead><tr><th scope="col">詞語</th><th scope="col">拼音</th><th scope="col">TBCL</th><th scope="col">課文用法</th></tr></thead><tbody>'
+ +L.words.map(x=>'<tr><td>'+Q(x.w)+'</td><td>'+Q(x.py)+'</td><td>第 '+Q(x.mark.replace('*',''))+' 級，主詞表標記 '+Q(x.mark)+'，詞條 '+x.no+'</td><td>'+Q(x.ex)+'</td></tr>').join('')
+ +'</tbody></table><p class="demo-fine">級別與詞條依本站 data/tbcl-2026-index.json（國家教育研究院《TBCL華語文詞表2026修訂版》，CC BY）；語法點依《臺灣華語文能力基準語法點表》。</p></section>';
+}
+function demoDeckHTML(s){
+ const L=DEMO_LESSON,slide=L.slides[s.slide],pct=demoPercent(s.votes),total=s.votes.reduce((a,b)=>a+b,0);
+ return '<div class="demo-grid"><section class="demo-card"><p class="kicker">簡報預覽</p><div class="demo-slide" aria-live="polite"><h3>'+Q(slide.h)+'</h3><ul>'+slide.body.map(b=>'<li>'+Q(b)+'</li>').join('')+'</ul></div>'
+ +'<div class="demo-nav"><button type="button" data-act="slide" data-i="-1" data-key="slide-prev"'+(s.slide===0?' disabled':'')+'>上一張</button><span>第 '+(s.slide+1)+'／'+L.slides.length+' 張</span><button type="button" data-act="slide" data-i="1" data-key="slide-next"'+(s.slide===L.slides.length-1?' disabled':'')+'>下一張</button></div></section>'
+ +'<section class="demo-card"><p class="kicker">匿名投票試投（只在本機計票）</p><h3>'+Q(L.poll.q)+'</h3><div class="demo-poll" role="group" aria-label="投票選項">'
+ +L.poll.options.map((o,i)=>'<button type="button" data-act="vote" data-i="'+i+'" data-key="vote-'+i+'" aria-pressed="'+(s.mine===i)+'"><span>'+Q(o)+(s.mine===i?'（你的選擇）':'')+'</span><span class="demo-num">'+s.votes[i]+' 票・'+pct[i]+'%</span><span class="demo-bar" aria-hidden="true"><i style="width:'+pct[i]+'%"></i></span></button>').join('')
+ +'</div><p class="demo-fine" aria-live="polite">共 '+total+' 票。起始票數是模擬同學的示範資料；你的試投只存在這個分頁，重新整理或返回登入就會歸零。再按一次同一選項可收回。</p></section></div>';
+}
+function demoStudyHTML(s){
+ const L=DEMO_LESSON,card=L.words[s.card];
+ return '<div class="demo-grid"><section class="demo-card"><p class="kicker">課文朗讀（瀏覽器本機語音）</p><h3>《'+Q(L.title)+'》跟讀</h3>'
+ +L.lines.map(([who,line],i)=>'<div class="demo-line"><p><b>'+Q(who)+'</b>：'+Q(line)+'</p><button type="button" data-act="speak-line" data-i="'+i+'" data-key="line-'+i+'" aria-label="朗讀第 '+(i+1)+' 句">朗讀</button></div>').join('')
+ +'<div class="demo-nav"><button type="button" data-act="speak-all" data-key="speak-all">全文朗讀</button><button type="button" data-act="speak-stop" data-key="speak-stop">停止</button></div><p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'朗讀只使用瀏覽器內建語音，不呼叫任何雲端語音服務；不支援時請看文字跟讀。')+'</p></section>'
+ +'<section class="demo-card"><p class="kicker">生詞卡 · 第 '+(s.card+1)+'／'+L.words.length+' 張</p><h3>點卡片翻面</h3><button type="button" class="demo-flash" data-act="flip" data-key="flip" aria-label="'+(s.flipped?'翻回正面':'翻到背面看拼音與例句')+'">'
+ +(s.flipped?'<span>'+Q(card.py)+'</span><span>第 '+Q(card.mark.replace('*',''))+' 級，主詞表標記 '+Q(card.mark)+'，詞條 '+card.no+'</span><span>'+Q(card.ex)+'</span>':'<strong>'+Q(card.w)+'</strong><span>想一想：怎麼念？課文怎麼用？</span>')
+ +'</button><div class="demo-nav"><button type="button" data-act="card" data-i="-1" data-key="card-prev"'+(s.card===0?' disabled':'')+'>上一張</button><button type="button" data-act="speak-word" data-key="speak-word">朗讀生詞</button><button type="button" data-act="card" data-i="1" data-key="card-next"'+(s.card===L.words.length-1?' disabled':'')+'>下一張</button></div>'
+ +'<details><summary>口說小任務</summary><p>用「……的話」說說你的週末計畫。參考說法：「有空的話，我想跟朋友去夜市吃小吃。」</p></details></section></div>';
+}
+function demoExamHTML(s){
+ const L=DEMO_LESSON,done=s.picked.filter(x=>x>=0).length,right=s.picked.filter((x,i)=>x===L.exam[i].answer).length;
+ return '<p class="demo-score" aria-live="polite">已作答 '+done+'／'+L.exam.length+' 題，答對 '+right+' 題。點選選項立即批改，可以重新作答。</p><p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'聽力題用瀏覽器本機語音朗讀；不支援時，作答後可看聽力文本。')+'</p>'+L.exam.map((q,n)=>{
+  const pick=s.picked[n],answered=pick>=0,ok=pick===q.answer,listening=q.kind==='聽力';
+  const material=listening&&!answered
+   ?'<p class="demo-fine">先聽再作答；作答後會顯示聽力文本與逐字證據。</p>'
+   :'<div class="demo-source">'+demoMark(q.script,q.evidence,answered)+'</div>';
+  const options=q.options.map((o,i)=>'<button type="button" data-act="answer" data-q="'+n+'" data-i="'+i+'" data-key="q'+n+'-'+i+'"'+(answered&&i===q.answer?' data-state="right"':answered&&i===pick?' data-state="wrong"':'')+'>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'</button>').join('');
+  const feedback=answered?'<div class="demo-feedback'+(ok?'':' wrong')+'" role="status"><p><b>'+(ok?'答對了！':'再想想：正解是 '+String.fromCharCode(65+q.answer)+'．'+Q(q.options[q.answer].t))+'</b></p><p>逐字證據：「'+Q(q.evidence)+'」</p><p>誘答解析：</p><ul>'+q.options.map((o,i)=>i===q.answer?'':'<li>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'：'+Q(o.why)+'</li>').join('')+'</ul></div>':'';
+  return '<section class="demo-q" aria-labelledby="demo-q'+n+'"><span class="demo-tag">'+q.kind+'</span><h3 id="demo-q'+n+'">第 '+(n+1)+' 題：'+Q(q.prompt)+'</h3>'
+   +(listening?'<div class="demo-nav"><button type="button" data-act="speak-q" data-i="'+n+'" data-key="speak-q'+n+'">播放題目（本機朗讀）</button></div>':'')
+   +material+'<div class="demo-options" role="group" aria-label="第 '+(n+1)+' 題選項">'+options+'</div>'+feedback+'</section>';
+ }).join('')+'<p class="demo-fine">TOCFL 風格示範題，非正式試題；題目與解析皆為內建範例。</p>';
+}
+function demoPanelHTML(s){return [demoPrepHTML,demoDeckHTML,demoStudyHTML,demoExamHTML][s.stage](s)}
+function demoSpeakStop(){try{window.speechSynthesis?.cancel()}catch{}}
+function demoSpeak(text){
+ const synth=window.speechSynthesis;
+ if(!synth||typeof SpeechSynthesisUtterance!=='function'){demoSay('此瀏覽器不支援本機朗讀，請看文字跟讀。');return false}
+ try{
+  synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=.9;
+  const voice=synth.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang)&&v.localService)||synth.getVoices().find(v=>/^zh[-_]TW/i.test(v.lang));
+  if(voice)u.voice=voice;u.onerror=()=>demoSay('本機朗讀無法播放，請看文字跟讀。');
+  synth.speak(u);demoSay('正在用瀏覽器本機語音朗讀。');return true;
+ }catch{demoSay('本機朗讀無法播放，請看文字跟讀。');return false}
+}
+function demoSay(text){if(demoState)demoState.speech=text;const n=$('demo-speech-msg');if(n)n.textContent=text}
+function demoPanel(focusKey){
+ const host=$('demo-stage');if(!host||!demoState)return;
+ host.innerHTML=demoPanelHTML(demoState);
+ for(const [i,[key]] of DEMO_STAGES.entries()){const t=$('demo-tab-'+key);if(t){t.setAttribute('aria-selected',String(i===demoState.stage));t.tabIndex=i===demoState.stage?0:-1}}
+ host.setAttribute('aria-labelledby','demo-tab-'+DEMO_STAGES[demoState.stage][0]);
+ if(focusKey){const f=host.querySelector('[data-key="'+focusKey+'"]');if(f&&!f.disabled)f.focus({preventScroll:true})}
+}
+function demoEnter(){
+ demoState=demoFresh();
+ view('評審／訪客示範模式','<div class="demo-banner" role="note"><p>評審／訪客唯讀示範模式：操作僅在瀏覽器預覽，不寫入資料庫。</p><button type="button" id="demo-exit-btn">返回登入</button></div>'
+  +'<p>以 A2／TBCL 第 3 級《週末去哪裡》為例，一鍵切換四個階段：教師備課、課堂簡報與匿名投票、學生自學、TOCFL 風格評量。所有內容都是內建範例，不需帳號。</p>'
+  +'<div class="demo-tabs" role="tablist" aria-label="示範階段">'+DEMO_STAGES.map(([key,name],i)=>'<button type="button" role="tab" id="demo-tab-'+key+'" data-stage="'+i+'" aria-controls="demo-stage" aria-selected="'+(i===0)+'">'+name+'</button>').join('')+'</div>'
+  +'<div id="demo-stage" role="tabpanel" tabindex="-1"></div>','demo-mode');
+ demoPanel();
+ on('demo-exit-btn',demoExit);
+ const tabs=document.querySelector('.demo-tabs');
+ tabs.onclick=e=>{const b=e.target.closest('[data-stage]');if(!b||!demoState)return;demoSpeakStop();demoState.stage=Number(b.dataset.stage);demoState.speech='';demoPanel();b.focus()};
+ tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||!demoState)return;e.preventDefault();const n=DEMO_STAGES.length;demoState.stage=(demoState.stage+(e.key==='ArrowRight'?1:n-1))%n;demoSpeakStop();demoPanel();$('demo-tab-'+DEMO_STAGES[demoState.stage][0]).focus()};
+ $('demo-stage').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b||!demoState)return;
+  const s=demoState,L=DEMO_LESSON,i=Number(b.dataset.i),act=b.dataset.act;
+  if(act==='slide')s.slide=Math.max(0,Math.min(L.slides.length-1,s.slide+i));
+  else if(act==='vote')demoVote(s,i);
+  else if(act==='card'){s.card=Math.max(0,Math.min(L.words.length-1,s.card+i));s.flipped=false}
+  else if(act==='flip')s.flipped=!s.flipped;
+  else if(act==='answer'){const q=Number(b.dataset.q);if(L.exam[q]&&i>=0&&i<L.exam[q].options.length)s.picked[q]=i}
+  else if(act==='speak-line')return void demoSpeak(L.lines[i]?.[1]||'');
+  else if(act==='speak-all')return void demoSpeak(L.lines.map(x=>x[1]).join(''));
+  else if(act==='speak-word')return void demoSpeak(L.words[s.card].w+'。'+L.words[s.card].ex);
+  else if(act==='speak-q')return void demoSpeak(L.exam[i].script.replace(/^(?:男生|女生)：/gmu,'')+L.exam[i].prompt);
+  else if(act==='speak-stop'){demoSpeakStop();return void demoSay('已停止朗讀。')}
+  else return;
+  demoPanel(b.dataset.key);
+ };
+}
+function demoExit(){demoSpeakStop();demoState=null;login()}
+/* P0-1 reviewer/guest demo sandbox: end. */
 let materialRun=null,ocrScript=null;
 function localOCR(){
  if(!ocrScript)ocrScript=new Promise((resolve,reject)=>{
