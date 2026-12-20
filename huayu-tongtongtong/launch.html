@@ -5820,6 +5820,37 @@ function assessmentDialogueTurns(text){
   throw Error('對話請使用一位男聲和一位女聲，每行標出角色，例如「阿哲（男）：…」「小晴（女）：…」。');
  return pairs.map(p=>({text:p.text,voice:p.gender==='男'?'male':'female'}));
 }
+// Use the browser's normal media-byte path rather than preloading an inline URL.
+async function verifyAssessmentSpeechMedia(data,{
+ createAudio=()=>new Audio(),createUrl=blob=>URL.createObjectURL(blob),
+ revokeUrl=url=>URL.revokeObjectURL(url),timeoutMs=12000
+}={}){
+ let blob;
+ try{
+  blob=activityAssetSource(data);
+  if(blob.type!=='audio/mpeg')throw Error('mime');
+  await validateActivityMedia(blob);
+ }catch{throw Error('語音已回傳，但 MP3 格式檢查未通過；原有音檔不變。');}
+ const probe=createAudio(),url=createUrl(blob);
+ try{
+  await new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(error)=>{
+    if(settled)return;
+    settled=true;clearTimeout(timeout);
+    probe.onloadeddata=probe.oncanplay=probe.onerror=null;
+    error?reject(Error(error)):resolve();
+   };
+   const timeout=setTimeout(()=>finish('瀏覽器等待音訊解碼逾時；原有音檔不變。'),timeoutMs);
+   probe.onloadeddata=probe.oncanplay=()=>{if(probe.readyState>=2&&Number.isFinite(probe.duration)&&probe.duration>0)finish();};
+   probe.onerror=()=>finish('瀏覽器無法解碼合成的 MP3；原有音檔不變。');
+   try{probe.preload='auto';probe.src=url;probe.load();}
+   catch{finish('瀏覽器無法載入合成的 MP3；原有音檔不變。');}
+  });
+ }finally{
+  try{probe.removeAttribute('src');probe.load();}finally{revokeUrl(url);}
+ }
+}
 async function assessmentSpeech(parts){
  const turns=parts.flatMap(part=>{
   const text=normalizeSpeechText(part.text);
@@ -5846,17 +5877,7 @@ async function assessmentSpeech(parts){
  const a=result?.audio;
  if(result?.provider!=='openai'||!okAudio(a)||!a.startsWith('data:audio/mpeg;base64,')||a.split(',')[1].length>460000)
   throw Error('未取得可用的 OpenAI MP3，原有音檔不變。');
- // Verify decodability before replacing the teacher's existing track.
- await new Promise((resolve,reject)=>{
-  const probe=new Audio();
-  const finish=ok=>{
-   clearTimeout(timeout);probe.oncanplay=probe.onerror=null;probe.removeAttribute('src');probe.load();
-   if(ok)resolve();else reject(Error('無法播放合成的音檔，原有音檔不變。'));
-  };
-  const timeout=setTimeout(()=>finish(false),8000);
-  probe.oncanplay=()=>finish(true);probe.onerror=()=>finish(false);
-  probe.preload='auto';probe.src=a;probe.load();
- });
+ await verifyAssessmentSpeechMedia(a);
  return a;
 }
 
