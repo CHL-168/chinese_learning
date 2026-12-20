@@ -10,7 +10,7 @@ const script = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].
 
 function loadFns() {
   const start = script.indexOf('const SLIDE_METHOD_PHASES=');
-  const end = script.indexOf('function pppStudentTitle');
+  const end = script.indexOf('function prepDefaultBlueprint');
   const helpersStart = script.indexOf('function lessonTrack');
   const helpersEnd = script.indexOf('function lessonLimitScenes');
   const normStart = script.indexOf('function normalizedSlides');
@@ -26,8 +26,8 @@ function loadFns() {
   };
   vm.createContext(ctx);
   vm.runInContext(script.slice(start, end) + '\n' + script.slice(normStart, normEnd) + '\n' + script.slice(helpersStart, helpersEnd) +
-    '\n;({pppBlueprint,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
-  return vm.runInContext('({pppBlueprint,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+    '\n;({pppBlueprint,pppCheck,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+  return vm.runInContext('({pppBlueprint,pppCheck,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
 }
 
 test('100-minute communicative blueprint keeps four PPP modules and adds Can-do review', () => {
@@ -70,6 +70,35 @@ test('normalizedSlides keeps lessonTiming and task cards, and lessonPlanSlots do
   const groups = api.lessonModuleGroups(slides);
   assert.equal(groups.find(g => g.id === 'lex').pages.length, 17);
   assert.equal(groups.find(g => g.id === 'cando').pages.length, 1);
+});
+
+test('blueprint keeps tasks in production only and forbids dual-pattern comparison', () => {
+  const api = loadFns();
+  const plan = api.pppBlueprint('構式型', 100, ['能用本課構式說明條件']);
+  const form = plan.find(p => p.id === 'ppp-form');
+  assert.match(form.instruction, /studentTask 必須留空/);
+  assert.match(form.instruction, /禁止同頁比較兩個無關句型/);
+  assert.doesNotMatch(form.instruction, /並比較不同說法/);
+  assert.match(JSON.stringify(plan), /禁止任務、共同行動/);
+  assert.match(plan.find(p => p.id === 'ppp-lex').slots[0].action, /限制性提問/);
+  assert.match(plan.find(p => p.id === 'ppp-dialog').slots[0].action, /原教材對話/);
+  assert.match(plan.find(p => p.id === 'ppp-text').slots[0].action, /原教材課文/);
+  assert.match(plan.find(p => p.id === 'ppp-text').slots[1].action, /平行情境/);
+  const review = api.candoReviewSlide({method: '構式型'}, plan[4], ['能用本課構式說明條件']);
+  assert.doesNotMatch(review.teacherNotes, /週末計畫/);
+  const phase = {id: 'ppp-form', slots: [{kind: 0}, {kind: 1}, {kind: 2}]};
+  const leak = api.pppCheck(phase, [
+    {title: '不論……都……', studentTask: '完成任務', lines: [{zh: '不論下雨都出門。'}, {zh: '不論多忙都運動。'}], questions: [{prompt: '天氣變了怎麼辦？', answer: '不論下雨都出門。'}]},
+    {title: '換條件', studentTask: '', lines: [{zh: '不論晴天都爬山。'}], questions: [{prompt: '晴天呢？', answer: '不論晴天都爬山。'}]},
+    {title: '整合', studentTask: '用兩個構式說計畫。', lines: [{zh: '不論下雨都帶傘。'}], questions: [{prompt: '你怎麼安排？', answer: '不論下雨都帶傘。'}]}
+  ]);
+  assert.equal(leak, '呈現或操練不應投影任務指令');
+  const dual = api.pppCheck(phase, [
+    {title: '比較句型：首先……其次……和不論……都……', studentTask: '', lines: [{zh: '首先準備，其次出門。'}, {zh: '不論下雨都出門。'}], questions: [{prompt: '找出兩個句型', answer: '兩個'}]},
+    {title: '練習', studentTask: '', lines: [{zh: '不論晴天都爬山。'}], questions: [{prompt: '晴天呢？', answer: '不論晴天都爬山。'}]},
+    {title: '產出', studentTask: '完成整合。', lines: [{zh: '不論下雨都帶傘。'}], questions: [{prompt: '你怎麼安排？', answer: '不論下雨都帶傘。'}]}
+  ]);
+  assert.equal(dual, '學生畫面出現任務套語或雙句型比較');
 });
 
 test('legacy slides without phaseId still group by readable labels', () => {

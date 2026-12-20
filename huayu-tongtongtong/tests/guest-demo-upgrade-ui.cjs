@@ -129,6 +129,11 @@ async function runViewport(browser, viewport){
   assert.ok(first.slideBottom<=802,'first screen slide clipped at '+first.slideBottom);
   assert.ok(first.imgH>40&&first.imgBottom<=802,'first screen illustration clipped');
  }
+ const firstText=await page.locator('#demo-slide').innerText();
+ assert.equal(firstText.includes('任務'),false);
+ assert.equal(firstText.includes('共同行動'),false);
+ assert.equal(await page.locator('#demo-slide .demo-task').count(),0);
+ assert.match(firstText,/他們在看什麼？天氣怎麼樣？/);
  await page.locator('#demo-slide').click();
  await page.keyboard.press('ArrowRight');
  assert.match(await page.locator('#demo-slide').innerText(),/天氣好的話，去爬山/);
@@ -197,6 +202,15 @@ async function runViewport(browser, viewport){
  assert.equal(await page.locator('.demo-module-pages button').count(),before);
 
  await ensureOutline(page);
+ await page.locator('[data-key="thumb-4"]').click();
+ assert.equal(await page.locator('#demo-slide .cx-fixed').count()>0,true);
+ assert.equal(await page.locator('#demo-slide .cx-slot').count()>0,true);
+ assert.equal((await page.locator('#demo-slide').innerText()).includes('比較這兩句'),false);
+ await page.locator('[data-key="theme-select"]').selectOption('paper');
+ assert.equal(await page.locator('#demo-slide').getAttribute('data-slide-theme'),'paper');
+ await page.locator('[data-key="theme-select"]').selectOption('forest');
+ await page.locator('#demo-slide').hover();
+ assert.equal(await page.locator('#demo-slide').evaluate(el=>el.classList.contains('laser-on')),true);
  await page.locator('[data-key="thumb-3"]').click();
  await page.locator('#demo-task-card > summary').click();
  assert.equal(await page.locator('#demo-task-card').evaluate(el=>el.open),true);
