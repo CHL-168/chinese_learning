@@ -20,3 +20,4 @@ jobs:
           node-version-file: huayu-tongtongtong/.node-version
       - run: npm ci --ignore-scripts
       - run: npm run test:assessment
+      - run: node --test tests/p0-demo-functions-secdef.test.mjs

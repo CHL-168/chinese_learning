@@ -40,35 +40,41 @@ test('P0-1 (2): login page offers the demo entry and the student guide, without 
   assert.ok(html.includes("if(!liveStudentEntry())on('demo-enter-btn',demoEnter);"));
   // Existing routing and the anonymous poll guest RPC are untouched.
   assert.ok(html.includes("if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();"));
+  assert.ok(html.includes("if(!liveStudentEntry()&&typeof demoWanted==='function'&&demoWanted())demoEnter();"));
   assert.ok(html.includes("const classLinkParams=new URLSearchParams(location.hash.slice(1));"));
   assert.ok(html.includes("req('/rest/v1/rpc/huayu_launch_anonymous_poll_guest'"));
 });
 
 test('P0-1 (2): demo styles live in the existing main <style> block and reuse the design tokens', () => {
   const firstStyle = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
-  for (const sel of ['.demo-banner{', '.demo-tabs{', '.entry-split{', '.demo-poll{', '.demo-q{']) {
+  for (const sel of ['.demo-banner{', '.demo-tabs{', '.entry-split{', '.demo-q{', '.demo-slide-full{']) {
     assert.ok(firstStyle.includes(sel), sel + ' belongs in the main <style> block');
     assert.equal(html.split('\n' + sel).length, 2, sel + ' top-level rule defined once');
   }
   assert.ok(firstStyle.includes('--pine:#20594c') && firstStyle.includes('--canvas:#f5f0e6'));
   assert.match(firstStyle, /\.demo-entry\{background:var\(--pine\)/);
-  assert.match(firstStyle, /@media\(max-width:760px\)\{\.entry-split,\.demo-grid\{grid-template-columns:1fr\}/);
+  assert.match(firstStyle, /@media\(max-width:760px\)\{\.entry-split,\.demo-grid,\.demo-match\{grid-template-columns:1fr\}/);
+  assert.match(firstStyle, /\.demo-tabs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });
 
-test('P0-1 (2): demo sandbox has banner, exit, four stages and no backend, network or storage calls', () => {
+test('P0-1 (2): demo sandbox has banner, exit, three full modules and no backend, network or storage calls', () => {
   assert.ok(demoSource.length > 2000, 'demo region markers found');
-  assert.ok(demoSource.includes('評審／訪客唯讀示範模式：操作僅在瀏覽器預覽，不寫入資料庫。'));
+  assert.ok(demoSource.includes('評審／訪客免登入唯讀 Demo 體驗（不寫入正式資料）'));
   assert.ok(demoSource.includes('id="demo-exit-btn">返回登入'));
-  for (const s of ['① 教材備課預覽', '② 簡報與匿名投票', '③ 學生自學範例', '④ TOCFL 風格評量']) assert.ok(demoSource.includes(s), s);
+  for (const s of ['① 完整版簡報', '② 完整版自學', '③ 完整版學習評量']) assert.ok(demoSource.includes(s), s);
   const forbidden = [/\breq\(/, /\bapi\(/, /\bfetch\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/, /localStorage/, /sessionStorage/, /indexedDB/,
     /supabase/i, /\/functions\/v1/, /\/rest\/v1/, /\/auth\/v1/, /openai/i, /azure/i, /\bjwt\b/, /https?:\/\//, /import\(/];
   for (const re of forbidden) assert.doesNotMatch(demoSource, re, 'demo sandbox must not contain ' + re);
+  const reviewer = read('reviewer-demo/index.html');
+  assert.match(reviewer, /launch\.html#guest-demo/);
+  assert.match(reviewer, /評審／訪客免登入唯讀 Demo 體驗（不寫入正式資料）/);
+  assertNoSecrets('reviewer-demo', reviewer);
 });
 
 function loadDemo() {
   const calls = [];
   const forbid = name => (...a) => { calls.push(name); throw new Error(name + ' must not be called by the demo'); };
-  const el = id => ({id, innerHTML: '', tabIndex: 0, attrs: {}, onclick: null, onkeydown: null, focus() {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector: () => null});
+  const el = id => ({id, innerHTML: '', tabIndex: 0, attrs: {}, onclick: null, oninput: null, onkeydown: null, focus() {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector: () => null});
   const nodes = new Map();
   const ctx = {
     console, calls, nodes,
@@ -84,59 +90,129 @@ function loadDemo() {
     localStorage: new Proxy({}, {get: () => forbid('localStorage')()}), sessionStorage: new Proxy({}, {get: () => forbid('sessionStorage')()})
   };
   vm.createContext(ctx);
-  const api = vm.runInContext(demoSource + '\n;({DEMO_LESSON,DEMO_STAGES,demoFresh,demoVote,demoPercent,demoPanelHTML,demoEnter,demoExit,demoSpeak,loginEntrySplit,get state(){return demoState}})', ctx);
+  const api = vm.runInContext(demoSource + '\n;({DEMO_LESSON,DEMO_STAGES,demoFresh,demoPanelHTML,demoEnter,demoExit,demoSpeak,demoGrade,demoSlideCount,demoExamCount,loginEntrySplit,get state(){return demoState}})', ctx);
   return {ctx, api};
 }
 
-test('P0-1 (2): demo runs in a sandbox with stubbed backend and stays in memory', () => {
+test('P0-1 (2): full presentation renders complete slides and navigation works', () => {
   const {ctx, api} = loadDemo();
   api.demoEnter();
   assert.equal(ctx.viewed.cls, 'demo-mode');
   assert.ok(ctx.viewed.markup.includes('demo-exit-btn') && ctx.viewed.markup.includes('role="tablist"'));
-  assert.equal(typeof ctx.nodes.get('demo-exit-btn').onclick, 'function');
+  assert.ok(ctx.viewed.markup.includes('評審／訪客免登入唯讀 Demo 體驗（不寫入正式資料）'));
   const stage = ctx.nodes.get('demo-stage');
-  assert.match(stage.innerHTML, /週末去哪裡/);
-  // Click through every stage and interaction via the delegated handlers.
-  const click = (dataset, closest = true) => stage.onclick({target: {closest: () => (closest ? {dataset, disabled: false} : null)}});
-  const tabs = ctx.nodes.get('demo-tabs');
-  for (let i = 0; i < 4; i++) {
-    tabs.onclick({target: {closest: () => ({dataset: {stage: String(i)}, focus() {}})}});
-    assert.equal(api.state.stage, i);
-    assert.ok(stage.innerHTML.length > 300, 'stage ' + i + ' rendered');
-  }
-  tabs.onclick({target: {closest: () => ({dataset: {stage: '1'}, focus() {}})}});
+  const click = dataset => stage.onclick({target: {closest: () => ({dataset, disabled: false})}});
+  assert.equal(api.DEMO_LESSON.slides.length, 14);
+  assert.equal(api.demoSlideCount(), 14);
+  assert.match(stage.innerHTML, /第 1／14 張/);
+  assert.match(stage.innerHTML, /你週末想去哪裡？/);
+  assert.match(stage.innerHTML, /教學重點/);
   click({act: 'slide', i: '1', key: 'slide-next'});
   assert.equal(api.state.slide, 1);
-  click({act: 'vote', i: '1', key: 'vote-1'});
-  assert.equal(api.state.mine, 1);
-  assert.match(stage.innerHTML, /10 票・43%/);
-  click({act: 'card', i: '1', key: 'card-next'});
-  click({act: 'flip', key: 'flip'});
-  assert.equal(api.state.card, 1); assert.equal(api.state.flipped, true);
-  click({act: 'speak-line', i: '0', key: 'line-0'}); // no speechSynthesis in the sandbox -> safe text fallback
+  assert.match(stage.innerHTML, /天氣好的話，去爬山/);
+  click({act: 'slide-to', i: '13', key: 'thumb-13'});
+  assert.equal(api.state.slide, 13);
+  assert.match(stage.innerHTML, /今天學會了什麼？/);
+  assert.match(stage.innerHTML, /disabled/);
+  click({act: 'slide', i: '-1', key: 'slide-prev'});
+  assert.equal(api.state.slide, 12);
+  for (const slide of api.DEMO_LESSON.slides) {
+    assert.ok(slide.h && slide.task && slide.point && slide.lines.length, slide.h);
+  }
+  assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
+});
+
+test('P0-1 (2): full self-study renders complete lesson content and interactive exercises', () => {
+  const {ctx, api} = loadDemo();
+  api.demoEnter();
+  const stage = ctx.nodes.get('demo-stage');
+  const tabs = ctx.nodes.get('demo-tabs');
+  const click = dataset => stage.onclick({target: {closest: () => ({dataset, disabled: false})}});
+  tabs.onclick({target: {closest: () => ({dataset: {stage: '1'}, focus() {}})}});
+  assert.equal(api.state.stage, 1);
+  assert.match(stage.innerHTML, /完整版自學/);
+  assert.match(stage.innerHTML, /對話｜聽懂，再接一句/);
+  click({act: 'study-go', id: 'dialogue', key: 'study-dialogue'});
+  assert.equal(api.state.study, 'dialogue');
+  assert.match(stage.innerHTML, /大衛，這個週末你有空嗎？/);
+  assert.match(stage.innerHTML, /Xiǎoměi/);
+  assert.equal(api.DEMO_LESSON.lines.length, 7);
+  click({act: 'speak-line', i: '0', key: 'line-0'});
   assert.match(api.state.speech, /不支援本機朗讀/);
-  click({act: 'answer', q: '0', i: '1', key: 'q0-1'});
-  tabs.onclick({target: {closest: () => ({dataset: {stage: '3'}, focus() {}})}});
-  assert.match(stage.innerHTML, /答對了！/);
-  assert.match(stage.innerHTML, /<mark>我們還是去看電影吧<\/mark>/);
+  click({act: 'study-go', id: 'vocab', key: 'study-vocab'});
+  assert.match(stage.innerHTML, /詞條 935/);
+  click({act: 'flip', key: 'flip'});
+  assert.equal(api.state.flipped, true);
+  click({act: 'card', i: '1', key: 'card-next'});
+  assert.equal(api.state.card, 1);
+  click({act: 'study-go', id: 'grammar', key: 'study-grammar'});
+  assert.match(stage.innerHTML, /語法點 122/);
+  assert.match(stage.innerHTML, /還是……吧/);
+  click({act: 'study-go', id: 'practice', key: 'study-practice'});
+  assert.match(stage.innerHTML, /課文填空/);
+  click({act: 'study-check', q: '0', i: '1', key: 'sc0-1'});
+  assert.equal(api.state.checkPick[0], 1);
+  assert.match(stage.innerHTML, /答對了/);
+  stage.oninput({target: {dataset: {act: 'cloze', i: '0'}, value: '話'}});
+  click({act: 'cloze-check', i: '0', key: 'cloze-check-0'});
+  assert.equal(api.state.clozeOk[0], true);
+  click({act: 'match-word', i: '0', key: 'mw-0'});
+  click({act: 'match-tr', i: '0', key: 'mt-0'});
+  assert.equal(api.state.matched[0], true);
+  assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
+});
+
+test('P0-1 (2): full learning assessment contains exactly 20 questions, supports answering and grading, and makes 0 backend writes', () => {
+  const {ctx, api} = loadDemo();
+  api.demoEnter();
+  const stage = ctx.nodes.get('demo-stage');
+  const tabs = ctx.nodes.get('demo-tabs');
+  const click = dataset => stage.onclick({target: {closest: () => ({dataset, disabled: false})}});
+  tabs.onclick({target: {closest: () => ({dataset: {stage: '2'}, focus() {}})}});
+  assert.equal(api.DEMO_LESSON.exam.length, 20);
+  assert.equal(api.demoExamCount(), 20);
+  assert.equal(api.DEMO_LESSON.exam.map(q => q.kind).join(','), [...Array(9).fill('閱讀'), ...Array(9).fill('聽力'), ...Array(2).fill('口語')].join(','));
+  assert.match(stage.innerHTML, /閱讀 9 題/);
+  assert.match(stage.innerHTML, /聽力 9 題/);
+  assert.match(stage.innerHTML, /口語 2 題/);
+  click({act: 'exam-start', key: 'exam-start'});
+  assert.equal(api.state.examPhase, 'item');
+  assert.match(stage.innerHTML, /第 1／20 題/);
+  click({act: 'pick', i: '1', key: 'q0-1'});
+  assert.equal(api.state.picked[0], 1);
+  click({act: 'exam-next', key: 'exam-next'});
+  assert.equal(api.state.examAt, 1);
+  // Answer every item: choice questions take the keyed answer; speaking uses the sample sentence.
+  const s = api.state;
+  api.DEMO_LESSON.exam.forEach((q, i) => {
+    if (q.type === 'speaking') s.spoken[i] = q.sample;
+    else s.picked[i] = q.answer;
+  });
+  s.examAt = 19; s.examPhase = 'review';
+  click({act: 'exam-submit', key: 'exam-submit'});
+  assert.equal(api.state.examPhase, 'result');
+  const grade = api.demoGrade(api.state);
+  assert.equal(grade.total, 20);
+  assert.equal(grade.right, 20);
+  assert.equal(grade.score, 100);
+  assert.match(stage.innerHTML, /成績 20／20 題/);
+  assert.match(stage.innerHTML, /逐字證據/);
+  assert.match(stage.innerHTML, /<mark>那我們還是星期天去吧<\/mark>/);
   ctx.nodes.get('demo-exit-btn').onclick();
   assert.equal(ctx.loggedIn, 1);
   assert.equal(api.state, null);
   assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
 });
 
-test('P0-1 (2): local poll, grading, evidence and TBCL data are consistent', () => {
+test('P0-1 (2): lesson evidence, TBCL data and reviewer entry stay consistent', () => {
   const {api} = loadDemo();
-  const s = api.demoFresh(), seed = s.votes.slice();
-  api.demoVote(s, 2); assert.equal(s.votes[2], seed[2] + 1);
-  api.demoVote(s, 0); assert.deepEqual([s.votes[0], s.votes[2], s.mine], [seed[0] + 1, seed[2], 0], 'changing vote moves the single vote');
-  api.demoVote(s, 0); assert.deepEqual(s.votes, seed, 'clicking again withdraws');
-  api.demoVote(s, 99); assert.deepEqual(s.votes, seed);
-  assert.deepEqual(api.demoPercent([1, 1, 2]), [25, 25, 50]);
-  assert.deepEqual(api.demoPercent([0, 0]), [0, 0]);
   const L = api.DEMO_LESSON;
   assert.equal(L.level, 'A2'); assert.equal(L.tbcl, '3');
   for (const q of L.exam) {
+    if (q.type === 'speaking') {
+      assert.ok(q.sample && q.keys.length >= 2, q.prompt);
+      continue;
+    }
     assert.ok(q.script.includes(q.evidence), 'evidence is verbatim in the material: ' + q.evidence);
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length);
     q.options.forEach((o, i) => assert.equal(Boolean(o.why), i !== q.answer, 'each distractor has a rationale'));
@@ -153,8 +229,11 @@ test('P0-1 (2): local poll, grading, evidence and TBCL data are consistent', () 
   }
   const grammar = JSON.parse(read('data/tbcl-2026-index.json')).grammar;
   for (const g of L.grammar) assert.equal(grammar.find(r => r[0] === g.no)?.[2], '3', g.p + ' is a level 3 grammar point');
-  for (let i = 0; i < 4; i++) assert.ok(api.demoPanelHTML({...api.demoFresh(), stage: i}).length > 300);
+  for (let i = 0; i < 3; i++) assert.ok(api.demoPanelHTML({...api.demoFresh(), stage: i}).length > 300);
   assert.match(api.loginEntrySplit(), /demo-enter-btn/);
+  const fresh = api.demoFresh();
+  fresh.examPhase = 'result';
+  assert.match(api.demoPanelHTML({...fresh, stage: 2}), /尚未|成績|參考答案|你的作答/);
 });
 
 // ---------------------------------------------------------------- P0-2
