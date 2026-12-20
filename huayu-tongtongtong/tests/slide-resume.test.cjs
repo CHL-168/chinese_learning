@@ -97,7 +97,7 @@ function slides(parameter){
  await p.waitForFunction(()=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===3);
  A.equal(imageCalls,2,'same scene reused in a different phase without another AI request');
  A.equal(calls.length,9);
- await p.locator('#slide-thumbnails summary').click();
+ if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
  const before=await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title));
  await p.getByRole('button',{name:'後移第 1 張',exact:true}).click();
  A.deepEqual(await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title)),before.reverse());

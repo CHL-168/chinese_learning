@@ -9,6 +9,7 @@ async function run(browser, viewport){
  const errors=[];
  page.setDefaultTimeout(12000);
  page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  page.on('dialog',d=>d.accept());
  await page.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url());
@@ -38,11 +39,47 @@ async function run(browser, viewport){
   unit={...unit,title:'週末計畫',source:'天氣好的話，我想去陽明山爬山。我們早上九點在捷運站見面。',tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals[0],method:'溝通型',slides,study:[],exam:[]};
   planOK=true;syncHeader(true);renderItems();prepShow(4,false);drawDeck();
  });
- await page.evaluate(()=>{const d=document.querySelector('#slide-thumbnails');d.open=true;slideThumbs();});
+ await page.locator('#slide-viewer').waitFor();
+ if(await page.locator('#slide-viewer').getAttribute('data-outline')==='collapsed')await page.locator('#slide-outline-expand').click();
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'open');
  await page.locator('.slide-module-group').first().waitFor();
- assert.match(await page.locator('#slide-thumbnails summary').innerText(),/模塊導覽/);
+ assert.match(await page.locator('#slide-thumbnails > summary').innerText(),/模塊導覽/);
  assert.equal(await page.locator('.slide-module-group').count(),5);
  assert.match(await page.locator('#slide-thumb-list').innerText(),/情境詞彙 × 呈現/);
+ await page.locator('#slide-outline-toggle').click();
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'collapsed');
+ await page.locator('#slide-outline-expand').click();
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'open');
+ await page.locator('#slide-outline-wide').click();
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'wide');
+ await page.locator('#slide-present-toggle').click();
+ assert.equal(await page.locator('#slide-viewer').evaluate(el=>el.classList.contains('deck-present')),true);
+ await page.locator('#slide-present-toggle').click();
+ const beforeKey=await page.evaluate(()=>deckIndex);
+ await page.locator('#slide-stage').click();
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.evaluate(()=>deckIndex),beforeKey+1);
+ await page.evaluate(()=>{const input=document.createElement('input');input.id='formal-kb-input';document.body.append(input);input.focus();});
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.evaluate(()=>deckIndex),beforeKey+1);
+ await page.keyboard.press('ArrowLeft');
+ await page.locator('#slide-stage').click();
+ await page.keyboard.press('ArrowLeft');
+ assert.equal(await page.evaluate(()=>deckIndex),beforeKey);
+ assert.equal(await page.locator('[data-staff-tab="guide"]').innerText(),'設計理念與使用說明');
+ await page.locator('[data-staff-tab="tbcl"]').click();
+ assert.equal(await page.locator('#staff-tbcl').isVisible(),true);
+ await page.locator('[data-staff-tab="guide"]').click();
+ assert.equal(await page.locator('#guide-page').isVisible(),true);
+ await page.locator('[data-guide-card="loop"]').click();
+ assert.match(await page.locator('#guide-card-detail').innerText(),/四合一閉環/);
+ await page.locator('[data-staff-tab="deck"]').click();
+ if(viewport.width>=1280){
+  const ratio=await page.locator('#slide-stage').evaluate(el=>{const r=el.getBoundingClientRect();return r.height?r.width/r.height:0;});
+  assert.ok(Math.abs(ratio-16/9)<0.2,'formal stage ratio '+ratio);
+ }
+ const tools=page.locator('#slide-teacher-tools');
+ if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  const guide=page.locator('#slide-teacher-guide');
  await guide.locator('summary').click();
  assert.match(await guide.innerText(),/引導語/);
@@ -53,7 +90,9 @@ async function run(browser, viewport){
  await page.locator('#add-slide-ppp').selectOption('產出');
  await page.locator('#add-slide-page').click();
  assert.equal(await page.evaluate(()=>unit.slides.length),before+1);
+ if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  await page.locator('#move-slide-order-prev').click();
+ if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  await page.locator('#delete-slide-page').click();
  assert.equal(await page.evaluate(()=>unit.slides.length),before);
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
@@ -67,6 +106,6 @@ async function run(browser, viewport){
  try{
   await run(browser,{width:1280,height:800});
   await run(browser,{width:390,height:844});
-  console.log('PASS: formal module nav, teacher guide, language assist and page add/delete/reorder on desktop and mobile.');
+  console.log('PASS: formal two-column slide viewer, outline collapse/width, present mode, teacher tools and page add/delete/reorder.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -40,14 +40,27 @@ function login(){panel('教師登入','<p>備課核准新單元，再開放自�
 }
 async function extract(file){
  if(file.size>12*1024*1024)throw Error('檔案超過 12 MB，請分成小檔再上傳。');
- if(!/\.(pdf|txt)$/i.test(file.name))throw Error('此驗收版支援有文字層的 PDF 或 TXT。');
+ if(/\.doc$/i.test(file.name)&&!/\.docx$/i.test(file.name))throw Error('舊版 .doc 請先另存為 .docx，再重新上傳。');
+ if(!/\.(pdf|txt|md|docx)$/i.test(file.name))throw Error('請上傳 PDF、Word (.docx)、TXT 或 Markdown (.md)。');
  if(/\.txt$/i.test(file.name))return file.text();
+ if(/\.md$/i.test(file.name))return (await file.text()).replace(/\r\n?/g,'\n').replace(/^#{1,6}[ \t]+/gm,'').replace(/^[ \t]*([-*+]|\d+\.)[ \t]+/gm,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*_`]/g,'').trim();
+ if(/\.docx$/i.test(file.name)){
+  const u8=new Uint8Array(await file.arrayBuffer()),view=new DataView(u8.buffer);
+  let eocd=-1;for(let i=u8.length-22;i>=0;i--){if(view.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw Error('這份 Word 檔無法讀取。');
+  const count=view.getUint16(eocd+10,true);let at=view.getUint32(eocd+16,true),xml='';
+  for(let n=0;n<count;n++){const method=view.getUint16(at+10,true),comp=view.getUint32(at+20,true),nameLen=view.getUint16(at+28,true),extraLen=view.getUint16(at+30,true),commentLen=view.getUint16(at+32,true),local=view.getUint32(at+42,true);const entry=new TextDecoder().decode(u8.subarray(at+46,at+46+nameLen));
+   if(entry==='word/document.xml'){const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true);let bytes=u8.subarray(start,start+comp);if(method===8){const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(stream).arrayBuffer());}xml=new TextDecoder().decode(bytes);break}
+   at+=46+nameLen+extraLen+commentLen;}
+  if(!xml)throw Error('這份 Word 檔沒有可讀的正文。');
+  return xml.split(/<\/w:p>/i).map(block=>[...block.matchAll(/<w:t\b[^>]*>([\s\S]*?)<\/w:t>/gi)].map(m=>m[1]).join('')).map(s=>s.trim()).filter(Boolean).join('\n\n');
+ }
  const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
  lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
  if(doc.numPages>30){await doc.destroy();throw Error('PDF 超過 30 頁，請先拆出一個單元。')}
  const out=[];
- try{for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n), pc=await page.getTextContent();const s=pc.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('').replace(/ +\n/g,'\n').trim();if(s)out.push('【第 '+n+' 頁】\n'+s);page.cleanup()}}finally{await doc.destroy()}
+ try{for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n), pc=await page.getTextContent();let s=pc.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('').replace(/ +\n/g,'\n').trim();s=s.replace(/不(?=(不論|隨著|首先|總之|對\s*……\s*來說|……))/g,'「').replace(/(「[^」\n]{0,48}?)用(?=\s*(?:來|於|表示|$|[，。；、）)]))/g,'$1」').replace(/如都/g,'如果').replace(/結都/g,'結果').replace(/表一/g,'表達');if(s)out.push('【第 '+n+' 頁】\n'+s);page.cleanup()}}finally{await doc.destroy()}
  return out.join('\n\n');
 }
 const clean=s=>s.normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -56,7 +69,7 @@ function readCurrent(){for(const id of ['title','level','source','goal','evidenc
 function setEditor(){for(const k of ['title','level','source','goal','evidence'])$(k).value=draft[k];$('selectedFile').textContent=attachTitle?('教材：'+attachTitle):'未選擇檔案'}
 function workspace(){panel('教師備課工作台',
  '<p class="small">'+E(account)+'</p><div class="inline">'+btn('jump-draft','備課')+btn('jump-issue','發放與歷程','')+btn('signout','登出','')+'<a href="./teacher.html">看三種教法的公開示例 ↗</a></div>'+
- '<section class="section" id="draft"><div class="step">01 教師備課</div><h2>上傳教材並核對</h2><label class="field">選擇 PDF 或 TXT（12 MB 內）<input type="file" id="file" accept="application/pdf,text/plain,.pdf,.txt"></label><p id="selectedFile" class="small"></p><label class="field">或匯入原備課工作台的「教師單元 JSON」<input id="legacy-import" type="file" accept=".json"></label>'+f('title','單元名稱','text','120')+'<label class="field">級別<select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>'+ta('source','教材擷取文字（請核對）')+'<p class="small">檔案在瀏覽器轉成文字；核准儲存後，只有文字及你編寫的活動送到教師後台。掃描版目前需手動貼上 OCR 後的文字。</p>'+ta('goal','Can-do：學生能做什麼？')+ta('evidence','達成證據：老師會聽到或看到什麼？')+
+ '<section class="section" id="draft"><div class="step">01 教師備課</div><h2>上傳教材並核對</h2><label class="field">選擇 PDF、Word (.docx)、TXT 或 Markdown (.md)（12 MB 內）<input type="file" id="file" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown"></label><p id="selectedFile" class="small"></p><label class="field">或匯入原備課工作台的「教師單元 JSON」<input id="legacy-import" type="file" accept=".json"></label>'+f('title','單元名稱','text','120')+'<label class="field">級別<select id="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>'+ta('source','教材擷取文字（請核對）')+'<p class="small">檔案在瀏覽器轉成文字；核准儲存後，只有文字及你編寫的活動送到教師後台。掃描版目前需手動貼上 OCR 後的文字。</p>'+ta('goal','Can-do：學生能做什麼？')+ta('evidence','達成證據：老師會聽到或看到什麼？')+
  '<details class="fold" open><summary>自學活動（教師審核後才發放）</summary>'+ta('sp','提問')+f('sh','可選提示')+f('se','參考說法')+btn('addStudy','加入自學活動','')+'<div id="studyList"></div></details>'+
  '<details class="fold" open><summary>學習評量（本次先驗收逐題閱讀選擇）</summary>'+ta('ep','新情境閱讀材料')+f('eq','題目')+ta('eo','選項，一行一個（2 至 5 個）')+f('ea','正確選項編號，從 1 開始','number')+ta('er','解析')+btn('addExam','加入評量題目','')+'<div id="examList"></div></details>'+
  '<div class="inline"><label><input type="checkbox" id="approved"> 已核對教材、Can-do 與題目</label>'+btn('save','核准並儲存版本')+'</div></section>'+
