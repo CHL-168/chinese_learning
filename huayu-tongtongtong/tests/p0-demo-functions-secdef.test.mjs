@@ -236,6 +236,31 @@ test('P0-1 (2): lesson evidence, TBCL data and reviewer entry stay consistent', 
   assert.match(api.demoPanelHTML({...fresh, stage: 2}), /尚未|成績|參考答案|你的作答/);
 });
 
+test('P0-1 (2): language assistance keeps English on a subordinate line and does not write data', () => {
+  const firstStyle = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.match(firstStyle, /\.guide-block\{display:block;width:100%;max-width:100%;min-width:0/);
+  assert.match(firstStyle, /\.guide-sentence-tr\{display:block;[^}]*overflow-wrap:anywhere/);
+  assert.match(firstStyle, /\.guide-keyword-tr\{display:flex;flex-wrap:wrap/);
+  assert.doesNotMatch(firstStyle, /\.guide-inline:has\(\.guide-top,\.guide-word-tr\)\{line-height:2\.35\}/);
+  assert.match(html, /return '<span class="guide-block">/);
+  assert.match(html, /guide-keyword-tr/);
+  const {ctx, api} = loadDemo();
+  api.demoEnter();
+  assert.match(ctx.viewed.markup, /語言輔助/);
+  assert.match(ctx.viewed.markup, /英文翻譯/);
+  const off = api.demoPanelHTML({...api.demoFresh(), stage: 0, tr: false});
+  const on = api.demoPanelHTML({...api.demoFresh(), stage: 0, tr: true});
+  assert.match(off, /你週末想去哪裡？/);
+  assert.match(off, /demo-aid-en" lang="en" hidden/);
+  assert.match(on, /Where do you want to go this weekend\?/);
+  assert.doesNotMatch(on, /demo-aid-en" lang="en" hidden>Where do you want to go this weekend/);
+  const study = api.demoPanelHTML({...api.demoFresh(), stage: 1, study: 'dialogue', tr: true});
+  assert.match(study, /David, are you free this weekend\?/);
+  const exam = api.demoPanelHTML({...api.demoFresh(), stage: 2, examPhase: 'item', examAt: 0, tr: true});
+  assert.match(exam, /Which day did they finally decide to go hiking\?/);
+  assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
+});
+
 // ---------------------------------------------------------------- P0-2
 const FN = 'supabase/functions/';
 const LIVE = {
