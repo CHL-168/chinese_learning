@@ -18,7 +18,7 @@ const classes=[{id:'class-a',label:'甲班'},{id:'class-b',label:'乙班'}];
   if(path==='/auth/v1/token')json={access_token:'mock-only',user:{id:'mock-user'}};
   else if(path.endsWith('_dashboard'))json={allowed:true,units:[],learners:[],links:[],work:[]};
   else if(path.endsWith('_history'))json={classes,assignments:[],work:[]};
-  else if(/_(snapshot_list|class_links|item_review)$/.test(path))json={};
+  else if(/_(snapshot_list|class_links|item_review|library_archive|material_readiness)$/.test(path))json={ok:true,items:[]};
   else if(path.endsWith('_material_packages'))json=[];
   else if(path.endsWith('_prep_drafts')&&x.p_action==='list')json={items:[]};
   else if(path.endsWith('_material_library')){

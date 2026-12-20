@@ -1,0 +1,72 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const html=fs.readFileSync(process.argv[2]||path.join(__dirname,'../launch.html'),'utf8');
+const app='https://formal-slide-upgrade.test/launch.html';
+const chrome=process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||'/usr/bin/google-chrome';
+const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
+
+async function run(browser, viewport){
+ const page=await browser.newPage({viewport});
+ const errors=[];
+ page.setDefaultTimeout(12000);
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('dialog',d=>d.accept());
+ await page.route('**/*',async r=>{
+  const q=r.request(),u=new URL(q.url());
+  if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+  let json={ok:true,items:[]};
+  if(u.pathname.endsWith('/token'))json={access_token:'fixture',user:{id:'teacher'}};
+  if(u.pathname.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
+  if(u.pathname.endsWith('_history'))json={classes:[],assignments:[],work:[]};
+  if(u.pathname.endsWith('_snapshot_list'))json=[];
+  return r.fulfill({headers:cors,json});
+ });
+ await page.goto(app);
+ await page.locator('#who').fill('teacher@fixture.test');
+ await page.locator('#pass').fill('fixture');
+ await page.locator('#form button').click();
+ await page.locator('#prep-steps').waitFor();
+ await page.evaluate(()=>{
+  const goals=['能說出計畫','能詢問行程','能改變地點再說'];
+  const slides=pppBlueprint('溝通型',100,goals).flatMap(x=>x.slots.map((a,j)=>({
+   title:'週末安排 '+x.id+j,studentTitle:'你週末想去哪裡？',studentTask:'說出你的計畫。',
+   body:'教師備課說明',teacherNotes:'先帶讀，再請學生回答。',
+   lessonTiming:{method:'溝通型',phase:x.title+'・'+(a.kind===3?'回顧':['呈現','練習','產出'][a.kind]),phaseId:x.id,minutes:a.minutes},
+   questions:[{prompt:'你週末想去哪裡？',answer:'我想去公園。'}],
+   lines:[{sp:x.id==='ppp-dialog'?'小美':'',zh:'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}]
+  })));
+  unit={...unit,title:'週末計畫',source:'天氣好的話，我想去陽明山爬山。我們早上九點在捷運站見面。',tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals[0],method:'溝通型',slides,study:[],exam:[]};
+  planOK=true;syncHeader(true);renderItems();prepShow(4,false);drawDeck();
+ });
+ await page.evaluate(()=>{const d=document.querySelector('#slide-thumbnails');d.open=true;slideThumbs();});
+ await page.locator('.slide-module-group').first().waitFor();
+ assert.match(await page.locator('#slide-thumbnails summary').innerText(),/模塊導覽/);
+ assert.equal(await page.locator('.slide-module-group').count(),5);
+ assert.match(await page.locator('#slide-thumb-list').innerText(),/情境詞彙 × 呈現/);
+ const guide=page.locator('#slide-teacher-guide');
+ await guide.locator('summary').click();
+ assert.match(await guide.innerText(),/引導語/);
+ await page.locator('#deck .slide-guide summary').click();
+ await page.locator('#deck [data-slide-guide-mode="tr"]').selectOption('full');
+ const before=await page.evaluate(()=>unit.slides.length);
+ await page.locator('#add-slide-module').selectOption('form');
+ await page.locator('#add-slide-ppp').selectOption('產出');
+ await page.locator('#add-slide-page').click();
+ assert.equal(await page.evaluate(()=>unit.slides.length),before+1);
+ await page.locator('#move-slide-order-prev').click();
+ await page.locator('#delete-slide-page').click();
+ assert.equal(await page.evaluate(()=>unit.slides.length),before);
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+ assert.ok(overflow<=1,'formal overflow '+overflow);
+ assert.deepEqual(errors,[]);
+ await page.close();
+}
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  await run(browser,{width:1280,height:800});
+  await run(browser,{width:390,height:844});
+  console.log('PASS: formal module nav, teacher guide, language assist and page add/delete/reorder on desktop and mobile.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -83,7 +83,7 @@ const report=await page.evaluate(({F})=>{
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
 await page.waitForFunction(()=>!busy,null,{timeout:22000});
 const got=await page.evaluate(()=>({n:unit.slides.length,minutes:unit.slides.reduce((a,s)=>a+s.lessonTiming.minutes,0),lex:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='lex')?.lessonPractice||{}).length,form:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='form')?.lessonPractice||{}).length,enabled:unit.slides.flatMap(s=>Object.values(s.lessonPractice||{})).some(x=>x.enabled),leak:unit.slides.some(s=>A(s.lines).some(l=>/^[VG]\d+$/.test(l.sp))) }));
-A.equal(got.n,14);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,4);A.equal(images,0);
+A.equal(got.n,15);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,4);A.equal(images,0);
 const editor=page.locator('.book-practice-editor');A.equal(await page.locator('.book-practice').count(),0);
 await editor.locator(':scope > summary').click();
 const manual=editor.locator(':scope > details').last();await manual.locator(':scope > summary').click();await manual.getByRole('textbox',{name:'例句（每行一句，2–3 句）'}).fill('保留未存的教師草稿。');await manual.getByRole('button',{name:'儲存練習草稿'}).click();

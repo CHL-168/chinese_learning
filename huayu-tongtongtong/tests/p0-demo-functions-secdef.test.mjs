@@ -85,7 +85,7 @@ function loadDemo() {
     login: () => { ctx.loggedIn = (ctx.loggedIn || 0) + 1; },
     status: () => {},
     document: {querySelector: () => ctx.$('demo-tabs')},
-    window: {}, SpeechSynthesisUtterance: undefined,
+    window: {}, SpeechSynthesisUtterance: undefined, Date, setInterval, clearInterval,
     req: forbid('req'), api: forbid('api'), fetch: forbid('fetch'), XMLHttpRequest: forbid('XMLHttpRequest'),
     localStorage: new Proxy({}, {get: () => forbid('localStorage')()}), sessionStorage: new Proxy({}, {get: () => forbid('sessionStorage')()})
   };
@@ -106,7 +106,9 @@ test('P0-1 (2): full presentation renders complete slides and navigation works',
   assert.equal(api.demoSlideCount(), 14);
   assert.match(stage.innerHTML, /第 1／14 張/);
   assert.match(stage.innerHTML, /你週末想去哪裡？/);
-  assert.match(stage.innerHTML, /教學重點/);
+  assert.match(stage.innerHTML, /五大模塊導覽/);
+  assert.match(stage.innerHTML, /教師帶課指引/);
+  assert.match(stage.innerHTML, /情境詞彙/);
   click({act: 'slide', i: '1', key: 'slide-next'});
   assert.equal(api.state.slide, 1);
   assert.match(stage.innerHTML, /天氣好的話，去爬山/);
@@ -116,6 +118,16 @@ test('P0-1 (2): full presentation renders complete slides and navigation works',
   assert.match(stage.innerHTML, /disabled/);
   click({act: 'slide', i: '-1', key: 'slide-prev'});
   assert.equal(api.state.slide, 12);
+  click({act: 'slide-to', i: '3', key: 'thumb-3'});
+  assert.match(stage.innerHTML, /課堂任務｜週末計畫訪問/);
+  click({act: 'task-timer-start', i: '0', key: 'task-timer-0'});
+  assert.equal(api.state.timer.running, true);
+  click({act: 'slide-add', key: 'slide-add'});
+  assert.equal(api.demoSlideCount(), 15);
+  click({act: 'slide-delete', key: 'slide-delete'});
+  assert.equal(api.demoSlideCount(), 14);
+  click({act: 'slide-reset', key: 'slide-reset'});
+  assert.equal(api.demoSlideCount(), 14);
   for (const slide of api.DEMO_LESSON.slides) {
     assert.ok(slide.h && slide.task && slide.point && slide.lines.length, slide.h);
   }
@@ -131,10 +143,11 @@ test('P0-1 (2): full self-study renders complete lesson content and interactive 
   tabs.onclick({target: {closest: () => ({dataset: {stage: '1'}, focus() {}})}});
   assert.equal(api.state.stage, 1);
   assert.match(stage.innerHTML, /完整版自學/);
-  assert.match(stage.innerHTML, /對話｜聽懂，再接一句/);
+  assert.match(stage.innerHTML, /① 聽讀對話/);
   click({act: 'study-go', id: 'dialogue', key: 'study-dialogue'});
   assert.equal(api.state.study, 'dialogue');
   assert.match(stage.innerHTML, /大衛，這個週末你有空嗎？/);
+  assert.match(stage.innerHTML, /跟讀提示/);
   assert.match(stage.innerHTML, /Xiǎoměi/);
   assert.equal(api.DEMO_LESSON.lines.length, 7);
   click({act: 'speak-line', i: '0', key: 'line-0'});
@@ -148,8 +161,13 @@ test('P0-1 (2): full self-study renders complete lesson content and interactive 
   click({act: 'study-go', id: 'grammar', key: 'study-grammar'});
   assert.match(stage.innerHTML, /語法點 122/);
   assert.match(stage.innerHTML, /還是……吧/);
+  assert.match(stage.innerHTML, /當頁小檢核/);
+  click({act: 'grammar-check', q: '0', i: '0', key: 'gc0-0'});
+  assert.equal(api.state.grammarPick[0], 0);
   click({act: 'study-go', id: 'practice', key: 'study-practice'});
   assert.match(stage.innerHTML, /課文填空/);
+  assert.match(stage.innerHTML, /情境遷移任務/);
+  assert.doesNotMatch(stage.innerHTML, /下一張字卡/);
   click({act: 'study-check', q: '0', i: '1', key: 'sc0-1'});
   assert.equal(api.state.checkPick[0], 1);
   assert.match(stage.innerHTML, /答對了/);
@@ -159,6 +177,8 @@ test('P0-1 (2): full self-study renders complete lesson content and interactive 
   click({act: 'match-word', i: '0', key: 'mw-0'});
   click({act: 'match-tr', i: '0', key: 'mt-0'});
   assert.equal(api.state.matched[0], true);
+  click({act: 'study-complete', key: 'study-complete'});
+  assert.equal(api.state.studyDone.practice, true);
   assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
 });
 
