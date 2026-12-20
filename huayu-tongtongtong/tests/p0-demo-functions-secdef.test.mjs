@@ -106,6 +106,10 @@ test('P0-1 (2): full presentation renders complete slides and navigation works',
   assert.equal(api.demoSlideCount(), 14);
   assert.match(stage.innerHTML, /第 1／14 張/);
   assert.match(stage.innerHTML, /你週末想去哪裡？/);
+  assert.match(stage.innerHTML, /demo-vocab-hl">週末<\/mark>你想去哪裡？你會<mark class="demo-vocab-hl">出門<\/mark>嗎？/);
+  assert.match(stage.innerHTML, /assets\/demo\/demo-vocab-1\.webp/);
+  assert.match(stage.innerHTML, /demo-vocab-hl/);
+  assert.doesNotMatch(stage.innerHTML, /本頁詞語：/);
   assert.match(stage.innerHTML, /五大模塊導覽/);
   assert.match(stage.innerHTML, /教師帶課指引/);
   assert.match(stage.innerHTML, /情境詞彙/);
@@ -271,9 +275,13 @@ test('P0-1 (2): language assistance keeps English on a subordinate line and does
   const off = api.demoPanelHTML({...api.demoFresh(), stage: 0, tr: false});
   const on = api.demoPanelHTML({...api.demoFresh(), stage: 0, tr: true});
   assert.match(off, /你週末想去哪裡？/);
+  assert.match(off, /demo-vocab-hl">週末<\/mark>你想去哪裡？你會<mark class="demo-vocab-hl">出門<\/mark>嗎？/);
   assert.match(off, /demo-aid-en" lang="en" hidden/);
   assert.match(on, /Where do you want to go this weekend\?/);
+  assert.match(on, /Where do you want to go this weekend\? Will you go out\?/);
   assert.doesNotMatch(on, /demo-aid-en" lang="en" hidden>Where do you want to go this weekend/);
+  assert.match(on, /demo-vocab-hl/);
+  assert.doesNotMatch(on, /本頁詞語：/);
   const study = api.demoPanelHTML({...api.demoFresh(), stage: 1, study: 'dialogue', tr: true});
   assert.match(study, /David, are you free this weekend\?/);
   const exam = api.demoPanelHTML({...api.demoFresh(), stage: 2, examPhase: 'item', examAt: 0, tr: true});

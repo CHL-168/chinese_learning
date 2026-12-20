@@ -361,6 +361,9 @@ body.demo-mode .wrap{max-width:1080px}body.demo-mode #app>.card{overflow-wrap:an
 .demo-table td .demo-aid{font-weight:500}
 .demo-vocab-line{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.35rem .55rem;min-width:0}
 .demo-vocab-item{display:inline-grid;min-width:0;max-width:100%}
+.demo-slide-art{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#173f35;min-width:0}
+.demo-slide-line{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.demo-vocab-hl{display:inline;background:#f3d27a;color:#1a2f28;border-radius:.28em;padding:.04em .22em;margin:0 .03em;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .demo-flash .demo-aid,.demo-options .demo-aid{text-align:start}
 .demo-cloze{display:block;width:100%;min-height:44px;margin:8px 0;padding:8px 10px;border:1px solid #cad5e1;border-radius:8px;font:inherit}
 .demo-match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1052,17 +1055,17 @@ const DEMO_LESSON={
   {p:'還是……吧',no:165,level:'3',ex:'那我們還是星期天去吧！',use:'比較之後提出比較合適的建議。'}
  ],
  slides:[
-  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'你週末想去哪裡？',task:'先看天氣和地點，再說一件你週末想做的事。',point:'用週末、天氣、出門帶出本課情境。',lead:'先問全班週末想去哪裡，再帶出天氣和出門。',steps:['請兩位學生回答週末想做的事。','圈出天氣、地點和動作。','預告等等會用這些詞說計畫。'],lines:['週末你想去哪裡？','天氣不好的時候，你會做什麼？'],vocab:['週末','天氣','出門']},
-  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'天氣好的話，去爬山',task:'找出這兩句裡的地點、天氣和動作。',point:'同一情境同時出現爬山、晴天、出門。',lead:'帶學生讀兩句，找出同一情境裡的詞。',steps:['全班齊讀兩句。','請學生指出爬山、晴天、出門。','確認天氣好才適合出門。'],lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],vocab:['爬山','晴天','出門','天氣']},
+  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'你週末想去哪裡？',task:'先看天氣和地點，再說一件你週末想做的事。',point:'用週末、天氣、出門帶出本課情境。',lead:'先問全班週末想去哪裡，再帶出天氣和出門。',steps:['請兩位學生回答週末想做的事。','圈出天氣、地點和動作。','預告等等會用這些詞說計畫。'],lines:['週末你想去哪裡？你會出門嗎？','天氣不好的時候，你會做什麼？'],vocab:['週末','天氣','出門'],image:'assets/demo/demo-vocab-1.webp',alt:'兩位年輕人站在窗邊，看著窗外晴雨交錯的城市景色，桌上放著背包和雨傘'},
+  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'天氣好的話，去爬山',task:'找出這兩句裡的地點、天氣和動作。',point:'同一情境同時出現爬山、晴天、出門。',lead:'帶學生讀兩句，找出同一情境裡的詞。',steps:['全班齊讀兩句。','請學生指出爬山、晴天、出門。','確認天氣好才適合出門。'],lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],vocab:['爬山','晴天','出門','天氣'],image:'assets/demo/demo-vocab-2.webp',alt:'天氣晴朗時，兩位年輕人背著背包走在開滿野花的山路上'},
   {phase:'情境詞彙・練習',module:'lex',ppp:'練習',minutes:4,h:'這些詞怎麼搭配？',task:'把詞語和意思配在一起，再選一個詞說出週末計畫。',point:'看圖或看句配詞：爬山、捷運、雨傘、夜市。',lead:'先配詞，再抽問下雨要帶什麼。',steps:['兩人一組完成配詞。','核對雨傘這個答案。','請一組用其中一個詞說計畫。'],lines:['爬山：走到山上。','捷運：在城市裡坐的電車。','雨傘：下雨時用。','夜市：晚上吃小吃的地方。'],vocab:['爬山','捷運','雨傘','夜市'],ask:'下雨的時候要帶什麼？',answer:'雨傘'},
   {phase:'情境詞彙・產出',module:'lex',ppp:'產出',minutes:5,h:'換你說週末計畫',task:'選兩個本課詞語，說出你週末要去哪裡、做什麼。',point:'學生自己選詞，完成真實的週末行動。',lead:'讓學生自己選詞，不要背示範句。',steps:['給一分鐘選兩個詞。','兩人互說週末計畫。','抽兩組分享，其他人聽關鍵詞。'],lines:['我週末想去夜市吃小吃。','天氣好的話，我想搭捷運去爬山。'],vocab:['夜市','小吃','捷運','爬山'],taskCard:{title:'週末計畫訪問',student:'兩人一組，互相問週末要去哪裡、做什麼。',extension:'如果天氣不好，請改一個室內計畫。',outcome:'向全班說出同伴的週末計畫。',observation:['用到至少兩個本課詞語','說出地點或活動'],questions:['他週末要去哪裡？'],rounds:[{minutes:2,action:'先各自選詞，準備自己的計畫。'},{minutes:3,action:'互相訪問，記下同伴的計畫。'}]}},
-  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'比較這兩句：哪一句先說條件？',point:'「……的話」先提出條件，再提出做法。',lead:'對比兩句，讓學生看見條件在前。',steps:['讀兩句，問哪一句先說條件。','板書「……的話」。','再看「還是……吧」怎麼提出建議。'],lines:['天氣好的話，我想去陽明山爬山。','下雨的話，我們還是去看電影吧。'],vocab:['天氣','下雨']},
+  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'比較這兩句：哪一句先說條件？',point:'「……的話」先提出條件，再提出做法。',lead:'對比兩句，讓學生看見條件在前。',steps:['讀兩句，問哪一句先說條件。','板書「……的話」。','再看「還是……吧」怎麼提出建議。'],lines:['天氣好的話，我想去陽明山爬山。','下雨的話，我們還是去看電影吧。'],vocab:['天氣','下雨'],image:'assets/demo/demo-grammar-1.webp',alt:'左邊晴天山路適合爬山，右邊下雨時兩人撐傘改走室內商店街'},
   {phase:'句型與構式・練習',module:'form',ppp:'練習',minutes:4,h:'選一句合適的話',task:'星期六會下雨。選出比較合適的建議。',point:'保留天氣情境，練習替換條件。',lead:'保留下雨情境，讓學生選合適建議。',steps:['先讀「星期六會下雨」。','全班選句，再說理由。','核對「我們還是星期天去吧」。'],lines:['星期六會下雨。','我們還是星期天去吧！','我們星期六去爬山吧！'],ask:'哪一句比較合適？',answer:'我們還是星期天去吧！'},
   {phase:'句型與構式・產出',module:'form',ppp:'產出',minutes:5,h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'新情境自己選句型，說出有效的請求或理由。',lead:'換新條件，讓學生自己選句型。',steps:['給一個新條件，例如有空或沒有雨傘。','學生用「……的話」說計畫。','同伴用「還是……吧」回應。'],lines:['有空的話，我們一起去夜市。','沒有雨傘的話，我們就搭捷運回家。'],taskCard:{title:'條件計畫協商',student:'兩人用「……的話」提出週末計畫，再用「還是……吧」決定。',extension:'如果星期天下雨，請改一個新約定。',outcome:'說出共同決定的計畫和理由。',observation:['有用到「……的話」','有提出建議'],questions:['如果下雨，你們還去嗎？'],rounds:[{minutes:2,action:'各自想一個條件和計畫。'},{minutes:3,action:'協商一個共同週末計畫。'}]}},
-  {phase:'對話與互動・呈現',module:'dialog',ppp:'呈現',minutes:4,h:'他們怎麼改計畫？',task:'聽或讀這段對話，找出原計畫和新約定。',point:'兩人至少三個相連回合：提問、回應、確認。',lead:'先聽大意，再找原計畫和新約定。',steps:['播放或朗讀對話。','問誰先改時間。','找出見面時間和地點。'],lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],dialogue:true},
+  {phase:'對話與互動・呈現',module:'dialog',ppp:'呈現',minutes:4,h:'他們怎麼改計畫？',task:'聽或讀這段對話，找出原計畫和新約定。',point:'兩人至少三個相連回合：提問、回應、確認。',lead:'先聽大意，再找原計畫和新約定。',steps:['播放或朗讀對話。','問誰先改時間。','找出見面時間和地點。'],lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],dialogue:true,image:'assets/demo/demo-dialogue-1.webp',alt:'兩位年輕人背著背包走在捷運站前，準備重新約定見面時間與地點'},
   {phase:'對話與互動・練習',module:'dialog',ppp:'練習',minutes:4,h:'補上缺少的一句',task:'小美問：「我們早上九點見面，好不好？」請先回答，再看課文怎麼說。',point:'抽掉部分訊息，分角色交換時間和地點。',lead:'先讓學生補句，再對照課文。',steps:['分角色讀小美的提問。','大衛角色先回答，不要先看參考。','揭曉課文回應並跟讀。'],lines:['小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：＿＿＿＿','參考：沒問題。山上天氣變得很快，記得帶雨傘。'],dialogue:true},
   {phase:'對話與互動・產出',module:'dialog',ppp:'產出',minutes:5,h:'換個時間再約一次',task:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',point:'改變限制，完成不同於示範的平行對話。',lead:'改變天氣限制，完成平行對話。',steps:['宣布星期天也下雨。','兩人重新約定時間地點。','提醒要帶的東西後抽組表演。'],lines:['小美：星期天也下雨的話，我們還去爬山嗎？','請你先回答，再說新的時間和地點。'],dialogue:true,taskCard:{title:'改約時間地點',student:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',extension:'捷運站出口整修，請改一個見面地點。',outcome:'向全班報告新的時間、地點和要帶的東西。',observation:['有重新約定','有提醒對方'],questions:['你們改在哪裡見面？'],rounds:[{minutes:2,action:'先決定還去不去爬山。'},{minutes:3,action:'約定新的時間和地點。'}]}},
-  {phase:'篇章與表達・呈現',module:'text',ppp:'呈現',minutes:3,h:'讀一讀：週末怎麼安排',task:'讀這段短文，找出誰、為什麼、最後怎麼約定。',point:'把對話改寫成有前後關係的敘述句。',lead:'讀短文，找出誰、為什麼、怎麼約定。',steps:['默讀短文。','找出改計畫的原因。','用三句話重述經過。'],lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。'],narrative:true},
+  {phase:'篇章與表達・呈現',module:'text',ppp:'呈現',minutes:3,h:'讀一讀：週末怎麼安排',task:'讀這段短文，找出誰、為什麼、最後怎麼約定。',point:'把對話改寫成有前後關係的敘述句。',lead:'讀短文，找出誰、為什麼、怎麼約定。',steps:['默讀短文。','找出改計畫的原因。','用三句話重述經過。'],lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。'],narrative:true,image:'assets/demo/demo-text-1.webp',alt:'週末安排示意：捷運站前改約、晴天一起爬山，晚上再去夜市吃小吃'},
   {phase:'篇章與表達・練習',module:'text',ppp:'練習',minutes:4,h:'找出時間、理由和安排',task:'依短文回答：他們為什麼改到星期天？最後在哪裡見面？',point:'依原文找出時間、理由或安排，並核對答案。',lead:'依原文找理由和見面地點。',steps:['學生先寫答案。','對照短文核對。','請一人用完整句回答。'],lines:['小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。'],ask:'他們為什麼改到星期天？',answer:'因為星期天才是晴天。',narrative:true},
   {phase:'篇章與表達・產出',module:'text',ppp:'產出',minutes:5,h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'同一結構寫出至少三個新敘述句，不背誦範例。',lead:'用三句連貫的話說自己的計畫。',steps:['看三個句框，但不要照抄範例。','寫下自己的三句計畫。','同伴讀出對方的計畫。'],lines:['我週末想＿＿。','如果＿＿的話，我就＿＿。','我記得要帶＿＿。'],narrative:true,taskCard:{title:'三句週末計畫',student:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',extension:'如果天氣改變，請改寫其中一句。',outcome:'讀出自己的三句週末計畫。',observation:['有三句連貫的話','有自己的新資訊'],questions:['你為什麼這樣安排？'],rounds:[{minutes:3,action:'各自寫下三句計畫。'},{minutes:2,action:'讀給同伴聽，並回答一個問題。'}]}},
   {phase:'Can-do 回顧',module:'cando',ppp:'回顧',minutes:3,h:'今天學會了什麼？',task:'用一句話說出你現在能完成的週末約定。',point:'回扣三項 Can-do：條件、建議、約定與提醒。',lead:'請學生對照三項 Can-do 自評。',steps:['齊讀三項目標。','每人選一項自己做得到的。','用自己的計畫證明。'],lines:['我能用「……的話」說明週末計畫。','我能用「還是……吧」提出建議。','我能約定時間、地點，並提醒對方帶東西。']}
@@ -1117,7 +1120,7 @@ const DEMO_AIDS={
  '週末去哪裡':{py:'zhōumò qù nǎlǐ',en:'Where to go this weekend'},
  '你週末想去哪裡？':{py:'Nǐ zhōumò xiǎng qù nǎlǐ?',en:'Where do you want to go this weekend?'},
  '先看天氣和地點，再說一件你週末想做的事。':{py:'Xiān kàn tiānqì hàn dìdiǎn, zài shuō yí jiàn nǐ zhōumò xiǎng zuò de shì.',en:'Look at the weather and places first, then say one thing you want to do this weekend.'},
- '週末你想去哪裡？':{py:'Zhōumò nǐ xiǎng qù nǎlǐ?',en:'Where do you want to go this weekend?'},
+ '週末你想去哪裡？你會出門嗎？':{py:'Zhōumò nǐ xiǎng qù nǎlǐ? Nǐ huì chūmén ma?',en:'Where do you want to go this weekend? Will you go out?'},
  '天氣不好的時候，你會做什麼？':{py:'Tiānqì bù hǎo de shíhou, nǐ huì zuò shénme?',en:'What do you do when the weather is bad?'},
  '用週末、天氣、出門帶出本課情境。':{en:'Use weekend, weather, and going out to introduce the lesson scene.'},
  '天氣好的話，去爬山':{py:'Tiānqì hǎo dehuà, qù páshān',en:'If the weather is good, go hiking'},
@@ -1367,6 +1370,31 @@ function demoAid(zh,py,en){
  if(english)html+='<span class="demo-aid demo-aid-en" lang="en"'+(s.tr?'':' hidden')+'>'+Q(english)+'</span>';
  return html;
 }
+function demoLexSlide(slide){return demoSlideMeta(slide).module==='lex'}
+function demoVocabHTML(zh,vocab){
+ const text=String(zh||''),words=[...new Set((Array.isArray(vocab)?vocab:[]).map(w=>String(w||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ if(!words.length)return Q(text);
+ const hits=[];
+ for(const w of words){let from=0;while(from<text.length){const at=text.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(text.slice(i,hit.at))+'<mark class="demo-vocab-hl">'+Q(hit.w)+'</mark>';i=hit.end;}
+ return html+Q(text.slice(i));
+}
+function demoAidLine(zh,vocab,py,en){
+ const s=demoState||{},aid=DEMO_AIDS[zh]||{};
+ const pinyin=py||aid.py||'',english=en||aid.en||'';
+ let html=demoVocabHTML(zh,vocab);
+ if(pinyin)html+='<span class="demo-aid demo-aid-py" lang="zh-Latn"'+(s.py?'':' hidden')+'>'+Q(pinyin)+'</span>';
+ if(english)html+='<span class="demo-aid demo-aid-en" lang="en"'+(s.tr?'':' hidden')+'>'+Q(english)+'</span>';
+ return html;
+}
+function demoSlideArtHTML(slide){
+ if(!slide?.image)return '';
+ return '<img class="demo-slide-art" src="'+Q(slide.image)+'" alt="'+Q(slide.alt||slide.h||'本頁情境插圖')+'" width="960" height="540" decoding="async">';
+}
 function demoAidsOnly(zh,py,en){
  const full=demoAid(zh,py,en), lead=Q(zh);
  return full.startsWith(lead)?full.slice(lead.length):'';
@@ -1452,13 +1480,14 @@ function demoPageToolsHTML(s){
  +'<button type="button" data-act="slide-reset" data-key="slide-reset">重設示範簡報</button></div>';
 }
 function demoDeckHTML(s){
- const L=DEMO_LESSON,slides=demoSlides(s),slide=slides[s.slide]||slides[0],n=slides.length,meta=demoSlideMeta(slide);
+ const L=DEMO_LESSON,slides=demoSlides(s),slide=slides[s.slide]||slides[0],n=slides.length,meta=demoSlideMeta(slide),lex=demoLexSlide(slide);
  return '<section class="demo-card"><p class="kicker">完整版簡報 · '+Q(meta.title)+(meta.ppp?' × '+Q(meta.ppp):'')+' · '+meta.minutes+' 分鐘 · A2／TBCL 第 '+L.tbcl+' 級</p>'
  +demoModuleNavHTML(s)
  +'<div class="demo-slide-full" id="demo-slide" aria-live="polite"><p class="demo-point">第 '+(s.slide+1)+'／'+n+' 張</p><h3>'+demoAid(slide.h)+'</h3>'
  +'<p class="demo-task">'+demoAid(slide.task)+'</p>'
- +demoA(slide.lines).map(line=>'<p>'+demoAid(line)+'</p>').join('')
- +(slide.vocab?'<p class="demo-vocab-line">本頁詞語：'+slide.vocab.map(w=>'<span class="demo-vocab-item">'+demoAid(w)+'</span>').join('')+'</p>':'')
+ +demoSlideArtHTML(slide)
+ +demoA(slide.lines).map(line=>'<p class="demo-slide-line">'+(lex?demoAidLine(line,slide.vocab):demoAid(line))+'</p>').join('')
+ +(slide.vocab&&!lex?'<p class="demo-vocab-line">本頁詞語：'+slide.vocab.map(w=>'<span class="demo-vocab-item">'+demoAid(w)+'</span>').join('')+'</p>':'')
  +(slide.ask?'<p>提問：'+demoAid(slide.ask)+'</p><details><summary>看參考回答</summary><p>'+demoAid(slide.answer)+'</p></details>':'')
  +demoTaskCardHTML(s,slide)+'</div>'
  +demoTeacherGuideHTML(s,slide)
