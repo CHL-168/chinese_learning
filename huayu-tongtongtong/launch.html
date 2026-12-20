@@ -2056,6 +2056,41 @@ async function readDocxXml(buffer){
  }
  throw Error('這份 Word 檔沒有可讀的正文，請另存為 .docx 後再上傳。');
 }
+const PDF_KEEP_DUP=new Set(['常','看','人','慢','剛','謝','爸','媽','哥','弟','姐','妹','星','處','往','僅','漸','偏','恰','天','年','步']);
+function restorePdfQuoteMarks(line){
+ let s=String(line||'');
+ s=s.replace(/不(?=(不論|隨著|首先|總之|對\s*……\s*來說|……))/g,'「');
+ s=s.replace(/(「[^」\n]{0,48}?)用(?=用來|用於|表示)/g,'$1」');
+ s=s.replace(/(「[^」\n]{0,48}?)用\s*$/g,'$1」');
+ return s;
+}
+function collapsePdfDupGlyphs(line){
+ return String(line||'').replace(/(\p{Script=Han})\1/gu,(m,ch)=>PDF_KEEP_DUP.has(ch)?m:ch);
+}
+function repairPdfEncoding(text){
+ return String(text||'')
+  .replace(/如都/g,'如果')
+  .replace(/結都/g,'結果')
+  .replace(/表一/g,'表達')
+  .replace(/常台/g,'平台')
+  .replace(/效都/g,'效果')
+  .replace(/序利/g,'順利')
+  .replace(/排舉/g,'排列')
+  .replace(/正確序，/g,'正確順序，')
+  .replace(/按正確序/g,'按正確順序')
+  .replace(/生活\s*查/g,'生活調查')
+  .replace(/查\s*對象/g,'調查對象')
+  .replace(/查\s*內容/g,'調查內容');
+}
+function cleanPdfPageText(text){
+ return String(text||'').split('\n').map(line=>{
+  const quoted=repairPdfEncoding(restorePdfQuoteMarks(line));
+  const dups=[...quoted.matchAll(/(\p{Script=Han})\1/gu)];
+  const head=quoted.trim();
+  const noisy=quoted!==line||dups.length>=2||(head.length>=2&&head[0]===head[1]&&/\p{Script=Han}/u.test(head[0])&&!PDF_KEEP_DUP.has(head[0]));
+  return noisy?collapsePdfDupGlyphs(quoted):quoted;
+ }).join('\n');
+}
 async function parseMaterialUpload(file){
  const name=String(file?.name||'');
  if(/\.doc$/i.test(name)&&!/\.docx$/i.test(name))throw Error('舊版 .doc 請先用 Word 另存為 .docx，再重新上傳。');
@@ -2064,7 +2099,7 @@ async function parseMaterialUpload(file){
  if(/\.docx$/i.test(name))return materialPlainResult(docxXmlToText(await readDocxXml(await file.arrayBuffer())));
  return null;
 }
-if(typeof globalThis!=='undefined')globalThis.huayuMaterialParse={cleanMarkdownText,docxXmlToText,readDocxXml,parseMaterialUpload,materialPlainResult};
+if(typeof globalThis!=='undefined')globalThis.huayuMaterialParse={cleanMarkdownText,docxXmlToText,readDocxXml,parseMaterialUpload,materialPlainResult,cleanPdfPageText};
 /* material-parse: end */
 async function readMaterial(file,forceOCR=false){
  const state=materialRun&&materialRun.file===file&&materialRun.force===forceOCR?materialRun:(materialRun={file,force:forceOCR,pages:[],failed:[]});
@@ -2126,6 +2161,7 @@ async function readMaterial(file,forceOCR=false){
    try{
     page=await doc.getPage(i);
     let tx=forceOCR?'':await page.getTextContent().then(r=>r.items.map(z=>typeof z.str==='string'?z.str+(z.hasEOL?'\n':' '):'').join('').trim()).catch(()=>'');
+    if(tx)tx=cleanPdfPageText(tx);
     let ocr=forceOCR||!tx.replace(/[\s\p{P}\p{N}\p{S}]/gu,'');
     if(ocr){
      ocrPage=i;status('正在處理掃描頁｜第 '+i+'／'+total+' 頁…');
@@ -4846,7 +4882,7 @@ function teacher(d,authenticatedTeacher){
  const rail='<aside class="staff-rail"><p>工作流程</p><nav class="navjump" aria-label="教師工作流程">'+STAFF_STAGES.map(([id,t,tag,icon])=>'<a href="#'+id+'"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg></span><span><b>'+t+'</b><small>'+tag+'</small></span></a>').join('')+'</nav><div class="rail-exit">'+button('exit','登出','link')+'</div></aside>';
  view('教師工作台','<header class="staff-banner"><p class="kicker">備課 · 自學 · 評量</p><h1 id="h" tabindex="-1">教師工作台</h1><p>選教材 → 確認目標 → 產生草稿 → 預覽。要給學生練習時，再選班級發放。</p><button type="button" class="guide-help" data-guide-help="import" aria-label="使用說明">？</button></header><nav class="staff-main-tabs" aria-label="主分頁"><button type="button" data-staff-tab="deck">課堂簡報</button><button type="button" data-staff-tab="study">學生自學</button><button type="button" data-staff-tab="exam">學習評量</button><button type="button" data-staff-tab="tbcl">TBCL 學習分析</button><span class="tab-sep" aria-hidden="true"></span><button type="button" data-staff-tab="guide">設計理念與使用說明</button></nav><div class="staff-layout">'+rail+'<div class="staff-main">'+
  '<section class="pane" id="guide" hidden></section>'+
- '<section class="pane" id="staff-tbcl" hidden><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h2>TBCL 學習分析</h2><p>從備課定級、課中句內色標、無輔助評量，到 Can-do 達標與補救，都對齊同一套分級。</p><p id="staff-tbcl-note">核准簡報、自學或評量後，可開啟本課完整分析。備課草稿可先核對詞彙與頁面覆蓋。</p><div class="flexrow"><button type="button" id="staff-tbcl-open">開啟本課 TBCL 分析</button><button type="button" class="guide-help" data-guide-help="exam" aria-label="使用說明">？</button></div></section>'+
+ '<section class="pane" id="staff-tbcl" hidden><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h2>TBCL 學習分析</h2><p>從備課定級、課中句內色標、無輔助評量，到 Can-do 達標與補救，都對齊同一套分級。</p><p id="staff-tbcl-note">備課草稿可先依本課原文核對詞彙分級；核准後可再開啟完整覆蓋分析。</p><div id="staff-tbcl-local" class="tbcl-demo"></div><div class="flexrow"><button type="button" id="staff-tbcl-open">開啟本課 TBCL 分析</button><button type="button" class="guide-help" data-guide-help="exam" aria-label="使用說明">？</button></div></section>'+
  '<section class="pane" id="prepare"><div class="prep-overview" role="region" aria-labelledby="prep-overview-title"><div class="prep-overview-head"><h2 id="prep-overview-title">備課進度總覽</h2><button type="button" id="prep-save-leave">暫存並離開</button><p id="prep-local" aria-live="polite" title="核准儲存後才會加入課程庫。">尚未暫存</p></div>'+
  '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+button('prep-material-library','開啟教材庫','')+button('prep-library','開啟課程庫','')+button('prep-accounts','班級與學生','')+'</div></div><p id="prep-step-status" class="small" aria-live="polite"></p></div><div class="prep-stage-card">'+
  '<section id="prep-step-1" aria-labelledby="prep-h-1"><h3 id="prep-h-1" tabindex="-1">教材與分區核對</h3>'+
@@ -4891,7 +4927,7 @@ function teacher(d,authenticatedTeacher){
  const staffGuide={view:'idea',card:'',node:'',module:'',tbcl:'',role:'teacher',unit:'import'};
  function paintStaffGuide(focus){
   const pane=$('guide');if(!pane)return;
-  pane.innerHTML='<button type="button" class="guide-help" data-guide-help="import" aria-label="使用說明">？</button>'+guidePageHTML(staffGuide,true);
+  pane.innerHTML='<button type="button" class="guide-help" data-guide-help="import" aria-label="使用說明">？</button>'+guidePageHTML({guideView:staffGuide.view,guideCard:staffGuide.card,guideNode:staffGuide.node,guideModule:staffGuide.module,guideTbcl:staffGuide.tbcl,guideRole:staffGuide.role,guideUnit:staffGuide.unit},true);
   pane.onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.guideView)staffGuide.view=b.dataset.guideView;
@@ -4902,7 +4938,7 @@ function teacher(d,authenticatedTeacher){
    else if(b.dataset.guideRole){staffGuide.role=b.dataset.guideRole;if(staffGuide.role==='student'&&(staffGuide.unit==='import'||staffGuide.unit==='deck'))staffGuide.unit='study';}
    else if(b.dataset.guideUnit)staffGuide.unit=b.dataset.guideUnit;
    else if(b.dataset.guideHelp){staffGuide.view='howto';staffGuide.unit=b.dataset.guideHelp;showStage('guide');paintStaffGuide(staffGuide.unit);return;}
-   else if(b.dataset.guideGo){const go=b.dataset.guideGo;if(go==='prepare'||go==='import')showStage('prepare');else if(go==='deck')showStage('materials');else if(go==='study'||go==='exam')showStage(go);else if(go==='tbcl')showStage('guide');return;}
+   else if(b.dataset.guideGo){const go=b.dataset.guideGo;if(go==='prepare'||go==='import')showStage('prepare');else if(go==='deck')showStage('materials');else if(go==='study'||go==='exam')showStage(go);else if(go==='tbcl')showStage('tbcl');return;}
    else return;
    paintStaffGuide();
   };
@@ -4912,17 +4948,44 @@ function teacher(d,authenticatedTeacher){
   if(busy||mic||mediaPromise)return;
   const tab=b.dataset.staffTab;
   if(tab==='deck')showStage('materials');
-  else if(tab==='tbcl')showStage('tbcl');
+  else if(tab==='tbcl'){showStage('tbcl');void paintStaffTbclLocal();}
   else if(tab==='guide'){showStage('guide');paintStaffGuide();}
   else showStage(tab);
  });
  document.querySelectorAll('[data-guide-help]').forEach(b=>b.onclick=()=>{staffGuide.view='howto';staffGuide.unit=b.dataset.guideHelp||'import';showStage('guide');paintStaffGuide(staffGuide.unit);});
  paintStaffGuide();
+ async function paintStaffTbclLocal(){
+  const host=$('staff-tbcl-local'),note=$('staff-tbcl-note');if(!host)return;
+  const source=String(unit.source||$('source')?.value||'').trim();
+  if(!source){host.replaceChildren();if(note)note.textContent='請先上傳並核對教材，再查看本課詞彙分級。';return;}
+  try{
+   const catalog=await tbclCatalog();
+   const found=[],seen=new Set();
+   const numbered=[...source.matchAll(/(?:^|\n)\s*\d{1,2}\s+(\p{Script=Han}{1,6})\s+[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/gu)].map(m=>m[1]);
+   const vocabScope=numbered.length?numbered.join(' '):source;
+   const rows=[...catalog.words].sort((a,b)=>normalizeWord(b[1]).length-normalizeWord(a[1]).length);
+   for(const row of rows){
+    const aliases=aliasesFor(row).filter(w=>w.length>=2);
+    const hit=aliases.find(w=>numbered.length?numbered.includes(w):vocabScope.includes(w));
+    if(!hit||seen.has(hit))continue;
+    seen.add(hit);found.push({w:hit,lv:Number(String(row[2]).replace(/\D/g,''))||0});
+   }
+   for(const w of numbered){if(!seen.has(w)){seen.add(w);found.push({w,lv:0});}}
+   const lessonLv=Number(unit.tbcl)||0;
+   const buckets=[1,2,3,4,5].map(lv=>({lv,words:found.filter(x=>x.lv===lv)}));
+   const over=found.filter(x=>lessonLv&&x.lv>lessonLv);
+   host.innerHTML='<p>本課設定：TBCL 第 '+(lessonLv||'未定')+' 級。已從原文對上 '+found.length+' 個詞表詞。</p>'
+    +'<div class="tbcl-demo-bars">'+buckets.filter(b=>b.words.length).map(b=>'<button type="button" data-staff-tbcl-lv="'+b.lv+'"><span>第 '+b.lv+' 級</span><i aria-hidden="true"><b style="width:'+Math.round(b.words.length*100/Math.max(found.length,1))+'%"></b></i><span>'+b.words.length+' 詞</span></button>').join('')+'</div>'
+    +'<p id="staff-tbcl-words">'+buckets.filter(b=>b.words.length).map(b=>'第 '+b.lv+' 級：'+b.words.map(w=>w.w).join('、')).join('　')+'</p>'
+    +(over.length?'<p>高於本課設定的詞：'+over.map(w=>w.w+'（第 '+w.lv+' 級）').join('、')+'。請教師核對是否保留。</p>':'<p>目前沒有高於本課設定的詞表詞。</p>');
+   if(note)note.textContent='這是依目前教材原文做的本機分級核對，不代表學生已習得。';
+  }catch(e){if(note)note.textContent=e.message||'TBCL 索引暫時無法載入。';}
+ }
  on('staff-tbcl-open',()=>{
+  void paintStaffTbclLocal();
   const versions={};
   if(unit?.id){versions.slides={id:unit.id};versions.study={id:unit.id};versions.exam={id:unit.id};}
-  if(!unit?.slides?.length){$('staff-tbcl-note').textContent='請先生成或開啟一份簡報，再查看 TBCL 分析。';return;}
-  void openTbclMaterialAnalysis(unit.title||'本課',versions);
+  if(unit?.id&&unit?.slides?.length)void openTbclMaterialAnalysis(unit.title||'本課',versions);
  });
  resumedMaterialSummary=()=>showMaterialSummary(true);prepBoot(authenticatedTeacher,d);
  on('add-goal',()=>{adjustGoals([...goalRows(),'']);unapprove();$('goal-list').querySelector('.goal-row:last-child textarea')?.focus()});

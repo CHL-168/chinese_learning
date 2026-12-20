@@ -60,7 +60,7 @@ async function extract(file){
  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
  if(doc.numPages>30){await doc.destroy();throw Error('PDF 超過 30 頁，請先拆出一個單元。')}
  const out=[];
- try{for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n), pc=await page.getTextContent();const s=pc.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('').replace(/ +\n/g,'\n').trim();if(s)out.push('【第 '+n+' 頁】\n'+s);page.cleanup()}}finally{await doc.destroy()}
+ try{for(let n=1;n<=doc.numPages;n++){const page=await doc.getPage(n), pc=await page.getTextContent();let s=pc.items.map(x=>typeof x.str==='string'?x.str+(x.hasEOL?'\n':' '):'').join('').replace(/ +\n/g,'\n').trim();s=s.replace(/不(?=(不論|隨著|首先|總之|對\s*……\s*來說|……))/g,'「').replace(/(「[^」\n]{0,48}?)用(?=\s*(?:來|於|表示|$|[，。；、）)]))/g,'$1」').replace(/如都/g,'如果').replace(/結都/g,'結果').replace(/表一/g,'表達');if(s)out.push('【第 '+n+' 頁】\n'+s);page.cleanup()}}finally{await doc.destroy()}
  return out.join('\n\n');
 }
 const clean=s=>s.normalize('NFKC').replace(/\s+/g,' ').trim();

@@ -71,6 +71,8 @@ async function run(browser, viewport){
  assert.equal(await page.locator('#staff-tbcl').isVisible(),true);
  await page.locator('[data-staff-tab="guide"]').click();
  assert.equal(await page.locator('#guide-page').isVisible(),true);
+ await page.locator('[data-guide-card="loop"]').click();
+ assert.match(await page.locator('#guide-card-detail').innerText(),/四合一閉環/);
  await page.locator('[data-staff-tab="deck"]').click();
  if(viewport.width>=1280){
   const ratio=await page.locator('#slide-stage').evaluate(el=>{const r=el.getBoundingClientRect();return r.height?r.width/r.height:0;});

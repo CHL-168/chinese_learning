@@ -13,7 +13,7 @@ assert.ok(start > 0 && end > start, 'material-parse block missing');
 
 const ctx = {TextDecoder, Blob, Response, DecompressionStream, Uint8Array, DataView, Error};
 vm.createContext(ctx);
-const api = vm.runInContext(html.slice(start, end) + '\n;({cleanMarkdownText,docxXmlToText,readDocxXml,parseMaterialUpload,materialPlainResult})', ctx);
+const api = vm.runInContext(html.slice(start, end) + '\n;({cleanMarkdownText,docxXmlToText,readDocxXml,parseMaterialUpload,materialPlainResult,cleanPdfPageText})', ctx);
 
 function u16(n){const b=Buffer.alloc(2);b.writeUInt16LE(n);return b}
 function u32(n){const b=Buffer.alloc(4);b.writeUInt32LE(n);return b}
@@ -79,6 +79,18 @@ test('parseMaterialUpload reads txt, md, docx and rejects legacy doc', async () 
   assert.match(docx.text, /週末你想去哪裡？/);
   await assert.rejects(() => api.parseMaterialUpload({name:'old.doc', text: async () => ''}), /另存為 \.docx/);
   assert.equal(await api.parseMaterialUpload({name:'scan.pdf'}), null);
+});
+
+test('pdf text cleaner repairs duplicated glyphs and quote encoding without dropping lesson examples', () => {
+  const noisy = api.cleanPdfPageText('用法或語境 ： 不不論……用用來表示論論什麼情況或件件，結都都不會改變。');
+  assert.match(noisy, /「不論……」用來表示論什麼情況或件，結果都不會改變。/);
+  assert.match(noisy, /結果都不會改變/);
+  assert.doesNotMatch(noisy, /不不論|用用來|論論|結都都/);
+  const keep = api.cleanPdfPageText('不論是工作日還是週末，他總是很早起床。他常常去圖書館。');
+  assert.equal(keep, '不論是工作日還是週末，他總是很早起床。他常常去圖書館。');
+  const even = api.cleanPdfPageText('不……，甚至……用用於強 某事過過了常常的程度');
+  assert.match(even, /「……，甚至……」用於強 某事過了常常的程度/);
+  assert.equal(api.cleanPdfPageText('論論在什麼情況下，某件事仍然會發生。'), '論在什麼情況下，某件事仍然會發生。');
 });
 
 test('upload inputs advertise PDF, Word, TXT and Markdown', () => {
