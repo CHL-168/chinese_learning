@@ -205,6 +205,10 @@ async function runViewport(browser, viewport){
  await page.locator('[data-key="thumb-4"]').click();
  assert.equal(await page.locator('#demo-slide .cx-fixed').count()>0,true);
  assert.equal(await page.locator('#demo-slide .cx-slot').count()>0,true);
+ const formLines=await page.locator('#demo-slide .demo-slide-line').allInnerTexts();
+ assert.equal(formLines.join('').includes('……'),false);
+ assert.equal(formLines.join('').includes('[條件]'),false);
+ assert.match(formLines.join(''),/天氣好\s*的話/);
  assert.equal((await page.locator('#demo-slide').innerText()).includes('比較這兩句'),false);
  await page.locator('[data-key="theme-select"]').selectOption('paper');
  assert.equal(await page.locator('#demo-slide').getAttribute('data-slide-theme'),'paper');

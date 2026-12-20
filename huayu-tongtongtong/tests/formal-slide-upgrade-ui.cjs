@@ -34,8 +34,8 @@ async function run(browser, viewport){
    body:'教師備課說明',teacherNotes:'先帶讀，再請學生回答。',
    lessonTiming:{method:'溝通型',phase:x.title+'・'+(a.kind===3?'回顧':['呈現','練習','產出'][a.kind]),phaseId:x.id,minutes:a.minutes},
    questions:[{prompt:'你週末想去哪裡？',answer:'我想去公園。'}],
-   lines:[{sp:x.id==='ppp-dialog'?'小美':'A',zh:x.id==='ppp-form'?'天氣好[[……的話]]，我想去[地點]爬山。':'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}],
-   cx:x.id==='ppp-form'?'[[……的話]] [條件]':''
+   lines:[{sp:x.id==='ppp-dialog'?'小美':'A',zh:x.id==='ppp-form'?'天氣好[[的話]]，我想去爬山。':'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}],
+   cx:x.id==='ppp-form'?'[條件] ＋ [[的話]] ， [做法]':''
   })));
   unit={...unit,title:'週末計畫',source:'天氣好的話，我想去陽明山爬山。我們早上九點在捷運站見面。',tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals[0],method:'溝通型',slides,study:[],exam:[]};
   planOK=true;syncHeader(true);renderItems();prepShow(4,false);drawDeck();
@@ -94,7 +94,17 @@ async function run(browser, viewport){
  await page.evaluate(()=>{deckIndex=unit.slides.findIndex(s=>s.lessonTiming.phaseId==='ppp-form');drawDeck();});
  assert.equal(await page.locator('#slide-stage .cx-fixed').count()>0,true);
  assert.equal(await page.locator('#slide-stage .cx-slot').count()>0,true);
+ const formLines=await page.locator('#slide-live-preview .slide-line-flow').allInnerTexts();
+ assert.equal(formLines.join('').includes('……'),false);
+ assert.equal(formLines.join('').includes('[條件]'),false);
+ assert.match(formLines.join(''),/天氣好\s*的話/);
  assert.equal(await page.locator('#slide-live-preview').innerText().then(t=>t.includes('A：')),false);
+ if(viewport.width>=1280){
+  const railTitle=await page.locator('.staff-rail .navjump a b').first().evaluate(el=>{const s=getComputedStyle(el);return {text:el.textContent,wrap:s.whiteSpace,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};});
+  assert.equal(railTitle.text,'教師備課');
+  assert.equal(railTitle.wrap,'nowrap');
+  assert.ok(railTitle.height<28,'rail title wrapped: '+JSON.stringify(railTitle));
+ }
  await page.locator('#slide-stage').hover();
  assert.equal(await page.locator('#slide-stage').evaluate(el=>el.classList.contains('laser-on')),true);
  const tools=page.locator('#slide-teacher-tools');

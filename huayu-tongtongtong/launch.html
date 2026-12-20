@@ -470,10 +470,11 @@ body.demo-mode,body.demo-mode .wrap,body.demo-mode #app,body.demo-mode .card{max
 .deck-present .deck-stage,body.demo-presenting .deck-stage,body.slide-presenting #slide-stage{aspect-ratio:16/9;min-height:min(78vh,42rem);width:min(100%,calc(78vh * 16 / 9));margin-inline:auto}
 body.demo-presenting .mast,body.demo-presenting .demo-banner,body.demo-presenting .demo-guide-banner,body.demo-presenting .demo-tabs,body.demo-presenting #demo-guide,body.demo-presenting .deck-outline,body.demo-presenting .deck-tools,body.demo-presenting .demo-nav,body.slide-presenting .staff-banner,body.slide-presenting .staff-rail,body.slide-presenting .staff-main-tabs,body.slide-presenting #slide-thumbnails,body.slide-presenting #slide-teacher-tools,body.slide-presenting #slide-prep-verify,body.demo-presenting #demo-prep-verify{display:none!important}
 body.demo-presenting .deck-viewer,body.slide-presenting #slide-viewer{grid-template-columns:minmax(0,1fr)}
-body.staff.slide-deck-active .staff-layout{grid-template-columns:minmax(72px,4.6rem) minmax(0,1fr)}
-body.staff.slide-deck-active .staff-rail{padding:8px}
-body.staff.slide-deck-active .staff-rail>p,body.staff.slide-deck-active .staff .navjump a small,body.staff.slide-deck-active .staff .navjump a b{display:none}
-body.staff.slide-deck-active .staff .navjump a{grid-template-columns:1fr;justify-items:center;min-height:44px;padding:6px}
+body.staff.slide-deck-active .staff-layout{grid-template-columns:minmax(120px,8.5rem) minmax(0,1fr)}
+body.staff.slide-deck-active .staff-rail{padding:8px 6px}
+body.staff.slide-deck-active .staff-rail>p,body.staff.slide-deck-active .navjump a small{display:none}
+body.staff.slide-deck-active .navjump a{grid-template-columns:28px minmax(0,1fr);justify-items:start;align-items:center;gap:6px;min-height:44px;padding:6px 4px}
+body.staff.slide-deck-active .navjump a b{display:block!important;white-space:nowrap!important;font-size:.78rem;line-height:1.2;overflow:visible;word-break:keep-all}
 body.staff.slide-deck-active .wrap{max-width:1680px}
 #slide-viewer[data-outline-width=narrow]{--outline-w:10.5rem}
 .slide-theme-picker,.demo-theme-picker{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
@@ -1190,15 +1191,15 @@ const DEMO_LESSON={
   {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'天氣好的話，去爬山',task:'教師限制性提問，帶出爬山、晴天、出門。',point:'同一情境同時出現爬山、晴天、出門。',lead:'看山路圖，用限制性提問補齊同一情境的詞。',steps:['問：天氣好的時候，他們去做什麼？','問：哪一天是晴天，比較適合出門？','請學生用爬山、晴天、出門各說一句。'],lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],ask:'天氣好的時候，他們去做什麼？',answer:'去陽明山爬山。',vocab:['爬山','晴天','出門','天氣'],image:'assets/demo/demo-vocab-2.webp',alt:'天氣晴朗時，兩位年輕人背著背包走在開滿野花的山路上'},
   {phase:'情境詞彙・練習',module:'lex',ppp:'練習',minutes:4,h:'這些詞怎麼搭配？',task:'看圖搭配本課詞語，再用一個詞回答。',point:'看圖或看句配詞：爬山、捷運、雨傘、夜市。',lead:'先配詞，再抽問下雨要帶什麼。再用一次：換室內情境。',steps:['兩人依線索配詞。','核對雨傘這個答案。','換個情境：晚上去哪裡吃小吃？'],lines:['爬山：走到山上。','捷運：在城市裡坐的電車。','雨傘：下雨時用。','夜市：晚上吃小吃的地方。'],vocab:['爬山','捷運','雨傘','夜市'],ask:'下雨的時候要帶什麼？',answer:'雨傘'},
   {phase:'情境詞彙・產出',module:'lex',ppp:'產出',minutes:5,h:'換你說週末計畫',task:'選兩個本課詞語，說出你週末要去哪裡、做什麼。',point:'學生自己選詞，完成真實的週末行動。',lead:'讓學生自己選詞，不要背示範句。',steps:['給一分鐘選兩個詞。','兩人互說週末計畫。','抽兩組分享，其他人聽關鍵詞。'],lines:['我週末想去夜市吃小吃。','天氣好的話，我想搭捷運去爬山。'],vocab:['夜市','小吃','捷運','爬山'],taskCard:{title:'週末計畫訪問',student:'兩人一組，互相問週末要去哪裡、做什麼。',extension:'如果天氣不好，請改一個室內計畫。',outcome:'向全班說出同伴的週末計畫。',observation:['用到至少兩個本課詞語','說出地點或活動'],questions:['他週末要去哪裡？'],rounds:[{minutes:2,action:'先各自選詞，準備自己的計畫。'},{minutes:3,action:'互相訪問，記下同伴的計畫。'}]}},
-  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'先問意義，再揭示「……的話」的形式。',point:'先看晴雨對照圖，問條件改變後怎麼辦，再出示構式。',lead:'先問意義：天氣變了，他們怎麼辦？再揭示「……的話」。',steps:['看左右對照圖，問下雨時還去爬山嗎。','請學生說出條件和做法。','再出示構式：[[……的話]]＝[條件]＋做法。'],lines:['[條件]天氣好[[……的話]]，我想去陽明山爬山。','[條件]下雨[[……的話]]，我們改走室內。'],cx:'[[……的話]]　[條件]　＋　做法',vocab:['天氣','下雨'],image:'assets/demo/demo-grammar-1.webp',alt:'左邊晴天山路適合爬山，右邊下雨時兩人撐傘改走室內商店街'},
-  {phase:'句型與構式・練習',module:'form',ppp:'練習',minutes:4,h:'條件變了，怎麼說？',task:'用「……的話」回答圖中條件。',point:'同一構式：先控制提問，再半控制替換條件。',lead:'保留下雨情境，讓學生用同一構式回答。再用一次：換一個條件。',steps:['先讀「星期六會下雨」。','請學生用「……的話」說做法。','換條件：如果沒有雨傘呢？'],lines:['星期六會下雨。','下雨[[……的話]]，我們還是星期天去。'],cx:'[[……的話]]　[條件]',ask:'星期六下雨的話，哪一天比較適合出門？',answer:'下雨的話，星期天比較適合出門。'},
-  {phase:'句型與構式・產出',module:'form',ppp:'產出',minutes:5,h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'跨構式整合：條件句加上比較後的建議。',lead:'換新條件，讓學生自己選句型。',steps:['給一個新條件，例如有空或沒有雨傘。','學生用「……的話」說計畫。','同伴用「還是……吧」回應。'],lines:['有空[[……的話]]，我們一起去夜市。','沒有雨傘[[……的話]]，我們就搭捷運回家。'],cx:'[[……的話]]　／　[[還是……吧]]',taskCard:{title:'條件計畫協商',student:'兩人用「……的話」提出週末計畫，再用「還是……吧」決定。',extension:'如果星期天下雨，請改一個新約定。',outcome:'說出共同決定的計畫和理由。',observation:['有用到「……的話」','有提出建議'],questions:['如果下雨，你們還去嗎？'],rounds:[{minutes:2,action:'各自想一個條件和計畫。'},{minutes:3,action:'協商一個共同週末計畫。'}]}},
+  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'先問意義，再揭示「……的話」的形式。',point:'先看晴雨對照圖，問條件改變後怎麼辦，再出示構式。',lead:'先問意義：天氣變了，他們怎麼辦？再揭示「……的話」。',steps:['看左右對照圖，問下雨時還去爬山嗎。','請學生說出條件和做法。','再出示構式：[條件]＋的話，＋做法。'],lines:['天氣好[[的話]]，我想去陽明山爬山。','下雨[[的話]]，我們改走室內。'],cx:'[條件] ＋ [[的話]] ， [做法]',vocab:['天氣','下雨'],image:'assets/demo/demo-grammar-1.webp',alt:'左邊晴天山路適合爬山，右邊下雨時兩人撐傘改走室內商店街'},
+  {phase:'句型與構式・練習',module:'form',ppp:'練習',minutes:4,h:'條件變了，怎麼說？',task:'用「……的話」回答圖中條件。',point:'同一構式：先控制提問，再半控制替換條件。',lead:'保留下雨情境，讓學生用同一構式回答。再用一次：換一個條件。',steps:['先讀「星期六會下雨」。','請學生用「……的話」說做法。','換條件：如果沒有雨傘呢？'],lines:['星期六會下雨。','下雨[[的話]]，我們還是星期天去。'],cx:'[條件] ＋ [[的話]]',ask:'星期六下雨的話，哪一天比較適合出門？',answer:'下雨的話，星期天比較適合出門。'},
+  {phase:'句型與構式・產出',module:'form',ppp:'產出',minutes:5,h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'跨構式整合：條件句加上比較後的建議。',lead:'換新條件，讓學生自己選句型。',steps:['給一個新條件，例如有空或沒有雨傘。','學生用「……的話」說計畫。','同伴用「還是……吧」回應。'],lines:['有空[[的話]]，我們一起去夜市。','沒有雨傘[[的話]]，我們就搭捷運回家。'],cx:'[條件] ＋ [[的話]] ／ [[還是]] [建議] [[吧]]',taskCard:{title:'條件計畫協商',student:'兩人用「……的話」提出週末計畫，再用「還是……吧」決定。',extension:'如果星期天下雨，請改一個新約定。',outcome:'說出共同決定的計畫和理由。',observation:['有用到「……的話」','有提出建議'],questions:['如果下雨，你們還去嗎？'],rounds:[{minutes:2,action:'各自想一個條件和計畫。'},{minutes:3,action:'協商一個共同週末計畫。'}]}},
   {phase:'對話與互動・呈現',module:'dialog',ppp:'呈現',minutes:4,h:'他們怎麼改計畫？',task:'聽或讀教材對話，找出原計畫和新約定。',point:'依教材對話呈現提問、回應與確認。',lead:'先聽大意，再找原計畫和新約定。',steps:['播放或朗讀教材對話。','問誰先改時間。','找出見面時間和地點。'],lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],ask:'誰先提出改時間？他們約在哪裡見面？',answer:'大衛先提出星期天去；他們約在捷運劍潭站。',dialogue:true,image:'assets/demo/demo-dialogue-1.webp',alt:'兩位年輕人背著背包走在捷運站前，準備重新約定見面時間與地點'},
   {phase:'對話與互動・練習',module:'dialog',ppp:'練習',minutes:4,h:'補上缺少的一句',task:'把學過的句子放進對話回合。',point:'控制替換後，再半控制補句。',lead:'先讓學生補句，再對照課文。再用一次：換見面時間。',steps:['分角色讀小美的提問。','大衛角色先回答，不要先看參考。','揭曉課文回應並跟讀。'],lines:['小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：＿＿＿＿','參考：沒問題。山上天氣變得很快，記得帶雨傘。'],ask:'小美在確認什麼？',answer:'確認早上九點在捷運劍潭站見面。',dialogue:true},
   {phase:'對話與互動・產出',module:'dialog',ppp:'產出',minutes:5,h:'換個時間再約一次',task:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',point:'改變限制，完成不同於示範的平行對話。',lead:'改變天氣限制，完成平行對話。',steps:['宣布星期天也下雨。','兩人重新約定時間地點。','提醒要帶的東西後抽組表演。'],lines:['小美：星期天也下雨的話，我們還去爬山嗎？','請你先回答，再說新的時間和地點。'],dialogue:true,taskCard:{title:'改約時間地點',student:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',extension:'捷運站出口整修，請改一個見面地點。',outcome:'向全班報告新的時間、地點和要帶的東西。',observation:['有重新約定','有提醒對方'],questions:['你們改在哪裡見面？'],rounds:[{minutes:2,action:'先決定還去不去爬山。'},{minutes:3,action:'約定新的時間和地點。'}]}},
   {phase:'篇章與表達・呈現',module:'text',ppp:'呈現',minutes:3,h:'讀一讀：週末怎麼安排',task:'讀原教材課文，找出順序、理由和約定。',point:'先讀原教材篇章，再用限制性提問拆結構。',lead:'讀短文，找出誰、為什麼、怎麼約定。',steps:['默讀原教材短文。','問：先發生什麼事？為什麼改計畫？','指出「所以」如何連接理由和約定。'],lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。','爬完山以後，他們還要去士林夜市吃小吃。'],ask:'他們為什麼改到星期天？',answer:'因為小美聽說星期六會下雨，星期天才是晴天。',narrative:true,image:'assets/demo/demo-text-1.webp',alt:'週末安排示意：捷運站前改約、晴天一起爬山，晚上再去夜市吃小吃'},
   {phase:'篇章與表達・練習',module:'text',ppp:'練習',minutes:4,h:'換成平日怎麼安排？',task:'保留「所以」和順序，換成平日平行情境再說一次。',point:'用原篇章骨架轉到平行情境，引導重述。',lead:'保留首先／所以的骨架，換人物和時間。',steps:['先對照原句順序。','換成平日下課後的安排。','請一人用三句連貫的話重述。'],lines:['小華和小文本來想下課後去圖書館。','小華聽說下午會下雨。','所以他們決定下午四點在捷運站見面。'],ask:'平行情境裡，他們為什麼改在捷運站見面？',answer:'因為小華聽說下午會下雨。',narrative:true},
-  {phase:'篇章與表達・產出',module:'text',ppp:'產出',minutes:5,h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'連環圖加關鍵詞鷹架，完成連貫表達。',lead:'用三句連貫的話說自己的計畫。',steps:['看三個句框，但不要照抄範例。','寫下自己的三句計畫。','同伴讀出對方的計畫。'],lines:['我週末想＿＿。','如果＿＿[[……的話]]，我就＿＿。','我記得要帶＿＿。'],narrative:true,taskCard:{title:'三句週末計畫',student:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',extension:'如果天氣改變，請改寫其中一句。',outcome:'讀出自己的三句週末計畫。',observation:['有三句連貫的話','有自己的新資訊'],questions:['你為什麼這樣安排？'],rounds:[{minutes:3,action:'各自寫下三句計畫。'},{minutes:2,action:'讀給同伴聽，並回答一個問題。'}]}},
+  {phase:'篇章與表達・產出',module:'text',ppp:'產出',minutes:5,h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'連環圖加關鍵詞鷹架，完成連貫表達。',lead:'用三句連貫的話說自己的計畫。',steps:['看三個句框，但不要照抄範例。','寫下自己的三句計畫。','同伴讀出對方的計畫。'],lines:['我週末想＿＿。','如果＿＿[[的話]]，我就＿＿。','我記得要帶＿＿。'],narrative:true,taskCard:{title:'三句週末計畫',student:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',extension:'如果天氣改變，請改寫其中一句。',outcome:'讀出自己的三句週末計畫。',observation:['有三句連貫的話','有自己的新資訊'],questions:['你為什麼這樣安排？'],rounds:[{minutes:3,action:'各自寫下三句計畫。'},{minutes:2,action:'讀給同伴聽，並回答一個問題。'}]}},
   {phase:'Can-do 回顧',module:'cando',ppp:'回顧',minutes:3,h:'今天學會了什麼？',task:'用一句話說出你現在能完成的本課目標。',point:'回扣三項 Can-do：條件、建議、約定與提醒。',lead:'請學生對照三項 Can-do 自評。',steps:['齊讀三項目標。','每人選一項自己做得到的。','用自己的本課表現證明。'],lines:['我能用「……的話」說明週末計畫。','我能用「還是……吧」提出建議。','我能約定時間、地點，並提醒對方帶東西。']}
  ],
  study:{
@@ -1511,9 +1512,51 @@ function demoAid(zh,py,en){
  return html;
 }
 function demoLexSlide(slide){return demoSlideMeta(slide).module==='lex'}
+function constructionHasEllipsis(text){return /[…⋯]|\.{2,}/.test(String(text||''))}
+function constructionFixedWords(frame,sentence){
+ const words=[];
+ for(const src of [frame,sentence]){
+  for(const m of String(src||'').matchAll(/\[\[([^\]]+)\]\]/g)){
+   const inner=m[1];
+   if(constructionHasEllipsis(inner))inner.split(/[…⋯.]+/).map(x=>x.replace(/[^\p{Script=Han}]/gu,'')).filter(Boolean).forEach(w=>words.push(w));
+   else if(inner)words.push(inner);
+  }
+ }
+ return [...new Set(words)].sort((a,b)=>b.length-a.length);
+}
+function cleanConstructionSentence(zh){
+ return String(zh||'')
+  .replace(/\[\[([^\]]+)\]\]/g,(_,inner)=>constructionHasEllipsis(inner)?'':inner)
+  .replace(/\[(條件|結果|受事|做法|原因|對象|詞槽|地點|建議)\]/g,'')
+  .replace(/\s{2,}/g,' ')
+  .trim();
+}
+function paintConstructionWords(text,words){
+ const raw=String(text||''),hits=[];
+ for(const w of words||[]){let from=0;while(w&&from<raw.length){const at=raw.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(raw.slice(i,hit.at))+'<span class="cx-fixed">'+Q(hit.w)+'</span>';i=hit.end;}
+ return html+Q(raw.slice(i));
+}
 function demoConstructionHTML(zh){
  const text=String(zh||'');
  return Q(text).replace(/\[\[([^\]]+)\]\]/g,'<span class="cx-fixed">$1</span>').replace(/\[([^\[\]]+)\]/g,'<span class="cx-slot">[$1]</span>');
+}
+function demoSentenceHTML(zh,frame,vocab){
+ const clean=cleanConstructionSentence(zh),fixed=constructionFixedWords(frame,zh);
+ const words=[...new Set([...(Array.isArray(vocab)?vocab:[]),...fixed].map(w=>String(w||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ if(!words.length)return Q(clean);
+ const hits=[];
+ for(const w of words){let from=0;while(from<clean.length){const at=clean.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w,fixed:fixed.includes(w)});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(clean.slice(i,hit.at))+(hit.fixed?'<span class="cx-fixed">'+Q(hit.w)+'</span>':'<mark class="demo-vocab-hl">'+Q(hit.w)+'</mark>');i=hit.end;}
+ return html+Q(clean.slice(i));
 }
 function demoVocabHTML(zh,vocab){
  const text=String(zh||''),words=[...new Set((Array.isArray(vocab)?vocab:[]).map(w=>String(w||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
@@ -1530,7 +1573,16 @@ function demoVocabHTML(zh,vocab){
 function demoLineHTML(slide,line){
  const lex=demoLexSlide(slide),meta=demoSlideMeta(slide);
  const raw=String(line||'').replace(/^(?:A|B|甲|乙)：/,'');
- if(lex||meta.module==='form'||meta.module==='text')return demoAidLine(raw,slide.vocab);
+ if(meta.module==='form'||meta.module==='text'){
+  const clean=cleanConstructionSentence(raw),aid=DEMO_AIDS[clean]||DEMO_AIDS[raw]||{},s=demoState||{};
+  let html=demoSentenceHTML(raw,slide.cx,slide.vocab);
+  if(s.stage!==2){
+   if(aid.py)html+='<span class="demo-aid demo-aid-py" lang="zh-Latn"'+(s.py?'':' hidden')+'>'+Q(aid.py)+'</span>';
+   if(aid.en)html+='<span class="demo-aid demo-aid-en" lang="en"'+(s.tr?'':' hidden')+'>'+Q(aid.en)+'</span>';
+  }
+  return html;
+ }
+ if(lex)return demoAidLine(raw,slide.vocab);
  return demoAid(raw);
 }
 function demoShowsTask(slide){return demoSlideMeta(slide).ppp==='產出'}
@@ -4042,7 +4094,7 @@ function pppBlueprint(method,minutes,goals){
   const selected=acts.slice(0,Math.max(3,Math.min(n,Math.max(3,duration[i]))));
   const minutesForDomain=duration[i],weights=selected.map(x=>[.23,.33,.44][x.kind]||.3),d=weights.map(()=>1),sum=weights.reduce((a,b)=>a+b,0);
   for(let k=d.length;k<minutesForDomain;k++){const j=weights.map((w,i)=>[minutesForDomain*w/sum-d[i],i]).sort((a,b)=>b[0]-a[0])[0][1];d[j]++;}
-  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' title 用自然短句或具體問題。呈現與操練是教師主導：投影情境圖、目標句或限制性提問；studentTask 必須留空，禁止任務、共同行動。產出才寫 studentTask。教師限制性提問、預期回答與互動腳本寫進 body。lines 放學生要看的句子；非對話頁 sp 留空，不要加 A：。構式用 [[固定]] 與 [詞槽]。延伸的再用一次／換個情境寫進操練與產出，不要另做外掛練習盒。篇章用原教材課文再轉平行情境。對話優先用原教材對話。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
+  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' title 用自然短句或具體問題。呈現與操練是教師主導：投影情境圖、目標句或限制性提問；studentTask 必須留空，禁止任務、共同行動。產出才寫 studentTask。教師限制性提問、預期回答與互動腳本寫進 body。lines 放學生要看的句子；非對話頁 sp 留空，不要加 A：。構式公式與詞槽只放在構式框；例句只標真正出現的固定詞，如 [[不論]][[都]][[的話]]，不要把省略號句型或詞槽標籤插進例句。延伸的再用一次／換個情境寫進操練與產出，不要另做外掛練習盒。篇章用原教材課文再轉平行情境。對話優先用原教材對話。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
  });
  domains.push({id:'ppp-cando',title:'Can-do 回顧',minutes:reviewMinutes,instruction:'用本課教學目標做 Can-do 回顧。學生畫面只放能說出口的目標句，不要寫教學策略。',slots:[{action:'回顧：請學生用自己的話說出今天能完成的事。',kind:3,minutes:reviewMinutes,goalIndex:0}]});
  const drift=minutes-domains.reduce((n,p)=>n+p.minutes,0);
@@ -6509,23 +6561,49 @@ function slideSpeakerLabel(s,line){
  if(slideModuleId(s)!=='dialog'&&speakers.size<2)return '';
  return T(line?.sp,80);
 }
+function constructionHasEllipsis(text){return /[…⋯]|\.{2,}/.test(String(text||''))}
+function constructionFixedWords(frame,sentence){
+ const words=[];
+ for(const src of [frame,sentence]){
+  for(const m of String(src||'').matchAll(/\[\[([^\]]+)\]\]/g)){
+   const inner=m[1];
+   if(constructionHasEllipsis(inner))inner.split(/[…⋯.]+/).map(x=>x.replace(/[^\p{Script=Han}]/gu,'')).filter(Boolean).forEach(w=>words.push(w));
+   else if(inner)words.push(inner);
+  }
+ }
+ return [...new Set(words)].sort((a,b)=>b.length-a.length);
+}
+function cleanConstructionSentence(zh){
+ return String(zh||'')
+  .replace(/\[\[([^\]]+)\]\]/g,(_,inner)=>constructionHasEllipsis(inner)?'':inner)
+  .replace(/\[(條件|結果|受事|做法|原因|對象|詞槽|地點|建議)\]/g,'')
+  .replace(/\s{2,}/g,' ')
+  .trim();
+}
+function paintConstructionWords(text,words){
+ const raw=String(text||''),hits=[];
+ for(const w of words||[]){let from=0;while(w&&from<raw.length){const at=raw.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(raw.slice(i,hit.at))+'<span class="cx-fixed">'+Q(hit.w)+'</span>';i=hit.end;}
+ return html+Q(raw.slice(i));
+}
 function constructionMarkup(html){
  return String(html||'').replace(/\[\[([^\]]+)\]\]/g,'<span class="cx-fixed">$1</span>').replace(/\[([^\[\]]+)\]/g,'<span class="cx-slot">[$1]</span>');
+}
+function constructionSentenceHTML(s,zh){
+ const clean=cleanConstructionSentence(zh),fixed=constructionFixedWords(s?.cx||s?.construction,zh);
+ if(fixed.length||clean!==String(zh||''))return paintConstructionWords(clean,fixed);
+ return '';
 }
 function slideLineHTML(s,line){
  const speaker=slideSpeakerLabel(s,line);
  const raw=String(line?.zh||'').replace(/^(?:A|B|甲|乙)：/,'');
  const py=line?.py??line?.pinyin,tr=line?.tr??line?.translation;
- let body='',last=0,marked=false;
- const re=/\[\[([^\]]+)\]\]|\[([^\[\]]+)\]/g;let m;
- while((m=re.exec(raw))){
-  marked=true;
-  if(m.index>last)body+=Q(raw.slice(last,m.index));
-  body+=m[1]?'<span class="cx-fixed">'+Q(m[1])+'</span>':'<span class="cx-slot">['+Q(m[2])+']</span>';
-  last=m.index+m[0].length;
- }
- if(marked)body+=Q(raw.slice(last));
- else body=slideGuideText(s,raw,py,tr,{context:true});
+ const painted=constructionSentenceHTML(s,raw);
+ const body=painted||slideGuideText(s,raw,py,tr,{context:true});
  return '<div class="deck-dialogue"><p class="slide-line-flow">'+(speaker?Q(speaker)+'：':'')+body+'</p>'+(okAudio(line?.voice)?'<audio controls preload="none" src="'+Q(line.voice)+'" aria-label="對話示範"></audio>':'')+'</div>';
 }
 function nativeAssist(s){
