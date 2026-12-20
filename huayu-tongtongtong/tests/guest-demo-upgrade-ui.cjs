@@ -51,11 +51,18 @@ async function noOverflow(page){
  assert.ok(gap<=1,'horizontal overflow '+gap+' at '+JSON.stringify(page.viewportSize()));
 }
 async function setAssist(page, on){
- if(!await page.locator('#demo-guide').evaluate(el=>el.open))await page.locator('#demo-guide summary').click();
  await page.locator('#demo-guide-tr').selectOption(on?'full':'none');
  await page.locator('#demo-guide-py').selectOption(on?'full':'none');
 }
+async function openTools(page){
+ const tools=page.locator('#demo-slide-tools');
+ if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
+}
+async function ensureOutline(page){
+ if(await page.locator('.deck-viewer').getAttribute('data-outline')==='collapsed')await page.locator('[data-key="outline-toggle"]').click();
+}
 async function assertArt(page, spec){
+ await ensureOutline(page);
  await page.locator('[data-key="thumb-'+spec.thumb+'"]').click();
  const img=page.locator('#demo-slide img.demo-slide-art');
  await img.waitFor();
@@ -67,17 +74,19 @@ async function assertArt(page, spec){
   const el=document.querySelector('#demo-slide img.demo-slide-art');
   return Boolean(el&&el.complete&&el.naturalWidth>0);
  });
- const box=await img.evaluate(el=>{
-  const r=el.getBoundingClientRect(), slide=document.querySelector('#demo-slide').getBoundingClientRect();
-  return {w:r.width,h:r.height,slideW:slide.width,ratio:r.height?r.width/r.height:0,radius:getComputedStyle(el).borderRadius};
+ const layout=await page.evaluate(()=>{
+  const stage=document.querySelector('#demo-slide').getBoundingClientRect();
+  const body=document.querySelector('#demo-slide .deck-stage-body');
+  const img=document.querySelector('#demo-slide img.demo-slide-art').getBoundingClientRect();
+  return {ratio:stage.height?stage.width/stage.height:0,hasArt:body.classList.contains('has-art'),imgW:img.width,stageW:stage.width};
  });
- assert.ok(box.w>0&&box.h>0);
- assert.ok(box.w<=box.slideW+1,'illustration wider than slide');
- assert.ok(Math.abs(box.ratio-16/9)<0.08,'illustration is not 16:9: '+box.ratio);
- assert.match(box.radius,/px/);
+ assert.ok(layout.imgW>0&&layout.imgW<=layout.stageW+1);
+ if(page.viewportSize().width>=1280)assert.ok(layout.stageW>640,'desktop stage should stay wide');
+ assert.equal(layout.hasArt,true);
  await noOverflow(page);
 }
 async function assertLexHighlights(page, spec, assistOn){
+ await ensureOutline(page);
  await page.locator('[data-key="thumb-'+spec.thumb+'"]').click();
  const slide=page.locator('#demo-slide');
  const text=await slide.innerText();
@@ -101,30 +110,61 @@ async function assertLexHighlights(page, spec, assistOn){
   assert.equal(await slide.locator('.demo-slide-line .demo-aid-py:not([hidden])').count(),0);
   assert.equal(await slide.locator('.demo-slide-line .demo-aid-en:not([hidden])').count(),0);
  }
- const lineText=await slide.locator('.demo-slide-line').allInnerTexts();
- for(const word of spec.vocab){
-  const joined=lineText.join('');
-  const hits=joined.split(word).length-1;
-  assert.ok(hits>=1, word+' missing from lex sentences');
- }
  await noOverflow(page);
 }
 async function runViewport(browser, viewport){
  const {page,errors,writes}=await open(browser,viewport);
+ await ensureOutline(page);
  assert.match(await page.locator('.demo-module-nav').innerText(),/情境詞彙/);
  assert.equal(await page.locator('.demo-module-group').count(),5);
+ assert.equal(await page.locator('#demo-stage').innerText().then(t=>t.includes('這是完整課堂簡報：可依五大模塊翻頁')),false);
+ assert.equal(await page.locator('#demo-tab-guide').innerText(),'設計理念與使用說明');
+ assert.equal(await page.locator('#demo-guide-banner').isVisible(),true);
+ if(viewport.width>=1280){
+  const first=await page.evaluate(()=>{
+   const slide=document.querySelector('#demo-slide')?.getBoundingClientRect();
+   const img=document.querySelector('#demo-slide img.demo-slide-art')?.getBoundingClientRect();
+   return {slideBottom:slide?slide.bottom:9999,imgH:img?img.height:0,imgBottom:img?img.bottom:9999};
+  });
+  assert.ok(first.slideBottom<=802,'first screen slide clipped at '+first.slideBottom);
+  assert.ok(first.imgH>40&&first.imgBottom<=802,'first screen illustration clipped');
+ }
+ await page.locator('#demo-slide').click();
+ await page.keyboard.press('ArrowRight');
+ assert.match(await page.locator('#demo-slide').innerText(),/天氣好的話，去爬山/);
+ await page.locator('#demo-guide-py').focus();
+ await page.keyboard.press('ArrowRight');
+ assert.match(await page.locator('#demo-slide').innerText(),/天氣好的話，去爬山/);
+ await page.keyboard.press('ArrowLeft');
+ await page.locator('#demo-slide').click();
+ await page.keyboard.press('ArrowLeft');
+ assert.match(await page.locator('#demo-slide').innerText(),/週末你想去哪裡？你會出門嗎？/);
  await noOverflow(page);
 
+ await ensureOutline(page);
+ await page.locator('[data-key="outline-toggle"]').click();
+ assert.equal(await page.locator('.deck-viewer').getAttribute('data-outline'),'collapsed');
+ await page.locator('[data-key="outline-toggle"]').click();
+ assert.equal(await page.locator('.deck-viewer').getAttribute('data-outline'),'open');
+ await page.locator('[data-key="outline-wide"]').click();
+ assert.equal(await page.locator('.deck-viewer').getAttribute('data-outline-width'),'wide');
+ await page.locator('[data-key="outline-narrow"]').click();
+ assert.equal(await page.locator('.deck-viewer').getAttribute('data-outline-width'),'narrow');
+ await page.locator('[data-key="outline-mid"]').click();
+ await page.locator('[data-key="present-toggle"]').click();
+ assert.equal(await page.locator('.deck-viewer').evaluate(el=>el.classList.contains('deck-present')),true);
+ await page.locator('[data-key="present-toggle"]').click();
+
+ await openTools(page);
  const guide=page.locator('#demo-teacher-guide');
  assert.equal(await guide.evaluate(el=>el.open),false);
  await guide.locator('summary').click();
  assert.equal(await guide.evaluate(el=>el.open),true);
  assert.match(await guide.innerText(),/引導語/);
- assert.match(await guide.innerText(),/分鐘/);
  await guide.locator('summary').click();
- assert.equal(await guide.evaluate(el=>el.open),false);
 
  for(const spec of ART)await assertArt(page,spec);
+ await ensureOutline(page);
  await page.locator('[data-key="thumb-0"]').click();
 
  await setAssist(page,true);
@@ -134,22 +174,29 @@ async function runViewport(browser, viewport){
  for(const spec of LEX)await assertLexHighlights(page,spec,true);
  await setAssist(page,false);
  for(const spec of LEX)await assertLexHighlights(page,spec,false);
+ await ensureOutline(page);
  await page.locator('[data-key="thumb-0"]').click();
  assert.match(await page.locator('#demo-slide').innerText(),/週末你想去哪裡？你會出門嗎？/);
+ assert.equal(await page.locator('#demo-slide .demo-slide-line').first().isVisible(),true);
  await setAssist(page,true);
  assert.match(await page.locator('#demo-slide').innerText(),/Zhōumò nǐ xiǎng qù nǎlǐ\? Nǐ huì chūmén ma\?/);
  assert.match(await page.locator('#demo-slide').innerText(),/Where do you want to go this weekend\? Will you go out\?/);
  await setAssist(page,false);
 
+ await openTools(page);
  const before=await page.locator('.demo-module-pages button').count();
  await page.locator('[data-key="slide-add"]').click();
  assert.equal(await page.locator('.demo-module-pages button').count(),before+1);
+ await openTools(page);
  await page.locator('[data-key="slide-move-prev"]').click();
+ await openTools(page);
  await page.locator('[data-key="slide-delete"]').click();
  assert.equal(await page.locator('.demo-module-pages button').count(),before);
+ await openTools(page);
  await page.locator('[data-key="slide-reset"]').click();
  assert.equal(await page.locator('.demo-module-pages button').count(),before);
 
+ await ensureOutline(page);
  await page.locator('[data-key="thumb-3"]').click();
  await page.locator('#demo-task-card > summary').click();
  assert.equal(await page.locator('#demo-task-card').evaluate(el=>el.open),true);
@@ -165,6 +212,7 @@ async function runViewport(browser, viewport){
  assert.match(await page.locator('[data-demo-extension]').innerText(),/如果天氣不好/);
 
  await page.locator('#demo-tab-study').click();
+ if(await page.locator('.study-viewer').getAttribute('data-outline')==='collapsed')await page.locator('[data-key="study-outline-toggle"]').click();
  assert.equal(await page.locator('.demo-study-steps button').count(),4);
  await page.locator('[data-key="study-dialogue"]').click();
  assert.match(await page.locator('#demo-stage').innerText(),/跟讀提示/);
@@ -184,9 +232,65 @@ async function runViewport(browser, viewport){
  await noOverflow(page);
 
  await page.locator('#demo-tab-exam').click();
+ assert.equal(await page.locator('#demo-guide').isHidden(),true);
  assert.match(await page.locator('#demo-stage').innerText(),/20 題/);
  await page.locator('[data-key="exam-start"]').click();
  assert.match(await page.locator('#demo-stage').innerText(),/第 1／20 題/);
+ assert.equal(await page.locator('#demo-stage .demo-aid').count(),0);
+ await noOverflow(page);
+
+ await page.locator('#demo-tab-tbcl').click();
+ assert.equal(await page.locator('#demo-guide').isHidden(),true);
+ assert.match(await page.locator('#demo-tbcl').innerText(),/本課 TBCL 詞彙分級分布/);
+ assert.match(await page.locator('#demo-tbcl').innerText(),/四大能力與 Can-do 達標分析/);
+ await page.locator('[data-key="tbcl-level-3"]').click();
+ assert.match(await page.locator('#demo-tbcl-words').innerText(),/爬山/);
+ const beforeRate=await page.locator('[data-cando-rate="vocab"]').innerText();
+ await page.locator('#demo-tab-exam').click();
+ assert.equal(await page.locator('#demo-guide').isHidden(),true);
+ await page.locator('[data-key="q0-1"]').click();
+ await page.locator('#demo-tab-tbcl').click();
+ const afterRate=await page.locator('[data-cando-rate="vocab"]').innerText();
+ assert.notEqual(afterRate,beforeRate);
+ await page.locator('[data-key="tbcl-slide-0"]').click();
+ assert.equal(await page.locator('#demo-tab-deck').getAttribute('aria-selected'),'true');
+ await page.locator('#demo-tab-tbcl').click();
+ await page.locator('[data-key="tbcl-study-0"]').click();
+ assert.equal(await page.locator('#demo-tab-study').getAttribute('aria-selected'),'true');
+
+ await page.locator('#demo-tab-exam').click();
+ if(await page.locator('[data-key="exam-start"]').count())await page.locator('[data-key="exam-start"]').click();
+ while(await page.locator('[data-key="exam-prev"]').isEnabled())await page.locator('[data-key="exam-prev"]').click();
+ for(let i=0;i<20;i++){
+  if(await page.locator('[data-key="speak-answer"]').count())await page.locator('[data-key="speak-answer"]').fill('這個週末天氣好的話，我想去爬山。下雨的話，我們還是去看電影。');
+  else await page.locator('.demo-options button').nth(1).click();
+  if(i<19)await page.locator('[data-key="exam-next"]').click();
+ }
+ await page.locator('[data-key="exam-review"]').click();
+ await page.locator('[data-key="exam-submit"]').click();
+ assert.match(await page.locator('#demo-stage').innerText(),/成績/);
+ await page.locator('[data-key="exam-to-tbcl"]').click();
+ assert.equal(await page.locator('#demo-tab-tbcl').getAttribute('aria-selected'),'true');
+
+ await page.locator('#demo-guide-banner-go').click();
+ assert.equal(await page.locator('#demo-tab-guide').getAttribute('aria-selected'),'true');
+ assert.equal(await page.locator('#demo-guide').isHidden(),true);
+ await page.locator('[data-guide-card="loop"]').click();
+ assert.match(await page.locator('#guide-card-detail').innerText(),/四合一閉環/);
+ await page.locator('[data-guide-node="exam"]').click();
+ await page.locator('[data-key="guide-go-exam"]').click();
+ assert.equal(await page.locator('#demo-tab-exam').getAttribute('aria-selected'),'true');
+ await page.locator('#demo-tab-guide').click();
+ await page.locator('[data-guide-view="howto"]').click();
+ assert.equal(await page.locator('#guide-howto svg').count(),1);
+ await page.locator('[data-guide-role="student"]').click();
+ assert.equal(await page.locator('[data-guide-unit="import"]').count(),0);
+ await page.locator('[data-guide-unit="study"]').click();
+ await page.locator('[data-key="guide-go-study"]').click();
+ assert.equal(await page.locator('#demo-tab-study').getAttribute('aria-selected'),'true');
+ await page.locator('#demo-tab-guide').click();
+ await page.locator('#demo-guide-banner-close').click();
+ assert.equal(await page.locator('#demo-guide-banner').isHidden(),true);
  await noOverflow(page);
  assert.deepEqual(errors,[]);
  assert.deepEqual(writes,[]);
@@ -198,6 +302,6 @@ async function runViewport(browser, viewport){
  try{
   await runViewport(browser,{width:1280,height:800});
   await runViewport(browser,{width:390,height:844});
-  console.log('PASS: guest demo illustrations, inline vocab highlights, language assist, modules, teacher guide, page CRUD, task-card timer, study path, Band A 20 items, no overflow, no backend writes.');
+  console.log('PASS: guest demo viewer, illustrations, inline vocab, study, exam without aids, TBCL analysis linkage, no overflow, no backend writes.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

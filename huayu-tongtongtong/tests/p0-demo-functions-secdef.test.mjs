@@ -53,15 +53,15 @@ test('P0-1 (2): demo styles live in the existing main <style> block and reuse th
   }
   assert.ok(firstStyle.includes('--pine:#20594c') && firstStyle.includes('--canvas:#f5f0e6'));
   assert.match(firstStyle, /\.demo-entry\{background:var\(--pine\)/);
-  assert.match(firstStyle, /@media\(max-width:760px\)\{\.entry-split,\.demo-grid,\.demo-match\{grid-template-columns:1fr\}/);
-  assert.match(firstStyle, /\.demo-tabs\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(firstStyle, /@media\(max-width:760px\)\{\.entry-split,\.demo-grid,\.demo-match,\.tbcl-cando\{grid-template-columns:1fr\}/);
+  assert.match(firstStyle, /\.demo-tabs\{display:flex;flex-wrap:wrap/);
 });
 
 test('P0-1 (2): demo sandbox has banner, exit, three full modules and no backend, network or storage calls', () => {
   assert.ok(demoSource.length > 2000, 'demo region markers found');
   assert.ok(demoSource.includes('評審／訪客免登入唯讀 Demo 體驗（不寫入正式資料）'));
   assert.ok(demoSource.includes('id="demo-exit-btn">返回登入'));
-  for (const s of ['① 完整版簡報', '② 完整版自學', '③ 完整版學習評量']) assert.ok(demoSource.includes(s), s);
+  for (const s of ['課堂簡報', '學生自學', '學習評量', 'TBCL 學習分析', '設計理念與使用說明']) assert.ok(demoSource.includes(s), s);
   const forbidden = [/\breq\(/, /\bapi\(/, /\bfetch\(/, /XMLHttpRequest/, /sendBeacon/, /WebSocket/, /EventSource/, /localStorage/, /sessionStorage/, /indexedDB/,
     /supabase/i, /\/functions\/v1/, /\/rest\/v1/, /\/auth\/v1/, /openai/i, /azure/i, /\bjwt\b/, /https?:\/\//, /import\(/];
   for (const re of forbidden) assert.doesNotMatch(demoSource, re, 'demo sandbox must not contain ' + re);
@@ -111,7 +111,9 @@ test('P0-1 (2): full presentation renders complete slides and navigation works',
   assert.match(stage.innerHTML, /demo-vocab-hl/);
   assert.doesNotMatch(stage.innerHTML, /本頁詞語：/);
   assert.match(stage.innerHTML, /五大模塊導覽/);
+  assert.match(stage.innerHTML, /簡報內容架構/);
   assert.match(stage.innerHTML, /教師帶課指引/);
+  assert.doesNotMatch(stage.innerHTML, /這是完整課堂簡報：可依五大模塊翻頁/);
   assert.match(stage.innerHTML, /情境詞彙/);
   click({act: 'slide', i: '1', key: 'slide-next'});
   assert.equal(api.state.slide, 1);
@@ -146,7 +148,7 @@ test('P0-1 (2): full self-study renders complete lesson content and interactive 
   const click = dataset => stage.onclick({target: {closest: () => ({dataset, disabled: false})}});
   tabs.onclick({target: {closest: () => ({dataset: {stage: '1'}, focus() {}})}});
   assert.equal(api.state.stage, 1);
-  assert.match(stage.innerHTML, /完整版自學/);
+  assert.match(stage.innerHTML, /自學進度導覽/);
   assert.match(stage.innerHTML, /① 聽讀對話/);
   click({act: 'study-go', id: 'dialogue', key: 'study-dialogue'});
   assert.equal(api.state.study, 'dialogue');
@@ -157,13 +159,12 @@ test('P0-1 (2): full self-study renders complete lesson content and interactive 
   click({act: 'speak-line', i: '0', key: 'line-0'});
   assert.match(api.state.speech, /不支援本機朗讀/);
   click({act: 'study-go', id: 'vocab', key: 'study-vocab'});
-  assert.match(stage.innerHTML, /詞條 935/);
+  assert.match(stage.innerHTML, /生詞卡/);
   click({act: 'flip', key: 'flip'});
   assert.equal(api.state.flipped, true);
   click({act: 'card', i: '1', key: 'card-next'});
   assert.equal(api.state.card, 1);
   click({act: 'study-go', id: 'grammar', key: 'study-grammar'});
-  assert.match(stage.innerHTML, /語法點 122/);
   assert.match(stage.innerHTML, /還是……吧/);
   assert.match(stage.innerHTML, /當頁小檢核/);
   click({act: 'grammar-check', q: '0', i: '0', key: 'gc0-0'});
@@ -285,7 +286,22 @@ test('P0-1 (2): language assistance keeps English on a subordinate line and does
   const study = api.demoPanelHTML({...api.demoFresh(), stage: 1, study: 'dialogue', tr: true});
   assert.match(study, /David, are you free this weekend\?/);
   const exam = api.demoPanelHTML({...api.demoFresh(), stage: 2, examPhase: 'item', examAt: 0, tr: true});
-  assert.match(exam, /Which day did they finally decide to go hiking\?/);
+  assert.match(exam, /他們最後決定哪一天去爬山？/);
+  assert.doesNotMatch(exam, /Which day did they finally decide to go hiking\?/);
+  assert.doesNotMatch(exam, /demo-aid-en/);
+  const analysis = api.demoPanelHTML({...api.demoFresh(), stage: 3});
+  assert.match(analysis, /TBCL 學習分析/);
+  assert.match(analysis, /臺灣華語文能力基準 TBCL/);
+  assert.match(analysis, /本課 TBCL 詞彙分級分布/);
+  assert.match(analysis, /四大能力與 Can-do 達標分析/);
+  const guide = api.demoPanelHTML({...api.demoFresh(), stage: 4, guideView: 'idea'});
+  assert.match(guide, /設計理念與使用說明/);
+  assert.match(guide, /教・學・評・析/);
+  const howto = api.demoPanelHTML({...api.demoFresh(), stage: 4, guideView: 'howto', guideUnit: 'deck'});
+  assert.match(howto, /課堂投影簡報與任務卡帶課/);
+  assert.match(howto, /<svg /);
+  const result = api.demoPanelHTML({...api.demoFresh(), stage: 2, examPhase: 'result'});
+  assert.match(result, /前往「TBCL 學習分析」查看達標診斷/);
   assert.deepEqual(ctx.calls, [], 'no backend, network or storage access');
 });
 

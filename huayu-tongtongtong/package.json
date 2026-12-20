@@ -9,7 +9,7 @@
     "test": "node tests/run-all.mjs",
     "test:assessment": "node --test ops/assessment-principles-edge.test.mjs ops/assessment-recovery-dec20.test.mjs tests/assessment-author-review.cjs tests/assessment-dialogue-authoring.test.mjs tests/cross-material-review.mjs tests/listening-evidence.cjs tests/paper-cloze-recovery.cjs tests/assessment-audio-browser-probe.mjs",
     "test:p0": "node --test tests/p0-demo-functions-secdef.test.mjs",
-    "test:upgrade": "node --test tests/lesson-blueprint.test.mjs && node tests/guest-demo-upgrade-ui.cjs && node tests/formal-slide-upgrade-ui.cjs",
+    "test:upgrade": "node --test tests/lesson-blueprint.test.mjs tests/material-upload-parse.test.mjs && node tests/guest-demo-upgrade-ui.cjs && node tests/formal-slide-upgrade-ui.cjs",
     "test:assessment:browser": "node tests/whole-paper-teacher.cjs && node tests/whole-paper-microphone.cjs && node tests/activity-media-exam-browser.cjs && node tests/quick-paper-ui.cjs"
   }
 }
