@@ -18,6 +18,8 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
   else if(path.endsWith('_history'))j={classes:[],assignments:[],work:[]};
   else if(path.endsWith('_class_links')||(path.endsWith('_item_review')&&q.postDataJSON()?.p_action==='teacher_summary'))j={ok:true,items:[],links:[]};
   else if(path.endsWith('_snapshot_list'))j=[];
+  else if(path.endsWith('_library_archive'))j={ok:true,items:[]};
+  else if(path.endsWith('_material_readiness'))j={ok:true,items:[]};
   else if(path.endsWith('_prep_drafts')||path.endsWith('_exam_draft')||path.endsWith('_study_draft')){const x=q.postDataJSON();if(x.p_action!=='read'&&x.p_action!=='load'&&x.p_action!=='list')unexpected.push(path+':'+x.p_action);j={ok:true,items:[]};}
   else{unexpected.push(path+':'+JSON.stringify(q.postDataJSON()));j={ok:true,items:[]};}
   return r.fulfill({headers,json:j});

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../launch.html',import.meta.url),'utf8');
-const from=html.indexOf('const MATERIAL_PARTS='),to=html.indexOf('function drawMaterialReadiness(',from);
+const from=html.indexOf('const MATERIAL_PARTS='),to=html.lastIndexOf('function drawMaterialReadiness(host');
 const cards=new Function(html.slice(from,to)+'return materialOutcomeCards;')();
 const bank=[{id:'a',title:'教材甲'},{id:'b',title:'教材乙'}];
 const line=(g,id,scope,slides,study,exam,changed='2026-12-18')=>({id,groupKey:g,title:'教材',scope,slides,study,exam,changed});

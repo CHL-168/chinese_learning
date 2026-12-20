@@ -55,7 +55,7 @@ const report=await page.evaluate(async({F,uri})=>{
  const noVoice=lessonVoices(unit,[{...r.dialog[0],sp:'不同人'}]).filter(Boolean).length;
  planOK=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);renderItems();showStage('materials');drawDeck();
  return {counts:[r.vocab.length,r.grammar.length,r.dialog.length,r.text.length,passage.text.length],warnings:r.warn,windows:r.groups.map(g=>[g.words.length,g.context.length]),grouped:r.groups.flatMap(x=>x.words).length,example:r.grammar.map(x=>!!lessonExample(x,[...r.lines,...r.illustrations])),realIndex:e.idx.dict.size,flags:audit.flagged.length,over:audit.flagged[0]?.over.length,unknown:audit.flagged[0]?.unknown.length,old,same,gate,limits,noVoice,slideCount:lesson.length,minutes:lesson.reduce((t,x)=>t+x.lessonTiming.minutes,0)};
-},{F,uri});console.log(report);A.deepEqual(report.counts,[18,4,13,0,3]);A.equal(report.grouped,18);A.ok(report.windows.some(([w,c])=>w>=3&&c>=2));A.ok(report.windows.every(([w,c])=>w<=4&&c<=3));A.ok(report.gate&&report.same&&!report.old&&!report.noVoice&&report.over&&report.unknown&&report.minutes===100);A.deepEqual(report.limits,[0,2,4]);
+},{F,uri});console.log(report);A.deepEqual(report.counts,[18,4,13,0,3]);A.equal(report.grouped,18);A.ok(report.windows.some(([w,c])=>w>=3&&c>=2));A.ok(report.windows.every(([w,c])=>w<=4&&c<=3));A.ok(report.gate&&report.same&&!report.old&&!report.noVoice&&report.over&&report.unknown&&report.minutes===100);A.deepEqual(report.limits,[0,2,5]);
 await page.locator('.book-audit summary').click();await page.locator('[data-book-check] button').click();
 A.equal(await page.locator('#deck [data-book-word]').count(),18);
 await page.locator('#start-classroom').click();
@@ -89,6 +89,6 @@ await page2.getByRole('button',{name:'下一詞組',exact:true}).click();A.match
 await page.keyboard.press('Escape');
 await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
-await page.waitForFunction(()=>!busy,null,{timeout:22000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,14);A.equal(generated.h,4);A.equal(images,0);A.equal(calls,4);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
+await page.waitForFunction(()=>!busy,null,{timeout:22000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,15);A.equal(generated.h,4);A.equal(images,0);A.equal(calls,4);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

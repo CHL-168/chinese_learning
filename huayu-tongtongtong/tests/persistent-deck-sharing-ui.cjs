@@ -49,7 +49,7 @@ try{
  await p.locator('#preview-classroom').click();
  await p.getByRole('dialog',{name:'教師預覽簡報'}).waitFor();
  assert.equal(await p.locator('.classroom-projection-live').count(),0);
- await p.locator('[data-class-next]').click();assert.equal(await p.locator('[data-class-pos]').textContent(),'2／2');
+ await p.locator('[data-class-next]').click();assert.match(await p.locator('[data-class-pos]').textContent(),/第 2／2 張/);
  await p.getByRole('button',{name:'關閉預覽'}).click();await p.getByRole('dialog').waitFor({state:'detached'});
  assert.equal(calls,0);
  await p.locator('#open-class-question').click();
