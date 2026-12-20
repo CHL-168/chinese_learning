@@ -1,0 +1,12 @@
+{
+  "name": "huayu-assessment-regression",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "24.24.0"
+  },
+  "scripts": {
+    "test:assessment": "node --test ops/assessment-principles-edge.test.mjs ops/assessment-recovery-dec20.test.mjs tests/assessment-author-review.cjs tests/assessment-dialogue-authoring.test.mjs tests/cross-material-review.mjs tests/listening-evidence.cjs tests/paper-cloze-recovery.cjs tests/assessment-audio-browser-probe.mjs",
+    "test:assessment:browser": "node tests/whole-paper-teacher.cjs && node tests/whole-paper-microphone.cjs && node tests/activity-media-exam-browser.cjs && node tests/quick-paper-ui.cjs"
+  }
+}
