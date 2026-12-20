@@ -300,7 +300,7 @@ body.demo-mode .wrap{max-width:1080px}body.demo-mode #app>.card{overflow-wrap:an
 .demo-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff1d6;border:1px solid #d9a85a;border-left:6px solid #b7741f;border-radius:12px;padding:11px 14px;margin:0 0 14px}
 .demo-banner p{margin:0;font-weight:800;color:#5c3a12;line-height:1.55;flex:1 1 260px;min-width:0}
 .demo-banner button{border:1px solid var(--pine);background:#fff;color:var(--pine);font-weight:800;border-radius:8px;min-height:44px;padding:8px 14px}
-.demo-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.demo-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .demo-tabs button{min-height:52px;border:1px solid #b6ceba;border-radius:10px;background:#f1f6ef;color:#24453a;font-weight:750;padding:7px 9px;line-height:1.35;white-space:normal;min-width:0}
 .demo-tabs button[aria-selected=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 .demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -333,7 +333,25 @@ body.demo-mode .wrap{max-width:1080px}body.demo-mode #app>.card{overflow-wrap:an
 .demo-feedback{border-left:4px solid #2f7a4f;background:#f3f8f2;padding:9px 12px;border-radius:0 8px 8px 0;line-height:1.65}.demo-feedback.wrong{border-color:#a8442c;background:#fdf3ef}
 .demo-feedback ul{margin:6px 0 0;padding-left:1.2em}.demo-feedback p{margin:0 0 5px}
 .demo-score{font-weight:800;color:#192c43;margin:0 0 10px}
-@media(max-width:760px){.entry-split,.demo-grid{grid-template-columns:1fr}.demo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-flash strong{font-size:1.9rem}}
+.demo-slide-full{min-height:220px;border-radius:14px;background:var(--pine);color:#fff8e6;padding:clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.demo-slide-full h3{color:#fff8e6;margin:0;font:750 clamp(1.25rem,3vw,1.8rem)/1.3 Georgia,"Songti TC","Noto Serif TC",serif}
+.demo-slide-full p,.demo-slide-full li{margin:0;line-height:1.7}
+.demo-slide-full .demo-task{background:#ffffff22;border-radius:10px;padding:8px 12px;font-weight:700}
+.demo-slide-full .demo-point{font-size:.92rem;color:#f3e2b8}
+.demo-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.demo-thumbs button{min-width:44px;min-height:40px;border:1px solid #9fbba5;border-radius:8px;background:#fff;color:#24473a;font-weight:750;padding:4px 8px}
+.demo-thumbs button[aria-current=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.demo-study-nav,.demo-exam-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.demo-study-nav button,.demo-exam-nav button{min-height:44px;border:1px solid #9fbba5;border-radius:8px;background:#fff;color:#24473a;font-weight:750;padding:7px 12px}
+.demo-study-nav button[aria-current=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+.demo-progress{display:block;width:100%;height:10px;accent-color:var(--pine);margin:8px 0 12px}
+.demo-speak{display:block;width:100%;min-height:96px;margin:8px 0;padding:10px;border:1px solid #cad5e1;border-radius:8px;font:inherit;resize:vertical}
+.demo-cloze{display:block;width:100%;min-height:44px;margin:8px 0;padding:8px 10px;border:1px solid #cad5e1;border-radius:8px;font:inherit}
+.demo-match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo-result-list{margin:0;padding-left:1.2em}
+.demo-result-list li{margin:0 0 10px;line-height:1.6}
+body.demo-mode,body.demo-mode .wrap,body.demo-mode #app,body.demo-mode .card{max-width:100%;overflow-x:hidden}
+@media(max-width:760px){.entry-split,.demo-grid,.demo-match{grid-template-columns:1fr}.demo-tabs{grid-template-columns:1fr}.demo-flash strong{font-size:1.9rem}.demo-slide-full{min-height:180px}}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -967,97 +985,233 @@ function login(){
    Read-only and front-end only: no backend request helpers, no network APIs, no browser storage, no paid AI/TTS.
    Optional reading aloud uses the browser's own window.speechSynthesis with a text fallback. */
 function loginEntrySplit(){
- return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-entry-title"><p class="kicker">免登入體驗</p><h2 id="demo-entry-title">評審／訪客示範模式</h2><p>不需帳號，直接看教師備課、簡報投票、學生自學與 TOCFL 風格評量四個階段。全程使用內建範例，不寫入資料庫。</p><button type="button" id="demo-enter-btn" class="primary demo-cta">免登入體驗：評審／訪客示範模式</button></section>'
+ return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-entry-title"><p class="kicker">免登入體驗</p><h2 id="demo-entry-title">評審／訪客示範模式</h2><p>不需帳號，直接體驗同一課的完整版簡報、完整版自學與 20 題學習評量。全程使用內建範例，不寫入正式資料。</p><button type="button" id="demo-enter-btn" class="primary demo-cta">免登入體驗：評審／訪客示範模式</button></section>'
  +'<aside class="student-guide" id="student-guide" aria-labelledby="student-guide-title"><p class="kicker">學生由此進</p><h2 id="student-guide-title">我是學生，要從哪裡進？</h2><p>這裡是教師登入頁，學生不用在這裡輸入帳號。</p><ol><li>打開老師提供的個人學習連結，或用手機掃描課堂上的 QR Code，就會直接進入活動。</li><li>如果是座號連結，打開後選自己的座號即可。</li><li>老師若另外發了學生帳號與密碼，請先打開老師給的活動連結，再在那一頁登入。</li></ol><p>找不到連結或 QR Code，請直接問任課老師。</p></aside></div><h2 class="login-title">教師帳號登入</h2>';
 }
 const DEMO_LESSON={
- title:'週末去哪裡',level:'A2',tbcl:'3',
- lines:[['小美','大衛，這個週末你有空嗎？'],['大衛','有啊！天氣好的話，我想去陽明山爬山。'],['小美','聽說星期六會下雨，星期天才是晴天。'],['大衛','那我們還是星期天去吧！星期天比較適合出門。'],['小美','好。我們早上九點在捷運劍潭站見面，好不好？'],['大衛','沒問題。山上天氣變得很快，記得帶雨傘。'],['小美','爬完山，我們再去士林夜市吃小吃！']],
+ title:'週末去哪裡',level:'A2',tbcl:'3',band:'A',
+ lines:[
+  ['小美','大衛，這個週末你有空嗎？','Xiǎoměi: Dàwèi, zhège zhōumò nǐ yǒu kòng ma?'],
+  ['大衛','有啊！天氣好的話，我想去陽明山爬山。','Dàwèi: Yǒu a! Tiānqì hǎo dehuà, wǒ xiǎng qù Yángmíngshān páshān.'],
+  ['小美','聽說星期六會下雨，星期天才是晴天。','Xiǎoměi: Tīngshuō xīngqīliù huì xiàyǔ, xīngqītiān cái shì qíngtiān.'],
+  ['大衛','那我們還是星期天去吧！星期天比較適合出門。','Dàwèi: Nà wǒmen háishi xīngqītiān qù ba! Xīngqītiān bǐjiào shìhé chūmén.'],
+  ['小美','好。我們早上九點在捷運劍潭站見面，好不好？','Xiǎoměi: Hǎo. Wǒmen zǎoshang jiǔ diǎn zài jiéyùn Jiàntán zhàn jiànmiàn, hǎo bù hǎo?'],
+  ['大衛','沒問題。山上天氣變得很快，記得帶雨傘。','Dàwèi: Méi wèntí. Shānshàng tiānqì biàn de hěn kuài, jìde dài yǔsǎn.'],
+  ['小美','爬完山，我們再去士林夜市吃小吃！','Xiǎoměi: Pá wán shān, wǒmen zài qù Shìlín yèshì chī xiǎochī!']
+ ],
+ text:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。','爬完山以後，他們還要去士林夜市吃小吃。'],
  goals:['能用「……的話」說明依天氣而定的週末計畫。','能比較兩個時間後，用「還是……吧」提出建議。','能約定見面時間、地點，並提醒對方要帶的東西。'],
- // Levels and entry numbers are taken from data/tbcl-2026-index.json (NAER TBCL 2026, CC BY).
  words:[
-  {w:'爬山',py:'páshān',mark:'3',no:935,ex:'天氣好的話，我想去陽明山爬山。'},
-  {w:'晴天',py:'qíngtiān',mark:'3*',no:1157,ex:'聽說星期六會下雨，星期天才是晴天。'},
-  {w:'適合',py:'shìhé',mark:'3',no:954,ex:'星期天比較適合出門。'},
-  {w:'出門',py:'chūmén',mark:'3',no:827,ex:'星期天比較適合出門。'},
-  {w:'捷運',py:'jiéyùn',mark:'3',no:889,ex:'我們早上九點在捷運劍潭站見面。'},
-  {w:'雨傘',py:'yǔsǎn',mark:'3',no:1015,ex:'山上天氣變得很快，記得帶雨傘。'},
-  {w:'聽說',py:'tīngshuō',mark:'2',no:543,ex:'聽說星期六會下雨。'},
-  {w:'夜市',py:'yèshì',mark:'2*',no:780,ex:'我們再去士林夜市吃小吃！'}
+  {w:'爬山',py:'páshān',mark:'3',no:935,ex:'天氣好的話，我想去陽明山爬山。',tr:'to hike'},
+  {w:'晴天',py:'qíngtiān',mark:'3*',no:1157,ex:'聽說星期六會下雨，星期天才是晴天。',tr:'sunny day'},
+  {w:'適合',py:'shìhé',mark:'3',no:954,ex:'星期天比較適合出門。',tr:'to suit'},
+  {w:'出門',py:'chūmén',mark:'3',no:827,ex:'星期天比較適合出門。',tr:'to go out'},
+  {w:'捷運',py:'jiéyùn',mark:'3',no:889,ex:'我們早上九點在捷運劍潭站見面。',tr:'MRT'},
+  {w:'雨傘',py:'yǔsǎn',mark:'3',no:1015,ex:'山上天氣變得很快，記得帶雨傘。',tr:'umbrella'},
+  {w:'聽說',py:'tīngshuō',mark:'2',no:543,ex:'聽說星期六會下雨。',tr:'I heard that'},
+  {w:'夜市',py:'yèshì',mark:'2*',no:780,ex:'我們再去士林夜市吃小吃！',tr:'night market'}
  ],
- grammar:[{p:'……的話',no:122,ex:'天氣好的話，我想去陽明山爬山。'},{p:'還是……吧',no:165,ex:'那我們還是星期天去吧！'}],
+ grammar:[
+  {p:'……的話',no:122,level:'3',ex:'天氣好的話，我想去陽明山爬山。',use:'先說條件，再說這個條件下要做的事。'},
+  {p:'還是……吧',no:165,level:'3',ex:'那我們還是星期天去吧！',use:'比較之後提出比較合適的建議。'}
+ ],
  slides:[
-  {h:'暖身：你的週末',body:['你週末常去哪裡？','天氣不好的時候，你會做什麼？']},
-  {h:'今天的生詞',body:['爬山・晴天・出門','捷運・雨傘・適合']},
-  {h:'句型一：……的話',body:['天氣好的話，我想去陽明山爬山。','有空的話，我們一起去夜市。']},
-  {h:'句型二：還是……吧',body:['星期六會下雨，我們還是星期天去吧！','人太多了，我們還是搭捷運吧。']},
-  {h:'小組任務',body:['兩人一組，約好週末的時間和地點。','提醒對方帶一樣東西。']}
+  {phase:'情境詞彙・呈現',h:'你週末想去哪裡？',task:'先看天氣和地點，再說一件你週末想做的事。',point:'用週末、天氣、出門帶出本課情境。',lines:['週末你想去哪裡？','天氣不好的時候，你會做什麼？'],vocab:['週末','天氣','出門']},
+  {phase:'情境詞彙・呈現',h:'天氣好的話，去爬山',task:'找出這兩句裡的地點、天氣和動作。',point:'同一情境同時出現爬山、晴天、出門。',lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],vocab:['爬山','晴天','出門','天氣']},
+  {phase:'情境詞彙・練習',h:'這些詞怎麼搭配？',task:'把詞語和意思配在一起，再選一個詞說出週末計畫。',point:'看圖或看句配詞：爬山、捷運、雨傘、夜市。',lines:['爬山：走到山上。','捷運：在城市裡坐的電車。','雨傘：下雨時用。','夜市：晚上吃小吃的地方。'],vocab:['爬山','捷運','雨傘','夜市'],ask:'下雨的時候要帶什麼？',answer:'雨傘'},
+  {phase:'情境詞彙・產出',h:'換你說週末計畫',task:'選兩個本課詞語，說出你週末要去哪裡、做什麼。',point:'學生自己選詞，完成真實的週末行動。',lines:['我週末想去夜市吃小吃。','天氣好的話，我想搭捷運去爬山。'],vocab:['夜市','小吃','捷運','爬山']},
+  {phase:'句型與構式・呈現',h:'下雨的話，怎麼辦？',task:'比較這兩句：哪一句先說條件？',point:'「……的話」先提出條件，再提出做法。',lines:['天氣好的話，我想去陽明山爬山。','下雨的話，我們還是去看電影吧。'],vocab:['天氣','下雨']},
+  {phase:'句型與構式・練習',h:'選一句合適的話',task:'星期六會下雨。選出比較合適的建議。',point:'保留天氣情境，練習替換條件。',lines:['星期六會下雨。','我們還是星期天去吧！','我們星期六去爬山吧！'],ask:'哪一句比較合適？',answer:'我們還是星期天去吧！'},
+  {phase:'句型與構式・產出',h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'新情境自己選句型，說出有效的請求或理由。',lines:['有空的話，我們一起去夜市。','沒有雨傘的話，我們就搭捷運回家。']},
+  {phase:'對話與互動・呈現',h:'他們怎麼改計畫？',task:'聽或讀這段對話，找出原計畫和新約定。',point:'兩人至少三個相連回合：提問、回應、確認。',lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],dialogue:true},
+  {phase:'對話與互動・練習',h:'補上缺少的一句',task:'小美問：「我們早上九點見面，好不好？」請先回答，再看課文怎麼說。',point:'抽掉部分訊息，分角色交換時間和地點。',lines:['小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：＿＿＿＿','參考：沒問題。山上天氣變得很快，記得帶雨傘。'],dialogue:true},
+  {phase:'對話與互動・產出',h:'換個時間再約一次',task:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',point:'改變限制，完成不同於示範的平行對話。',lines:['小美：星期天也下雨的話，我們還去爬山嗎？','請你先回答，再說新的時間和地點。'],dialogue:true},
+  {phase:'篇章與表達・呈現',h:'讀一讀：週末怎麼安排',task:'讀這段短文，找出誰、為什麼、最後怎麼約定。',point:'把對話改寫成有前後關係的敘述句。',lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。'],narrative:true},
+  {phase:'篇章與表達・練習',h:'找出時間、理由和安排',task:'依短文回答：他們為什麼改到星期天？最後在哪裡見面？',point:'依原文找出時間、理由或安排，並核對答案。',lines:['小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。'],ask:'他們為什麼改到星期天？',answer:'因為星期天才是晴天。',narrative:true},
+  {phase:'篇章與表達・產出',h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'同一結構寫出至少三個新敘述句，不背誦範例。',lines:['我週末想＿＿。','如果＿＿的話，我就＿＿。','我記得要帶＿＿。'],narrative:true},
+  {phase:'回顧',h:'今天學會了什麼？',task:'用一句話說出你現在能完成的週末約定。',point:'回扣三項 Can-do：條件、建議、約定與提醒。',lines:['我能用「……的話」說明週末計畫。','我能用「還是……吧」提出建議。','我能約定時間、地點，並提醒對方帶東西。']}
  ],
- poll:{q:'這個週末天氣好的話，你最想去哪裡？',options:['去陽明山爬山','逛士林夜市','去電影院看電影','在家休息'],seed:[7,9,4,2]},
+ study:{
+  sections:[
+   {id:'dialogue',title:'對話｜聽懂，再接一句',lead:'先讀完整對話，再看誰在提問、誰在回應。'},
+   {id:'vocab',title:'詞彙｜在情境中用詞',lead:'看本課用語、拼音、TBCL 級別和課文例句。'},
+   {id:'grammar',title:'語法與 TBCL 分析',lead:'先看原句作用，再核對語法點編號與級別。'},
+   {id:'practice',title:'互動練習',lead:'字卡、配對、課文填空和理解題，都可以在本頁重做。'}
+  ],
+  cloze:[
+   {text:'天氣好的＿＿，我想去陽明山爬山。',answer:'話',help:'……的話'},
+   {text:'那我們＿＿星期天去吧！',answer:'還是',help:'還是……吧'},
+   {text:'山上天氣變得很快，＿＿帶雨傘。',answer:'記得',help:'記得＋動作'}
+  ],
+  checks:[
+   {q:'他們最後決定哪一天去爬山？',options:['星期六','星期天','星期五'],answer:1,evidence:'那我們還是星期天去吧！'},
+   {q:'大衛提醒要帶什麼？',options:['雨傘','地圖','外套'],answer:0,evidence:'記得帶雨傘'}
+  ]
+ },
  exam:[
-  {kind:'聽力',script:'女生：明天下雨的話，我們還去爬山嗎？\n男生：下雨的話山路太滑，我們還是去看電影吧。',prompt:'如果明天下雨，他們打算做什麼？',
-   options:[{t:'去爬山',why:'這是原本的計畫；男生說下雨山路太滑，所以不去。'},{t:'去看電影',why:''},{t:'在家休息',why:'對話沒有提到在家休息。'}],answer:1,evidence:'我們還是去看電影吧'},
-  {kind:'閱讀',script:'週末交通公告\n星期六上午八點到十點，捷運劍潭站一號出口整修，請改走二號出口。星期日正常開放。',prompt:'星期六早上九點在劍潭站出站，應該走哪個出口？',
-   options:[{t:'一號出口',why:'公告說一號出口在這段時間整修。'},{t:'二號出口',why:''},{t:'兩個出口都不能走',why:'只有一號出口整修，二號出口可以走。'}],answer:1,evidence:'請改走二號出口'},
-  {kind:'閱讀',script:'小美：聽說星期六會下雨，星期天才是晴天。\n大衛：那我們還是星期天去吧！星期天比較適合出門。',prompt:'他們為什麼決定星期天去爬山？',
-   options:[{t:'星期六捷運人太多',why:'對話沒有提到捷運人多不多。'},{t:'星期六要上課',why:'對話沒有提到上課。'},{t:'星期天是晴天',why:''}],answer:2,evidence:'星期天才是晴天'}
+  {type:'reading',kind:'閱讀',script:'小美：聽說星期六會下雨，星期天才是晴天。\n大衛：那我們還是星期天去吧！星期天比較適合出門。',prompt:'他們最後決定哪一天去爬山？',options:[{t:'星期六',why:'星期六會下雨，所以沒有選這一天。'},{t:'星期天',why:''},{t:'星期五',why:'對話沒有提到星期五。'}],answer:1,evidence:'那我們還是星期天去吧'},
+  {type:'reading',kind:'閱讀',script:'小美：好。我們早上九點在捷運劍潭站見面，好不好？\n大衛：沒問題。山上天氣變得很快，記得帶雨傘。',prompt:'他們約早上幾點見面？',options:[{t:'八點',why:'對話說的是九點，不是八點。'},{t:'九點',why:''},{t:'十點',why:'對話沒有提到十點。'}],answer:1,evidence:'早上九點'},
+  {type:'reading',kind:'閱讀',script:'小美：好。我們早上九點在捷運劍潭站見面，好不好？\n大衛：沒問題。',prompt:'他們約在哪裡見面？',options:[{t:'士林夜市',why:'夜市是爬完山以後才去。'},{t:'陽明山上',why:'山上是爬山的地方，不是約定見面的地方。'},{t:'捷運劍潭站',why:''}],answer:2,evidence:'捷運劍潭站'},
+  {type:'reading',kind:'閱讀',script:'小美：聽說星期六會下雨，星期天才是晴天。\n大衛：那我們還是星期天去吧！',prompt:'他們為什麼改到星期天？',options:[{t:'星期六捷運停駛',why:'對話沒有提到捷運停駛。'},{t:'星期天才是晴天',why:''},{t:'星期天夜市休息',why:'對話沒有提到夜市休息。'}],answer:1,evidence:'星期天才是晴天'},
+  {type:'reading',kind:'閱讀',script:'大衛：沒問題。山上天氣變得很快，記得帶雨傘。',prompt:'大衛提醒要帶什麼？',options:[{t:'雨傘',why:''},{t:'地圖',why:'對話沒有提到地圖。'},{t:'相機',why:'對話沒有提到相機。'}],answer:0,evidence:'記得帶雨傘'},
+  {type:'reading',kind:'閱讀',script:'小美：爬完山，我們再去士林夜市吃小吃！',prompt:'爬完山以後，他們要去做什麼？',options:[{t:'回家睡覺',why:'對話沒有說回家睡覺。'},{t:'去圖書館念書',why:'對話沒有提到圖書館。'},{t:'去士林夜市吃小吃',why:''}],answer:2,evidence:'去士林夜市吃小吃'},
+  {type:'reading',kind:'閱讀',script:'週末交通公告\n星期六上午八點到十點，捷運劍潭站一號出口整修，請改走二號出口。星期日正常開放。',prompt:'星期六早上九點在劍潭站出站，應該走哪個出口？',options:[{t:'一號出口',why:'公告說一號出口在這段時間整修。'},{t:'二號出口',why:''},{t:'兩個出口都不能走',why:'只有一號出口整修，二號出口可以走。'}],answer:1,evidence:'請改走二號出口'},
+  {type:'reading',kind:'閱讀',script:'小美和大衛本來想週末去陽明山爬山。小美聽說星期六會下雨，星期天才是晴天。所以他們決定星期天早上九點在捷運劍潭站見面。',prompt:'這段短文主要在說什麼？',options:[{t:'他們怎麼改週末爬山計畫',why:''},{t:'劍潭站出口整修',why:'短文沒有提到出口整修。'},{t:'夜市小吃的價錢',why:'短文沒有提到價錢。'}],answer:0,evidence:'所以他們決定星期天早上九點在捷運劍潭站見面'},
+  {type:'reading',kind:'閱讀',script:'大衛：有啊！天氣好的話，我想去陽明山爬山。',prompt:'大衛原本想在什麼天氣去爬山？',options:[{t:'下雨的時候',why:'他說的是天氣好的話。'},{t:'天氣好的時候',why:''},{t:'颱風天',why:'對話沒有提到颱風。'}],answer:1,evidence:'天氣好的話'},
+  {type:'listening',kind:'聽力',script:'女生：明天下雨的話，我們還去爬山嗎？\n男生：下雨的話山路太滑，我們還是去看電影吧。',prompt:'如果明天下雨，他們打算做什麼？',options:[{t:'去爬山',why:'這是原本的計畫；男生說下雨山路太滑，所以不去。'},{t:'去看電影',why:''},{t:'在家休息',why:'對話沒有提到在家休息。'}],answer:1,evidence:'我們還是去看電影吧'},
+  {type:'listening',kind:'聽力',script:'男生：我們星期六早上八點見面好嗎？\n女生：八點太早了，我們還是九點在捷運站見吧。',prompt:'女生建議幾點見面？',options:[{t:'八點',why:'八點是男生先提出的時間。'},{t:'九點',why:''},{t:'十點',why:'對話沒有提到十點。'}],answer:1,evidence:'我們還是九點在捷運站見吧'},
+  {type:'listening',kind:'聽力',script:'女生：你要不要帶雨傘？\n男生：聽說下午是晴天，可是山上天氣變得很快，我還是帶雨傘。',prompt:'男生最後決定怎麼做？',options:[{t:'不帶雨傘',why:'他先聽到下午是晴天，但最後仍決定帶。'},{t:'帶雨傘',why:''},{t:'取消出門',why:'對話沒有說取消出門。'}],answer:1,evidence:'我還是帶雨傘'},
+  {type:'listening',kind:'聽力',script:'男生：週末去夜市還是去圖書館？\n女生：我想吃小吃，我們去夜市吧。',prompt:'女生想去哪裡？',options:[{t:'圖書館',why:'圖書館是男生提出的另一個選擇。'},{t:'夜市',why:''},{t:'學校',why:'對話沒有提到學校。'}],answer:1,evidence:'我們去夜市吧'},
+  {type:'listening',kind:'聽力',script:'女生：我們在一號出口見面吧。\n男生：一號出口今天整修，我們改在二號出口見面。',prompt:'他們改在哪裡見面？',options:[{t:'一號出口',why:'一號出口今天整修。'},{t:'二號出口',why:''},{t:'公車站',why:'對話沒有提到公車站。'}],answer:1,evidence:'我們改在二號出口見面'},
+  {type:'listening',kind:'聽力',script:'男生：星期天你有空嗎？\n女生：星期天早上要上課，下午才有空。',prompt:'女生什麼時候有空？',options:[{t:'星期天早上',why:'早上她要上課。'},{t:'星期天下午',why:''},{t:'星期六晚上',why:'對話沒有提到星期六晚上。'}],answer:1,evidence:'下午才有空'},
+  {type:'listening',kind:'聽力',script:'女生：我們走路去夜市好嗎？\n男生：夜市有點遠，我們還是搭捷運吧。',prompt:'男生建議怎麼去夜市？',options:[{t:'走路',why:'走路是女生先提出的方式。'},{t:'搭捷運',why:''},{t:'騎腳踏車',why:'對話沒有提到腳踏車。'}],answer:1,evidence:'我們還是搭捷運吧'},
+  {type:'listening',kind:'聽力',script:'男生：爬山以後要不要先回家？\n女生：不要先回家，我們再去吃小吃。',prompt:'女生想先做什麼？',options:[{t:'先回家',why:'她說不要先回家。'},{t:'去吃小吃',why:''},{t:'去上課',why:'對話沒有提到上課。'}],answer:1,evidence:'我們再去吃小吃'},
+  {type:'listening',kind:'聽力',script:'女生：如果星期天下雨的話，我們還出門嗎？\n男生：下雨的話，我們還是去室內的電影院。',prompt:'如果星期天下雨，男生建議去哪裡？',options:[{t:'陽明山',why:'下雨時他沒有建議繼續爬山。'},{t:'電影院',why:''},{t:'河邊',why:'對話沒有提到河邊。'}],answer:1,evidence:'我們還是去室內的電影院'},
+  {type:'speaking',kind:'口語',prompt:'請說說你這個週末想做什麼。',sample:'這個週末，天氣好的話，我想跟朋友去陽明山爬山。',keys:['週末','想','去']},
+  {type:'speaking',kind:'口語',prompt:'如果週末下雨，你會怎麼安排？',sample:'下雨的話，我們還是去看電影吧，記得帶雨傘。',keys:['下雨','的話','還是']}
  ]
 };
-const DEMO_STAGES=[['prep','① 教材備課預覽'],['deck','② 簡報與匿名投票'],['study','③ 學生自學範例'],['exam','④ TOCFL 風格評量']];
+const DEMO_STAGES=[['deck','① 完整版簡報'],['study','② 完整版自學'],['exam','③ 完整版學習評量']];
 let demoState=null;
-function demoFresh(){return {stage:0,slide:0,votes:DEMO_LESSON.poll.seed.slice(),mine:-1,card:0,flipped:false,picked:DEMO_LESSON.exam.map(()=>-1),speech:''}}
-function demoVote(s,i){
- if(!Number.isInteger(i)||i<0||i>=s.votes.length)return s;
- if(s.mine>=0)s.votes[s.mine]--;
- if(s.mine===i){s.mine=-1;return s}
- s.votes[i]++;s.mine=i;return s;
+function demoFresh(){
+ return {stage:0,slide:0,study:'home',card:0,flipped:false,cloze:DEMO_LESSON.study.cloze.map(()=>''),clozeOk:DEMO_LESSON.study.cloze.map(()=>null),matchWord:-1,matched:{},checkPick:DEMO_LESSON.study.checks.map(()=>-1),
+  examPhase:'intro',examAt:0,picked:DEMO_LESSON.exam.map(()=>-1),spoken:DEMO_LESSON.exam.map(q=>q.type==='speaking'?'':null),heard:DEMO_LESSON.exam.map(()=>false),speech:''};
 }
-function demoPercent(votes){const total=votes.reduce((a,b)=>a+b,0);return votes.map(v=>total?Math.round(v*100/total):0)}
+function demoSlideCount(){return DEMO_LESSON.slides.length}
+function demoExamCount(){return DEMO_LESSON.exam.length}
 function demoMark(text,evidence,show){
  const safe=Q(text);if(!show||!evidence||!text.includes(evidence))return safe;
  return safe.replace(Q(evidence),'<mark>'+Q(evidence)+'</mark>');
 }
-function demoPrepHTML(){
- const L=DEMO_LESSON;
- return '<div class="demo-grid"><section class="demo-card"><p class="kicker">範例課文 · '+L.level+'／TBCL 第 '+L.tbcl+' 級</p><h3>《'+Q(L.title)+'》</h3><div class="demo-dialogue">'+L.lines.map(([who,line])=>'<p><b>'+Q(who)+'</b>：'+Q(line)+'</p>').join('')+'</div></section>'
- +'<section class="demo-card"><p class="kicker">教學目標（Can-do）</p><h3>學完這課，學生能……</h3><ol>'+L.goals.map(g=>'<li>'+Q(g)+'</li>').join('')+'</ol><h3>語法點</h3><ul>'+L.grammar.map(g=>'<li>「'+Q(g.p)+'」（第 3 級，語法點 '+g.no+'）例：'+Q(g.ex)+'</li>').join('')+'</ul></section></div>'
- +'<section class="demo-card"><p class="kicker">TBCL 分級生詞表</p><h3>本課生詞</h3><table class="demo-table"><thead><tr><th scope="col">詞語</th><th scope="col">拼音</th><th scope="col">TBCL</th><th scope="col">課文用法</th></tr></thead><tbody>'
- +L.words.map(x=>'<tr><td>'+Q(x.w)+'</td><td>'+Q(x.py)+'</td><td>第 '+Q(x.mark.replace('*',''))+' 級，主詞表標記 '+Q(x.mark)+'，詞條 '+x.no+'</td><td>'+Q(x.ex)+'</td></tr>').join('')
- +'</tbody></table><p class="demo-fine">級別與詞條依本站 data/tbcl-2026-index.json（國家教育研究院《TBCL華語文詞表2026修訂版》，CC BY）；語法點依《臺灣華語文能力基準語法點表》。</p></section>';
+function demoSpeakText(q){return String(q.script||'').replace(/^(?:男生|女生|小美|大衛)：/gmu,'')}
+function demoAnswered(s,i){
+ const q=DEMO_LESSON.exam[i];
+ return q.type==='speaking'?Boolean(String(s.spoken[i]||'').trim()):s.picked[i]>=0;
+}
+function demoCorrect(s,i){
+ const q=DEMO_LESSON.exam[i];
+ if(q.type==='speaking'){const t=String(s.spoken[i]||'');return q.keys.every(k=>t.includes(k));}
+ return s.picked[i]===q.answer;
+}
+function demoGrade(s){
+ const items=DEMO_LESSON.exam.map((q,i)=>({i,kind:q.kind,ok:demoCorrect(s,i),answered:demoAnswered(s,i)}));
+ const right=items.filter(x=>x.ok).length,done=items.filter(x=>x.answered).length;
+ const by=kind=>{const rows=items.filter(x=>x.kind===kind);return {right:rows.filter(x=>x.ok).length,total:rows.length}};
+ return {right,total:items.length,done,score:Math.round(right*100/items.length),reading:by('閱讀'),listening:by('聽力'),speaking:by('口語'),items};
 }
 function demoDeckHTML(s){
- const L=DEMO_LESSON,slide=L.slides[s.slide],pct=demoPercent(s.votes),total=s.votes.reduce((a,b)=>a+b,0);
- return '<div class="demo-grid"><section class="demo-card"><p class="kicker">簡報預覽</p><div class="demo-slide" aria-live="polite"><h3>'+Q(slide.h)+'</h3><ul>'+slide.body.map(b=>'<li>'+Q(b)+'</li>').join('')+'</ul></div>'
- +'<div class="demo-nav"><button type="button" data-act="slide" data-i="-1" data-key="slide-prev"'+(s.slide===0?' disabled':'')+'>上一張</button><span>第 '+(s.slide+1)+'／'+L.slides.length+' 張</span><button type="button" data-act="slide" data-i="1" data-key="slide-next"'+(s.slide===L.slides.length-1?' disabled':'')+'>下一張</button></div></section>'
- +'<section class="demo-card"><p class="kicker">匿名投票試投（只在本機計票）</p><h3>'+Q(L.poll.q)+'</h3><div class="demo-poll" role="group" aria-label="投票選項">'
- +L.poll.options.map((o,i)=>'<button type="button" data-act="vote" data-i="'+i+'" data-key="vote-'+i+'" aria-pressed="'+(s.mine===i)+'"><span>'+Q(o)+(s.mine===i?'（你的選擇）':'')+'</span><span class="demo-num">'+s.votes[i]+' 票・'+pct[i]+'%</span><span class="demo-bar" aria-hidden="true"><i style="width:'+pct[i]+'%"></i></span></button>').join('')
- +'</div><p class="demo-fine" aria-live="polite">共 '+total+' 票。起始票數是模擬同學的示範資料；你的試投只存在這個分頁，重新整理或返回登入就會歸零。再按一次同一選項可收回。</p></section></div>';
+ const L=DEMO_LESSON,slide=L.slides[s.slide],n=L.slides.length;
+ return '<section class="demo-card"><p class="kicker">完整版簡報 · '+Q(slide.phase)+' · A2／TBCL 第 '+L.tbcl+' 級</p>'
+ +'<div class="demo-slide-full" id="demo-slide" aria-live="polite"><p class="demo-point">第 '+(s.slide+1)+'／'+n+' 張</p><h3>'+Q(slide.h)+'</h3>'
+ +'<p class="demo-task">'+Q(slide.task)+'</p>'
+ +slide.lines.map(line=>'<p>'+Q(line)+'</p>').join('')
+ +(slide.vocab?'<p>本頁詞語：'+slide.vocab.map(Q).join('、')+'</p>':'')
+ +(slide.ask?'<p>提問：'+Q(slide.ask)+'</p><details><summary>看參考回答</summary><p>'+Q(slide.answer)+'</p></details>':'')
+ +'<p class="demo-point">教學重點：'+Q(slide.point)+'</p></div>'
+ +'<div class="demo-nav"><button type="button" data-act="slide" data-i="-1" data-key="slide-prev"'+(s.slide===0?' disabled':'')+'>上一張</button><span>第 '+(s.slide+1)+'／'+n+' 張</span><button type="button" data-act="slide" data-i="1" data-key="slide-next"'+(s.slide===n-1?' disabled':'')+'>下一張</button>'
+ +'<button type="button" data-act="speak-slide" data-key="speak-slide">朗讀本頁</button><button type="button" data-act="speak-stop" data-key="speak-stop">停止</button></div>'
+ +'<div class="demo-thumbs" role="group" aria-label="簡報縮圖">'+L.slides.map((_,i)=>'<button type="button" data-act="slide-to" data-i="'+i+'" data-key="thumb-'+i+'" aria-current="'+(i===s.slide)+'">'+(i+1)+'</button>').join('')+'</div>'
+ +'<p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'這是完整課堂簡報：可前後翻頁、點縮圖跳頁，並查看每頁任務與教學重點。朗讀只用瀏覽器本機語音。')+'</p></section>';
+}
+function demoStudyHomeHTML(){
+ const L=DEMO_LESSON;
+ return '<section class="demo-card"><p class="kicker">完整版自學 · 跟著教材學</p><h3>《'+Q(L.title)+'》</h3><p>這一課，你可以依天氣約定週末活動，並提醒對方要帶的東西。</p><ol>'+L.goals.map(g=>'<li>'+Q(g)+'</li>').join('')+'</ol>'
+ +'<div class="demo-study-nav">'+L.study.sections.map(sec=>'<button type="button" data-act="study-go" data-id="'+sec.id+'" data-key="study-'+sec.id+'">'+Q(sec.title)+'</button>').join('')+'</div></section>';
+}
+function demoStudyNav(s){
+ return '<div class="demo-study-nav" role="navigation" aria-label="自學段落"><button type="button" data-act="study-go" data-id="home" data-key="study-home"'+(s.study==='home'?' aria-current="true"':'')+'>自學首頁</button>'
+ +DEMO_LESSON.study.sections.map(sec=>'<button type="button" data-act="study-go" data-id="'+sec.id+'" data-key="study-'+sec.id+'"'+(s.study===sec.id?' aria-current="true"':'')+'>'+Q(sec.title)+'</button>').join('')+'</div>';
 }
 function demoStudyHTML(s){
- const L=DEMO_LESSON,card=L.words[s.card];
- return '<div class="demo-grid"><section class="demo-card"><p class="kicker">課文朗讀（瀏覽器本機語音）</p><h3>《'+Q(L.title)+'》跟讀</h3>'
- +L.lines.map(([who,line],i)=>'<div class="demo-line"><p><b>'+Q(who)+'</b>：'+Q(line)+'</p><button type="button" data-act="speak-line" data-i="'+i+'" data-key="line-'+i+'" aria-label="朗讀第 '+(i+1)+' 句">朗讀</button></div>').join('')
- +'<div class="demo-nav"><button type="button" data-act="speak-all" data-key="speak-all">全文朗讀</button><button type="button" data-act="speak-stop" data-key="speak-stop">停止</button></div><p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'朗讀只使用瀏覽器內建語音，不呼叫任何雲端語音服務；不支援時請看文字跟讀。')+'</p></section>'
- +'<section class="demo-card"><p class="kicker">生詞卡 · 第 '+(s.card+1)+'／'+L.words.length+' 張</p><h3>點卡片翻面</h3><button type="button" class="demo-flash" data-act="flip" data-key="flip" aria-label="'+(s.flipped?'翻回正面':'翻到背面看拼音與例句')+'">'
- +(s.flipped?'<span>'+Q(card.py)+'</span><span>第 '+Q(card.mark.replace('*',''))+' 級，主詞表標記 '+Q(card.mark)+'，詞條 '+card.no+'</span><span>'+Q(card.ex)+'</span>':'<strong>'+Q(card.w)+'</strong><span>想一想：怎麼念？課文怎麼用？</span>')
- +'</button><div class="demo-nav"><button type="button" data-act="card" data-i="-1" data-key="card-prev"'+(s.card===0?' disabled':'')+'>上一張</button><button type="button" data-act="speak-word" data-key="speak-word">朗讀生詞</button><button type="button" data-act="card" data-i="1" data-key="card-next"'+(s.card===L.words.length-1?' disabled':'')+'>下一張</button></div>'
- +'<details><summary>口說小任務</summary><p>用「……的話」說說你的週末計畫。參考說法：「有空的話，我想跟朋友去夜市吃小吃。」</p></details></section></div>';
+ const L=DEMO_LESSON;
+ if(s.study==='home')return demoStudyHomeHTML();
+ let body='';
+ if(s.study==='dialogue'){
+  body='<section class="demo-card"><p class="kicker">完整對話</p><h3>小美和大衛怎麼改計畫</h3>'
+  +L.lines.map(([who,line,py],i)=>'<div class="demo-line"><p><b>'+Q(who)+'</b>：'+Q(line)+'<br><small>'+Q(py)+'</small></p><button type="button" data-act="speak-line" data-i="'+i+'" data-key="line-'+i+'" aria-label="朗讀第 '+(i+1)+' 句">朗讀</button></div>').join('')
+  +'<div class="demo-nav"><button type="button" data-act="speak-all" data-key="speak-all">全文朗讀</button><button type="button" data-act="speak-stop" data-key="speak-stop">停止</button></div>'
+  +'<details open><summary>改寫成短文</summary>'+L.text.map(x=>'<p>'+Q(x)+'</p>').join('')+'</details></section>';
+ }else if(s.study==='vocab'){
+  const card=L.words[s.card];
+  body='<section class="demo-card"><p class="kicker">本課生詞 · TBCL</p><h3>詞彙表</h3><table class="demo-table"><thead><tr><th>詞語</th><th>拼音</th><th>TBCL</th><th>課文用法</th></tr></thead><tbody>'
+  +L.words.map(x=>'<tr><td>'+Q(x.w)+'</td><td>'+Q(x.py)+'</td><td>第 '+Q(x.mark.replace('*',''))+' 級，標記 '+Q(x.mark)+'，詞條 '+x.no+'</td><td>'+Q(x.ex)+'</td></tr>').join('')
+  +'</tbody></table><p class="demo-fine">級別與詞條依本站 data/tbcl-2026-index.json（國家教育研究院《TBCL華語文詞表2026修訂版》，CC BY）。</p></section>'
+  +'<section class="demo-card"><p class="kicker">生詞卡 · 第 '+(s.card+1)+'／'+L.words.length+' 張</p><button type="button" class="demo-flash" data-act="flip" data-key="flip" aria-label="'+(s.flipped?'翻回正面':'翻到背面看拼音與例句')+'">'
+  +(s.flipped?'<strong>'+Q(card.w)+'</strong><span>'+Q(card.py)+' · '+Q(card.tr)+'</span><span>'+Q(card.ex)+'</span>':'<strong>'+Q(card.w)+'</strong><span>想一想：怎麼念？課文怎麼用？</span>')
+  +'</button><div class="demo-nav"><button type="button" data-act="card" data-i="-1" data-key="card-prev"'+(s.card===0?' disabled':'')+'>上一張</button><button type="button" data-act="speak-word" data-key="speak-word">朗讀生詞</button><button type="button" data-act="card" data-i="1" data-key="card-next"'+(s.card===L.words.length-1?' disabled':'')+'>下一張</button></div></section>';
+ }else if(s.study==='grammar'){
+  body='<section class="demo-card"><p class="kicker">語法點與 TBCL 分析</p><h3>本課兩個核心說法</h3>'
+  +L.grammar.map(g=>'<article class="demo-q"><span class="demo-tag">語法點 '+g.no+' · 第 '+g.level+' 級</span><h3>「'+Q(g.p)+'」</h3><p>'+Q(g.use)+'</p><p class="demo-source">'+Q(g.ex)+'</p></article>').join('')
+  +'<p>TBCL 分析：本課以第 3 級詞語為主，如爬山、晴天、適合、出門、捷運、雨傘；聽說、夜市為第 2 級複習詞。句型「……的話」「還是……吧」都是第 3 級語法點，用來完成 A2 的改約任務。</p>'
+  +'<p class="demo-fine">語法點依《臺灣華語文能力基準語法點表》；詞條依本站 TBCL 2026 索引查核。</p></section>';
+ }else{
+  const card=L.words[s.card];
+  body='<section class="demo-card"><p class="kicker">字卡</p><button type="button" class="demo-flash" data-act="flip" data-key="flip"><strong>'+Q(card.w)+'</strong>'+(s.flipped?'<span>'+Q(card.py)+' · '+Q(card.tr)+'</span>':'<span>點一下看拼音與意思</span>')+'</button>'
+  +'<div class="demo-nav"><button type="button" data-act="card" data-i="1" data-key="card-next">下一張字卡</button></div></section>'
+  +'<section class="demo-card"><p class="kicker">配對</p><h3>先點詞語，再點意思</h3><div class="demo-match"><div>'
+  +L.words.map((w,i)=>'<button type="button" data-act="match-word" data-i="'+i+'" data-key="mw-'+i+'"'+(s.matched[i]?' disabled':'')+'>'+Q(w.w)+(s.matched[i]?' ✓':'')+'</button>').join('')
+  +'</div><div>'+L.words.map((w,i)=>'<button type="button" data-act="match-tr" data-i="'+i+'" data-key="mt-'+i+'">'+Q(w.tr)+'</button>').join('')+'</div></div></section>'
+  +'<section class="demo-card"><p class="kicker">課文填空</p>'
+  +L.study.cloze.map((c,i)=>'<label class="demo-q">'+Q(c.text)+'<input class="demo-cloze" data-act="cloze" data-i="'+i+'" data-key="cloze-'+i+'" value="'+Q(s.cloze[i])+'" maxlength="12" aria-label="第 '+(i+1)+' 空"><button type="button" data-act="cloze-check" data-i="'+i+'" data-key="cloze-check-'+i+'">核對</button>'
+  +(s.clozeOk[i]===true?'<p class="demo-feedback">和課文一樣。</p>':s.clozeOk[i]===false?'<p class="demo-feedback wrong">再試一次。提示：'+Q(c.help)+'</p>':'')+'</label>').join('')
+  +'</section><section class="demo-card"><p class="kicker">理解練習</p>'
+  +L.study.checks.map((c,n)=>'<article class="demo-q"><h3>'+Q(c.q)+'</h3><div class="demo-options">'+c.options.map((o,i)=>'<button type="button" data-act="study-check" data-q="'+n+'" data-i="'+i+'" data-key="sc'+n+'-'+i+'"'+(s.checkPick[n]===i?(i===c.answer?' data-state="right"':' data-state="wrong"'):'')+'>'+Q(o)+'</button>').join('')+'</div>'
+  +(s.checkPick[n]>=0?'<p class="demo-feedback'+(s.checkPick[n]===c.answer?'':' wrong')+'">'+(s.checkPick[n]===c.answer?'答對了。':'再看課文。')+' 線索：'+Q(c.evidence)+'</p>':'')+'</article>').join('')
+  +'</section>';
+ }
+ return demoStudyNav(s)+body+'<p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'自學進度只留在這個分頁，重新整理或返回登入就會清除。')+'</p>';
+}
+function demoExamIntroHTML(){
+ return '<section class="demo-card"><p class="kicker">完整版學習評量 · Band A · 20 題</p><h3>《'+Q(DEMO_LESSON.title)+'》課堂評量</h3>'
+ +'<ul><li>閱讀 9 題</li><li>聽力 9 題</li><li>口語 2 題</li></ul><p>可前後換題，全部作答後再交卷。交卷後才顯示分數與逐題解析。這是課堂評量，不是正式華語能力測驗。</p>'
+ +'<p>聽力與朗讀只用瀏覽器本機語音；若無法播放，作答前可改看文字稿，不會呼叫雲端語音。</p>'
+ +'<div class="demo-nav"><button type="button" class="demo-act" data-act="exam-start" data-key="exam-start">開始作答</button></div></section>';
+}
+function demoExamItemHTML(s){
+ const q=DEMO_LESSON.exam[s.examAt],n=s.examAt,total=DEMO_LESSON.exam.length,listening=q.type==='listening',speaking=q.type==='speaking';
+ const material=listening
+  ?(s.heard[n]?'<div class="demo-source">'+Q(q.script)+'</div>':'<p class="demo-fine">先播放聽力。若本機語音不可用，可改看文字稿後作答。</p>')
+  :q.script?'<div class="demo-source">'+Q(q.script)+'</div>':'';
+ const options=speaking
+  ?'<label>請寫下你的口語回答<textarea class="demo-speak" data-act="speak-answer" data-i="'+n+'" data-key="speak-answer" maxlength="180">'+Q(s.spoken[n]||'')+'</textarea></label>'
+  :'<div class="demo-options" role="group" aria-label="第 '+(n+1)+' 題選項">'+q.options.map((o,i)=>'<button type="button" data-act="pick" data-i="'+i+'" data-key="q'+n+'-'+i+'"'+(s.picked[n]===i?' aria-pressed="true"':' aria-pressed="false"')+'>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'</button>').join('')+'</div>';
+ return '<p class="demo-score">第 '+(n+1)+'／'+total+' 題 · '+q.kind+'</p><progress class="demo-progress" value="'+(n+1)+'" max="'+total+'" aria-label="評量進度"></progress>'
+ +'<section class="demo-q"><span class="demo-tag">'+q.kind+'</span><h3>第 '+(n+1)+' 題：'+Q(q.prompt)+'</h3>'
+ +(listening?'<div class="demo-nav"><button type="button" data-act="speak-q" data-key="speak-q">播放聽力（本機朗讀）</button><button type="button" data-act="show-script" data-key="show-script">看文字稿</button></div>':'')
+ +material+options+'</section>'
+ +'<div class="demo-exam-nav"><button type="button" data-act="exam-prev" data-key="exam-prev"'+(n===0?' disabled':'')+'>上一題</button>'
+ +(n===total-1?'<button type="button" data-act="exam-review" data-key="exam-review">檢查作答</button>':'<button type="button" data-act="exam-next" data-key="exam-next">下一題</button>')+'</div>'
+ +'<p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'已作答 '+DEMO_LESSON.exam.filter((_,i)=>demoAnswered(s,i)).length+'／'+total+' 題。交卷前可以回頭修改。')+'</p>';
+}
+function demoExamReviewHTML(s){
+ const missing=DEMO_LESSON.exam.map((_,i)=>demoAnswered(s,i)?0:i+1).filter(Boolean);
+ return '<section class="demo-card"><h3>確認交卷</h3><p>共 20 題。交卷後會立即批改，並顯示逐題解析。作答只留在這個分頁。</p>'
+ +(missing.length?'<p class="demo-feedback wrong">尚未完成：第 '+missing.join('、')+' 題。</p>':'<p>20 題都已作答，可以交卷。</p>')
+ +'<ol>'+DEMO_LESSON.exam.map((q,i)=>'<li>第 '+(i+1)+' 題 '+q.kind+'：'+(demoAnswered(s,i)?'已作答':'未作答')+'</li>').join('')+'</ol>'
+ +'<div class="demo-nav"><button type="button" data-act="exam-back-item" data-key="exam-back-item">返回作答</button><button type="button" data-act="exam-submit" data-key="exam-submit"'+(missing.length?' disabled':'')+'>確認交卷</button></div></section>';
+}
+function demoExamResultHTML(s){
+ const g=demoGrade(s);
+ return '<p class="demo-score" aria-live="polite">成績 '+g.right+'／'+g.total+' 題（'+g.score+' 分）。閱讀 '+g.reading.right+'／'+g.reading.total+'，聽力 '+g.listening.right+'／'+g.listening.total+'，口語 '+g.speaking.right+'／'+g.speaking.total+'。</p>'
+ +DEMO_LESSON.exam.map((q,n)=>{
+  const ok=demoCorrect(s,n),speaking=q.type==='speaking';
+  const yours=speaking?Q(s.spoken[n]||''):String.fromCharCode(65+s.picked[n])+'．'+Q(q.options[s.picked[n]]?.t||'');
+  const right=speaking?Q(q.sample):String.fromCharCode(65+q.answer)+'．'+Q(q.options[q.answer].t);
+  return '<section class="demo-q"><span class="demo-tag">'+q.kind+'</span><h3>第 '+(n+1)+' 題：'+Q(q.prompt)+'</h3>'
+  +(q.script?'<div class="demo-source">'+demoMark(q.script,q.evidence,true)+'</div>':'')
+  +'<div class="demo-feedback'+(ok?'':' wrong')+'" role="status"><p><b>'+(ok?'答對了！':'再想想')+'</b></p><p>你的作答：'+yours+'</p><p>參考答案：'+right+'</p>'
+  +(q.evidence?'<p>逐字證據：「'+Q(q.evidence)+'」</p>':'')
+  +(q.options?'<p>誘答解析：</p><ul>'+q.options.map((o,i)=>i===q.answer?'':'<li>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'：'+Q(o.why)+'</li>').join('')+'</ul>':'<p>口語題依是否用到關鍵說法批改，並提供參考說法。</p>')
+  +'</div></section>';
+ }).join('')+'<div class="demo-nav"><button type="button" data-act="exam-retry" data-key="exam-retry">再測一次</button></div><p class="demo-fine">示範評量，非正式試題；成績不寫入正式資料。</p>';
 }
 function demoExamHTML(s){
- const L=DEMO_LESSON,done=s.picked.filter(x=>x>=0).length,right=s.picked.filter((x,i)=>x===L.exam[i].answer).length;
- return '<p class="demo-score" aria-live="polite">已作答 '+done+'／'+L.exam.length+' 題，答對 '+right+' 題。點選選項立即批改，可以重新作答。</p><p class="demo-fine" id="demo-speech-msg" aria-live="polite">'+Q(s.speech||'聽力題用瀏覽器本機語音朗讀；不支援時，作答後可看聽力文本。')+'</p>'+L.exam.map((q,n)=>{
-  const pick=s.picked[n],answered=pick>=0,ok=pick===q.answer,listening=q.kind==='聽力';
-  const material=listening&&!answered
-   ?'<p class="demo-fine">先聽再作答；作答後會顯示聽力文本與逐字證據。</p>'
-   :'<div class="demo-source">'+demoMark(q.script,q.evidence,answered)+'</div>';
-  const options=q.options.map((o,i)=>'<button type="button" data-act="answer" data-q="'+n+'" data-i="'+i+'" data-key="q'+n+'-'+i+'"'+(answered&&i===q.answer?' data-state="right"':answered&&i===pick?' data-state="wrong"':'')+'>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'</button>').join('');
-  const feedback=answered?'<div class="demo-feedback'+(ok?'':' wrong')+'" role="status"><p><b>'+(ok?'答對了！':'再想想：正解是 '+String.fromCharCode(65+q.answer)+'．'+Q(q.options[q.answer].t))+'</b></p><p>逐字證據：「'+Q(q.evidence)+'」</p><p>誘答解析：</p><ul>'+q.options.map((o,i)=>i===q.answer?'':'<li>'+String.fromCharCode(65+i)+'．'+Q(o.t)+'：'+Q(o.why)+'</li>').join('')+'</ul></div>':'';
-  return '<section class="demo-q" aria-labelledby="demo-q'+n+'"><span class="demo-tag">'+q.kind+'</span><h3 id="demo-q'+n+'">第 '+(n+1)+' 題：'+Q(q.prompt)+'</h3>'
-   +(listening?'<div class="demo-nav"><button type="button" data-act="speak-q" data-i="'+n+'" data-key="speak-q'+n+'">播放題目（本機朗讀）</button></div>':'')
-   +material+'<div class="demo-options" role="group" aria-label="第 '+(n+1)+' 題選項">'+options+'</div>'+feedback+'</section>';
- }).join('')+'<p class="demo-fine">TOCFL 風格示範題，非正式試題；題目與解析皆為內建範例。</p>';
+ if(s.examPhase==='intro')return demoExamIntroHTML();
+ if(s.examPhase==='review')return demoExamReviewHTML(s);
+ if(s.examPhase==='result')return demoExamResultHTML(s);
+ return demoExamItemHTML(s);
 }
-function demoPanelHTML(s){return [demoPrepHTML,demoDeckHTML,demoStudyHTML,demoExamHTML][s.stage](s)}
+function demoPanelHTML(s){return [demoDeckHTML,demoStudyHTML,demoExamHTML][s.stage](s)}
 function demoSpeakStop(){try{window.speechSynthesis?.cancel()}catch{}}
 function demoSpeak(text){
  const synth=window.speechSynthesis;
@@ -1079,33 +1233,59 @@ function demoPanel(focusKey){
 }
 function demoEnter(){
  demoState=demoFresh();
- view('評審／訪客示範模式','<div class="demo-banner" role="note"><p>評審／訪客唯讀示範模式：操作僅在瀏覽器預覽，不寫入資料庫。</p><button type="button" id="demo-exit-btn">返回登入</button></div>'
-  +'<p>以 A2／TBCL 第 3 級《週末去哪裡》為例，一鍵切換四個階段：教師備課、課堂簡報與匿名投票、學生自學、TOCFL 風格評量。所有內容都是內建範例，不需帳號。</p>'
-  +'<div class="demo-tabs" role="tablist" aria-label="示範階段">'+DEMO_STAGES.map(([key,name],i)=>'<button type="button" role="tab" id="demo-tab-'+key+'" data-stage="'+i+'" aria-controls="demo-stage" aria-selected="'+(i===0)+'">'+name+'</button>').join('')+'</div>'
+ view('評審／訪客示範模式','<div class="demo-banner" role="note"><p>評審／訪客免登入唯讀 Demo 體驗（不寫入正式資料）</p><button type="button" id="demo-exit-btn">返回登入</button></div>'
+  +'<p>以 A2／TBCL 第 3 級《週末去哪裡》完整一課為例：完整版簡報、完整版自學、20 題學習評量。所有內容都是內建範例，不需帳號。</p>'
+  +'<div class="demo-tabs" role="tablist" aria-label="完整版示範">'+DEMO_STAGES.map(([key,name],i)=>'<button type="button" role="tab" id="demo-tab-'+key+'" data-stage="'+i+'" aria-controls="demo-stage" aria-selected="'+(i===0)+'">'+name+'</button>').join('')+'</div>'
   +'<div id="demo-stage" role="tabpanel" tabindex="-1"></div>','demo-mode');
  demoPanel();
  on('demo-exit-btn',demoExit);
  const tabs=document.querySelector('.demo-tabs');
  tabs.onclick=e=>{const b=e.target.closest('[data-stage]');if(!b||!demoState)return;demoSpeakStop();demoState.stage=Number(b.dataset.stage);demoState.speech='';demoPanel();b.focus()};
  tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||!demoState)return;e.preventDefault();const n=DEMO_STAGES.length;demoState.stage=(demoState.stage+(e.key==='ArrowRight'?1:n-1))%n;demoSpeakStop();demoPanel();$('demo-tab-'+DEMO_STAGES[demoState.stage][0]).focus()};
- $('demo-stage').onclick=e=>{
+ const stage=$('demo-stage');
+ stage.oninput=e=>{
+  const t=e.target;if(!t||!demoState)return;
+  if(t.dataset.act==='speak-answer')demoState.spoken[Number(t.dataset.i)]=t.value;
+  if(t.dataset.act==='cloze')demoState.cloze[Number(t.dataset.i)]=t.value;
+ };
+ stage.onclick=e=>{
   const b=e.target.closest('[data-act]');if(!b||!demoState)return;
   const s=demoState,L=DEMO_LESSON,i=Number(b.dataset.i),act=b.dataset.act;
   if(act==='slide')s.slide=Math.max(0,Math.min(L.slides.length-1,s.slide+i));
-  else if(act==='vote')demoVote(s,i);
-  else if(act==='card'){s.card=Math.max(0,Math.min(L.words.length-1,s.card+i));s.flipped=false}
+  else if(act==='slide-to')s.slide=Math.max(0,Math.min(L.slides.length-1,i));
+  else if(act==='study-go')s.study=b.dataset.id||'home';
+  else if(act==='card'){s.card=Math.max(0,Math.min(L.words.length-1,s.card+(Number.isFinite(i)?i:1)));s.flipped=false}
   else if(act==='flip')s.flipped=!s.flipped;
-  else if(act==='answer'){const q=Number(b.dataset.q);if(L.exam[q]&&i>=0&&i<L.exam[q].options.length)s.picked[q]=i}
+  else if(act==='match-word')s.matchWord=i;
+  else if(act==='match-tr'){if(s.matchWord===i)s.matched[i]=true;s.matchWord=-1}
+  else if(act==='cloze-check'){s.clozeOk[i]=String(s.cloze[i]||'').trim()===L.study.cloze[i].answer}
+  else if(act==='study-check'){const q=Number(b.dataset.q);if(L.study.checks[q])s.checkPick[q]=i}
+  else if(act==='exam-start'){s.examPhase='item';s.examAt=0}
+  else if(act==='pick'){if(s.examPhase==='item'&&i>=0&&i<L.exam[s.examAt].options.length)s.picked[s.examAt]=i}
+  else if(act==='exam-next')s.examAt=Math.min(L.exam.length-1,s.examAt+1);
+  else if(act==='exam-prev')s.examAt=Math.max(0,s.examAt-1);
+  else if(act==='exam-review')s.examPhase='review';
+  else if(act==='exam-back-item')s.examPhase='item';
+  else if(act==='exam-submit'){if(L.exam.every((_,n)=>demoAnswered(s,n)))s.examPhase='result'}
+  else if(act==='exam-retry'){const fresh=demoFresh();s.examPhase='intro';s.examAt=0;s.picked=fresh.picked;s.spoken=fresh.spoken;s.heard=fresh.heard}
+  else if(act==='show-script'){s.heard[s.examAt]=true}
   else if(act==='speak-line')return void demoSpeak(L.lines[i]?.[1]||'');
   else if(act==='speak-all')return void demoSpeak(L.lines.map(x=>x[1]).join(''));
   else if(act==='speak-word')return void demoSpeak(L.words[s.card].w+'。'+L.words[s.card].ex);
-  else if(act==='speak-q')return void demoSpeak(L.exam[i].script.replace(/^(?:男生|女生)：/gmu,'')+L.exam[i].prompt);
+  else if(act==='speak-slide')return void demoSpeak(L.slides[s.slide].h+'。'+L.slides[s.slide].lines.join(''));
+  else if(act==='speak-q'){s.heard[s.examAt]=true;demoSpeak(demoSpeakText(L.exam[s.examAt]));demoPanel('speak-q');return}
   else if(act==='speak-stop'){demoSpeakStop();return void demoSay('已停止朗讀。')}
+  else if(act==='speak-answer'||act==='cloze')return;
   else return;
   demoPanel(b.dataset.key);
  };
 }
-function demoExit(){demoSpeakStop();demoState=null;login()}
+function demoExit(){
+ demoSpeakStop();demoState=null;
+ try{if(typeof location!=='undefined'&&/(?:^|[&#])guest-demo(?:$|&)/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search)}catch{}
+ login();
+}
+function demoWanted(){try{return /(?:^|[&#])guest-demo(?:$|&)/.test(location.hash||'')}catch{return false}}
 /* P0-1 reviewer/guest demo sandbox: end. */
 let materialRun=null,ocrScript=null;
 function localOCR(){
@@ -10996,9 +11176,10 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
 }
 addEventListener('hashchange',event=>{
  const a=new URLSearchParams(new URL(event.oldURL).hash.slice(1)),b=new URLSearchParams(location.hash.slice(1));
- if(['seat','a','slides','question','learn'].some(k=>a.get(k)!==b.get(k)))location.reload();
+ if(['seat','a','slides','question','learn','guest-demo'].some(k=>a.get(k)!==b.get(k)))location.reload();
 });
 if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();
+if(!liveStudentEntry()&&typeof demoWanted==='function'&&demoWanted())demoEnter();
 </script></body></html>
 
 
