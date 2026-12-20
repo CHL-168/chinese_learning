@@ -30,16 +30,25 @@ async function run(browser, viewport){
  await page.evaluate(()=>{
   const goals=['能說出計畫','能詢問行程','能改變地點再說'];
   const slides=pppBlueprint('溝通型',100,goals).flatMap(x=>x.slots.map((a,j)=>({
-   title:'週末安排 '+x.id+j,studentTitle:'你週末想去哪裡？',studentTask:'說出你的計畫。',
+   title:'週末安排 '+x.id+j,studentTitle:'你週末想去哪裡？',studentTask:a.kind===2?'說出你的計畫。':'',
    body:'教師備課說明',teacherNotes:'先帶讀，再請學生回答。',
    lessonTiming:{method:'溝通型',phase:x.title+'・'+(a.kind===3?'回顧':['呈現','練習','產出'][a.kind]),phaseId:x.id,minutes:a.minutes},
    questions:[{prompt:'你週末想去哪裡？',answer:'我想去公園。'}],
-   lines:[{sp:x.id==='ppp-dialog'?'小美':'',zh:'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}]
+   lines:[{sp:x.id==='ppp-dialog'?'小美':'A',zh:x.id==='ppp-form'?'天氣好[[的話]]，我想去爬山。':'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}],
+   cx:x.id==='ppp-form'?'[條件] ＋ [[的話]] ， [做法]':''
   })));
   unit={...unit,title:'週末計畫',source:'天氣好的話，我想去陽明山爬山。我們早上九點在捷運站見面。',tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals[0],method:'溝通型',slides,study:[],exam:[]};
   planOK=true;syncHeader(true);renderItems();prepShow(4,false);drawDeck();
  });
  await page.locator('#slide-viewer').waitFor();
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'narrow');
+ if(viewport.width>=1280){
+  const stageW=await page.locator('#slide-stage').evaluate(el=>el.getBoundingClientRect().width);
+  assert.ok(stageW>720,'formal stage should stay wide, got '+stageW);
+ }
+ assert.equal(await page.locator('#slide-stage .book-audit').count(),0);
+ assert.equal(await page.locator('#slide-stage').innerText().then(t=>t.includes('核對教材與提問用字')||t.includes('生成這一階段的延伸練習')||t.includes('共同行動')),false);
+ assert.equal(await page.locator('#slide-prep-verify, #slide-stage').locator('text=生成這一階段的延伸練習').count(),0);
  if(await page.locator('#slide-viewer').getAttribute('data-outline')==='collapsed')await page.locator('#slide-outline-expand').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'open');
  await page.locator('.slide-module-group').first().waitFor();
@@ -78,13 +87,33 @@ async function run(browser, viewport){
   const ratio=await page.locator('#slide-stage').evaluate(el=>{const r=el.getBoundingClientRect();return r.height?r.width/r.height:0;});
   assert.ok(Math.abs(ratio-16/9)<0.2,'formal stage ratio '+ratio);
  }
+ await page.locator('[data-slide-theme-select]').selectOption('night');
+ assert.equal(await page.locator('#slide-stage').getAttribute('data-slide-theme'),'night');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('huayu-slide-theme')),'night');
+ await page.locator('[data-slide-theme-select]').selectOption('forest');
+ await page.evaluate(()=>{deckIndex=unit.slides.findIndex(s=>s.lessonTiming.phaseId==='ppp-form');drawDeck();});
+ assert.equal(await page.locator('#slide-stage .cx-fixed').count()>0,true);
+ assert.equal(await page.locator('#slide-stage .cx-slot').count()>0,true);
+ const formLines=await page.locator('#slide-live-preview .slide-line-flow').allInnerTexts();
+ assert.equal(formLines.join('').includes('……'),false);
+ assert.equal(formLines.join('').includes('[條件]'),false);
+ assert.match(formLines.join(''),/天氣好\s*的話/);
+ assert.equal(await page.locator('#slide-live-preview').innerText().then(t=>t.includes('A：')),false);
+ if(viewport.width>=1280){
+  const railTitle=await page.locator('.staff-rail .navjump a b').first().evaluate(el=>{const s=getComputedStyle(el);return {text:el.textContent,wrap:s.whiteSpace,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};});
+  assert.equal(railTitle.text,'教師備課');
+  assert.equal(railTitle.wrap,'nowrap');
+  assert.ok(railTitle.height<28,'rail title wrapped: '+JSON.stringify(railTitle));
+ }
+ await page.locator('#slide-stage').hover();
+ assert.equal(await page.locator('#slide-stage').evaluate(el=>el.classList.contains('laser-on')),true);
  const tools=page.locator('#slide-teacher-tools');
  if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  const guide=page.locator('#slide-teacher-guide');
  await guide.locator('summary').click();
  assert.match(await guide.innerText(),/引導語/);
- await page.locator('#deck .slide-guide summary').click();
- await page.locator('#deck [data-slide-guide-mode="tr"]').selectOption('full');
+ await page.locator('.slide-guide summary').click();
+ await page.locator('[data-slide-guide-mode="tr"]').selectOption('full');
  const before=await page.evaluate(()=>unit.slides.length);
  await page.locator('#add-slide-module').selectOption('form');
  await page.locator('#add-slide-ppp').selectOption('產出');

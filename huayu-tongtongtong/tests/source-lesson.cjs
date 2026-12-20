@@ -62,7 +62,7 @@ await page.locator('#start-classroom').click();
 const dialog=page.locator('#classroom-presenter');
 const mainTitle=dialog.locator('[data-slide-student-title]');await mainTitle.waitFor();
 const authored=await mainTitle.textContent();
-A.equal(await dialog.locator('.slide-student-action').isVisible(),true);
+A.equal(await dialog.locator('.slide-student-action').isVisible(),false);
 const vocabView=dialog.locator('[data-book-reader=lex]');
 A.equal(await vocabView.locator('.book-tabs').isVisible(),false);
 await vocabView.getByText('查看教材詞彙',{exact:true}).click();

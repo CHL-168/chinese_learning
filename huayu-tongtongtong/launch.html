@@ -468,8 +468,42 @@ body.demo-mode,body.demo-mode .wrap,body.demo-mode #app,body.demo-mode .card{max
 .deck-stage .demo-aid-py,.deck-stage .demo-aid-en{color:#3d5c50}
 .deck-stage .demo-slide-art{width:100%;height:auto;max-height:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
 .deck-present .deck-stage,body.demo-presenting .deck-stage,body.slide-presenting #slide-stage{aspect-ratio:16/9;min-height:min(78vh,42rem);width:min(100%,calc(78vh * 16 / 9));margin-inline:auto}
-body.demo-presenting .mast,body.demo-presenting .demo-banner,body.demo-presenting .demo-guide-banner,body.demo-presenting .demo-tabs,body.demo-presenting #demo-guide,body.demo-presenting .deck-outline,body.demo-presenting .deck-tools,body.demo-presenting .demo-nav,body.slide-presenting .staff-banner,body.slide-presenting .staff-rail,body.slide-presenting .staff-main-tabs,body.slide-presenting #slide-thumbnails,body.slide-presenting #slide-teacher-tools{display:none!important}
+body.demo-presenting .mast,body.demo-presenting .demo-banner,body.demo-presenting .demo-guide-banner,body.demo-presenting .demo-tabs,body.demo-presenting #demo-guide,body.demo-presenting .deck-outline,body.demo-presenting .deck-tools,body.demo-presenting .demo-nav,body.slide-presenting .staff-banner,body.slide-presenting .staff-rail,body.slide-presenting .staff-main-tabs,body.slide-presenting #slide-thumbnails,body.slide-presenting #slide-teacher-tools,body.slide-presenting #slide-prep-verify,body.demo-presenting #demo-prep-verify{display:none!important}
 body.demo-presenting .deck-viewer,body.slide-presenting #slide-viewer{grid-template-columns:minmax(0,1fr)}
+body.staff.slide-deck-active .staff-layout{grid-template-columns:minmax(120px,8.5rem) minmax(0,1fr)}
+body.staff.slide-deck-active .staff-rail{padding:8px 6px}
+body.staff.slide-deck-active .staff-rail>p,body.staff.slide-deck-active .navjump a small{display:none}
+body.staff.slide-deck-active .navjump a{grid-template-columns:28px minmax(0,1fr);justify-items:start;align-items:center;gap:6px;min-height:44px;padding:6px 4px}
+body.staff.slide-deck-active .navjump a b{display:block!important;white-space:nowrap!important;font-size:.78rem;line-height:1.2;overflow:visible;word-break:keep-all}
+body.staff.slide-deck-active .wrap{max-width:1680px}
+#slide-viewer[data-outline-width=narrow]{--outline-w:10.5rem}
+.slide-theme-picker,.demo-theme-picker{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.deck-stage-bar .demo-theme-picker,.deck-stage-bar .demo-theme-picker label,.deck-stage-bar .demo-theme-picker select,.deck-stage-bar .demo-laser-toggle{color:inherit}
+.deck-stage-bar .demo-theme-picker select,.deck-stage-bar .demo-laser-toggle{min-height:30px;background:#fff8e6;color:#1d4136}
+.slide-theme-picker button,.demo-theme-picker button,.slide-laser-toggle,.demo-laser-toggle{min-height:36px}
+.cx-fixed{display:inline-block;font-weight:800;padding:.08em .42em;border-radius:999px;background:var(--cx-fixed-bg,#1d4136);color:var(--cx-fixed-fg,#fff8e6);margin:0 .08em}
+.cx-slot{display:inline-block;padding:.04em .38em;border:2px solid var(--cx-slot-bd,#8a6a32);border-radius:.4em;background:var(--cx-slot-bg,#fff8e6);color:var(--cx-slot-fg,#3d2a12);font-weight:700;margin:0 .08em}
+.cx-frame{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.35rem 0 .55rem}
+.demo-vocab-hl,mark.demo-vocab-hl{background:var(--vocab-hl-bg,#f3e2b8);color:var(--vocab-hl-fg,#1d4136);border-radius:.28em;padding:0 .12em}
+.deck-stage[data-slide-theme],#slide-stage[data-slide-theme],#materials .deck-stage[data-slide-theme],.classroom-slide[data-slide-theme],body[data-slide-theme] .deck-stage,body[data-slide-theme] #slide-stage,body[data-slide-theme] #materials .deck-stage,body[data-slide-theme] .classroom-slide,#slide-stage[data-slide-theme] #deck,#slide-stage[data-slide-theme] .slide{background:var(--slide-bg)!important;color:var(--slide-fg)!important;border-color:var(--slide-bd)}
+.slide-line-flow{display:block;line-height:1.7}
+.slide-line-flow .cx-fixed,.slide-line-flow .cx-slot{vertical-align:baseline}
+.deck-stage[data-slide-theme] .deck-stage-bar,#slide-stage[data-slide-theme] .deck-stage-bar,body[data-slide-theme] .deck-stage-bar{background:var(--slide-bar);color:var(--slide-bar-fg)}
+.deck-stage[data-slide-theme] h2,.deck-stage[data-slide-theme] h3,#slide-stage[data-slide-theme] h2,body[data-slide-theme] .deck-stage h2,body[data-slide-theme] .deck-stage h3,body[data-slide-theme] #slide-stage h2{color:var(--slide-title)}
+.deck-stage[data-slide-theme] p,.deck-stage[data-slide-theme] li,#slide-stage[data-slide-theme] p,#slide-stage[data-slide-theme] h2,body[data-slide-theme] .deck-stage p,body[data-slide-theme] #slide-stage p,body[data-slide-theme] #slide-stage h2{color:var(--slide-fg)!important}
+#slide-stage[data-slide-theme] h2,body[data-slide-theme] #slide-stage h2{color:var(--slide-title)!important}
+[data-slide-theme=forest],body[data-slide-theme=forest]{--slide-bg:#fffdf6;--slide-fg:#1b332c;--slide-title:#1d4136;--slide-bd:#d7c7a8;--slide-bar:#1d4136;--slide-bar-fg:#fff8e6;--cx-fixed-bg:#1d4136;--cx-fixed-fg:#fff8e6;--cx-slot-bd:#8a6a32;--cx-slot-bg:#fff4d8;--cx-slot-fg:#3d2a12;--vocab-hl-bg:#f3e2b8;--vocab-hl-fg:#1d4136}
+[data-slide-theme=paper],body[data-slide-theme=paper]{--slide-bg:#fbf3e4;--slide-fg:#3b2a1c;--slide-title:#7a3418;--slide-bd:#e0c39a;--slide-bar:#8a3f22;--slide-bar-fg:#fff6ea;--cx-fixed-bg:#8a3f22;--cx-fixed-fg:#fff6ea;--cx-slot-bd:#b86a2a;--cx-slot-bg:#fff1dc;--cx-slot-fg:#5a2d12;--vocab-hl-bg:#f0c27a;--vocab-hl-fg:#4a2410}
+[data-slide-theme=ocean],body[data-slide-theme=ocean]{--slide-bg:#f4f8fb;--slide-fg:#1c3144;--slide-title:#0f4c6e;--slide-bd:#b7c9d6;--slide-bar:#0f4c6e;--slide-bar-fg:#f3f8fc;--cx-fixed-bg:#0f4c6e;--cx-fixed-fg:#f3f8fc;--cx-slot-bd:#3d6f8f;--cx-slot-bg:#e7f1f7;--cx-slot-fg:#16384c;--vocab-hl-bg:#c5dff0;--vocab-hl-fg:#0f3a52}
+[data-slide-theme=night],body[data-slide-theme=night]{--slide-bg:#1b242c;--slide-fg:#f4f7fa;--slide-title:#ffe08a;--slide-bd:#4d5d6b;--slide-bar:#0f171d;--slide-bar-fg:#f7fbff;--cx-fixed-bg:#ffe08a;--cx-fixed-fg:#1b242c;--cx-slot-bd:#9fd0ea;--cx-slot-bg:#24323c;--cx-slot-fg:#f4f7fa;--vocab-hl-bg:#3d5a2a;--vocab-hl-fg:#f4ffe8}
+.deck-stage.laser-on,.deck-stage.laser-on *{cursor:none}
+.deck-stage.laser-on button,.deck-stage.laser-on a,.deck-stage.laser-on summary,.deck-stage.laser-on select,.deck-stage.laser-on input,.deck-stage.laser-on textarea,.deck-stage.laser-on label,.deck-stage.laser-on audio{cursor:pointer}
+.slide-laser-dot{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 0 3px #ff2a2a55,0 0 14px 4px #ff1a1acc;pointer-events:none;z-index:80;opacity:0;transition:opacity .16s ease}
+.slide-laser-dot.is-on{opacity:1}
+.slide-guide-q{font-weight:750;margin:.35rem 0}
+#slide-prep-verify,#demo-prep-verify{margin:.7rem 0 0}
+#slide-stage .slide-canvas-meta,#deck .slide-canvas-meta{display:none}
+.slide-stage-chrome{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.35rem 0}
 .deck-tools,.demo-nav{position:relative;z-index:2}
 .deck-tools{margin:.65rem 0 0;border:1px solid #d7c7a8;border-radius:.75rem;padding:.4rem .65rem;background:#fff8e9}
 .deck-tools>summary{cursor:pointer;font-weight:750;min-height:40px}
@@ -1153,20 +1187,20 @@ const DEMO_LESSON={
   {p:'還是……吧',no:165,level:'3',ex:'那我們還是星期天去吧！',use:'比較之後提出比較合適的建議。'}
  ],
  slides:[
-  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'你週末想去哪裡？',task:'先看天氣和地點，再說一件你週末想做的事。',point:'用週末、天氣、出門帶出本課情境。',lead:'先問全班週末想去哪裡，再帶出天氣和出門。',steps:['請兩位學生回答週末想做的事。','圈出天氣、地點和動作。','預告等等會用這些詞說計畫。'],lines:['週末你想去哪裡？你會出門嗎？','天氣不好的時候，你會做什麼？'],vocab:['週末','天氣','出門'],image:'assets/demo/demo-vocab-1.webp',alt:'兩位年輕人站在窗邊，看著窗外晴雨交錯的城市景色，桌上放著背包和雨傘'},
-  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'天氣好的話，去爬山',task:'找出這兩句裡的地點、天氣和動作。',point:'同一情境同時出現爬山、晴天、出門。',lead:'帶學生讀兩句，找出同一情境裡的詞。',steps:['全班齊讀兩句。','請學生指出爬山、晴天、出門。','確認天氣好才適合出門。'],lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],vocab:['爬山','晴天','出門','天氣'],image:'assets/demo/demo-vocab-2.webp',alt:'天氣晴朗時，兩位年輕人背著背包走在開滿野花的山路上'},
-  {phase:'情境詞彙・練習',module:'lex',ppp:'練習',minutes:4,h:'這些詞怎麼搭配？',task:'把詞語和意思配在一起，再選一個詞說出週末計畫。',point:'看圖或看句配詞：爬山、捷運、雨傘、夜市。',lead:'先配詞，再抽問下雨要帶什麼。',steps:['兩人一組完成配詞。','核對雨傘這個答案。','請一組用其中一個詞說計畫。'],lines:['爬山：走到山上。','捷運：在城市裡坐的電車。','雨傘：下雨時用。','夜市：晚上吃小吃的地方。'],vocab:['爬山','捷運','雨傘','夜市'],ask:'下雨的時候要帶什麼？',answer:'雨傘'},
+  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'你週末想去哪裡？',task:'教師限制性提問，帶出週末、天氣、出門。',point:'用週末、天氣、出門帶出本課情境。',lead:'先看情境圖，再用限制性提問帶出本課詞。',steps:['問：他們站在哪裡？','問：週末你想去哪裡？你會出門嗎？','圈出週末、天氣、出門，請學生用這三個詞回答。'],lines:['週末你想去哪裡？你會出門嗎？','天氣不好的時候，你會做什麼？'],ask:'他們在看什麼？天氣怎麼樣？',answer:'他們在看窗外的天氣。',vocab:['週末','天氣','出門'],image:'assets/demo/demo-vocab-1.webp',alt:'兩位年輕人站在窗邊，看著窗外晴雨交錯的城市景色，桌上放著背包和雨傘'},
+  {phase:'情境詞彙・呈現',module:'lex',ppp:'呈現',minutes:3,h:'天氣好的話，去爬山',task:'教師限制性提問，帶出爬山、晴天、出門。',point:'同一情境同時出現爬山、晴天、出門。',lead:'看山路圖，用限制性提問補齊同一情境的詞。',steps:['問：天氣好的時候，他們去做什麼？','問：哪一天是晴天，比較適合出門？','請學生用爬山、晴天、出門各說一句。'],lines:['天氣好的話，我想去陽明山爬山。','星期天才是晴天，比較適合出門。'],ask:'天氣好的時候，他們去做什麼？',answer:'去陽明山爬山。',vocab:['爬山','晴天','出門','天氣'],image:'assets/demo/demo-vocab-2.webp',alt:'天氣晴朗時，兩位年輕人背著背包走在開滿野花的山路上'},
+  {phase:'情境詞彙・練習',module:'lex',ppp:'練習',minutes:4,h:'這些詞怎麼搭配？',task:'看圖搭配本課詞語，再用一個詞回答。',point:'看圖或看句配詞：爬山、捷運、雨傘、夜市。',lead:'先配詞，再抽問下雨要帶什麼。再用一次：換室內情境。',steps:['兩人依線索配詞。','核對雨傘這個答案。','換個情境：晚上去哪裡吃小吃？'],lines:['爬山：走到山上。','捷運：在城市裡坐的電車。','雨傘：下雨時用。','夜市：晚上吃小吃的地方。'],vocab:['爬山','捷運','雨傘','夜市'],ask:'下雨的時候要帶什麼？',answer:'雨傘'},
   {phase:'情境詞彙・產出',module:'lex',ppp:'產出',minutes:5,h:'換你說週末計畫',task:'選兩個本課詞語，說出你週末要去哪裡、做什麼。',point:'學生自己選詞，完成真實的週末行動。',lead:'讓學生自己選詞，不要背示範句。',steps:['給一分鐘選兩個詞。','兩人互說週末計畫。','抽兩組分享，其他人聽關鍵詞。'],lines:['我週末想去夜市吃小吃。','天氣好的話，我想搭捷運去爬山。'],vocab:['夜市','小吃','捷運','爬山'],taskCard:{title:'週末計畫訪問',student:'兩人一組，互相問週末要去哪裡、做什麼。',extension:'如果天氣不好，請改一個室內計畫。',outcome:'向全班說出同伴的週末計畫。',observation:['用到至少兩個本課詞語','說出地點或活動'],questions:['他週末要去哪裡？'],rounds:[{minutes:2,action:'先各自選詞，準備自己的計畫。'},{minutes:3,action:'互相訪問，記下同伴的計畫。'}]}},
-  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'比較這兩句：哪一句先說條件？',point:'「……的話」先提出條件，再提出做法。',lead:'對比兩句，讓學生看見條件在前。',steps:['讀兩句，問哪一句先說條件。','板書「……的話」。','再看「還是……吧」怎麼提出建議。'],lines:['天氣好的話，我想去陽明山爬山。','下雨的話，我們還是去看電影吧。'],vocab:['天氣','下雨'],image:'assets/demo/demo-grammar-1.webp',alt:'左邊晴天山路適合爬山，右邊下雨時兩人撐傘改走室內商店街'},
-  {phase:'句型與構式・練習',module:'form',ppp:'練習',minutes:4,h:'選一句合適的話',task:'星期六會下雨。選出比較合適的建議。',point:'保留天氣情境，練習替換條件。',lead:'保留下雨情境，讓學生選合適建議。',steps:['先讀「星期六會下雨」。','全班選句，再說理由。','核對「我們還是星期天去吧」。'],lines:['星期六會下雨。','我們還是星期天去吧！','我們星期六去爬山吧！'],ask:'哪一句比較合適？',answer:'我們還是星期天去吧！'},
-  {phase:'句型與構式・產出',module:'form',ppp:'產出',minutes:5,h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'新情境自己選句型，說出有效的請求或理由。',lead:'換新條件，讓學生自己選句型。',steps:['給一個新條件，例如有空或沒有雨傘。','學生用「……的話」說計畫。','同伴用「還是……吧」回應。'],lines:['有空的話，我們一起去夜市。','沒有雨傘的話，我們就搭捷運回家。'],taskCard:{title:'條件計畫協商',student:'兩人用「……的話」提出週末計畫，再用「還是……吧」決定。',extension:'如果星期天下雨，請改一個新約定。',outcome:'說出共同決定的計畫和理由。',observation:['有用到「……的話」','有提出建議'],questions:['如果下雨，你們還去嗎？'],rounds:[{minutes:2,action:'各自想一個條件和計畫。'},{minutes:3,action:'協商一個共同週末計畫。'}]}},
-  {phase:'對話與互動・呈現',module:'dialog',ppp:'呈現',minutes:4,h:'他們怎麼改計畫？',task:'聽或讀這段對話，找出原計畫和新約定。',point:'兩人至少三個相連回合：提問、回應、確認。',lead:'先聽大意，再找原計畫和新約定。',steps:['播放或朗讀對話。','問誰先改時間。','找出見面時間和地點。'],lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],dialogue:true,image:'assets/demo/demo-dialogue-1.webp',alt:'兩位年輕人背著背包走在捷運站前，準備重新約定見面時間與地點'},
-  {phase:'對話與互動・練習',module:'dialog',ppp:'練習',minutes:4,h:'補上缺少的一句',task:'小美問：「我們早上九點見面，好不好？」請先回答，再看課文怎麼說。',point:'抽掉部分訊息，分角色交換時間和地點。',lead:'先讓學生補句，再對照課文。',steps:['分角色讀小美的提問。','大衛角色先回答，不要先看參考。','揭曉課文回應並跟讀。'],lines:['小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：＿＿＿＿','參考：沒問題。山上天氣變得很快，記得帶雨傘。'],dialogue:true},
+  {phase:'句型與構式・呈現',module:'form',ppp:'呈現',minutes:3,h:'下雨的話，怎麼辦？',task:'先問意義，再揭示「……的話」的形式。',point:'先看晴雨對照圖，問條件改變後怎麼辦，再出示構式。',lead:'先問意義：天氣變了，他們怎麼辦？再揭示「……的話」。',steps:['看左右對照圖，問下雨時還去爬山嗎。','請學生說出條件和做法。','再出示構式：[條件]＋的話，＋做法。'],lines:['天氣好[[的話]]，我想去陽明山爬山。','下雨[[的話]]，我們改走室內。'],cx:'[條件] ＋ [[的話]] ， [做法]',vocab:['天氣','下雨'],image:'assets/demo/demo-grammar-1.webp',alt:'左邊晴天山路適合爬山，右邊下雨時兩人撐傘改走室內商店街'},
+  {phase:'句型與構式・練習',module:'form',ppp:'練習',minutes:4,h:'條件變了，怎麼說？',task:'用「……的話」回答圖中條件。',point:'同一構式：先控制提問，再半控制替換條件。',lead:'保留下雨情境，讓學生用同一構式回答。再用一次：換一個條件。',steps:['先讀「星期六會下雨」。','請學生用「……的話」說做法。','換條件：如果沒有雨傘呢？'],lines:['星期六會下雨。','下雨[[的話]]，我們還是星期天去。'],cx:'[條件] ＋ [[的話]]',ask:'星期六下雨的話，哪一天比較適合出門？',answer:'下雨的話，星期天比較適合出門。'},
+  {phase:'句型與構式・產出',module:'form',ppp:'產出',minutes:5,h:'用「……的話」提出計畫',task:'用「……的話」說出你的週末計畫，並給一個理由。',point:'跨構式整合：條件句加上比較後的建議。',lead:'換新條件，讓學生自己選句型。',steps:['給一個新條件，例如有空或沒有雨傘。','學生用「……的話」說計畫。','同伴用「還是……吧」回應。'],lines:['有空[[的話]]，我們一起去夜市。','沒有雨傘[[的話]]，我們就搭捷運回家。'],cx:'[條件] ＋ [[的話]] ／ [[還是]] [建議] [[吧]]',taskCard:{title:'條件計畫協商',student:'兩人用「……的話」提出週末計畫，再用「還是……吧」決定。',extension:'如果星期天下雨，請改一個新約定。',outcome:'說出共同決定的計畫和理由。',observation:['有用到「……的話」','有提出建議'],questions:['如果下雨，你們還去嗎？'],rounds:[{minutes:2,action:'各自想一個條件和計畫。'},{minutes:3,action:'協商一個共同週末計畫。'}]}},
+  {phase:'對話與互動・呈現',module:'dialog',ppp:'呈現',minutes:4,h:'他們怎麼改計畫？',task:'聽或讀教材對話，找出原計畫和新約定。',point:'依教材對話呈現提問、回應與確認。',lead:'先聽大意，再找原計畫和新約定。',steps:['播放或朗讀教材對話。','問誰先改時間。','找出見面時間和地點。'],lines:['小美：聽說星期六會下雨，星期天才是晴天。','大衛：那我們還是星期天去吧！','小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：沒問題。記得帶雨傘。'],ask:'誰先提出改時間？他們約在哪裡見面？',answer:'大衛先提出星期天去；他們約在捷運劍潭站。',dialogue:true,image:'assets/demo/demo-dialogue-1.webp',alt:'兩位年輕人背著背包走在捷運站前，準備重新約定見面時間與地點'},
+  {phase:'對話與互動・練習',module:'dialog',ppp:'練習',minutes:4,h:'補上缺少的一句',task:'把學過的句子放進對話回合。',point:'控制替換後，再半控制補句。',lead:'先讓學生補句，再對照課文。再用一次：換見面時間。',steps:['分角色讀小美的提問。','大衛角色先回答，不要先看參考。','揭曉課文回應並跟讀。'],lines:['小美：我們早上九點在捷運劍潭站見面，好不好？','大衛：＿＿＿＿','參考：沒問題。山上天氣變得很快，記得帶雨傘。'],ask:'小美在確認什麼？',answer:'確認早上九點在捷運劍潭站見面。',dialogue:true},
   {phase:'對話與互動・產出',module:'dialog',ppp:'產出',minutes:5,h:'換個時間再約一次',task:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',point:'改變限制，完成不同於示範的平行對話。',lead:'改變天氣限制，完成平行對話。',steps:['宣布星期天也下雨。','兩人重新約定時間地點。','提醒要帶的東西後抽組表演。'],lines:['小美：星期天也下雨的話，我們還去爬山嗎？','請你先回答，再說新的時間和地點。'],dialogue:true,taskCard:{title:'改約時間地點',student:'假設星期天也下雨。兩人重新約定時間、地點，並提醒要帶的東西。',extension:'捷運站出口整修，請改一個見面地點。',outcome:'向全班報告新的時間、地點和要帶的東西。',observation:['有重新約定','有提醒對方'],questions:['你們改在哪裡見面？'],rounds:[{minutes:2,action:'先決定還去不去爬山。'},{minutes:3,action:'約定新的時間和地點。'}]}},
-  {phase:'篇章與表達・呈現',module:'text',ppp:'呈現',minutes:3,h:'讀一讀：週末怎麼安排',task:'讀這段短文，找出誰、為什麼、最後怎麼約定。',point:'把對話改寫成有前後關係的敘述句。',lead:'讀短文，找出誰、為什麼、怎麼約定。',steps:['默讀短文。','找出改計畫的原因。','用三句話重述經過。'],lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。'],narrative:true,image:'assets/demo/demo-text-1.webp',alt:'週末安排示意：捷運站前改約、晴天一起爬山，晚上再去夜市吃小吃'},
-  {phase:'篇章與表達・練習',module:'text',ppp:'練習',minutes:4,h:'找出時間、理由和安排',task:'依短文回答：他們為什麼改到星期天？最後在哪裡見面？',point:'依原文找出時間、理由或安排，並核對答案。',lead:'依原文找理由和見面地點。',steps:['學生先寫答案。','對照短文核對。','請一人用完整句回答。'],lines:['小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。'],ask:'他們為什麼改到星期天？',answer:'因為星期天才是晴天。',narrative:true},
-  {phase:'篇章與表達・產出',module:'text',ppp:'產出',minutes:5,h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'同一結構寫出至少三個新敘述句，不背誦範例。',lead:'用三句連貫的話說自己的計畫。',steps:['看三個句框，但不要照抄範例。','寫下自己的三句計畫。','同伴讀出對方的計畫。'],lines:['我週末想＿＿。','如果＿＿的話，我就＿＿。','我記得要帶＿＿。'],narrative:true,taskCard:{title:'三句週末計畫',student:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',extension:'如果天氣改變，請改寫其中一句。',outcome:'讀出自己的三句週末計畫。',observation:['有三句連貫的話','有自己的新資訊'],questions:['你為什麼這樣安排？'],rounds:[{minutes:3,action:'各自寫下三句計畫。'},{minutes:2,action:'讀給同伴聽，並回答一個問題。'}]}},
-  {phase:'Can-do 回顧',module:'cando',ppp:'回顧',minutes:3,h:'今天學會了什麼？',task:'用一句話說出你現在能完成的週末約定。',point:'回扣三項 Can-do：條件、建議、約定與提醒。',lead:'請學生對照三項 Can-do 自評。',steps:['齊讀三項目標。','每人選一項自己做得到的。','用自己的計畫證明。'],lines:['我能用「……的話」說明週末計畫。','我能用「還是……吧」提出建議。','我能約定時間、地點，並提醒對方帶東西。']}
+  {phase:'篇章與表達・呈現',module:'text',ppp:'呈現',minutes:3,h:'讀一讀：週末怎麼安排',task:'讀原教材課文，找出順序、理由和約定。',point:'先讀原教材篇章，再用限制性提問拆結構。',lead:'讀短文，找出誰、為什麼、怎麼約定。',steps:['默讀原教材短文。','問：先發生什麼事？為什麼改計畫？','指出「所以」如何連接理由和約定。'],lines:['小美和大衛本來想週末去陽明山爬山。','小美聽說星期六會下雨，星期天才是晴天。','所以他們決定星期天早上九點在捷運劍潭站見面。','大衛提醒山上天氣變得很快，記得帶雨傘。','爬完山以後，他們還要去士林夜市吃小吃。'],ask:'他們為什麼改到星期天？',answer:'因為小美聽說星期六會下雨，星期天才是晴天。',narrative:true,image:'assets/demo/demo-text-1.webp',alt:'週末安排示意：捷運站前改約、晴天一起爬山，晚上再去夜市吃小吃'},
+  {phase:'篇章與表達・練習',module:'text',ppp:'練習',minutes:4,h:'換成平日怎麼安排？',task:'保留「所以」和順序，換成平日平行情境再說一次。',point:'用原篇章骨架轉到平行情境，引導重述。',lead:'保留首先／所以的骨架，換人物和時間。',steps:['先對照原句順序。','換成平日下課後的安排。','請一人用三句連貫的話重述。'],lines:['小華和小文本來想下課後去圖書館。','小華聽說下午會下雨。','所以他們決定下午四點在捷運站見面。'],ask:'平行情境裡，他們為什麼改在捷運站見面？',answer:'因為小華聽說下午會下雨。',narrative:true},
+  {phase:'篇章與表達・產出',module:'text',ppp:'產出',minutes:5,h:'寫下你的週末計畫',task:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',point:'連環圖加關鍵詞鷹架，完成連貫表達。',lead:'用三句連貫的話說自己的計畫。',steps:['看三個句框，但不要照抄範例。','寫下自己的三句計畫。','同伴讀出對方的計畫。'],lines:['我週末想＿＿。','如果＿＿[[的話]]，我就＿＿。','我記得要帶＿＿。'],narrative:true,taskCard:{title:'三句週末計畫',student:'用三句連貫的話說自己的計畫：想做什麼、為什麼、怎麼準備。',extension:'如果天氣改變，請改寫其中一句。',outcome:'讀出自己的三句週末計畫。',observation:['有三句連貫的話','有自己的新資訊'],questions:['你為什麼這樣安排？'],rounds:[{minutes:3,action:'各自寫下三句計畫。'},{minutes:2,action:'讀給同伴聽，並回答一個問題。'}]}},
+  {phase:'Can-do 回顧',module:'cando',ppp:'回顧',minutes:3,h:'今天學會了什麼？',task:'用一句話說出你現在能完成的本課目標。',point:'回扣三項 Can-do：條件、建議、約定與提醒。',lead:'請學生對照三項 Can-do 自評。',steps:['齊讀三項目標。','每人選一項自己做得到的。','用自己的本課表現證明。'],lines:['我能用「……的話」說明週末計畫。','我能用「還是……吧」提出建議。','我能約定時間、地點，並提醒對方帶東西。']}
  ],
  study:{
   sections:[
@@ -1458,7 +1492,7 @@ function demoFresh(){
   teacherOpen:false,studyDone:{dialogue:false,vocab:false,grammar:false,practice:false},grammarPick:DEMO_LESSON.study.grammarChecks.map(()=>-1),
   transfer:{a:'',b:'',c:'',checks:[false,false,false]},taskOpen:false,taskRoundOpen:[false,false,false],extensionOpen:false,audienceOpen:false,observerOpen:false,
   timer:{slide:-1,round:-1,left:0,running:false,total:0},addModule:'lex',addPpp:'呈現',addTask:false,
-  outlineOpen:typeof innerWidth==='number'?innerWidth>760:true,outlineWidth:'mid',moduleOpen:{lex:true,form:true,dialog:true,text:true,cando:true},present:false,toolsOpen:false,studyOutlineOpen:typeof innerWidth==='number'?innerWidth>760:true,tbclLevel:0,
+  outlineOpen:typeof innerWidth==='number'?innerWidth>760:true,outlineWidth:'narrow',moduleOpen:{lex:true,form:true,dialog:true,text:true,cando:true},present:false,toolsOpen:false,theme:'forest',laser:true,studyOutlineOpen:typeof innerWidth==='number'?innerWidth>760:true,tbclLevel:0,
   bannerOpen:true,guideView:'idea',guideCard:'',guideNode:'',guideModule:'',guideTbcl:'',guideRole:'teacher',guideUnit:'import'};
 }
 function demoSlides(s=demoState){return (s&&s.slides)||DEMO_LESSON.slides}
@@ -1478,18 +1512,80 @@ function demoAid(zh,py,en){
  return html;
 }
 function demoLexSlide(slide){return demoSlideMeta(slide).module==='lex'}
+function constructionHasEllipsis(text){return /[…⋯]|\.{2,}/.test(String(text||''))}
+function constructionFixedWords(frame,sentence){
+ const words=[];
+ for(const src of [frame,sentence]){
+  for(const m of String(src||'').matchAll(/\[\[([^\]]+)\]\]/g)){
+   const inner=m[1];
+   if(constructionHasEllipsis(inner))inner.split(/[…⋯.]+/).map(x=>x.replace(/[^\p{Script=Han}]/gu,'')).filter(Boolean).forEach(w=>words.push(w));
+   else if(inner)words.push(inner);
+  }
+ }
+ return [...new Set(words)].sort((a,b)=>b.length-a.length);
+}
+function cleanConstructionSentence(zh){
+ return String(zh||'')
+  .replace(/\[\[([^\]]+)\]\]/g,(_,inner)=>constructionHasEllipsis(inner)?'':inner)
+  .replace(/\[(條件|結果|受事|做法|原因|對象|詞槽|地點|建議)\]/g,'')
+  .replace(/\s{2,}/g,' ')
+  .trim();
+}
+function paintConstructionWords(text,words){
+ const raw=String(text||''),hits=[];
+ for(const w of words||[]){let from=0;while(w&&from<raw.length){const at=raw.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(raw.slice(i,hit.at))+'<span class="cx-fixed">'+Q(hit.w)+'</span>';i=hit.end;}
+ return html+Q(raw.slice(i));
+}
+function demoConstructionHTML(zh){
+ const text=String(zh||'');
+ return Q(text).replace(/\[\[([^\]]+)\]\]/g,'<span class="cx-fixed">$1</span>').replace(/\[([^\[\]]+)\]/g,'<span class="cx-slot">[$1]</span>');
+}
+function demoSentenceHTML(zh,frame,vocab){
+ const clean=cleanConstructionSentence(zh),fixed=constructionFixedWords(frame,zh);
+ const words=[...new Set([...(Array.isArray(vocab)?vocab:[]),...fixed].map(w=>String(w||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ if(!words.length)return Q(clean);
+ const hits=[];
+ for(const w of words){let from=0;while(from<clean.length){const at=clean.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w,fixed:fixed.includes(w)});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(clean.slice(i,hit.at))+(hit.fixed?'<span class="cx-fixed">'+Q(hit.w)+'</span>':'<mark class="demo-vocab-hl">'+Q(hit.w)+'</mark>');i=hit.end;}
+ return html+Q(clean.slice(i));
+}
 function demoVocabHTML(zh,vocab){
  const text=String(zh||''),words=[...new Set((Array.isArray(vocab)?vocab:[]).map(w=>String(w||'')).filter(Boolean))].sort((a,b)=>b.length-a.length);
- if(!words.length)return Q(text);
+ if(!words.length)return demoConstructionHTML(text);
  const hits=[];
  for(const w of words){let from=0;while(from<text.length){const at=text.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
  hits.sort((a,b)=>a.at-b.at||b.end-a.end);
  const kept=[];let cursor=0;
  for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
  let html='',i=0;
- for(const hit of kept){html+=Q(text.slice(i,hit.at))+'<mark class="demo-vocab-hl">'+Q(hit.w)+'</mark>';i=hit.end;}
- return html+Q(text.slice(i));
+ for(const hit of kept){html+=demoConstructionHTML(text.slice(i,hit.at))+'<mark class="demo-vocab-hl">'+Q(hit.w)+'</mark>';i=hit.end;}
+ return html+demoConstructionHTML(text.slice(i));
 }
+function demoLineHTML(slide,line){
+ const lex=demoLexSlide(slide),meta=demoSlideMeta(slide);
+ const raw=String(line||'').replace(/^(?:A|B|甲|乙)：/,'');
+ if(meta.module==='form'||meta.module==='text'){
+  const clean=cleanConstructionSentence(raw),aid=DEMO_AIDS[clean]||DEMO_AIDS[raw]||{},s=demoState||{};
+  let html=demoSentenceHTML(raw,slide.cx,slide.vocab);
+  if(s.stage!==2){
+   if(aid.py)html+='<span class="demo-aid demo-aid-py" lang="zh-Latn"'+(s.py?'':' hidden')+'>'+Q(aid.py)+'</span>';
+   if(aid.en)html+='<span class="demo-aid demo-aid-en" lang="en"'+(s.tr?'':' hidden')+'>'+Q(aid.en)+'</span>';
+  }
+  return html;
+ }
+ if(lex)return demoAidLine(raw,slide.vocab);
+ return demoAid(raw);
+}
+function demoShowsTask(slide){return demoSlideMeta(slide).ppp==='產出'}
 function demoAidLine(zh,vocab,py,en){
  const s=demoState||{},aid=DEMO_AIDS[zh]||{};
  let html=demoVocabHTML(zh,vocab);
@@ -1566,7 +1662,7 @@ function demoModuleNavHTML(s){
  return '<aside class="deck-outline demo-module-nav" role="group" aria-label="簡報內容架構">'
  +'<div class="deck-outline-tools"><button type="button" data-act="outline-toggle" data-key="outline-toggle">'+(s.outlineOpen?'◀ 收合大綱':'▶ 展開大綱')+'</button>'
  +'<button type="button" data-act="outline-width" data-id="narrow" data-key="outline-narrow" aria-pressed="'+(s.outlineWidth==='narrow')+'">窄</button>'
- +'<button type="button" data-act="outline-width" data-id="mid" data-key="outline-mid" aria-pressed="'+(s.outlineWidth==='mid'||!s.outlineWidth)+'">中</button>'
+ +'<button type="button" data-act="outline-width" data-id="mid" data-key="outline-mid" aria-pressed="'+(s.outlineWidth==='mid')+'">中</button>'
  +'<button type="button" data-act="outline-width" data-id="wide" data-key="outline-wide" aria-pressed="'+(s.outlineWidth==='wide')+'">寬</button></div>'
  +'<p class="demo-fine">五大模塊導覽</p>'
  +groups.map(g=>'<details class="deck-module demo-module-group" data-module="'+g.id+'" data-current="'+(g.pages.some(p=>p.i===s.slide))+'"'+(open[g.id]===false?'':' open')+'><summary>'+Q(g.title)+'｜'+g.pages.length+' 頁</summary><div class="deck-module-pages demo-module-pages">'
@@ -1592,19 +1688,25 @@ function demoPageToolsHTML(s){
  +'<button type="button" data-act="slide-move" data-i="1" data-key="slide-move-next"'+(s.slide===demoSlides(s).length-1?' disabled':'')+'>本頁後移</button>'
  +'<button type="button" data-act="slide-reset" data-key="slide-reset">重設示範簡報</button></div>';
 }
+function demoThemePickerHTML(s){
+ const themes=[['forest','墨綠書香'],['paper','暖紙課本'],['ocean','清朗海藍'],['night','高對比深色']];
+ return '<div class="demo-theme-picker" role="group" aria-label="簡報配色風格"><label>簡報配色<select data-act="slide-theme-select" data-key="theme-select" aria-label="簡報配色風格">'
+ +themes.map(([id,label])=>'<option value="'+id+'"'+((s.theme||'forest')===id?' selected':'')+'>'+label+'</option>').join('')
+ +'</select></label><button type="button" class="demo-laser-toggle" data-act="laser-toggle" data-key="laser-toggle" aria-pressed="'+(s.laser!==false)+'">'+(s.laser===false?'開啟雷射筆':'雷射筆')+'</button></div>';
+}
 function demoDeckHTML(s){
- const L=DEMO_LESSON,slides=demoSlides(s),slide=slides[s.slide]||slides[0],n=slides.length,meta=demoSlideMeta(slide),lex=demoLexSlide(slide);
- const art=demoSlideArtHTML(slide);
- return '<section class="demo-card deck-viewer'+(s.present?' deck-present':'')+'" data-outline="'+(s.outlineOpen===false?'collapsed':'open')+'" data-outline-width="'+(s.outlineWidth||'mid')+'">'
+ const L=DEMO_LESSON,slides=demoSlides(s),slide=slides[s.slide]||slides[0],n=slides.length,meta=demoSlideMeta(slide);
+ const art=demoSlideArtHTML(slide),guided=meta.ppp==='呈現'||meta.ppp==='練習';
+ return '<section class="demo-card deck-viewer'+(s.present?' deck-present':'')+'" data-outline="'+(s.outlineOpen===false?'collapsed':'open')+'" data-outline-width="'+(s.outlineWidth||'narrow')+'">'
  +(s.outlineOpen===false?'<div class="deck-outline-tools"><button type="button" data-act="outline-toggle" data-key="outline-toggle">▶ 展開大綱</button></div>':demoModuleNavHTML(s))
  +'<div class="deck-main">'
- +'<div class="demo-slide-full deck-stage" id="demo-slide" aria-live="polite"><div class="deck-stage-bar"><span>'+Q(meta.title)+(meta.ppp?' × '+Q(meta.ppp):'')+'</span><span>第 '+(s.slide+1)+'／'+n+' 張</span><button type="button" data-act="present-toggle" data-key="present-toggle">'+(s.present?'離開投影放大':'投影放大／全螢幕預覽')+'</button></div>'
+ +'<div class="demo-slide-full deck-stage'+(s.laser===false?'':' laser-on')+'" id="demo-slide" data-slide-theme="'+(s.theme||'forest')+'" aria-live="polite"><div class="deck-stage-bar"><span>'+Q(meta.title)+(meta.ppp?' × '+Q(meta.ppp):'')+'</span><span>第 '+(s.slide+1)+'／'+n+' 張</span>'+demoThemePickerHTML(s)+'<button type="button" data-act="present-toggle" data-key="present-toggle">'+(s.present?'離開投影放大':'投影放大／全螢幕預覽')+'</button></div>'
  +'<div class="deck-stage-body'+(art?' has-art':'')+'"><div class="deck-stage-copy"><h3>'+demoAid(slide.h)+'</h3>'
- +'<p class="demo-task">'+demoAid(slide.task)+'</p>'
- +demoA(slide.lines).map(line=>'<p class="demo-slide-line">'+(lex?demoAidLine(line,slide.vocab):demoAid(line))+'</p>').join('')
- +(slide.vocab&&!lex?'<p class="demo-vocab-line">本頁詞語：'+slide.vocab.map(w=>'<span class="demo-vocab-item">'+demoAid(w)+'</span>').join('')+'</p>':'')
- +(slide.ask?'<p>提問：'+demoAid(slide.ask)+'</p><details><summary>看參考回答</summary><p>'+demoAid(slide.answer)+'</p></details>':'')
- +demoTaskCardHTML(s,slide)+'</div>'+art+'</div></div>'
+ +(slide.cx?'<p class="cx-frame">'+demoConstructionHTML(slide.cx)+'</p>':'')
+ +(demoShowsTask(slide)?'<p class="demo-task">'+demoAid(slide.task)+'</p>':'')
+ +demoA(slide.lines).map(line=>'<p class="demo-slide-line">'+demoLineHTML(slide,line)+'</p>').join('')
+ +(slide.ask?'<p class="slide-guide-q">'+demoAid(slide.ask)+'</p>'+(guided?'':'<details><summary>看參考回答</summary><p>'+demoAid(slide.answer)+'</p></details>'):'')
+ +(demoShowsTask(slide)?demoTaskCardHTML(s,slide):'')+'</div>'+art+'</div></div>'
  +'<div class="demo-nav"><button type="button" data-act="slide" data-i="-1" data-key="slide-prev"'+(s.slide===0?' disabled':'')+'>上一張</button><span>第 '+(s.slide+1)+'／'+n+' 張</span><button type="button" data-act="slide" data-i="1" data-key="slide-next"'+(s.slide===n-1?' disabled':'')+'>下一張</button>'
  +'<button type="button" data-act="speak-slide" data-key="speak-slide">朗讀本頁</button><button type="button" data-act="speak-stop" data-key="speak-stop">停止</button></div>'
  +'<details class="deck-tools" id="demo-slide-tools"'+(s.toolsOpen?' open':'')+'><summary>教師帶課指引與頁面管理</summary>'
@@ -1862,6 +1964,8 @@ function demoPanel(focusKey){
  for(const [i,[key]] of DEMO_STAGES.entries()){const t=$('demo-tab-'+key);if(t){t.setAttribute('aria-selected',String(i===demoState.stage));t.tabIndex=i===demoState.stage?0:-1}}
  host.setAttribute('aria-labelledby','demo-tab-'+DEMO_STAGES[demoState.stage][0]);
  if(focusKey){const f=host.querySelector('[data-key="'+focusKey+'"]');if(f&&!f.disabled)f.focus({preventScroll:true})}
+ if(typeof applySlideTheme==='function')applySlideTheme(demoState.theme||'forest',false);
+ if(typeof mountSlideLaser==='function')mountSlideLaser(document.getElementById('demo-slide'),demoState.laser!==false);
 }
 function demoEnter(){
  demoState=demoFresh();
@@ -1905,6 +2009,7 @@ function demoEnter(){
   const t=e.target;if(!t||!demoState)return;
   if(t.dataset.act==='add-module')demoState.addModule=t.value;
   if(t.dataset.act==='add-ppp')demoState.addPpp=t.value;
+  if(t.dataset.act==='slide-theme-select'){demoState.theme=['forest','paper','ocean','night'].includes(t.value)?t.value:'forest';demoPanel('theme-select');}
   if(t.dataset.act==='add-task')demoState.addTask=!!t.checked;
   if(t.dataset.act==='transfer-check')demoState.transfer.checks[Number(t.dataset.i)]=!!t.checked;
  };
@@ -1914,7 +2019,9 @@ function demoEnter(){
   if(act==='slide')s.slide=Math.max(0,Math.min(slides.length-1,s.slide+i));
   else if(act==='slide-to')s.slide=Math.max(0,Math.min(slides.length-1,i));
   else if(act==='outline-toggle')s.outlineOpen=s.outlineOpen===false;
-  else if(act==='outline-width')s.outlineWidth=b.dataset.id||'mid';
+  else if(act==='outline-width')s.outlineWidth=b.dataset.id||'narrow';
+  else if(act==='slide-theme')s.theme=['forest','paper','ocean','night'].includes(b.dataset.id)?b.dataset.id:'forest';
+  else if(act==='laser-toggle')s.laser=s.laser===false;
   else if(act==='present-toggle'){s.present=!s.present;document.body?.classList.toggle('demo-presenting',!!s.present);try{if(s.present)document.documentElement?.requestFullscreen?.()?.catch?.(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});}catch{}}
   else if(act==='study-outline-toggle')s.studyOutlineOpen=s.studyOutlineOpen===false;
   else if(act==='tbcl-level')s.tbclLevel=Number(b.dataset.i)||0;
@@ -1931,7 +2038,7 @@ function demoEnter(){
   else if(act==='exam-to-tbcl')s.stage=3;
   else if(act==='slide-add'){
    const module=s.addModule||'lex',ppp=module==='cando'?'回顧':(s.addPpp||'呈現'),title=demoModuleTitle(module);
-   const slide={phase:title+'・'+ppp,module,ppp,minutes:3,h:'新的'+title+'頁',task:'請依本頁提示完成練習。',point:'本機新增的示範頁，不會寫入正式資料。',lead:'先說明本頁任務，再給學生操作時間。',steps:['說明這頁要完成什麼。','給學生思考或操作時間。','抽問並核對。'],lines:['請在這裡寫下學生要看的句子。']};
+   const slide={phase:title+'・'+ppp,module,ppp,minutes:3,h:'新的'+title+'頁',task:ppp==='產出'?'請依本頁提示完成產出。':'教師以限制性提問帶學生看本頁。',point:'本機新增的示範頁，不會寫入正式資料。',lead:ppp==='產出'?'先說明本頁產出，再給學生操作時間。':'先看情境，再用限制性提問帶出本頁重點。',steps:['用限制性提問帶出本頁重點。','給學生思考或回答時間。','抽問並核對。'],lines:['請在這裡寫下學生要看的句子。']};
    if(s.addTask)slide.taskCard={title:'本頁課堂任務',student:'兩人一組完成本頁任務。',extension:'如果條件改變，請調整你們的結果。',outcome:'向全班報告結果。',observation:['有完成任務'],questions:['你們怎麼決定？'],rounds:[{minutes:2,action:'先準備，再輪流說。'}]};
    slides.splice(s.slide+1,0,slide);s.slide+=1;s.taskOpen=false;s.taskRoundOpen=[false,false,false];
   }
@@ -3955,10 +4062,10 @@ const SLIDE_METHOD_PHASES={
  ]
 };
 const PPP_DOMAINS=[
- ['lex','情境詞彙',['在教材的具體情境示範同一語意群：列至少三個共同完成一項生活行動的詞，同頁 vocab 至少三個教材可追溯的相關詞，lines 至少一個 zh 完整句要逐字含兩個該頁 vocab 詞（不是在不同句各出現一個），例如同一行動的地點和物件。不可只列標題或抽象解釋。','在同一情境以圖或短句給學生明確線索，再提供兩個實際可做的看圖配詞、選擇或搭配提問及參考回答；題幹不可只說「填空」但沒有要填的句子。','更換物件或對象，讓學生從已學詞群自己選詞說出符合真實目的的回應；給可能示範而不是要求背答案。']],
- ['form','句型與構式',['在教材情境呈現至少兩個完整句例，比較形式、意義與功能，說明何時用。','保留情境，讓學生替換詞槽、對比語意或在有線索的情況下選句；提供參考答案。','給新情境，學生自己做句型選擇；用這個句型說出有效的請求或理由。']],
- ['dialog','對話與互動',['用兩位不同說話者示範至少三個相連回合，回收教材用語；明確呈現提問、回應或確認。','從示範對話抽掉部分訊息，分角色、有提示地交換資訊；呈現至少兩個角色的多回合框架。','改變對象、地點或限制，提供不同於示範的平行對話：至少兩角色、三個不重複的回合；不直接重播原對話，要求學生先做再看例子。']],
- ['text','篇章與表達',['學生要讀的是連貫短文，不是對話。即使原文是二人對話，也應改寫成三到五個有前後關係的敘述句，例如先說誰的計畫、再說為什麼、最後說怎麼準備。把每句寫入 lines 的 zh，而每筆 lines 的 sp 一律填空字串，不加人名標籤或問答輪次。','將可重讀的短文句子放進 lines，sp 一律空白；提供真的主旨或結構線索，提問請學生依原文找出時間、理由或安排，附核對答案。不要叫學生用不存在的左、右欄配對。','設定新的生活情境或限制，以同一結構寫一段至少三個連貫的新敘述句，全部放入 lines，sp 一律填空字串。不要做一問一答或角色扮演。學生接著按同一結構獨立表達自己的另一個計畫，不背誦新範例。']]
+ ['lex','情境詞彙',['P1呈現：教師主導。投影情境圖與含目標詞的完整句，目標詞直接出現在句中並可標色；不要另列「本頁詞語」。questions 放教師限制性提問，問題與預期回答都要自然帶出並補充目標詞。studentTask 留空。教師引導語、預期回答與同儕轉述寫進 body。','P2操練：同一情境圖做限制性問答、搭配與替換，鞏固目標詞。questions 至少兩題且有參考回答。可含「再用一次／換個情境」。studentTask 留空，不要寫任務或共同行動。','P3產出：短情境微產出，銜接下一模塊。此時才可寫 studentTask；學生用已學詞完成真實目的。']],
+ ['form','句型與構式',['P1呈現：單一構式循環。一次只建立一個構式，先問意義再出形式。不要先講抽象規則，禁止同頁並列兩個無關句型做直接比較，禁止「比較句型」「找出兩個句型」「並比較不同說法」。lines 用 [[固定成分]] 與 [詞槽] 標示構式，至少兩個同一構式的完整句。questions 用限制性提問引出意義。studentTask 留空。','P2操練：只練本循環這一個構式。先控制性看圖問答，再半控制同儕問答或轉述，逐步減少完整句架。questions 有參考回答。可含再用一次／換個情境。studentTask 留空。','P3產出：跨構式整合任務。把已學構式放進同一真實情境，可用多格圖與關鍵詞鷹架。此時才寫 studentTask。']],
+ ['dialog','對話與互動',['P1呈現：教原教材對話；若教材只有篇章或句子，用教材核心句與新句型組成示範對話，body 註明「依教材語句改編」。至少兩位說話者、三個相連回合。questions 問語用情境與話輪。studentTask 留空。非對話頁 lines.sp 留空。','P2操練：把已學詞語與句子放進對話輪次。先控制性替換，再半控制兩人問答與轉述。questions 有參考回答。studentTask 留空。','P3產出：真實溝通角色扮演或多輪互動。至少兩角色、三個不同於示範的回合。此時才寫 studentTask。']],
+ ['text','篇章與表達',['P1呈現：呈現並拆解原教材課文。lines 放原篇章連貫句，sp 一律空白。questions 用限制性提問帶段落結構與篇章連接詞，如首先、其次、因此、總之。studentTask 留空。','P2操練：取原教材段落骨架，轉到平行情境：換人物、場合或日常主題，保留關鍵連接詞與詞彙鷹架，做引導重述或段落重組。questions 有參考回答。studentTask 留空。','P3產出：跨構式整合的連環圖加關鍵詞鷹架，完成至少三句連貫表達。lines 的 sp 空白。此時才寫 studentTask。']]
 ];
 const PPP_MODES=['呈現','練習','產出'];
 const LESSON_MODULES=[
@@ -3971,7 +4078,7 @@ const LESSON_MODULES=[
 function pppBlueprint(method,minutes,goals){
  if(!SLIDE_METHOD_PHASES[method]||!Number.isInteger(minutes)||minutes<12||minutes>360||!goals.length||goals.length>12)throw Error('完整五段主線至少需要 12 分鐘、有效教學法及 1–12 項教學目標。');
  const priorities={'任務型':[.17,.19,.30,.34],'溝通型':[.18,.18,.40,.24],'構式型':[.22,.33,.24,.21]}[method];
- const methodRule={'任務型':'每組先說明共同成果；產出須有可交換或交付的成果及一項取捨。','溝通型':'每組說明對象與目的；產出須用追問或澄清確認對方理解。','構式型':'每組凸顯形式和意義的關聯；產出須選用合適構式並比較不同說法。'}[method];
+ const methodRule={'任務型':'任務只放在產出。呈現與操練由教師以情境圖和限制性提問帶領。產出須有可交換成果及一項取捨。','溝通型':'呈現與操練由教師帶領問答。產出須說明對象與目的，並用追問或澄清確認理解。','構式型':'單一構式循環：先意義後形式，凸顯形式和意義的關聯。產出才做跨構式整合。禁止同頁比較兩個無關句型。'}[method];
  const reviewMinutes=minutes>=20?Math.max(2,Math.min(8,Math.round(minutes*0.06))):1;
  const coreMinutes=Math.max(8,minutes-reviewMinutes);
  const extra=Math.max(0,Math.floor((coreMinutes-45)/22));
@@ -3981,13 +4088,13 @@ function pppBlueprint(method,minutes,goals){
  const domains=PPP_DOMAINS.map(([id,title,actions],i)=>{
   const n=Math.min(6,3+(i>=4-Math.min(extra,4)?1:0)+(extra>4&&i<extra-4?1:0)+(extra>8&&i<(extra-8)?1:0));
   const acts=actions.map((action,j)=>({action,kind:j}));
-  if(n>3)acts.splice(2,0,{action:'以'+title+'為主，提供難度略升的第二輪有提示練習；更換具體條件與問題，不能重複上一頁。',kind:1});
-  if(n>4)acts.push({action:'針對'+title+'的成果，根據同伴回饋，在另一個限制之下修訂成果並說明改動。',kind:2});
-  if(n>5)acts.splice(2,0,{action:'以'+title+'為主，再用一組不同線索做有提示練習，確認學生能獨立完成下一步。',kind:1});
+  if(n>3)acts.splice(2,0,{action:'P2操練第二輪：以'+title+'為主，再用一次或換個情境做限制性問答，不能重複上一頁。studentTask 留空。',kind:1});
+  if(n>4)acts.push({action:'P3產出修訂：根據同伴回饋，在另一限制下修訂成果並說明改動。',kind:2});
+  if(n>5)acts.splice(2,0,{action:'P2操練加練：以'+title+'為主，換一組線索做有提示練習。studentTask 留空。',kind:1});
   const selected=acts.slice(0,Math.max(3,Math.min(n,Math.max(3,duration[i]))));
   const minutesForDomain=duration[i],weights=selected.map(x=>[.23,.33,.44][x.kind]||.3),d=weights.map(()=>1),sum=weights.reduce((a,b)=>a+b,0);
   for(let k=d.length;k<minutesForDomain;k++){const j=weights.map((w,i)=>[minutesForDomain*w/sum-d[i],i]).sort((a,b)=>b[0]-a[0])[0][1];d[j]++;}
-  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' 學生畫面的 title 是自然短句或具體問題，例如「你想去哪裡？」；不要用「詞彙示範」「語法教學」「教學策略」。studentTask 是對學生直接說的一項可做的動作。學生要看的例句、課文、對話或線索一律放在 lines，不能只寫進 body；body 留教師備課。每組必須有連續、可投影的呈現→練習→產出，不能只寫教學描述或替內容加一張標題。篇章用無說話者的連貫句，對話須標角色。若原教材沒有該類文本，以教材情境和已核准用語設計同級練習；在教師備註標明「依教材改編」，不可稱為原文，也不可把該組省略。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
+  return {id:'ppp-'+id,title,minutes:duration[i],instruction:methodRule+' title 用自然短句或具體問題。呈現與操練是教師主導：投影情境圖、目標句或限制性提問；studentTask 必須留空，禁止任務、共同行動。產出才寫 studentTask。教師限制性提問、預期回答與互動腳本寫進 body。lines 放學生要看的句子；非對話頁 sp 留空，不要加 A：。構式公式與詞槽只放在構式框；例句只標真正出現的固定詞，如 [[不論]][[都]][[的話]]，不要把省略號句型或詞槽標籤插進例句。延伸的再用一次／換個情境寫進操練與產出，不要另做外掛練習盒。篇章用原教材課文再轉平行情境。對話優先用原教材對話。',slots:selected.map((x,j)=>({action:PPP_MODES[x.kind]+'：'+x.action,kind:x.kind,minutes:d[j],goalIndex:(idx++)%goals.length}))};
  });
  domains.push({id:'ppp-cando',title:'Can-do 回顧',minutes:reviewMinutes,instruction:'用本課教學目標做 Can-do 回顧。學生畫面只放能說出口的目標句，不要寫教學策略。',slots:[{action:'回顧：請學生用自己的話說出今天能完成的事。',kind:3,minutes:reviewMinutes,goalIndex:0}]});
  const drift=minutes-domains.reduce((n,p)=>n+p.minutes,0);
@@ -3998,7 +4105,7 @@ function candoReviewSlide(u,phase,goals){
  const slot=phase.slots[0]||{minutes:phase.minutes||2,goalIndex:0};
  const lines=A(goals).slice(0,3).map(g=>({sp:'',zh:'我能'+String(g).replace(/^能/,''),py:'',tr:''}));
  if(!lines.length)lines.push({sp:'',zh:'我能用本課的說法完成今天的任務。',py:'',tr:''});
- return {title:'今天學會了什麼？',studentTitle:'今天學會了什麼？',studentTask:'用一句話說出你現在能完成的事。',body:'回扣本課 Can-do，請學生用自己的話檢核，不要求背誦例句。',teacherNotes:'先請學生看目標句，再請兩三人用自己的週末計畫對照一項 Can-do。',objective:A(goals)[0]||'',sceneDescription:'',questions:[{prompt:'你現在能完成哪一件事？',answer:A(goals)[0]||'我能完成本課任務。'}],lines,vocab:[],lessonTiming:{method:u.method,phase:'Can-do 回顧',phaseId:'ppp-cando',minutes:slot.minutes,goalIndex:0,goalRef:A(goals)[0]||''}};
+ return {title:'今天學會了什麼？',studentTitle:'今天學會了什麼？',studentTask:'',body:'回扣本課 Can-do，請學生用自己的話檢核，不要求背誦例句。',teacherNotes:'先請學生看目標句，再請兩三人用本課剛完成的表現對照一項 Can-do。',objective:A(goals)[0]||'',sceneDescription:'',questions:[{prompt:'你現在能完成哪一件事？',answer:A(goals)[0]||'我能完成本課目標。'}],lines,vocab:[],lessonTiming:{method:u.method,phase:'Can-do 回顧',phaseId:'ppp-cando',minutes:slot.minutes,goalIndex:0,goalRef:A(goals)[0]||''}};
 }
 function pppStudentTitle(slide){
  const original=T(slide.studentTitle,120)||T(slide.title,120);
@@ -4013,6 +4120,11 @@ function pppCheck(phase,slides){
  // Guard known cases of professional notes leaking into a student slide.
  const staff=/(?:詞彙示範|語法教學|句型教學|篇章教學|教師(?:須|應|先|請|操作|備註|播放)|引導(?:學生|學習者)|教學(?:策略|目標|演示|操練|運用)|理解示範與互動策略|活動時間|參考教案|(?:構式型|任務型|溝通型)教學|(?:^|[^A-Za-z])PPP(?:[^A-Za-z]|$)|語言練習：用語法與詞彙)/u;
  if(slides.some(v=>staff.test(T(v?.studentTitle||v?.title,120))||staff.test(T(v?.studentTask,400))||A(v?.questions).some(q=>staff.test(T(q?.prompt,800)))))return '學生畫面混入教師註記';
+ const leak=/(?:共同行動|本頁詞語：|比較句型|找出兩個句型|並比較不同說法)/u;
+ const studentBits=v=>[T(v?.studentTitle||v?.title,120),T(v?.studentTask,400),...A(v?.questions).map(q=>T(q?.prompt,800)),...A(v?.lines).map(l=>T(l?.zh,1000))].join('\n');
+ if(slides.some(v=>leak.test(studentBits(v))))return '學生畫面出現任務套語或雙句型比較';
+ if(phase.slots.some((x,i)=>x.kind!==2&&/任務|共同行動/u.test(T(slides[i]?.studentTask,400)+T(slides[i]?.studentTitle||slides[i]?.title,120))))return '呈現或操練不應投影任務指令';
+ if(slides.some((v,i)=>phase.slots[i]?.kind!==2&&v?.taskCard))return '任務卡只能放在產出';
 
  const words=x=>A(x?.vocab).map(v=>T(v?.w??v,120)).filter(Boolean);
  const lines=x=>A(x?.lines).filter(l=>T(l?.zh,1000));
@@ -4022,11 +4134,11 @@ function pppCheck(phase,slides){
  const p=slides[0];if(['ppp-lex','ppp-dialog'].includes(phase.id)&&T(p?.sceneDescription,450).length<15)return '情境導入缺少可畫的角色、場景或動作';
  const prod=slides.find((_,i)=>phase.slots[i].kind===2);
  if(!phase.slots.every((x,i)=>x.kind!==1||q(slides[i])))return '練習缺具體提問與參考答案';
- if(phase.id==='ppp-lex'&&(new Set(words(p)).size<3||!lines(p).some(l=>words(p).filter(w=>l.zh.includes(w)).length>=2)||!q(prod)))return '詞彙未形成可用情境群或缺遷移示例';
- if(phase.id==='ppp-form'&&(uniqueLines(p)<2||!q(prod)))return '缺對照句例或產出示例';
+ if(phase.id==='ppp-lex'&&(new Set(words(p)).size<3||!lines(p).some(l=>words(p).filter(w=>l.zh.includes(w)).length>=2)||!q(p)||!q(prod)))return '詞彙未形成可用情境群或缺遷移示例';
+ if(phase.id==='ppp-form'&&(uniqueLines(p)<2||!q(prod)))return '缺單一構式句例或產出示例';
  if(phase.id==='ppp-dialog'&&([p,prod].some(x=>roles(x)<2||uniqueLines(x)<3)||lines(prod).some(l=>lines(p).some(r=>r.zh===l.zh))))return '缺雙角色多回合的平行新對話';
- if(phase.id==='ppp-text'&&([p,prod].some(x=>uniqueLines(x)<3||roles(x)>0)||lines(prod).some(l=>lines(p).some(r=>r.zh===l.zh))))return '缺連貫短文或另一情境的平行新短文';
- if(phase.id==='ppp-cando'&&(!T(slides[0]?.studentTitle||slides[0]?.title,120)||!lines(slides[0]).length))return 'Can-do 回顧缺少可投影的目標句';
+ if(phase.id==='ppp-text'&&([p,prod].some(x=>uniqueLines(x)<3||roles(x)>0)||lines(prod).some(l=>lines(p).some(r=>r.zh===l.zh))))return '缺原教材短文或平行情境新短文';
+ if(phase.id==='ppp-cando'&&(!T(slides[0]?.studentTitle||slides[0]?.title,120)||!lines(slides[0]).length||/週末計畫/u.test(T(slides[0]?.teacherNotes,2000)+T(slides[0]?.body,2000))))return 'Can-do 回顧缺少可投影的目標句';
  return '';
 }
 
@@ -4661,7 +4773,7 @@ function isSlideServiceRepairable(e){
 async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}}={}){
  const oldId=active,oldUnit=u;
  const ev=await lessonEvidence(u).catch(()=>({cap:u.tbcl,allow:[]}));
- const brief='面向學生的問題只用 TBCL 第'+ev.cap+'級以下（含本級），一次只問一件事。'+(ev.allow.length?'優先使用已核對詞：'+ev.allow.join('、')+'。':'')+'教材原文另由系統逐段呈現，請設計能把原文說法用到新情境的活動，不冒稱原文。';
+ const brief='面向學生的問題只用 TBCL 第'+ev.cap+'級以下（含本級），一次只問一件事。'+(ev.allow.length?'優先使用已核對詞：'+ev.allow.join('、')+'。':'')+'呈現與操練由教師以情境圖和限制性提問帶領，studentTask 留空；產出才寫任務。操練須在 questions 提供情境 prompt 與非空 answer。禁止共同行動、本頁詞語清單、同頁雙句型比較。教材原文另由系統逐段呈現，不冒稱原文。';
  const goals=A(u.goals).slice(),minutes=u.minutes,method=u.method,raw=T(source,40000);
  if(!raw||raw.length!==String(source).trim().length)throw Error('教材超出此生成服務可處理的長度，已保留原簡報。');
  const phases=slideMethodBlueprint(method,minutes,goals),minuteError=prepMinuteProblem(phases,minutes);
@@ -4712,10 +4824,10 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     const mid=Math.ceil(slots.length/2);
     for(const group of [slots.slice(0,mid),slots.slice(mid)])batch.push(...await ask(group,'前一批輸出逾時或不完整'));
    }
-   const normalize=b=>normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:T(b[j]?.studentTask,400)}));
+    const normalize=b=>normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:phase.slots[j]?.kind===2?T(b[j]?.studentTask,400):''}));
    const issues=(b,n)=>{
-    if(n.length!==b.length||b.some(v=>!T(v?.title,120)||!T(v?.studentTask,400)||!(T(v?.teacherNotes,2000)||T(v?.body,2000))))return '活動內容缺漏';
-    if(new Set(b.map(x=>T(x.title,120)+'\0'+T(x.studentTask,400))).size!==b.length)return '活動重複';
+    if(n.length!==b.length||b.some((v,j)=>!T(v?.title,120)||(phase.slots[j]?.kind===2&&!T(v?.studentTask,400))||!(T(v?.teacherNotes,2000)||T(v?.body,2000))))return '活動內容缺漏';
+    if(new Set(b.map((x,j)=>T(x.title,120)+'\0'+T(n[j]?.studentTitle,120)+'\0'+A(x.lines).map(l=>l.zh).join('|'))).size!==b.length)return '活動重複';
     return pppCheck(phase,n);
    };
    let norm=normalize(batch),problem=issues(batch,norm);
@@ -4729,10 +4841,10 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
    if(problem)throw Error(problem);
    if(control.signal.aborted)return null;
    if(!same())throw Error('授課設定已變更；原簡報不變。');
-   const earlier=new Set(cache.flat().filter(Boolean).map(x=>x.title+'\0'+x.studentTask));
+   const earlier=new Set(cache.flat().filter(Boolean).map(x=>x.title+'\0'+(x.studentTitle||'')+'\0'+A(x.lines).map(l=>l.zh).join('|')));
    const ready=batch.map((v,j)=>{
-    const x=phase.slots[j],task=T(v.studentTask,400),entry={...norm[j],studentTask:task,lessonTiming:{method,phase:phase.title+'・'+PPP_MODES[x.kind],phaseId:phase.id,minutes:x.minutes,goalIndex:x.goalIndex,goalRef:goals[x.goalIndex]}};
-    if(earlier.has(entry.title+'\0'+task))throw Error('與前一段活動重複');return entry;
+    const x=phase.slots[j],task=x.kind===2?T(v.studentTask,400):'',entry={...norm[j],studentTask:task,lessonTiming:{method,phase:phase.title+'・'+PPP_MODES[x.kind],phaseId:phase.id,minutes:x.minutes,goalIndex:x.goalIndex,goalRef:goals[x.goalIndex]}};
+    if(earlier.has(entry.title+'\0'+(entry.studentTitle||'')+'\0'+A(entry.lines).map(l=>l.zh).join('|')))throw Error('與前一段活動重複');return entry;
    });
    cache[i]=ready;await onCheckpoint({stages:cache});
    showSlideCheckpoint(cache,expected);
@@ -4896,7 +5008,7 @@ function teacher(d,authenticatedTeacher){
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：時間與策略 →</button></div></section>'+
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">授課時間與教學策略</h3><p class="small">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">下一步：教案與簡報 →</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：時間與策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
- '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始上課')+button('open-class-question','分享學生版簡報','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div class="deck-viewer" id="slide-viewer" data-outline="open" data-outline-width="mid"><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構｜模塊導覽</summary><div class="deck-outline-tools"><button type="button" id="slide-outline-toggle">◀ 收合大綱</button><button type="button" id="slide-outline-narrow">窄</button><button type="button" id="slide-outline-mid">中</button><button type="button" id="slide-outline-wide">寬</button></div><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand" hidden>▶ 展開大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button></div><div class="slide-composer deck-stage" id="slide-stage"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details></div></div><details id="classroom-question"><summary>分享學生版簡報</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
+ '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始上課')+button('open-class-question','分享學生版簡報','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div class="deck-viewer" id="slide-viewer" data-outline="open" data-outline-width="narrow"><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構｜模塊導覽</summary><div class="deck-outline-tools"><button type="button" id="slide-outline-toggle">◀ 收合大綱</button><button type="button" id="slide-outline-narrow">窄</button><button type="button" id="slide-outline-mid">中</button><button type="button" id="slide-outline-wide">寬</button></div><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand" hidden>▶ 展開大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span></div><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>分享學生版簡報</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study"><button type="button" class="guide-help" data-guide-help="study" aria-label="使用說明">？</button>'+stageHead('02','學生自學','核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox">選用已核准的課堂簡報作為參考</label><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
@@ -5987,7 +6099,7 @@ function openClassroom(preview=false){
  const slide=modal.querySelector('.classroom-slide'),previous=modal.querySelector('[data-class-prev]'),next=modal.querySelector('[data-class-next]'),position=modal.querySelector('[data-class-pos]');let at=deckIndex;const guideState={};
  function show(i){
   countdown.hide();at=Math.max(0,Math.min(i,unit.slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
-  slide.innerHTML=slideMarkup(unit.slides[at],{learnerView:true});const guide=slide.querySelector('.slide-guide');
+  slide.innerHTML=slideMarkup(unit.slides[at],{learnerView:true});applySlideTheme(currentSlideTheme(),false);mountSlideLaser(slide,true);const guide=slide.querySelector('.slide-guide');
   modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);mountSlideGuide(modal,guideState);mountSlideImages(slide);
   for(const b of slide.querySelectorAll('[data-task-card-seconds]')){b.hidden=false;b.onclick=()=>countdown.set(Number(b.dataset.taskCardSeconds));}
   const meta=unit.slides[at],mod=LESSON_MODULES.find(m=>m.id===slideModuleId(meta)),ppp=slidePppStage(meta),mins=slideMinutes(meta);
@@ -6041,7 +6153,7 @@ function blankPrepSlide(moduleId,ppp,withCard){
  const mod=LESSON_MODULES.find(m=>m.id===moduleId)||LESSON_MODULES[0];
  const stage=mod.id==='cando'?'回顧':(PPP_MODES.includes(ppp)?ppp:'呈現');
  const title=mod.id==='cando'?'今天學會了什麼？':'新的'+mod.title+'頁';
- const slide={title,studentTitle:title,studentTask:mod.id==='cando'?'用一句話說出你現在能完成的事。':'請依本頁提示完成'+stage+'。',body:'教師新增頁。請補上引導語與互動步驟。',teacherNotes:'先說明本頁任務，再給學生操作時間，最後核對成果。',sceneDescription:'',questions:stage==='練習'?[{prompt:'請依本頁線索回答。',answer:'請教師補上參考回答。'}]:[],lines:[{sp:mod.id==='dialog'?'同學':'',zh:'請在這裡寫下學生要看的句子。',py:'',tr:''}],vocab:[],lessonTiming:{method:$('method')?.value||unit.method||'溝通型',phase:mod.title+'・'+stage,phaseId:mod.phaseId,minutes:3,goalIndex:0,goalRef:A(unit.goals)[0]||''},teacherGuide:{lead:'先帶學生看本頁標題與任務，再開始'+stage+'。',steps:['用一句話說明這頁要完成什麼。','給學生操作或思考時間。','抽問一至兩人，核對是否達成。'],minutes:3}};
+ const slide={title,studentTitle:title,studentTask:stage==='產出'?'請依本頁提示完成產出。':'',body:'教師新增頁。請補上引導語與互動步驟。',teacherNotes:stage==='產出'?'先說明本頁產出，再給學生操作時間，最後核對成果。':'先看情境圖，用限制性提問帶學生，再核對預期回答。',sceneDescription:'',questions:stage==='練習'||stage==='呈現'?[{prompt:'請依本頁線索回答。',answer:'請教師補上參考回答。'}]:[],lines:[{sp:mod.id==='dialog'?'同學':'',zh:'請在這裡寫下學生要看的句子。',py:'',tr:''}],vocab:[],lessonTiming:{method:$('method')?.value||unit.method||'溝通型',phase:mod.title+'・'+stage,phaseId:mod.phaseId,minutes:3,goalIndex:0,goalRef:A(unit.goals)[0]||''},teacherGuide:{lead:stage==='產出'?'先帶學生看本頁產出，再開始活動。':'先看情境，再用限制性提問帶出本頁重點。',steps:['用限制性提問帶出本頁重點。','給學生思考或回答時間。','抽問一至兩人，核對是否達成。'],minutes:3}};
  const anchor=(String(unit.source||'').match(/[\p{Script=Han}，。！？、]{6,40}/u)||[])[0];
  if(withCard&&anchor&&A(unit.goals).length)slide.taskCard={type:'roleplay',title:'本頁課堂任務',anchor,goal:0,student:'兩人一組，依本頁任務完成對話或表達。',outcome:'向全班說出你們的結果。',extension:'',collect:'你們最後決定怎麼做？',observation:['有回應對方的意思'],terms:[],roles:[{name:'同學甲',instructions:'先提出你的想法。'},{name:'同學乙',instructions:'回應對方，並補一個細節。'}],rounds:[{minutes:2,action:'先各自準備，再輪流說。'}],questions:[],level:unit.level,tbcl:String(unit.tbcl),goalText:A(unit.goals)[0]||''};
  return slide;
@@ -6100,7 +6212,7 @@ function paintTeacherGuide(deck,s){
  if(model.notes){const note=document.createElement('p');note.className='small';note.textContent=model.notes;box.append(note);}
  deck.append(box);
 }
-let slideOutlineOpen=typeof innerWidth==='number'?innerWidth>760:true,slideOutlineWidth='mid',slidePresent=false;
+let slideOutlineOpen=typeof innerWidth==='number'?innerWidth>760:true,slideOutlineWidth='narrow',slidePresent=false;
 function paintSlideViewerChrome(){
  const viewer=$('slide-viewer'),drawer=$('slide-thumbnails'),expand=$('slide-outline-expand'),toggle=$('slide-outline-toggle');
  if(viewer){viewer.dataset.outline=slideOutlineOpen?'open':'collapsed';viewer.dataset.outlineWidth=slideOutlineWidth;viewer.classList.toggle('deck-present',slidePresent);}
@@ -6443,8 +6555,60 @@ function lessonVocabulary(s){
  const list='<ul class="study-words">'+rows+'</ul>';
  return hasOther?'<details class="deck-lesson-vocabulary"><summary>查看本頁詞彙</summary>'+list+'</details>':'<section class="deck-lesson-vocabulary"><h3>本頁詞彙</h3>'+list+'</section>';
 }
+function slideShowsProductionTask(s){return slidePppStage(s)==='產出'}
+function slideSpeakerLabel(s,line){
+ const speakers=new Set(A(s?.lines).map(l=>T(l?.sp,80)).filter(Boolean));
+ if(slideModuleId(s)!=='dialog'&&speakers.size<2)return '';
+ return T(line?.sp,80);
+}
+function constructionHasEllipsis(text){return /[…⋯]|\.{2,}/.test(String(text||''))}
+function constructionFixedWords(frame,sentence){
+ const words=[];
+ for(const src of [frame,sentence]){
+  for(const m of String(src||'').matchAll(/\[\[([^\]]+)\]\]/g)){
+   const inner=m[1];
+   if(constructionHasEllipsis(inner))inner.split(/[…⋯.]+/).map(x=>x.replace(/[^\p{Script=Han}]/gu,'')).filter(Boolean).forEach(w=>words.push(w));
+   else if(inner)words.push(inner);
+  }
+ }
+ return [...new Set(words)].sort((a,b)=>b.length-a.length);
+}
+function cleanConstructionSentence(zh){
+ return String(zh||'')
+  .replace(/\[\[([^\]]+)\]\]/g,(_,inner)=>constructionHasEllipsis(inner)?'':inner)
+  .replace(/\[(條件|結果|受事|做法|原因|對象|詞槽|地點|建議)\]/g,'')
+  .replace(/\s{2,}/g,' ')
+  .trim();
+}
+function paintConstructionWords(text,words){
+ const raw=String(text||''),hits=[];
+ for(const w of words||[]){let from=0;while(w&&from<raw.length){const at=raw.indexOf(w,from);if(at<0)break;hits.push({at,end:at+w.length,w});from=at+w.length;}}
+ hits.sort((a,b)=>a.at-b.at||b.end-a.end);
+ const kept=[];let cursor=0;
+ for(const hit of hits){if(hit.at<cursor)continue;kept.push(hit);cursor=hit.end;}
+ let html='',i=0;
+ for(const hit of kept){html+=Q(raw.slice(i,hit.at))+'<span class="cx-fixed">'+Q(hit.w)+'</span>';i=hit.end;}
+ return html+Q(raw.slice(i));
+}
+function constructionMarkup(html){
+ return String(html||'').replace(/\[\[([^\]]+)\]\]/g,'<span class="cx-fixed">$1</span>').replace(/\[([^\[\]]+)\]/g,'<span class="cx-slot">[$1]</span>');
+}
+function constructionSentenceHTML(s,zh){
+ const clean=cleanConstructionSentence(zh),fixed=constructionFixedWords(s?.cx||s?.construction,zh);
+ if(fixed.length||clean!==String(zh||''))return paintConstructionWords(clean,fixed);
+ return '';
+}
+function slideLineHTML(s,line){
+ const speaker=slideSpeakerLabel(s,line);
+ const raw=String(line?.zh||'').replace(/^(?:A|B|甲|乙)：/,'');
+ const py=line?.py??line?.pinyin,tr=line?.tr??line?.translation;
+ const painted=constructionSentenceHTML(s,raw);
+ const body=painted||slideGuideText(s,raw,py,tr,{context:true});
+ return '<div class="deck-dialogue"><p class="slide-line-flow">'+(speaker?Q(speaker)+'：':'')+body+'</p>'+(okAudio(line?.voice)?'<audio controls preload="none" src="'+Q(line.voice)+'" aria-label="對話示範"></audio>':'')+'</div>';
+}
 function nativeAssist(s){
- return A(s.lines).filter(Boolean).map(l=>'<div class="deck-dialogue"><p>'+Q(l.sp?l.sp+'：':'') +slideGuideText(s,l.zh,l.py??l.pinyin,l.tr??l.translation,{context:true})+'</p>'+(okAudio(l.voice)?'<audio controls preload="none" src="'+Q(l.voice)+'" aria-label="對話示範"></audio>':'')+'</div>').join('')+lessonVocabulary(s);
+ const frame=T(s?.cx||s?.construction,240);
+ return (frame?'<p class="cx-frame">'+constructionMarkup(Q(frame))+'</p>':'')+A(s.lines).filter(Boolean).map(l=>slideLineHTML(s,l)).join('')+(slidePppStage(s)==='呈現'||slidePppStage(s)==='練習'?'':lessonVocabulary(s));
 }
 function slideLanguageCandidates(s){
  const rows=[], clean=t=>typeof t==='string'?t.trim():'';
@@ -6840,7 +7004,9 @@ function practiceDisplay(u,phase,plan){
   (v.again?'<details><summary>再用一次</summary>'+render(v.again)+(v.sample?'<details><summary>看看一種說法</summary>'+render(v.sample)+'</details>':'')+'</details>':'')+
   (v.transfer?'<details><summary>換個情況</summary>'+render(v.transfer)+(v.answer?'<details><summary>看看一種說法</summary>'+render(v.answer)+'</details>':'')+'</details>':'')+'</aside>';
 }
+function practiceDisplay(){return ''}
 function practiceTeacher(deck){
+ return;
  const s=unit.slides[deckIndex],phase=lessonTrack(s),d=unit;
  if(!s?.sourceLesson||!['lex','form'].includes(phase))return;
  let plans;try{plans=practicePlans(lessonSurvey(d),'ppp-'+phase)}catch{return}
@@ -7012,9 +7178,13 @@ function lessonSourceMarkup(s){
 }
 function lessonAuditPanel(deck){
  const s=unit.slides[deckIndex];if(!s||unit.sourceChecked!==true||!unit.source)return;
+ let host=$('slide-prep-verify');
+ if(!host){host=document.createElement('section');host.id='slide-prep-verify';host.className='tile';($('slide-teacher-tools')||deck.parentElement||deck).after(host);}
+ host.replaceChildren();
+ const heading=document.createElement('h4');heading.textContent='教師備課核對';host.append(heading);
  const root=document.createElement('details');root.className='book-audit';
  let tag='';try{const r=lessonSurvey(unit);if(r.warn.length||!r.vocab.length&&!r.lines.length&&!r.grammar.length)tag=' · 原文有待確認處'}catch{tag=' · 原文有待確認處'}
- root.innerHTML='<summary>核對教材與提問用字'+tag+'</summary><div data-book-check>讀取中…</div>';deck.append(root);
+ root.innerHTML='<summary>核對教材與提問用字'+tag+'</summary><div data-book-check>讀取中…</div>';host.append(root);
  if(unit.slides.some(x=>x.sourceLesson)){
   const d=unit;
   lessonEvidence(d).then(ev=>{
@@ -7075,13 +7245,58 @@ function slideMarkup(s,{learnerView=false}={}){
  const legacy=typeof s.image==='string'&&s.image.length<=1400000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.image);
  const alt=Q(s.alt||'教學情境圖');
  const image=ref?'<figure class="deck-scene" data-slide-asset="'+ref+'"><img alt="'+alt+'" hidden><p role="status">正在讀取情境圖…</p><button type="button" hidden>重讀情境圖</button></figure>':legacy?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+alt+'"></figure>':'';
+ const showTask=slideShowsProductionTask(s)&&T(s.studentTask,400);
  return '<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div data-slide-asset-envelope><div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div'+gate+'>'+
- '<p class="slide-student-action"'+(T(s.studentTask,400)?'':' hidden')+'>'+Q(T(s.studentTask,400))+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div><div'+gate+'>'+taskCardMarkup(s.taskCard)+original+'</div></div>';
+ '<p class="slide-student-action"'+(showTask?'':' hidden')+'>'+Q(showTask||'')+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+nativeAssist(s)+classroomQuestions(s)+'</div>'+'</div></div><div'+gate+'>'+(slideShowsProductionTask(s)?taskCardMarkup(s.taskCard):'')+original+'</div></div>';
+}
+const SLIDE_THEMES=[['forest','墨綠書香'],['paper','暖紙課本'],['ocean','清朗海藍'],['night','高對比深色']];
+const SLIDE_THEME_KEY='huayu-slide-theme';
+function currentSlideTheme(){
+ try{const v=localStorage.getItem(SLIDE_THEME_KEY);if(SLIDE_THEMES.some(x=>x[0]===v))return v;}catch{}
+ return document.body?.dataset?.slideTheme||'forest';
+}
+function applySlideTheme(theme,persist=true){
+ const id=SLIDE_THEMES.some(x=>x[0]===theme)?theme:'forest';
+ if(document.body)document.body.dataset.slideTheme=id;
+ for(const el of document.querySelectorAll('#slide-stage,#demo-slide,.classroom-slide,.deck-stage'))el.dataset.slideTheme=id;
+ for(const b of document.querySelectorAll('[data-slide-theme-pick]'))b.setAttribute('aria-pressed',String(b.dataset.slideThemePick===id));
+ if(persist)try{localStorage.setItem(SLIDE_THEME_KEY,id)}catch{}
+ return id;
+}
+function slideThemePickerHTML(id='slide-theme-picker'){
+ const cur=currentSlideTheme();
+ return '<div class="slide-theme-picker" id="'+id+'" role="group" aria-label="簡報配色風格"><label>簡報配色<select data-slide-theme-select aria-label="簡報配色風格">'+SLIDE_THEMES.map(([k,label])=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+label+'</option>').join('')+'</select></label><button type="button" class="slide-laser-toggle" id="'+id+'-laser" aria-pressed="true">雷射筆</button></div>';
+}
+function bindSlideThemePicker(root=document){
+ root.querySelectorAll('[data-slide-theme-pick]').forEach(b=>{b.onclick=()=>applySlideTheme(b.dataset.slideThemePick,true);});
+ root.querySelectorAll('[data-slide-theme-select]').forEach(sel=>{sel.onchange=()=>applySlideTheme(sel.value,true);});
+ const laser=root.querySelector('.slide-laser-toggle');
+ if(laser)laser.onclick=()=>{const on=laser.getAttribute('aria-pressed')!=='true';laser.setAttribute('aria-pressed',String(on));laser.textContent=on?'雷射筆':'開啟雷射筆';mountSlideLaser(document.querySelector('#slide-stage,#demo-slide,.classroom-slide'),on);};
+}
+let slideLaserBound=false,slideLaserOn=true;
+function mountSlideLaser(stage,on=true){
+ slideLaserOn=on!==false;
+ let dot=document.getElementById('slide-laser-dot');
+ if(!dot){dot=document.createElement('div');dot.id='slide-laser-dot';dot.className='slide-laser-dot';dot.setAttribute('aria-hidden','true');document.body.append(dot);}
+ const stages=[...document.querySelectorAll('#slide-stage,#demo-slide,.classroom-slide,.deck-stage')];
+ for(const el of stages)el.classList.toggle('laser-on',slideLaserOn);
+ if(slideLaserBound)return;
+ slideLaserBound=true;
+ const move=e=>{
+  if(!slideLaserOn){dot.classList.remove('is-on');return;}
+  const hit=stages.find(el=>el.matches(':hover'))||e.target?.closest?.('#slide-stage,#demo-slide,.classroom-slide,.deck-stage');
+  const overControl=e.target?.closest?.('button,a,summary,select,input,textarea,label,audio');
+  if(!hit||overControl){dot.classList.remove('is-on');return;}
+  dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';dot.classList.add('is-on');
+ };
+ document.addEventListener('pointermove',move);
+ document.addEventListener('pointerleave',()=>dot.classList.remove('is-on'));
 }
 function deckExport(title,slides,start=0){
- const css='#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
+ const theme=currentSlideTheme();
+ const css='#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}.cx-fixed{display:inline-block;font-weight:800;padding:.08em .42em;border-radius:999px;background:#1d4136;color:#fff8e6}.cx-slot{display:inline-block;padding:.04em .38em;border:2px solid #8a6a32;border-radius:.4em}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
  const js="(()=>{const bind=("+mountSlideQA.toString()+"),guide=("+mountSlideGuide.toString()+"),guideState={},renderer=("+paintInlineGuides.toString()+");const pages=Array.from(document.querySelectorAll('main>section')), nav=document.querySelector('nav'), prev=document.querySelector('#prev'),next=document.querySelector('#next'),live=document.querySelector('#position');let at="+Math.max(0,Math.min(Number.isInteger(start)?start:0,slides.length-1))+";function show(i){const other=Math.max(0,Math.min(i,pages.length-1));if(other!==at)pages[at]?.querySelectorAll('audio').forEach(a=>a.pause());at=other;pages.forEach((p,n)=>p.hidden=n!==at);guide(pages[at],guideState,renderer);prev.disabled=at===0;next.disabled=at===pages.length-1;live.textContent=(at+1)+'／'+pages.length;}prev.addEventListener('click',()=>show(at-1));next.addEventListener('click',()=>show(at+1));document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));}});pages.forEach(bind);nav.hidden=false;show(at);})();";
- return '<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+Q(title)+'</title><style>'+css+GUIDE_STYLE+TASK_CARD_CSS+'</style><h1>'+Q(title)+'</h1><nav hidden aria-label="投影片導覽"><button id="prev" type="button">上一張</button><span id="position" aria-live="polite"></span><button id="next" type="button">下一張</button></nav><main>'+slides.map(s=>'<section>'+slideMarkup(s,{learnerView:true})+'</section>').join('')+'</main><scr'+'ipt>'+js+'</scr'+'ipt></html>';
+ return '<!doctype html><html lang="zh-Hant-TW" data-slide-theme="'+Q(theme)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+Q(title)+'</title><style>'+css+GUIDE_STYLE+TASK_CARD_CSS+'body[data-slide-theme=forest],html[data-slide-theme=forest]{background:#fffdf6;color:#1b332c}html[data-slide-theme=paper]{background:#fbf3e4;color:#3b2a1c}html[data-slide-theme=ocean]{background:#f4f8fb;color:#1c3144}html[data-slide-theme=night]{background:#1b242c;color:#f4f7fa}html[data-slide-theme=night] section{background:#1b242c;color:#f4f7fa}</style><h1>'+Q(title)+'</h1><nav hidden aria-label="投影片導覽"><button id="prev" type="button">上一張</button><span id="position" aria-live="polite"></span><button id="next" type="button">下一張</button></nav><main>'+slides.map(s=>'<section data-slide-theme="'+Q(theme)+'">'+slideMarkup(s,{learnerView:true})+'</section>').join('')+'</main><scr'+'ipt>'+js+'</scr'+'ipt></html>';
 }
 function drawDeck(){
  ensureTaskCardCss();
@@ -7091,9 +7306,12 @@ function drawDeck(){
  $('download-slides').disabled=!s;$('start-classroom').disabled=!s;$('preview-classroom').disabled=!s;
  deck.querySelectorAll('audio').forEach(a=>a.pause());
  const meta=s?LESSON_MODULES.find(m=>m.id===slideModuleId(s)):null,ppp=s?slidePppStage(s):'';
- deck.innerHTML=s?'<div class="deck-stage-bar"><span>'+Q(meta?.title||'簡報')+(ppp?' × '+Q(ppp):'')+'</span><span>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張</span></div><div class="slide-canvas-meta"><div class="slide-canvas-count"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+'</small><span class="class-guide-anchor" data-teacher-slide-guide></span></div><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'儲存本頁草稿':'編輯本頁')+'</button></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
+ deck.innerHTML=s?'<div class="deck-stage-bar"><span>'+Q(meta?.title||'簡報')+(ppp?' × '+Q(ppp):'')+'</span><span>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張</span></div><div id="slide-live-preview">'+slideMarkup(s)+'</div>':'<p>核准教學目標並生成草稿後，就能使用互動簡報。</p>';
+ const chrome=$('slide-stage-chrome');
+ if(chrome)chrome.innerHTML=s?'<div class="slide-canvas-meta"><div class="slide-canvas-count"><small>第 '+(deckIndex+1)+'／'+unit.slides.length+' 張'+'</small><span class="class-guide-anchor" data-teacher-slide-guide></span></div><button type="button" id="toggle-slide-edit" aria-controls="slide-edits" aria-expanded="'+slideEditMode+'">'+(slideEditMode?'儲存本頁草稿':'編輯本頁')+'</button></div>':'';
+ document.body.classList.toggle('slide-deck-active',!!s);
  if(s){
-  const guide=deck.querySelector('.slide-guide');if(guide){guide.open=false;deck.querySelector('[data-teacher-slide-guide]').append(guide);}
+  const guide=deck.querySelector('.slide-guide');if(guide){guide.open=false;($('slide-stage-chrome')||deck).querySelector('[data-teacher-slide-guide]')?.append(guide);}
   $('toggle-slide-edit').onclick=()=>{
    if(busy||mic||mediaPromise)return;
    if(slideEditMode){
@@ -7106,13 +7324,16 @@ function drawDeck(){
   if(slideEditMode){
    const h=deck.querySelector('[data-slide-student-title]');h.hidden=true;
    const lab=document.createElement('label');lab.className='slide-inline-title';lab.textContent='學生看到的標題';
-   const x=document.createElement('input');x.id='slide-edit-title';x.maxLength=120;x.value=s.studentTitle||slideDirectTitle(s);x.oninput=()=>{s.studentTitle=x.value;markSlideEdited();h.textContent=slideDirectTitle(s);updateSlideThumbLabel(s);};lab.append(x);deck.querySelector('.slide-canvas-meta').after(lab);
+   const x=document.createElement('input');x.id='slide-edit-title';x.maxLength=120;x.value=s.studentTitle||slideDirectTitle(s);x.oninput=()=>{s.studentTitle=x.value;markSlideEdited();h.textContent=slideDirectTitle(s);updateSlideThumbLabel(s);};lab.append(x);($('slide-stage-chrome')||deck).after(lab);
   }
  }
  if(s)paintTeacherGuide($('slide-teacher-tools')||deck,s);
  paintSlidePageTools();
  bindSlideViewerChrome();
  lessonAuditPanel(deck);practiceTeacher(deck);setSlideStatus();slideThumbs();mountSlideImages(deck);mountSlideQA(deck);mountSlideGuide(deck,slideGuideTeacher);paintPrepPlan();sceneBoard();
+ const picker=$('slide-theme-picker');if(picker)picker.outerHTML=slideThemePickerHTML('slide-theme-picker');
+ applySlideTheme(currentSlideTheme(),false);bindSlideThemePicker(document);mountSlideLaser($('slide-stage'),true);
+ const verify=$('slide-prep-verify');if(verify)verify.hidden=!verify.querySelector('.book-audit');
 }
 // Teacher-only TOCFL reference blueprint; classroom scoring and issued student paths are unchanged.
 const BAND_SOURCES={reading:'https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4',listening:'https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4',speaking:'https://tocfl.edu.tw/tocfl/index.php/test/speaking/list/3'};
