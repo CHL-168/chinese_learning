@@ -75,6 +75,25 @@ async function run(browser, viewport){
  await page.locator('#slide-stage').click();
  await page.keyboard.press('ArrowLeft');
  assert.equal(await page.evaluate(()=>deckIndex),beforeKey);
+ await page.evaluate(()=>{
+  deckIndex=unit.slides.findIndex(s=>s.lessonTiming.phase==='對話與互動・呈現');
+  if(deckIndex<0)deckIndex=unit.slides.findIndex(s=>s.lessonTiming.phaseId==='ppp-dialog');
+  const s=unit.slides[deckIndex];
+  s.lessonTiming.ruleRevision=3;
+  s.lines=[{sp:'小美',zh:'本來約兩點。'},{sp:'小安',zh:'我們改約三點。'}];
+  s.questions=[{prompt:'後來改成幾點？',answer:'三點。'}];
+  drawDeck();
+ });
+ await page.locator('#preview-classroom').click();
+ const preview=page.locator('#classroom-presenter');
+ assert.equal(await preview.isVisible(),true);
+ assert.equal(await preview.locator('.slide-line-flow').filter({hasText:'本來約兩點。'}).isVisible(),false);
+ await preview.getByText('聽完再看對話',{exact:true}).click();
+ assert.equal(await preview.locator('.slide-line-flow').filter({hasText:'本來約兩點。'}).isVisible(),true);
+ await preview.locator('[data-deck-next]').click();
+ assert.match(await preview.innerText(),/後來改成幾點？/);
+ assert.equal(await preview.locator('[data-answer-content]').count(),0);
+ await preview.locator('[data-class-close]').click();
  assert.equal(await page.locator('[data-staff-tab="guide"]').innerText(),'設計理念與使用說明');
  await page.locator('[data-staff-tab="tbcl"]').click();
  assert.equal(await page.locator('#staff-tbcl').isVisible(),true);

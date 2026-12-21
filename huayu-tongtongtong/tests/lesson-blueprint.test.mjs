@@ -76,14 +76,22 @@ test('blueprint keeps tasks in production only and forbids dual-pattern comparis
   const api = loadFns();
   const plan = api.pppBlueprint('構式型', 100, ['能用本課構式說明條件']);
   const form = plan.find(p => p.id === 'ppp-form');
-  assert.match(form.instruction, /studentTask 必須留空/);
+  assert.match(form.instruction, /P1、P2 的 studentTask 留空/);
   assert.match(form.instruction, /禁止同頁比較兩個無關句型/);
   assert.doesNotMatch(form.instruction, /並比較不同說法/);
-  assert.match(JSON.stringify(plan), /禁止任務、共同行動/);
-  assert.match(plan.find(p => p.id === 'ppp-lex').slots[0].action, /限制性提問/);
-  assert.match(plan.find(p => p.id === 'ppp-dialog').slots[0].action, /原教材對話/);
-  assert.match(plan.find(p => p.id === 'ppp-text').slots[0].action, /原教材課文/);
-  assert.match(plan.find(p => p.id === 'ppp-text').slots[1].action, /平行情境/);
+  const action = (id, step) => plan.find(p => p.id === id).slots.find(s => s.kind === step).action;
+  assert.match(action('ppp-lex',0), /功能的情境圖.*問答帶出一組相關詞彙/);
+  assert.match(action('ppp-lex',1), /提取、搭配與操練/);
+  assert.match(action('ppp-lex',2), /詞組或簡單句回答/);
+  assert.match(action('ppp-form',1), /新情境並提問.*同一目標構式回答/);
+  assert.match(action('ppp-form',2), /一至兩個.*反覆使用同一目標構式/);
+  assert.match(action('ppp-dialog',0), /先不看文本聽.*搭配原文本聽.*原對話線索/);
+  assert.match(action('ppp-dialog',1), /逐句跟讀.*教師演 A、學生演 B.*教師演 B、學生演 A/);
+  assert.match(action('ppp-dialog',2), /平行情境/);
+  assert.match(action('ppp-text',0), /完整原課文/);
+  assert.match(action('ppp-text',1), /老師針對原課文相關段落提問，學生用原段/);
+  assert.doesNotMatch(action('ppp-text',1), /轉到平行情境/);
+  assert.match(action('ppp-text',2), /一部分篇章組織方式.*換平行情境/);
   const review = api.candoReviewSlide({method: '構式型'}, plan[4], ['能用本課構式說明條件']);
   assert.doesNotMatch(review.teacherNotes, /週末計畫/);
   const phase = {id: 'ppp-form', slots: [{kind: 0}, {kind: 1}, {kind: 2}]};
@@ -106,4 +114,25 @@ test('legacy slides without phaseId still group by readable labels', () => {
   assert.equal(api.slideModuleId({phase: '情境詞彙・練習'}), 'lex');
   assert.equal(api.slidePppStage({phase: '句型與構式・產出'}), '產出');
   assert.equal(api.slideModuleId({title: '今天學會了什麼？', phase: '回顧'}), 'cando');
+});
+
+test('dialogue P2 may have no fabricated comprehension question; construction P3 needs two descriptions', () => {
+  const api=loadFns(), q=(prompt,answer)=>({prompt,answer});
+  const slots=[{kind:0},{kind:1},{kind:2}];
+  const dialogue=[
+    {title:'聽他們怎麼說',lines:[{sp:'小蕙',zh:'本來約兩點。'},{sp:'小安',zh:'店還沒開，改成三點。'}],questions:[q('本來約幾點？','兩點。'),q('後來改幾點？','三點。')]},
+    {title:'換你接話',lines:[],questions:[]},
+    {title:'店今天比較晚開',studentTask:'和同伴確認新的見面時間。',lines:[],questions:[]}
+  ];
+  assert.equal(api.pppCheck({id:'ppp-dialog',slots},dialogue),'');
+  dialogue[0].questions.pop();
+  assert.match(api.pppCheck({id:'ppp-dialog',slots},dialogue), /兩組線索提問/);
+  const form=[
+    {title:'東西怎麼弄髒了？',lines:[{zh:'外套被弄髒了。'},{zh:'書包被弄濕了。'}]},
+    {title:'腳踏車怎麼了？',questions:[q('腳踏車怎麼了？','腳踏車被撞壞了。')]},
+    {title:'行李怎麼了？',studentTask:'向服務人員說明。',questions:[q('箱子怎麼了？','箱子被壓壞了。')]}
+  ];
+  assert.match(api.pppCheck({id:'ppp-form',slots},form),/兩組描述提問/);
+  form[2].questions.push(q('箱子裡的衣服呢？','衣服被弄髒了。'));
+  assert.equal(api.pppCheck({id:'ppp-form',slots},form),'');
 });

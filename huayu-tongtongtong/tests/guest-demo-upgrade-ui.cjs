@@ -295,7 +295,18 @@ async function runViewport(browser, viewport){
  assert.equal(await page.locator('#demo-guide').isHidden(),true);
  await page.locator('[data-guide-card="loop"]').click();
  assert.match(await page.locator('#guide-card-detail').innerText(),/四合一閉環/);
- await page.locator('[data-guide-node="exam"]').click();
+ assert.equal(await page.locator('[data-guide-module]').count(),4);
+ assert.equal(await page.locator('[data-guide-module="cando"]').count(),0);
+ assert.match(await page.locator('#guide-idea').innerText(),/課末回顧 Can-do/);
+ for(const [id,expected] of [['lex',/詞組或簡單句/],['form',/一至兩個/],['dialog',/教師演 B、學生演 A/],['text',/原課文的相關段落來回應/]]){
+  const button=page.locator('[data-guide-module="'+id+'"]');
+  await button.click();
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#guide-module-detail li').count(),3);
+  assert.match(await page.locator('#guide-module-detail').innerText(),expected);
+  await noOverflow(page);
+ }
+ await page.locator('[data-guide-node="review"]').click();
  await page.locator('[data-key="guide-go-exam"]').click();
  assert.equal(await page.locator('#demo-tab-exam').getAttribute('aria-selected'),'true');
  await page.locator('#demo-tab-guide').click();
