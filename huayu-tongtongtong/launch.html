@@ -12174,7 +12174,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
     const subject=JSON.parse(atob(raw)).sub;
     if(typeof subject==='string'&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(subject)){
      journeyKey='huayu-study-route-v1:'+subject+':'+invite;
-     journeyState=JSON.parse(localStorage.getItem(journeyKey)||sessionStorage.getItem(journeyKey)||'null');
+     journeyState=JSON.parse(sessionStorage.getItem(journeyKey)||'null');
     }
    }
   }catch{}
@@ -12191,23 +12191,24 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    journeyRelease=r.unit;journeyRev=r.rev;practiceResults=r.results;journeyReady=true;
    if(r.route&&r.rev>0)journeyState=r.route;else if(journeyState?.release!==journeyRelease)journeyState=null;
    setJourneyStatus('可跨裝置接續；教師只看到已同步的練習紀錄。');
-  }catch{setJourneyStatus('本次僅能保留在這台裝置的學習位置；詞句統計未連線。');}
+  }catch{setJourneyStatus('本次僅能保留本分頁的學習位置；詞句統計未連線。');}
  }
  function saveJourneyState(s){
   journeyState=s;
-  let local=false;if(journeyKey)try{localStorage.setItem(journeyKey,JSON.stringify({...s,release:journeyRelease}));local=true;}catch{}
+  let local=false;if(journeyKey)try{sessionStorage.setItem(journeyKey,JSON.stringify({...s,release:journeyRelease}));local=true;}catch{}
   if(preview)return;
-  if(!journeyReady){setJourneyStatus(local?'學習位置已保留在本機，尚未同步。':'學習位置尚未儲存。');return;}
+  if(!journeyReady){setJourneyStatus(local?'學習位置已保留在本分頁，尚未同步。':'學習位置尚未儲存。');return;}
   setJourneyStatus('同步學習位置中…');
   journeyQueue=journeyQueue.then(async()=>{
    if(!journeyReady||!currentJourney())return;
    try{const r=await api('study_learning',{p_action:'route',p_token:journeyInvite,p_payload:s,p_rev:journeyRev,p_release:journeyRelease});if(!r?.ok||r.unit!==journeyRelease||r.rev!==journeyRev+1)throw Error();journeyRev=r.rev;setJourneyStatus('學習位置已同步。');}
-   catch{journeyReady=false;setJourneyStatus(local?'未同步；本機位置保留。請重新登入以核對跨裝置進度。':'未同步，請不要關閉頁面。');}
+   catch{journeyReady=false;setJourneyStatus(local?'未同步；本分頁位置保留。請重新登入以核對跨裝置進度。':'未同步，請不要關閉頁面。');}
   });
  }
  async function recordStudyPractice(event){
   if(preview)return {saved:false};
-  if(!journeyReady||!currentJourney())throw Error('尚未連線');
+  if(!currentJourney())throw Error('尚未連線');
+  if(!journeyRelease)throw Error('尚未連線；請重新整理以確認核准版本。');
   const r=await api('study_learning',{p_action:'event',p_token:journeyInvite,p_payload:event,p_release:journeyRelease});
   if(!r?.ok||r.unit!==journeyRelease||r.event!==event.id||!Array.isArray(r.results))throw Error('紀錄未確認');
   practiceResults=r.results;return {saved:true};
