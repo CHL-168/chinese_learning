@@ -42,7 +42,7 @@ body.staff{background:#f3f5ef}
 .staff .unit-sheet textarea{min-height:175px;max-height:420px;resize:vertical;line-height:1.7}.staff .unit-sheet pre{margin:8px 0;padding:9px;background:#f5f7f2;max-height:340px;min-height:82px}.staff .unit-sheet .small{margin:0}
 .ocr-issue{background:#fff4e4;color:#713e25;border:1px solid #e2c495;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.88rem}.ocr-issue ul{margin:5px 0;padding-left:22px}.material-rationale{margin:8px 0;color:#3c5749;font-size:.87rem}.material-rationale summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.material-rationale p{margin:.35rem 0;line-height:1.6}.staff .unit-mark{background:#245744;color:white;border:0;min-height:42px;padding:7px 12px;border-radius:8px}
 .staff .advanced{margin:10px 0 16px;color:#405749}.staff .advanced summary{min-height:42px;align-content:center}
-.staff .goal-block{background:#fcf8ef;border:1px solid #e7dac3;padding:14px;border-radius:12px;margin-top:18px}.staff .goal-block h3{margin:0 0 7px}.staff .goal-block .inline{margin-top:12px}
+.staff .goal-block{background:#fff;border:1px solid #cddbd3;padding:14px;border-radius:12px;margin-top:18px}.staff .goal-block h3{margin:0 0 7px}.staff .goal-block .inline{margin-top:12px}
 .staff button:not(.primary,.link,.unit-mark){min-height:39px;border:1px solid #b3c5b7;border-radius:8px;background:#fff;color:#274438;padding:6px 9px}.staff .unit-list button[aria-current=true]{background:#ddebdc;border-color:#366750}
  .tbcl-stage{background:#eef5ef!important;border-color:#cfdfd2!important}.tbcl-stage a{color:#23543c}.tbcl-stage h4{margin:14px 0 6px}.tbcl-recs{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px}.tbcl-card{background:#fff;padding:12px;border:1px solid #cadacf;border-radius:10px;min-width:0;overflow-wrap:anywhere}.tbcl-card p{font-size:.87rem;margin:6px 0;line-height:1.5}.tbcl-level{display:inline-block;margin-left:7px;color:#265240;background:#e8f1eb;padding:2px 6px;border-radius:6px;font-size:.76rem}.tbcl-picks{margin-top:9px;font-size:.85rem}.tbcl-picks label{display:inline-flex;align-items:center;min-height:36px}.staff .fixedStatus{top:6px}.staff .tile{padding:16px;background:#f7f9f5;border-radius:11px}.staff .tile h2{margin-top:0}.staff .slide{margin-top:10px}
 @media(max-width:780px){.staff-layout{grid-template-columns:1fr;gap:12px}.staff-rail{position:static;padding:8px}.staff-rail>p{display:none}.staff .navjump{grid-template-columns:repeat(2,minmax(0,1fr))}.staff .navjump a{grid-template-columns:1fr;text-align:center;justify-items:center;gap:5px;font-size:.79rem;line-height:1.3}.staff .navjump a small{display:none}.staff .rail-exit{margin-top:5px;padding:0;text-align:right}.staff .rail-exit button{min-height:36px}}
@@ -257,7 +257,8 @@ body.exam .slide-guide,body.exam .study-language-settings,body.exam #demo-guide{
 .prep-clock-row input{min-width:0;max-width:100%;width:5rem;padding:.5rem;min-height:44px}
 .prep-clock-row span{overflow-wrap:anywhere}
 #prep-minute-check[data-invalid=true]{color:#803700;font-weight:700}
-.prep-step-actions .primary{margin-inline-start:auto}
+.prep-step-actions .primary{margin-inline-start:auto;font-weight:750}
+@media(max-width:540px){.prep-step-actions>[data-prep-next].primary,.student-study .study-content #go.primary{width:100%;margin-inline-start:0;min-height:48px}}
 .classroom-slide,.slide-composer #deck,#class-read-deck{background:#fff8e9;color:#182d2a}
 .study-reader {margin: .75rem 0; padding: .8rem; border-radius: 14px; background: #f0f6f4; color: #173c39; overflow-wrap:anywhere}
 .study-reader details { margin:.5rem 0 }
@@ -545,8 +546,27 @@ body.staff.slide-deck-active .wrap{max-width:1680px}
 .staff .tbcl-topic select{max-inline-size:24rem;width:100%}
 </style>
 <style>
-#note.fixedStatus{position:static;inset:auto;overflow-wrap:anywhere}
+/* Dec23: reliable feedback that stays within the viewport, even on a long form. */
+#operation-toast{position:fixed;z-index:1000;inset:auto max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) auto;width:min(25rem,calc(100vw - 1.5rem));display:flex;gap:.6rem;align-items:flex-start;padding:.65rem .75rem;background:#f5faf7;color:#254839;border:1px solid #87a99a;border-inline-start:4px solid #3e8060;border-radius:.7rem;box-shadow:0 5px 20px #1c382c30;pointer-events:none}
+#operation-toast[data-visible="false"]{visibility:hidden;box-shadow:none}
+#operation-toast[data-dock="top"]{inset:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) auto auto}
+#operation-toast[data-kind="warning"]{background:#fff4dc;color:#653e10;border-color:#bf994b}
+#operation-toast[data-kind="error"]{background:#fff0ed;color:#872f27;border-color:#bb594e}
+#operation-toast[data-kind="progress"],#operation-toast[data-kind="info"]{background:#f1f5f9;color:#27465b;border-color:#86a9bd}
+#note.fixedStatus{position:static;inset:auto;min-width:0;flex:1;margin:0;padding:.15rem 0;background:none;border:0;color:inherit;line-height:1.5;font-size:.92rem;overflow-wrap:anywhere;max-height:min(35dvh,12rem);overflow:auto;pointer-events:auto;scrollbar-width:thin}
+#operation-toast-close{pointer-events:auto;flex:none;display:grid;place-items:center;min-height:40px;min-width:40px;margin:0;padding:.15rem;border:1px solid currentColor;border-radius:.45rem;background:transparent;color:inherit;font-size:1.2rem;line-height:1}
 .work-feedback{display:inline-block;max-inline-size:min(100%,26rem);margin:.2rem .4rem .2rem 0;color:#3c5c50;font-size:.86rem;overflow-wrap:anywhere}
+.work-feedback[data-kind="error"]{color:#872f27;font-weight:650}
+.work-feedback[data-kind="warning"]{color:#704710}
+.work-feedback[data-kind="progress"]{color:#27465b}
+button[aria-busy="true"]::before{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-end:.35em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:-.06em;animation:huayu-work-spin .8s linear infinite}
+@keyframes huayu-work-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button[aria-busy="true"]::before{animation:none}}
+@media(max-width:600px){#operation-toast{width:calc(100vw - max(1.5rem,calc(env(safe-area-inset-left) + env(safe-area-inset-right))));max-height:40dvh;font-size:.9rem}.work-feedback{max-inline-size:100%}}
+/* Keep the dominant learner action prominent on narrow touch screens, without recoloring warnings. */
+.student-study .study-content .primary{min-height:44px}
+.student-study .study-content .primary:focus-visible{outline:3px solid #92702a;outline-offset:3px}
+@media(max-width:540px){.student-study .study-content .primary{max-width:100%;white-space:normal;overflow-wrap:anywhere}}
 .staff-main .course-paths{display:flex;gap:.7rem;flex-wrap:wrap;margin:0 0 1rem}
 .course-paths button{min-height:44px;margin:0;flex:1 1 10rem}
 .course-paths #prep-accounts{flex:0 1 auto;background:transparent;color:#355c51;border-color:transparent;text-decoration:underline}
@@ -666,7 +686,7 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 @media(min-width:760px) and (orientation:landscape),(min-width:1200px){.student-study .study-layout,.huayu-journey .j-learning-layout{grid-template-columns:minmax(12rem,24%) minmax(0,1fr);gap:1rem}.huayu-journey .j-curriculum-heading{display:none!important}.student-study .study-side,.huayu-journey .j-learning-side{position:sticky;top:4.7rem;max-height:calc(100vh - 5.5rem);overflow:auto}.student-study .study-question-list{justify-content:flex-start}}
 
 </style>
-</head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><p id="note" class="fixedStatus" role="status"></p><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
+</head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><aside id="operation-toast" data-visible="false" data-kind="info" aria-label="操作訊息"><p id="note" class="fixedStatus" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="operation-toast-close" aria-label="關閉操作訊息">×</button></aside><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
@@ -685,7 +705,57 @@ const okAudio=x=>typeof x==='string'&&x.length<=470000&&/^data:audio\/(?:mpeg|we
 const okImage=x=>typeof x==='string'&&x.length<550000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
 let jwt='',active='',teacherView=null,busy=false,planOK=false,upload=null,deckIndex=0;
 let materialResult=null, materialPending=false;let unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};
-const status=s=>{ $('note').textContent=s };
+// Keep #note textContent intact: several existing operations inspect this message.
+let toastTimer=0,toastFocus=null,activeWorkTrigger=null,lastWorkMessage='',lastWorkKind='info';
+const operationToast=$('operation-toast'),operationNote=$('note'),operationToastClose=$('operation-toast-close');
+function operationStatusKind(value){
+ const s=String(value||'').trim();
+ // A retained draft / unchanged release is not itself a failure.
+ if(/(?:^未完成|未完成[：:。；，]|未完成$|失敗|錯誤|未成功|未能(?:讀|儲|完|上|產|暫)|無法|不能開始|尚不能|不接受|連線中斷|回應逾時|本次未送出|找不到.*服務)/u.test(s))return 'error';
+ if(/^(?:正在|處理中|生成中|合成中|讀取中|更新中|等待|準備|辨識中)|(?:處理|生成|合成|辨識)中[：:\s…]|…$/u.test(s))return 'progress';
+ if(/^(?:請先|請核對|尚未|已取消|已停止|已達|沒有|本次沒有)|(?:仍需|待補|不符|尚待|尚未完成|未發放：)/u.test(s))return 'warning';
+ if(/^(?:已|所有.*已|儲存完成|合成完成|處理完成)|已完成|處理完成/u.test(s))return 'success';
+ return 'info';
+}
+function toastDock(){
+ const el=operationToast;
+ if(el.dataset.visible!=='true')return;
+ const target=toastFocus?.isConnected?toastFocus:document.activeElement;
+ const r=target&&target!==document.body&&target.closest?.('button,input,select,textarea')?target.getBoundingClientRect():null;
+ el.dataset.dock=r&&r.bottom>innerHeight*.56&&r.top<innerHeight?'top':'bottom';
+}
+function toastHome(){
+ const toast=operationToast;
+ const modal=[...document.querySelectorAll('dialog[open]')].at(-1);
+ // Keep teacher-side status off the student-facing projection.
+ const home=modal&&modal.id!=='classroom-presenter'?modal:document.body;
+ if(toast.parentElement!==home)home.append(toast);
+}
+function toastHide(){
+ clearTimeout(toastTimer);toastTimer=0;
+ operationToast.dataset.visible='false';toastFocus=null;
+}
+operationToastClose.onclick=()=>{
+ const trigger=toastFocus;toastHide();
+ if(trigger?.isConnected)trigger.focus({preventScroll:true});
+};
+window.addEventListener('resize',toastDock,{passive:true});
+document.addEventListener('scroll',toastDock,{capture:true,passive:true});
+document.addEventListener('focusin',event=>{if(operationToast.dataset.visible==='true'&&event.target!==operationToastClose&&event.target?.matches?.('button,input,select,textarea')){toastFocus=event.target;toastDock();}});
+new MutationObserver(records=>{
+ const toast=operationToast;if(toast.dataset.visible!=='true')return;
+ if(!toast.isConnected||records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches('dialog')||n.querySelector('dialog[open]')))))toastHome();
+}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+function status(value,kind,local=true){
+ const s=String(value??'');const toast=operationToast,note=operationNote;
+ note.textContent=s;clearTimeout(toastTimer);toastTimer=0;
+ if(local&&activeWorkTrigger){lastWorkMessage=s;lastWorkKind=kind||operationStatusKind(s);workHint(activeWorkTrigger,s,lastWorkKind);}
+ if(!s){toastHide();return;}
+ toastFocus=workClick||activeWorkTrigger||(document.activeElement!==operationToastClose?document.activeElement:toastFocus);
+ kind=kind||operationStatusKind(s);toast.dataset.kind=kind;toastHome();toast.dataset.visible='true';toastDock();
+ // Progress, warnings and failures stay visible until replaced or explicitly dismissed.
+ if(kind==='success'||kind==='info')toastTimer=setTimeout(toastHide,4000);
+}
 const button=(id,t,c='primary')=>'<button type="button" id="'+id+'" class="'+c+'">'+t+'</button>';
 const field=(id,t,type='text')=>'<label class="field">'+t+'<input id="'+id+'" type="'+type+'"></label>';
 const ta=(id,t)=>'<label class="field">'+t+'<textarea id="'+id+'"></textarea></label>';
@@ -752,34 +822,44 @@ async function guardedGeneration(run,scope,{retained=' 原內容未更動。',si
 const assessmentDraft=data=>guardedGeneration(()=>ai('draft',data),'出題',{retained:' 原評量草稿未更動。'});
 let workLabel='',workClick=null;
 const workHints=new WeakMap(),deferredWorkHints=new Set();
+let workHintSequence=0;
 // AX/keyboard clicks and Safari pointer clicks don't always give a button focus.
 document.addEventListener('click',event=>{
  const trigger=event.target instanceof Element?event.target.closest('button,input[type="submit"]'):null;
  if(!trigger)return;
  workClick=trigger;queueMicrotask(()=>{if(workClick===trigger)workClick=null;});
 },true);
-function workHint(trigger,text){
+function workHint(trigger,text,kind=operationStatusKind(text)){
  if(!trigger?.isConnected)return;
  let hint=workHints.get(trigger);
- if(!text){hint?.remove();workHints.delete(trigger);return;}
- if(!hint?.isConnected){
-  hint=document.createElement('span');hint.className='work-feedback';trigger.insertAdjacentElement('afterend',hint);workHints.set(trigger,hint);
+ if(!text){
+  if(hint){const ids=(trigger.getAttribute('aria-describedby')||'').split(/\s+/u).filter(id=>id&&id!==hint.id);if(ids.length)trigger.setAttribute('aria-describedby',ids.join(' '));else trigger.removeAttribute('aria-describedby');hint.remove();}
+  workHints.delete(trigger);return;
  }
- hint.textContent=text;
+ if(!hint?.isConnected){
+  hint=document.createElement('span');hint.className='work-feedback';hint.id='work-feedback-'+(++workHintSequence);trigger.insertAdjacentElement('afterend',hint);workHints.set(trigger,hint);
+  trigger.setAttribute('aria-describedby',[trigger.getAttribute('aria-describedby'),hint.id].filter(Boolean).join(' '));
+ }
+ hint.dataset.kind=kind;hint.textContent=kind==='progress'&&!/處理中/u.test(text)?'處理中 · '+text:text;
 }
 async function work(msg,f){
  const trigger=workClick||(document.activeElement?.matches('button,input[type="submit"]')?document.activeElement:null);
  if(busy){
   const note='另一個操作仍在處理'+(workLabel?'（'+workLabel.replace(/[.…]+$/u,'')+'）':'')+'；本次未送出。完成後再試。';
-  status(note);if(trigger&&trigger.getAttribute('aria-busy')!=='true'){workHint(trigger,note);deferredWorkHints.add(trigger);}return;
+  status(note,'warning',false);if(trigger&&trigger.getAttribute('aria-busy')!=='true'){workHint(trigger,note,'warning');deferredWorkHints.add(trigger);}return;
  }
- busy=true;workLabel=msg;status(msg);workHint(trigger,msg);
+ busy=true;workLabel=msg;activeWorkTrigger=trigger;lastWorkMessage=msg;lastWorkKind='progress';
  const oldBusy=trigger?.getAttribute('aria-busy');trigger?.setAttribute('aria-busy','true');
- let failure='';
+ status(msg,'progress');
  try{await f()}
- catch(e){failure='未完成：'+(!e?.status&&e instanceof TypeError&&/fetch|load failed|network|網路/i.test(e.message)?'連線中斷，結果尚未確認。若剛才是儲存或發放，請先檢查是否已生效。':T(e?.message,160));status(failure)}
+ catch(e){status('未完成：'+(!e?.status&&e instanceof TypeError&&/fetch|load failed|network|網路/i.test(e.message)?'連線中斷，結果尚未確認。若剛才是儲存或發放，請先檢查是否已生效。':T(e?.message,160)),'error')}
  finally{
-  busy=false;workLabel='';for(const waiting of deferredWorkHints)if(waiting!==trigger)workHint(waiting,'');deferredWorkHints.clear();if(trigger){if(oldBusy===null)trigger.removeAttribute('aria-busy');else trigger.setAttribute('aria-busy',oldBusy);workHint(trigger,failure)}queuePrepDraft()
+  // No false success: some handlers finish after reporting incomplete or defer to their own progress board.
+  if(lastWorkKind==='progress'&&lastWorkMessage)status('本次操作已結束，請查看畫面中的結果。','info');
+  busy=false;workLabel='';activeWorkTrigger=null;
+  for(const waiting of deferredWorkHints)if(waiting!==trigger)workHint(waiting,'');deferredWorkHints.clear();
+  if(trigger){if(oldBusy===null)trigger.removeAttribute('aria-busy');else trigger.setAttribute('aria-busy',oldBusy);workHint(trigger,lastWorkMessage,lastWorkKind)}
+  queuePrepDraft();
  }
 }
 let invite=new URLSearchParams(location.hash.slice(1)).get('a');
