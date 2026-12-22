@@ -1,0 +1,98 @@
+/*
+ * Source/applicability gate through the real launch.html entry point.
+ * Default = NEW synthetic holdout text-only unit, not actual B2 textbook.
+ * HUAYU_SOURCE_FIXTURE=/private/path.json additionally checks a verified private
+ * teaching-material transcript. All network requests are intercepted. No AI,
+ * production read/write, real authentication, or student dispatch.
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../launch.html'), 'utf8');
+const vendor = fs.readFileSync(path.join(__dirname, '../vendor/pinyin-pro-3.29.5.js'), 'utf8');
+const index = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/tbcl-2026-index.json'),'utf8'));
+const app = 'https://dec23-source-acceptance.test/launch.html';
+const cors = {'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
+const unfamiliar = {
+ title: '共用工作室｜本次原創陌生教材（非官方 TBCL 範本）', level:'B2', tbcl:'5',
+ text:[
+  '社區原先有一間長期閒置的房間。為了讓居民共同使用，里長邀請工匠與志工一起整修。大家先討論空間的用途，再決定如何分配經費。',
+  '有人擔心工作室太吵，也有人認為只要訂出時間規則就能解決問題。經過討論，居民決定先試辦一個月，蒐集意見後再調整。'
+ ].map(zh=>({sp:'',zh})),
+ dialog:[],
+ vocab:['閒置','工匠','分配','蒐集','整修','調整'],
+ grammar:['為了……','只要……就……'],
+ provenance:'Synthetic holdout created specifically for this acceptance test, not claimed to be officially TBCL-reviewed.'
+};
+unfamiliar.source=['【篇章】',...unfamiliar.text.map(x=>x.zh),'---','【詞彙】','詞語 | 拼音 | 釋義',...[
+ ['閒置','xiánzhì','idle'],['工匠','gōngjiàng','craftsperson'],['分配','fēnpèi','allocate'],['蒐集','sōují','collect'],['整修','zhěngxiū','renovate'],['調整','tiáozhěng','adjust']
+].map(r=>r.join(' | ')),'---','【語法點】','(一) 為了……','(二) 只要……就……'].join('\n');
+const fixtures = [unfamiliar];
+if (process.env.HUAYU_SOURCE_FIXTURE) fixtures.push(JSON.parse(fs.readFileSync(process.env.HUAYU_SOURCE_FIXTURE, 'utf8')));
+const normalize=o=>String(o).normalize('NFKC').replace(/\s+/gu,'').replace(/[⋯…]+/gu,'…');
+const key=l=>normalize((l.sp||'')+':'+l.zh);
+const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dialog']:[]),...(x.text.length?['ppp-text']:[]),'ppp-cando'];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[];
+  page.setDefaultTimeout(12000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.dismiss());
+  await page.route('**/*', async r=>{
+   const q=r.request(),u=new URL(q.url());
+   if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+   if(u.pathname.endsWith('pinyin-pro-3.29.5.js'))return r.fulfill({body:vendor,contentType:'text/javascript'});
+   if(u.pathname.endsWith('tbcl-2026-index.json'))return r.fulfill({json:index,headers:cors});
+   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+   const op=u.pathname.split('/').at(-1);
+   let json;
+   if(op==='token')json={access_token:'fixture',user:{id:'teacher-fixture'}};
+   else if(op.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
+   else if(op.endsWith('_history'))json={classes:[],assignments:[],work:[]};
+   else if(op.endsWith('_snapshot_list'))json=[];
+   else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
+   return r.fulfill({json,headers:cors});
+  });
+  await page.goto(app);
+  await page.locator('#who').fill('isolated@example.test');
+  await page.locator('#pass').fill('fixture');
+  await page.locator('#form button').click();
+  await page.locator('#prep-steps').waitFor({state:'attached'});
+  for(const f of fixtures){
+   const report=await page.evaluate(f=>{
+    const goals=['能理解原文訊息','能用本課說法表達','能在新情境完成任務'];
+    const material={...unit,title:f.title,source:f.source,sourceChecked:true,level:f.level,tbcl:f.tbcl,goals,goal:goals[0],minutes:100,method:'溝通型',slides:[],study:[],exam:[]};
+    const survey=lessonSurvey(material);
+    let scope=typeof materialTeachingScope==='function'?materialTeachingScope(material):null;
+    const methods=['溝通型','任務型','構式型'];
+    const plans=methods.map(method=>{
+     const phases=typeof scopedPppBlueprint==='function'?scopedPppBlueprint(method,100,goals,scope):pppBlueprint(method,100,goals);
+     return {method,minutes:phases.reduce((n,x)=>n+x.minutes,0),slotMinutes:phases.flatMap(x=>x.slots).reduce((n,x)=>n+x.minutes,0),
+      phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
+    });
+    return {vocab:survey.vocab.map(x=>x.w),grammar:survey.grammar,dialog:survey.dialog.map(x=>({sp:x.sp,zh:x.zh})),text:survey.text.map(x=>({sp:x.sp,zh:x.zh})),groups:survey.groups.flatMap(g=>g.words.map(w=>w.w)),warning:survey.warn,scope,plans};
+   },f);
+   console.log('Source gate:', JSON.stringify({fixture:f.title,provenance:f.provenance,wordCount:report.vocab.length,grammarCount:report.grammar.length,dialogCount:report.dialog.length,textCount:report.text.length,warnings:report.warning,plans:report.plans.map(p=>({method:p.method,minutes:p.minutes,modules:[...new Set(p.phases.map(x=>x.id))],cycles:p.phases.length}))}));
+   assert.deepEqual(report.vocab.map(normalize).sort(),f.vocab.map(normalize).sort(),'complete verified vocabulary inventory');
+   assert.deepEqual(report.grammar.map(normalize).sort(),f.grammar.map(normalize).sort(),'complete verified grammar inventory');
+   assert.deepEqual(report.dialog.map(key),f.dialog.map(key),'all original dialogue turns, in order');
+   assert.deepEqual(report.text.map(x=>normalize(x.zh)).join(''),f.text.map(x=>normalize(x.zh)).join(''),'all original prose content in order');
+   assert.deepEqual(report.groups.map(normalize).sort(),f.vocab.map(normalize).sort(),'every target word assigned');
+   for(const plan of report.plans){
+    assert.equal(plan.minutes,100);assert.equal(plan.slotMinutes,100);
+    const active=[...new Set(plan.phases.map(p=>p.id))];
+    assert.deepEqual(active,expectedPlanModules(f),f.title+' must not invent nonexistent source modules');
+    for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:[0,1,2],p.title+' separate 3P steps');
+    const terms=plan.phases.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets.map(normalize));
+    const patterns=plan.phases.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets.map(normalize));
+    assert.deepEqual(terms.sort(),f.vocab.map(normalize).sort(),'complete vocabulary cycles in confirmed plan');
+    assert.deepEqual(patterns.sort(),f.grammar.map(normalize).sort(),'complete construction cycles in confirmed plan');
+   }
+   assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS: isolated actual application source inventory, applicable module selection, time, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
