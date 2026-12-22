@@ -714,7 +714,7 @@ function operationStatusKind(value){
  if(/(?:^未完成|未完成[：:。；，]|未完成$|失敗|錯誤|未成功|未能(?:讀|儲|完|上|產|暫)|無法|不能開始|尚不能|不接受|連線中斷|回應逾時|本次未送出|找不到.*服務)/u.test(s))return 'error';
  if(/^(?:正在|處理中|生成中|合成中|讀取中|更新中|等待|準備|辨識中)|(?:處理|生成|合成|辨識)中[：:\s…]|…$/u.test(s))return 'progress';
  if(/^(?:請先|請核對|尚未|已取消|已停止|已達|沒有|本次沒有)|(?:仍需|待補|不符|尚待|尚未完成|未發放：)/u.test(s))return 'warning';
- if(/^(?:已|所有.*已|儲存完成|合成完成|處理完成)|已完成|處理完成/u.test(s))return 'success';
+ if(/^(?:已|所有.*已|儲存完成|合成完成|處理完成)|已(?:建立|儲存|生成|完成|套用|上傳|讀回|新增|更新|核准|發放|暫存|轉存|記錄|顯示|綁定|重設|配對|封存|加入|移除)|處理完成/u.test(s))return 'success';
  return 'info';
 }
 function toastDock(){
@@ -743,8 +743,11 @@ window.addEventListener('resize',toastDock,{passive:true});
 document.addEventListener('scroll',toastDock,{capture:true,passive:true});
 document.addEventListener('focusin',event=>{if(operationToast.dataset.visible==='true'&&event.target!==operationToastClose&&event.target?.matches?.('button,input,select,textarea')){toastFocus=event.target;toastDock();}});
 new MutationObserver(records=>{
- const toast=operationToast;if(toast.dataset.visible!=='true')return;
- if(!toast.isConnected||records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches('dialog')||n.querySelector('dialog[open]')))))toastHome();
+ const toast=operationToast;
+ // A closed or removed dialog must not strand #note even after the toast was dismissed.
+ if(!toast.isConnected||toast.parentElement?.matches('dialog:not([open])')){toastHome();return;}
+ if(toast.dataset.visible!=='true')return;
+ if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches('dialog')||n.querySelector('dialog[open]')))))toastHome();
 }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 function status(value,kind,local=true){
  const s=String(value??'');const toast=operationToast,note=operationNote;
