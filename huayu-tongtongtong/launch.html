@@ -12435,11 +12435,18 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    }
   }catch{}
  }
- const journeyInvite=invite;const journeyIdentity=()=>{try{const b=(seatSession?seatBearer:jwt).split('.')[1];return JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/'))).sub;}catch{return '';}};const journeySubject=journeyIdentity();const currentJourney=()=>!!journeySubject&&journeyIdentity()===journeySubject&&invite===journeyInvite;
- function setJourneyStatus(t){if(!preview&&!currentJourney())return;journeyStatus=t;for(const e of document.querySelectorAll('#study-route-save-status,[data-study-route-status]'))e.textContent=t;}
+ const journeyInvite=invite,journeySeat=seatSession;
+ const journeyIdentity=()=>{try{const b=(seatSession?seatBearer:jwt).split('.')[1];const subject=JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/'))).sub;return typeof subject==='string'&&/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(subject)?subject:'';}catch{return '';}};
+ const journeySubject=journeyIdentity();
+ // Existing open/attempt APIs authorize opaque legacy seat sessions themselves.
+ // New optional learning-sync APIs need a stable decoded subject; never infer one.
+ const sameStudyContext=()=>invite===journeyInvite&&seatSession===journeySeat&&!!(seatSession?seatBearer:jwt)&&(!journeySubject||journeyIdentity()===journeySubject);
+ const currentJourney=()=>!!journeySubject&&sameStudyContext();
+ function setJourneyStatus(t){if(!preview&&!sameStudyContext())return;journeyStatus=t;for(const e of document.querySelectorAll('#study-route-save-status,[data-study-route-status]'))e.textContent=t;}
  async function loadJourneyProgress(){
-  if(preview||!journeyInvite||journeyLoaded||!currentJourney())return;
+  if(preview||!journeyInvite||journeyLoaded||!sameStudyContext())return;
   journeyLoaded=true;
+  if(!currentJourney()){setJourneyStatus('本次詞句與教材位置無法同步；原有活動仍可使用。');return;}
   try{
    const r=await api('study_learning',{p_action:'state',p_token:journeyInvite});
    if(!currentJourney())return;
@@ -13015,7 +13022,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  if(resumeSeat&&!preview&&isStudy){
   const alreadyBusy=busy;
   const reconnect=async()=>{try{
-   await firstStudyPanel;if(!currentJourney())return;
+   await firstStudyPanel;if(!sameStudyContext())return;
    const r=await attemptsRPC('session');if(r?.current)await resumeAttempt(r.current);
   }catch(e){status('已開啟活動，但暫時無法讀取上次進度。可按「動手練習」再試。');}};
   if(alreadyBusy)queueMicrotask(()=>void reconnect());else void reconnect();
@@ -13030,7 +13037,10 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   return;
  }
  const reader=isStudy?data.reader:null;
- if(journeyAvailable&&!journeyLoaded&&!preview){view(publicTitle(data.title),'<p role="status">正在確認上次學習位置…</p>','student-study');await loadJourneyProgress();if(!currentJourney())return;}
+ if(journeyAvailable&&!journeyLoaded&&!preview){
+  if(currentJourney())view(publicTitle(data.title),'<p role="status">正在確認上次學習位置…</p>','student-study');
+  await loadJourneyProgress();if(!sameStudyContext())return;
+ }
  const dialogue=(reader?A(reader.lines):A(data.dialogue)).map((x,index)=>({...studyReaderLine(x,true),guide:x.guide,index})).filter(x=>x.zh);
  for(const x of dialogue)if(!x.guide&&reader)x.guide={base:x.zh,py:x.py,tr:x.tr,terms:A(reader.vocab).filter(v=>v?.w&&x.zh.includes(v.w)).map(v=>({zh:v.w,py:v.py,tr:v.tr}))};
  const drill=dialogue.length?'<details open class="pane" id="dialogue-drill"><summary>課文與對話</summary><p>點 ▶ 聽這一句。沒有音檔時可以先讀。</p><div id="dialogue-language-settings"></div>'+dialogue.map((x,i)=>'<div class="lifecycle">'+(x.sp?'<span>'+Q(x.sp)+'：</span>':'')+((okAudio(x.voice)||studyPlaylist(x.playlist).length||A(x.playlistIds).length)?'<button type="button" data-play-line="'+i+'" aria-label="播放第 '+(i+1)+' 句">▶</button> ':'')+'<span data-language-line="'+i+'">'+Q(x.zh)+'</span></div>').join('')+'<label><input type="checkbox" id="dialogue-slow"> 慢速播放</label><audio id="dialogue-audio" controls hidden></audio><p id="dialogue-mode" aria-live="polite"></p></details>':'';
