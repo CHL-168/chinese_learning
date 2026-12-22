@@ -260,6 +260,14 @@ async function runViewport(browser, viewport){
  await page.locator('#demo-tab-tbcl').click();
  assert.equal(await page.locator('#demo-guide').isHidden(),true);
  assert.match(await page.locator('#demo-tbcl').innerText(),/本課 TBCL 詞彙分級分布/);
+ assert.match(await page.locator('[data-demo-recurrence]').innerText(),/詞彙複現熱圖/);
+ assert.match(await page.locator('[data-demo-recurrence]').innerText(),/語法點複現熱圖/);
+ await page.locator('[data-key="recurrence-w-0-slides"]').click();
+ assert.match(await page.locator('#demo-recurrence-evidence').innerText(),/簡報第.*爬山/s);
+ await page.locator('[data-key="recurrence-g-1-exam"]').click();
+ assert.match(await page.locator('#demo-recurrence-evidence').innerText(),/評量第.*還是/s);
+ await noOverflow(page);
+
  assert.match(await page.locator('#demo-tbcl').innerText(),/四大能力與 Can-do 達標分析/);
  await page.locator('[data-key="tbcl-level-3"]').click();
  assert.match(await page.locator('#demo-tbcl-words').innerText(),/爬山/);

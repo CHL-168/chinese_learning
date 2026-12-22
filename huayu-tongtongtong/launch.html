@@ -1950,13 +1950,62 @@ function demoAnalysisModel(s){
  });
  return {live,examDone,examRight,studyDone,dims,tips,buckets:demoTbclBuckets()};
 }
+// The guest page analyzes only its own built-in/editable sample, never a private class.
+// Input occurrence counts are not proficiency or completed learner responses.
+function demoRecurrenceSources(s){
+ const L=DEMO_LESSON,records={slides:[],study:[],exam:[]};
+ const add=(phase,slot,label,text,role='input')=>{
+  const value=T(text,3500).replace(/\[\[([^\]]+)\]\]/g,'$1');if(!value)return;
+  if(!records[phase].some(r=>r.slot===slot&&r.text===value))records[phase].push({slot,label,text:value,role});
+ };
+ demoSlides(s).forEach((x,i)=>{
+  const label='簡報第 '+(i+1)+' 張';
+  add('slides',i,label+' 標題',x.h);demoA(x.lines).forEach(v=>add('slides',i,label+' 句子',v));
+  add('slides',i,label+' 提問',x.ask,'practice');
+  if(demoShowsTask(x))add('slides',i,label+' 任務',x.task,'practice');
+ });
+ L.lines.forEach((l,i)=>add('study','dialog', '自學對話第 '+(i+1)+' 句',l[1]));
+ L.words.forEach((w,i)=>{add('study','card'+i,'自學字卡',w.w);add('study','card'+i,'字卡例句',w.ex);});
+ L.grammar.forEach((g,i)=>add('study','form'+i,'自學句型例句',g.ex));
+ for(const [name,items] of [['句型理解',L.study.grammarChecks],['課文理解',L.study.checks]])items.forEach((x,i)=>{
+  const label='自學'+name+'第 '+(i+1)+' 題';add('study',name+i,label,x.q,'understand');demoA(x.options).forEach(t=>add('study',name+i,label+' 選項',t));
+ });
+ L.study.cloze.forEach((x,i)=>add('study','cloze'+i,'自學課文填空',x.text,'understand'));
+ L.exam.forEach((x,i)=>{
+  const label='評量第 '+(i+1)+' 題';add('exam',i,label+(x.type==='listening'?' 聽力素材':' 題材'),x.script);
+  add('exam',i,label+' 題幹',x.prompt,x.type==='speaking'?'practice':'understand');
+  demoA(x.options).forEach(o=>add('exam',i,label+' 選項',o.t));
+ });
+ return records;
+}
+function demoRecurrenceHTML(s){
+ const records=demoRecurrenceSources(s),keys=['slides','study','exam'],labels=['簡報','自學','評量'];
+ const words=DEMO_LESSON.words.map(w=>({word:w.w})),grammar=DEMO_LESSON.grammar;
+ const wordCounts=Object.fromEntries(keys.map(k=>[k,tbclAnalysisMatch(records[k],words)]));
+ const selection=s.tbclRecurrence||'',evidence=[];
+ const cell=(id,count,label,rs,strong=true)=>{
+  if(id===selection)evidence.push(...rs);
+  return count?'<td><button type="button" data-act="tbcl-recurrence" data-id="'+Q(id)+'" data-key="recurrence-'+Q(id)+'" aria-pressed="'+(id===selection)+'" '+(strong?'data-heat="'+Math.min(count,4)+'"':'')+'>'+Q(label)+'</button></td>':'<td>0</td>';
+ };
+ const header='<thead><tr><th scope="col">項目</th>'+labels.map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead>';
+ const wr=words.map((w,i)=>'<tr><th scope="row">'+Q(w.word)+'</th>'+keys.map(k=>{
+  const hit=wordCounts[k].get(w.word);return cell('w-'+i+'-'+k,hit?.count||0,(hit?.count||0)+' 次',hit?.evidence||[]);
+ }).join('')+'</tr>').join('');
+ const gr=grammar.map((g,i)=>'<tr><th scope="row">'+Q(g.p)+'</th>'+keys.map(k=>{
+  const t=tbclPatternTraces(g.p,records[k]),rs=[...t.strong,...t.possible];return cell('g-'+i+'-'+k,rs.length,t.strong.length?t.strong.length+' 處線索':'待核對 '+rs.length+' 處',rs,!!t.strong.length);
+ }).join('')+'</tr>').join('');
+ return '<section data-demo-recurrence><h4>TBCL 詞彙與語法點複現</h4><p>僅分析本機示範的素材。點選數字可看實際語句；不計同一活動重複播放、拼音、翻譯或教師解析，也不代表學生習得。單一形式標記只列待核對。</p>'+
+ '<h5>詞彙複現熱圖</h5><div style="overflow-x:auto"><table class="tbcl-heat">'+header+'<tbody>'+wr+'</tbody></table></div>'+
+ '<h5>語法點複現熱圖</h5><div style="overflow-x:auto"><table class="tbcl-heat">'+header+'<tbody>'+gr+'</tbody></table></div>'+
+ '<section class="tbcl-evidence" aria-live="polite" id="demo-recurrence-evidence">'+(selection?'<h5>素材線索</h5>'+evidence.slice(0,24).map(r=>'<p>'+Q(r.label)+'｜'+Q(r.text)+'</p>').join(''):'點選某個詞或構式的數字，查看這個環節的原句。')+'</section></section>';
+}
 function demoAnalysisHTML(s){
  const m=demoAnalysisModel(s),level=Number(s.tbclLevel)||0,picked=m.buckets.find(x=>x.lv===level);
  return '<section class="demo-card tbcl-demo" id="demo-tbcl"><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h3>TBCL 學習分析</h3>'
  +'<p>'+(m.live?'已依目前自學進度與評量作答更新。':'目前顯示本課示範分析；完成自學或作答後會即時更新。')+'</p>'
  +'<section><h4>本課 TBCL 詞彙分級分布</h4><div class="tbcl-demo-bars">'
  +m.buckets.map(b=>'<button type="button" data-act="tbcl-level" data-i="'+b.lv+'" data-key="tbcl-level-'+b.lv+'" aria-pressed="'+(level===b.lv)+'"><span>第 '+b.lv+' 級</span><i aria-hidden="true"><b style="width:'+b.pct+'%"></b></i><span>'+b.count+' 詞 · '+b.pct+'%</span></button>').join('')
- +'</div>'+(picked?'<p id="demo-tbcl-words">第 '+picked.lv+' 級：'+(picked.words.map(w=>w.w).join('、')||'本課暫無此級詞')+'</p>':'<p id="demo-tbcl-words">點選級別可查看本課詞彙。</p>')+'</section>'
+ +'</div>'+(picked?'<p id="demo-tbcl-words">第 '+picked.lv+' 級：'+(picked.words.map(w=>w.w).join('、')||'本課暫無此級詞')+'</p>':'<p id="demo-tbcl-words">點選級別可查看本課詞彙。</p>')+'</section>'+demoRecurrenceHTML(s)
  +'<section><h4>四大能力與 Can-do 達標分析</h4><div class="tbcl-cando">'
  +m.dims.map(d=>'<article data-cando="'+d.id+'"><h4>'+Q(d.title)+'</h4><p class="tbcl-count" data-cando-rate="'+d.id+'">'+d.rate+'%</p><progress max="100" value="'+d.rate+'" aria-label="'+Q(d.title)+'達標率"></progress><p>'+(d.weak?'尚待加強':'目前穩定')+'</p></article>').join('')
  +'</div></section>'
@@ -2147,6 +2196,7 @@ function demoEnter(){
   else if(act==='present-toggle'){s.present=!s.present;document.body?.classList.toggle('demo-presenting',!!s.present);try{if(s.present)document.documentElement?.requestFullscreen?.()?.catch?.(()=>{});else if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});}catch{}}
   else if(act==='study-outline-toggle')s.studyOutlineOpen=s.studyOutlineOpen===false;
   else if(act==='tbcl-level')s.tbclLevel=Number(b.dataset.i)||0;
+  else if(act==='tbcl-recurrence')s.tbclRecurrence=b.dataset.id||'';
   else if(act==='tbcl-jump-slide'){s.stage=0;s.slide=Math.max(0,Math.min(slides.length-1,i));}
   else if(act==='tbcl-jump-study'){s.stage=1;s.study=b.dataset.id||'dialogue';}
   else if(act==='guide-view')s.guideView=b.dataset.id||'idea';
@@ -5386,9 +5436,12 @@ function teacher(d,authenticatedTeacher){
  }
  on('staff-tbcl-open',()=>{
   void paintStaffTbclLocal();
-  const versions={};
-  if(unit?.id){versions.slides={id:unit.id};versions.study={id:unit.id};versions.exam={id:unit.id};}
-  if(unit?.id&&unit?.slides?.length)void openTbclMaterialAnalysis(unit.title||'本課',versions);
+  const id=active||unit?.id;
+  if(!id){status('尚無核准課程版本；請先在教材庫開啟已核准成果。');$('staff-tbcl-note').textContent='尚無核准課程版本。草稿的詞彙分級可先在下方檢視；核准後才分析實際簡報、自學及評量。';return;}
+  const meta=A(teacherView?.units).find(x=>x.id===id)||{};
+  const versions=Object.fromEntries(['slides','study','exam'].filter(k=>A(unit?.[k]).length||Number(meta[k])>0).map(k=>[k,{id,level:meta.level||unit.level,changed:meta.changed}]));
+  if(!Object.keys(versions).length){status('所選教材尚無可分析的核准活動。');return;}
+  void openTbclMaterialAnalysis(unit.title||'本課',versions);
  });
  resumedMaterialSummary=()=>showMaterialSummary(true);prepBoot(authenticatedTeacher,d);
  on('add-goal',()=>{adjustGoals([...goalRows(),'']);unapprove();$('goal-list').querySelector('.goal-row:last-child textarea')?.focus()});

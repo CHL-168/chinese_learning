@@ -9,7 +9,9 @@ try{
 const p=await b.newPage({viewport:{width:1080,height:800}});const faults=[];
 p.on('pageerror',e=>faults.push(e.message));
 p.on('dialog',d=>d.dismiss());
-let calls=0;
+let calls=0,reloadCalls=0;
+const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/tbcl-2026-index.json'),'utf8'));
+const approvedDoc={title:'已核准測試教材',source:synthetic,sourceChecked:true,level:'A2',tbcl:'3',goals:['能說明交通選擇'],slides:[{title:'哪一種交通？',lines:[{zh:'如果下雨，我們就搭公車。'}],questions:[{prompt:'用公車說一說。',answer:'我搭公車。'}]}],study:[],exam:[]};
 await p.route('**/*',async r=>{
  const q=r.request(),u=new URL(q.url());
  if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
@@ -17,6 +19,8 @@ await p.route('**/*',async r=>{
  let json={ok:true,items:[]};
  if(u.pathname.endsWith('/token'))json={access_token:'fixture',user:{id:'teacher'}};
  if(u.pathname.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
+ if(u.pathname.endsWith('tbcl-2026-index.json'))json=catalog;
+ if(u.pathname.endsWith('_reload')){reloadCalls++;json=approvedDoc;}
  if(u.pathname.endsWith('_history'))json={classes:[],assignments:[],work:[]};
  if(u.pathname.endsWith('_snapshot_list'))json=[];
  if(u.pathname.endsWith('/huayu-teaching-draft')){calls++;return r.fulfill({status:429,json:{code:'teacher_limit'},headers:cors});}
@@ -58,6 +62,14 @@ if(privateFixture){
  console.log('Private source inventory checks (counts only):',privateResult);
  A.equal(privateResult.vocab,privateFixture.vocab.length);A.equal(privateResult.grammar,privateFixture.grammar.length);A.equal(privateResult.lexicalTargets,privateFixture.vocab.length);A.equal(privateResult.grammarTargets,privateFixture.grammar.length);A.equal(privateResult.dialog,privateFixture.dialog.length);A.ok(privateResult.hasDialogue);A.equal(privateResult.hasDiscourse,privateFixture.text.length>0);A.equal(privateResult.minutes,100);
 }
+// The staff tab must use the active approved ID even when unit.id is absent.
+await p.evaluate(d=>{unit={...d};delete unit.id;active='approved-version';},approvedDoc);
+await p.locator('[data-staff-tab="tbcl"]').click();await p.locator('#staff-tbcl-open').click();
+await p.getByRole('dialog',{name:'TBCL 學習分析'}).waitFor();
+await p.getByText('語法點複現熱圖',{exact:true}).waitFor();
+A.equal(reloadCalls,1);
+await p.getByRole('button',{name:'公車 在簡報出現 2 次'}).click();
+A.match(await p.locator('[data-tbcl-analysis] .tbcl-evidence').innerText(),/公車/);
 A.deepEqual(faults,[]);console.log('PASS: teacher confirms content-aware plan, source-only modules, vocabulary and construction cycles, teaching-use evidence separated from surface recurrence (mocked backend).');
 }finally{await b.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1});
