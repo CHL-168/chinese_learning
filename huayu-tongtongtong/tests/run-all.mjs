@@ -6,10 +6,11 @@ import {fileURLToPath} from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-let playwright;
+let playwright, pdfjsDir;
 try {
   playwright = require('playwright');
   require('@electric-sql/pglite');
+  pdfjsDir = dirname(require.resolve('pdfjs-dist/package.json'));
 } catch (err) {
   console.error('TEST ENVIRONMENT NOT READY: run npm ci --ignore-scripts before evaluating regression failures.', err.message);
   process.exit(2);
@@ -23,7 +24,7 @@ if (!chrome) {
   process.exit(2);
 }
 console.log('Browser and database prerequisites available. Running test files; file counts are not individual assertion counts.');
-const env = {...process.env, HUAYU_TEST_CHROMIUM: chrome, CHROMIUM: chrome, HUAYU_CHROME: chrome, CHROMIUM_PATH: chrome, TBCL_INDEX: process.env.TBCL_INDEX || join(root, 'data/tbcl-2026-index.json')};
+const env = {...process.env, HUAYU_TEST_CHROMIUM: chrome, CHROMIUM: chrome, HUAYU_CHROME: chrome, CHROMIUM_PATH: chrome, HUAYU_TEST_PDFJS_DIR: process.env.HUAYU_TEST_PDFJS_DIR || pdfjsDir, TBCL_INDEX: process.env.TBCL_INDEX || join(root, 'data/tbcl-2026-index.json')};
 const tests = readdirSync(join(root, 'tests')).filter(name => /\.(cjs|mjs|js)$/.test(name) && name !== 'run-all.mjs').sort();
 const assessment = [
   'ops/assessment-principles-edge.test.mjs',
@@ -37,7 +38,7 @@ const dec23 = [
   'study-learning-browser.cjs', 'study-journey.cjs',
   'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
   'formal-slide-upgrade-ui.cjs', 'guest-demo-upgrade-ui.cjs',
-  'classroom-choice-reports.cjs', 'classroom-projection-question.cjs'
+  'classroom-choice-reports.cjs', 'classroom-projection-question.cjs', 'tbcl4-pdf-flow.cjs', 'source-lesson.cjs', 'practice-lesson.cjs', 'slide-resume.test.cjs'
 ];
 const files = process.argv.includes('--dec23') ? dec23.map(name => 'tests/' + name) : [...assessment, ...tests.map(name => 'tests/' + name)];
 const failed = [];
