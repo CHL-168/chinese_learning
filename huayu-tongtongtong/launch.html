@@ -8276,7 +8276,7 @@ async function studyAudioRun(d,tasks,paint=()=>{},afterItem=async()=>{}){
    }
    if(t.current()&&unit===d&&list.length&&list.length===t.parts.length){
     t.apply(list);run.done++;localOK=checkpointStudyAudio(d);await afterItem();
-    currentLabel='已備妥 '+run.done+'／'+tasks.length+' 項';
+    currentLabel='已備妥 '+run.done+'／'+tasks.length+' 項';report(currentLabel);
     try{await tick(true);}catch(e){progressFailure=e;break;}
    }
   }
@@ -8332,7 +8332,8 @@ async function runStudyGuideBatch(d,run,report,checkpoint){
  const issues=[];
  for(const {row,index} of pending){
   if(run.stop||d!==unit||prepUserKey!==run.auth)break;
-  if(!d.study.includes(row)||!studyGuidanceEmpty(row.material).length){complete++;continue;}
+  if(!d.study.includes(row))continue;
+  if(!studyGuidanceEmpty(row.material).length){complete++;continue;}
   if(!T(row.prompt,800)){issues.push('第 '+(index+1)+' 題缺學生提問');continue;}
   const delay=lastSent+2200-Date.now();if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
   if(run.stop||d!==unit||prepUserKey!==run.auth)break;
@@ -8372,15 +8373,21 @@ function mountStudyAudioBatch(head,d){
  };
  const go=srButton('',async()=>{
   if(studyFullCourseRuns.has(d)||studyAudioRuns.has(d)||busy||mic||mediaPromise){tell('另一項工作仍在進行，完成或暫停後再試。');return;}
-  const needsGuide=guide.checked&&studyGuideBatchItems(d).length>0;
+  const guideCount=guide.checked?studyGuideBatchItems(d).length:0,needsGuide=guideCount>0;
   let count=0;
   try{if(audio.checked)count=studyAudioBatchItems(d,{includeSilent:includeSilent.checked}).length;if(needsGuide){takeHeader();verifyStudyGeneration();}}
   catch(e){tell(T(e.message,160));return;}
   if(!needsGuide&&!count){tell('沒有待合成項目或空白引導；已存在的內容不會重做。重複引導可由本題編輯處調整。');return;}
-  const run={auth:prepUserKey,stop:false,guide:guide.checked,audio:audio.checked,includeSilent:includeSilent.checked,durable:false,storageIssue:''};
+  const run={auth:prepUserKey,stop:false,guide:guide.checked,audio:audio.checked,includeSilent:includeSilent.checked,durable:false,storageIssue:'',guideTotal:guideCount,audioTotal:count,guideDone:0,audioDone:0,phase:'guide'};
   studyFullCourseRuns.set(d,run);update();go.setAttribute('aria-busy','true');
   const checkpoint=()=>checkpointFullStudyBatch(d,run);
-  const report=s=>{tell(s);const m=/(?:處理中|已備妥|合成中) (\d+)／(\d+)/.exec(s);if(m){workProgress.hidden=false;workProgress.max=Number(m[2]);workProgress.value=s.includes('已備妥')?Number(m[1]):Math.max(0,Number(m[1])-1);}};
+  const report=(s,final=false)=>{
+   const m=final?null:/已備妥 (\d+)／(\d+)/.exec(s);
+   if(m){if(run.phase==='guide')run.guideDone=Number(m[1]);else run.audioDone=Number(m[1]);}
+   const total=run.guideTotal+run.audioTotal,done=Math.min(total,run.guideDone+run.audioDone);
+   workProgress.hidden=!total;workProgress.max=Math.max(1,total);workProgress.value=done;
+   tell(s+(total?' 全課進度 '+done+'／'+total+' 項。':''));
+  };
   const result=[];let ownsBusy=false;
   try{
    busy=true;ownsBusy=true;
@@ -8389,15 +8396,15 @@ function mountStudyAudioBatch(head,d){
    await checkpoint();
    if(needsGuide&&!run.stop&&unit===d){
     const r=await runStudyGuideBatch(d,run,report,checkpoint);
-    result.push('引導已備妥 '+r.complete+'／'+r.total+' 項。'+(r.issues.length?' '+r.issues.join('；'):''));
+    run.guideDone=r.complete;result.push('引導已備妥 '+r.complete+'／'+r.total+' 項。'+(r.issues.length?' '+r.issues.join('；'):''));
    }
    if(run.audio&&!run.stop&&unit===d&&prepUserKey===run.auth){
     // Audio can continue while the teacher previews student-facing material.
     busy=false;ownsBusy=false;
-    const tasks=studyAudioBatchItems(d,{includeSilent:run.includeSilent});
+    const tasks=studyAudioBatchItems(d,{includeSilent:run.includeSilent});run.phase='audio';run.audioTotal=tasks.length;
     if(tasks.length){
      const r=await studyAudioRun(d,tasks,report,async()=>{await checkpoint();});
-     await checkpoint();result.push(r.note);
+     run.audioDone=r.done;await checkpoint();result.push(r.note);
     }
    }
   }catch(e){result.push(T(e.message,200)||'目前無法完成，已儲存的項目保留。');}
@@ -8412,7 +8419,7 @@ function mountStudyAudioBatch(head,d){
    if(unit===d){
     if(run.stop)result.push('已暫停；下一次只處理未完成項目。');
     if(run.storageIssue)result.push(run.storageIssue);else if(run.durable){for(let i=0;i<result.length;i++)result[i]=result[i].replace(' 此分頁草稿已暫存；跨分頁保留請儲存私人自學草稿。','');result.push('已同步暫存至教材庫，可離開後接續。');}
-    tell(result.join(' '));
+    report(result.join(' '),true);
     if($('reviewed')&&$('study-edits')){renderItems();if(teacherStage==='study')status(studyAudioNotices.get(d)||'');}
    }
   }

@@ -85,6 +85,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
   assert.deepEqual(await page.evaluate(()=>unit.study[0].material),kept);
   await guideBox.check();await audioBox.check();await begin.click();
   await note.getByText(/音檔已備妥 1／3 項.*已同步暫存至教材庫/).waitFor();
+  assert.match(await note.innerText(),/全課進度 2／4 項/);
   assert.deepEqual(guides,['第二題','第三題','第三題']);
   assert.equal(draft.unit.study[2].material.focus,'AI生成的注意事項');assert.equal(draft.unit.study[0].reader.lines[0].playlistIds.length,1);
   assert.equal(tts.length,2);
