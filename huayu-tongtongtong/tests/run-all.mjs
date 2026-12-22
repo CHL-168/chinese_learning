@@ -29,7 +29,17 @@ const assessment = [
   'ops/assessment-principles-edge.test.mjs',
   'ops/assessment-recovery-dec20.test.mjs'
 ];
-const files = [...assessment, ...tests.map(name => 'tests/' + name)];
+const dec23 = [
+  'dec23-source-acceptance.cjs', 'dec23-pacing-confirmation.cjs',
+  'pedagogy-recurrence.test.cjs', 'study-full-course-batch.cjs',
+  'activity-media-storage.mjs', 'activity-media-author.cjs',
+  'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
+  'study-learning-browser.cjs', 'study-journey.cjs',
+  'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
+  'formal-slide-upgrade-ui.cjs', 'guest-demo-upgrade-ui.cjs',
+  'classroom-choice-reports.cjs', 'classroom-projection-question.cjs'
+];
+const files = process.argv.includes('--dec23') ? dec23.map(name => 'tests/' + name) : [...assessment, ...tests.map(name => 'tests/' + name)];
 const failed = [];
 
 for (const file of files) {
