@@ -86,7 +86,8 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
   const image=await page.evaluate(()=>unit.study[0].imageId);
   assert(ids.has(image));
   await page.locator('#study-save-private').click();
-  await page.getByText('已儲存私人自學草稿並核對讀回內容，未核准、未發放。',{exact:true}).waitFor();
+  await page.locator('#note').filter({hasText:'已儲存私人自學草稿並核對讀回內容，未核准、未發放。'}).waitFor();
+  await page.locator('.work-feedback').filter({hasText:'已儲存私人自學草稿並核對讀回內容，未核准、未發放。'}).waitFor();
   assert.equal(draft[0].imageId,image);assert(!draft[0].media.audio);
   await stage(page,'學習評量');
   await page.locator('.exam-next-staff > summary').click();
