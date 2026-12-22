@@ -124,3 +124,52 @@ await admin();await q("update huayu_launch.work set done=true");await q("delete 
 assert.equal((await q("select voice from huayu_launch.work where id=$1::uuid",[work]))[0].voice.historical,clip);
 await who(l1);assert.equal(await get(audioPath(eVoice1)),0);assert.equal(await get(audioPath(sAudio)),0);
 console.log('PASS activity media: duplicate-safe migration, private typed upload/auth reads, signing/list deny, old snapshots/audio/recordings preserved, study allowlist per item/line, invalid membership denied, exam current-only including dynamic revocation, cross-owner refs, stored registry and strict short-release validation');
+
+// Install an isolated slide bucket/registry fixture with the original RLS
+// function anchor, then verify additive alias migration and cross-bucket grants.
+await admin();
+const alias=uuid(61), foreign=uuid(62), unused=uuid(63), aliasPath=imagePath(alias);
+await db.exec(`
+ insert into storage.buckets values('huayu-slide-scenes','huayu-slide-scenes',false,1048576,array['image/jpeg','image/png','image/webp']);
+ create table huayu_launch.slide_image_assets(id uuid primary key, owner uuid, path text);
+ create function huayu_launch.slide_image_can_upload(p_path text) returns boolean language sql stable security definer set search_path='' as $$select huayu_suite.is_teacher(auth.uid()) and p_path like auth.uid()::text||'/%'$$;
+ create function huayu_launch.slide_image_can_download(p_path text) returns boolean language sql stable security definer set search_path='' as $$select coalesce(huayu_launch.slide_image_can_upload(p_path),false) or exists (select 1 where false)$$;
+ grant execute on function huayu_launch.slide_image_can_download(text) to anon,authenticated;
+ create policy slide_read_guard on storage.objects as restrictive for select to public
+ using(bucket_id<>'huayu-slide-scenes' or (storage.allow_any_operation(array['object.get_authenticated','object.get_authenticated_info']) and huayu_launch.slide_image_can_download(name)));
+ insert into huayu_launch.slide_image_assets values ('${alias}','${t1}','${aliasPath}'),('${foreign}','${t2}','${t2}/${foreign}.png'),('${unused}','${t1}','${imagePath(unused)}');
+ insert into storage.objects values('huayu-slide-scenes','${aliasPath}','{"size":256,"mimetype":"image/png"}'),('huayu-slide-scenes','${t2}/${foreign}.png','{"size":256,"mimetype":"image/png"}'),('huayu-slide-scenes','${imagePath(unused)}','{"size":256,"mimetype":"image/png"}');
+ -- Same pathname in another bucket must not be authorized by the alias grant.
+ insert into storage.objects values('huayu-activity-media','${aliasPath}','{"size":256,"mimetype":"image/png"}');
+`);
+const aliasMigration=readFileSync(new URL('../supabase/huayu_study_slide_media_alias.sql',import.meta.url),'utf8');
+await db.exec(aliasMigration);await db.exec(aliasMigration);
+const linkSlide=async id=>(await q('select public.huayu_launch_activity_media_link_slide($1::uuid) j',[id]))[0].j;
+const getBucket=async(bucket,p,operation='object.get_authenticated')=>{await op(operation);return(await q('select name from storage.objects where bucket_id=$1 and name=$2',[bucket,p])).length};
+await who(t2);await assert.rejects(linkSlide(alias),/unavailable/);
+await who(t1);assert.deepEqual(await linkSlide(alias),{ok:true,id:alias,bucket:'huayu-slide-scenes'});
+assert.equal((await linkSlide(alias)).id,alias);
+await assert.rejects(linkSlide(foreign),/unavailable/);
+assert.deepEqual((await rpc('resolve',{ids:[alias]})).assets,[{id:alias,path:aliasPath,bucket:'huayu-slide-scenes'}]);
+const aliasDoc={...shell,study:[{prompt:'看圖說話',imageId:alias}]};
+const aliasUnit=(await snapshot(uuid(64),'study',aliasDoc)).id;
+await admin();const aliasLink=uuid(65), aliasToken='b'.repeat(64);
+await q("insert into huayu_launch.links(id,unit,owner,kind,hash) values($1::uuid,$2::uuid,$3::uuid,'study',sha256(convert_to($4::text,'UTF8')))",[aliasLink,aliasUnit,t1,aliasToken]);
+await q("insert into huayu_launch.allowed_links values($1::uuid,$2::uuid)",[aliasLink,l1]);
+await q("insert into huayu_launch.class_invite_tokens values($1::uuid,$2::text)",[aliasLink,aliasToken]);
+await who(l1);assert.equal(await getBucket('huayu-slide-scenes',aliasPath),0);
+await assert.rejects(linkSlide(alias),/Teacher only/);
+assert.deepEqual((await rpc('read_study',{token:aliasToken,index:0})).assets,[{id:alias,path:aliasPath,bucket:'huayu-slide-scenes'}]);
+assert.equal(await getBucket('huayu-slide-scenes',aliasPath),1);
+assert.equal(await getBucket('huayu-activity-media',aliasPath),0);
+assert.equal(await getBucket('huayu-slide-scenes',aliasPath,'object.list'),0);
+assert.equal(await getBucket('huayu-slide-scenes',imagePath(unused)),0);
+await who(l2);await assert.rejects(rpc('read_study',{token:aliasToken,index:0}),/Media access unavailable/);
+assert.equal(await getBucket('huayu-slide-scenes',aliasPath),0);
+await who('','anon');assert.equal(await getBucket('huayu-slide-scenes',aliasPath),0);
+await admin();await q("update huayu_launch.links set closed=true where id=$1::uuid",[aliasLink]);
+await who(l1);assert.equal(await getBucket('huayu-slide-scenes',aliasPath),0);
+await admin();assert.equal((await q("select count(*)::int n from huayu_launch.activity_media_assets where id=$1 and bucket='huayu-slide-scenes'",[alias]))[0].n,1);
+assert.equal((await q("select count(*)::int n from storage.objects where bucket_id='huayu-slide-scenes' and name=$1",[aliasPath]))[0].n,1);
+console.log('PASS slide-to-study alias: same immutable UUID, no uploads, teacher owner only, student reads only after scoped link grant, bucket-specific access, revoked after close, old releases preserved');
+await db.close();
