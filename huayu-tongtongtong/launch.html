@@ -4399,7 +4399,23 @@ function materialTeachingScope(d){
  const scattered=groups.filter(g=>!g.context.length).flatMap(g=>g.targets),organized=groups.filter(g=>g.context.length);
  for(let i=0;i<scattered.length;i+=4)organized.push({targets:scattered.slice(i,i+4),context:[]});
  const grammar=[...new Set(A(survey.grammar).map(x=>T(x,100)).filter(Boolean))];
- return {active,groups:organized,grammar};
+ // A teacher's accepted supplement is part of this lesson, not a new quotation.
+ // Work from the selected snapshot only; ignore suggestions not yet adopted.
+ const seenWords=new Set(organized.flatMap(g=>g.targets).map(normalizeWord));
+ const seenGrammar=new Set(grammar.map(grammarFormKey)),supplementGrammar=new Set(),bundles=new Map();
+ if(d.tbclConfirmed===true)for(const item of A(d.tbclExtras)){
+  if(!item||item.use===false)continue;
+  const name=T(item.name,100);if(!name)continue;
+  if(item.kind==='w'&&/^\p{Script=Han}{1,15}$/u.test(normalizeWord(name))&&!seenWords.has(normalizeWord(name))){
+   seenWords.add(normalizeWord(name));const k=T(String(item.goal??''),20)+'|'+T(item.situation,100);
+   if(!bundles.has(k))bundles.set(k,{targets:[],context:[],supplement:true,hints:[]});
+   const group=bundles.get(k);group.targets.push(name);if(item.example)group.hints.push(T(item.example,200));
+  }else if(item.kind==='g'&&!seenGrammar.has(grammarFormKey(name))){
+   seenGrammar.add(grammarFormKey(name));grammar.push(name);supplementGrammar.add(name);
+  }
+ }
+ for(const group of bundles.values())for(let i=0;i<group.targets.length;i+=4)organized.push({...group,targets:group.targets.slice(i,i+4),hints:group.hints.slice(i,i+4)});
+ return {active,groups:organized,grammar,supplementGrammar};
 }
 function scopedPppBlueprint(method,minutes,goals,scope){
  const base=pppBlueprint(method,minutes,goals);
@@ -4408,11 +4424,11 @@ function scopedPppBlueprint(method,minutes,goals,scope){
  for(const original of base.slice(0,4)){
   const k=original.id.slice(4);
   if((k==='dialog'||k==='text')&&scope.active?.[k]===false)continue;
-  const cycles=k==='lex'&&scope.groups.length?scope.groups:k==='form'&&scope.grammar.length?scope.grammar.map(g=>({targets:[g],context:[]})):[{targets:[],context:[]}];
+  const cycles=k==='lex'&&scope.groups.length?scope.groups:k==='form'&&scope.grammar.length?scope.grammar.map(g=>({targets:[g],context:[],supplement:scope.supplementGrammar?.has(g)})):[{targets:[],context:[]}];
   for(const [idx,cycle] of cycles.entries()){
    const target=cycle.targets.join('、'),suffix=target?'｜'+target:'';
    const slots=original.slots.filter((s,i)=>original.slots.findIndex(x=>x.kind===s.kind)===i).map(s=>({...s,minutes:1}));
-   const focus=target?'本循環必須教的已核對目標：'+target+'。'+(cycle.context.length?'教材相鄰語句：'+cycle.context.join('；')+'。':'')+
+   const focus=target?'本循環必須教的已核對目標：'+target+'。'+(cycle.context.length?'教材相鄰語句：'+cycle.context.join('；')+'。':'')+(cycle.supplement?'教師已採用的 TBCL 或自補詞句；以本課目標與相關情境設計，不冒稱教材原文。'+(A(cycle.hints).length?'教師已採用的例句線索：'+cycle.hints.join('；')+'。':''):'')+
     (k==='lex'?'P1 完整涵蓋這組目標，P2/P3 問答自然練習這些詞；不要跳到別組，不足三詞時以本組全部為準。':'本循環只教這一項構式，先功能情境再反覆練習，不轉換成其他構式。'):'';
    plan.push({...original,cycle:idx+1,title:original.title+suffix,targets:cycle.targets,slots,instruction:focus+' '+original.instruction,weight:original.minutes/cycles.length,minutes:slots.length});
   }

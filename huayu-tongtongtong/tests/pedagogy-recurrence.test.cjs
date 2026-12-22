@@ -33,6 +33,10 @@ const result=await p.evaluate(source=>{
  unit={...unit,title:'合成教材',source,tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals.join('\n'),method:'溝通型',slides:[],study:[],exam:[]};
  planOK=true;syncHeader(true);$('approval').checked=true;sourceReview.checked=sourceReview.parts.map(()=>true);unit.sourceChecked=true;approveTBCL(true);
  const scope=materialTeachingScope(unit),plan=slideMethodBlueprint(unit.method,unit.minutes,unit.goals);
+ const supplemented={...unit,tbclConfirmed:true,tbclExtras:[{kind:'w',name:'見面',goal:1,situation:'約時間',example:'我們下午見面。'},{kind:'w',name:'公車',goal:1},{kind:'w',name:'取消',use:false},{kind:'g',name:'先……再……',goal:2},{kind:'g',name:'如果……就……'},{kind:'g',name:'只要……就……',use:false}]};
+ const supplementPlan=scopedPppBlueprint('溝通型',100,goals,materialTeachingScope(supplemented));
+ const unc=materialTeachingScope({...supplemented,tbclConfirmed:false});
+ if(unc.grammar.includes('先……再……')||unc.groups.flatMap(x=>x.targets).includes('見面'))throw Error('Unconfirmed supplements entered the plan');
  const testScope=materialTeachingScope({...unit,source:'【篇章】\n小青想搭公車去公園。她先查天氣，再準備出門。'});
  const testPlan=scopedPppBlueprint('任務型',100,goals,testScope);
  confirmCurrentPacing(unit,plan);
@@ -44,10 +48,10 @@ const result=await p.evaluate(source=>{
  const gaps=cycleRecurrenceGaps(lex,[{vocab:[{w:'公車'},{w:'下雨'}]},{questions:[{prompt:'怎麼去？',answer:'搭公車。'}]},{questions:[{prompt:'你呢？',answer:'走路。'}]}]);
  const words=tbclAnalysisMatch([{slot:0,text:'用「公車」說一句話。',role:'practice'},{slot:0,text:'我搭公車。',role:'expected'}],[{word:'公車'}]).get('公車');
  const grammar=tbclPatternTraces('如果……就……',[{slot:0,text:'如果下雨，我們就搭車。',role:'input'},{slot:1,text:'如果下雨。下一句就去。',role:'input'},{slot:2,text:'如果不下雨，我就去公園。',role:'expected'}]);
- return {ids:plan.map(x=>x.id),goals:plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[]),grammar:plan.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets||[]),sum:plan.reduce((n,x)=>n+x.minutes,0),testIDs:testPlan.map(x=>x.id),confirmed,changed,gaps,wordCount:words.count,wordTasks:words.tasks.size,wordExpected:words.expected.size,grammarStrong:grammar.strong.length,grammarExpected:grammar.expected.length};
+ return {supplementWords:supplementPlan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[]),supplementForms:supplementPlan.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets||[]),supplementLabel:supplementPlan.some(x=>x.targets?.includes('見面')&&x.instruction.includes('不冒稱教材原文')),ids:plan.map(x=>x.id),goals:plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[]),grammar:plan.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets||[]),sum:plan.reduce((n,x)=>n+x.minutes,0),testIDs:testPlan.map(x=>x.id),confirmed,changed,gaps,wordCount:words.count,wordTasks:words.tasks.size,wordExpected:words.expected.size,grammarStrong:grammar.strong.length,grammarExpected:grammar.expected.length};
 },synthetic);
 A.equal(result.sum,100);A.ok(result.ids.includes('ppp-dialog')&&!result.ids.includes('ppp-text'));A.ok(result.testIDs.includes('ppp-text')&&!result.testIDs.includes('ppp-dialog'));
-A.equal(result.goals.length,4);A.equal(result.grammar.length,2);A.ok(result.confirmed&&!result.changed);
+A.equal(result.goals.length,4);A.equal(result.grammar.length,2);A.ok(result.supplementLabel);A.equal(result.supplementWords.length,5);A.ok(result.supplementWords.includes('見面')&&!result.supplementWords.includes('取消'));A.equal(result.supplementForms.length,3);A.ok(result.supplementForms.includes('先……再……')&&!result.supplementForms.includes('只要……就……'));A.ok(result.confirmed&&!result.changed);
 A.deepEqual(result.gaps.words,['下雨']);A.deepEqual([result.wordCount,result.wordTasks,result.wordExpected,result.grammarStrong,result.grammarExpected],[1,1,1,1,1]);
 await p.getByRole('button',{name:'確認課程流程與時間 → 教案與簡報'}).click();
 A.equal(await p.locator('#prep-step-4').isVisible(),true);A.equal(calls,0);
