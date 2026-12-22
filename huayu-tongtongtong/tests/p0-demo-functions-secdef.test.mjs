@@ -110,10 +110,16 @@ test('P0-1 (2): full presentation renders complete slides and navigation works',
   assert.match(stage.innerHTML, /assets\/demo\/demo-vocab-1\.webp/);
   assert.match(stage.innerHTML, /demo-vocab-hl/);
   assert.doesNotMatch(stage.innerHTML, /本頁詞語：/);
-  assert.match(stage.innerHTML, /五大模塊導覽/);
+  assert.match(stage.innerHTML, /四個教學模組＋課末回顧/);
+  const modules = [...stage.innerHTML.matchAll(/data-purpose="module" data-module="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(modules.length, 4, 'exactly four instructional modules');
+  assert.equal(new Set(modules).size, 4, 'each instructional module has its own group');
+  assert.ok(!modules.includes('cando'), 'Can-do is not a fifth teaching module');
+  assert.equal((stage.innerHTML.match(/data-purpose="reflection" data-module="cando"/g) || []).length, 1);
+  assert.match(stage.innerHTML, /課末回顧｜Can-do/);
   assert.match(stage.innerHTML, /簡報內容架構/);
   assert.match(stage.innerHTML, /教師帶課指引/);
-  assert.doesNotMatch(stage.innerHTML, /這是完整課堂簡報：可依五大模塊翻頁/);
+  assert.doesNotMatch(stage.innerHTML, /五大模塊導覽|這是完整課堂簡報：可依五大模塊翻頁/);
   assert.match(stage.innerHTML, /情境詞彙/);
   click({act: 'slide', i: '1', key: 'slide-next'});
   assert.equal(api.state.slide, 1);
