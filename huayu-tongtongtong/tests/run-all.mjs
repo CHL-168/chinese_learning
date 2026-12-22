@@ -1,10 +1,28 @@
 import {spawnSync} from 'node:child_process';
-import {readdirSync} from 'node:fs';
+import {existsSync, readdirSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const chrome = process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || '/usr/bin/google-chrome';
+const require = createRequire(import.meta.url);
+let playwright;
+try {
+  playwright = require('playwright');
+  require('@electric-sql/pglite');
+} catch (err) {
+  console.error('TEST ENVIRONMENT NOT READY: run npm ci --ignore-scripts before evaluating regression failures.', err.message);
+  process.exit(2);
+}
+const explicit = process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || process.env.HUAYU_CHROME;
+const candidates = explicit ? [explicit] : [playwright.chromium.executablePath(), '/usr/bin/google-chrome', '/usr/bin/chromium'];
+const chrome = candidates.find(path => existsSync(path) &&
+  spawnSync(path, ['--version'], {stdio:'ignore', timeout:8000}).status === 0);
+if (!chrome) {
+  console.error('TEST ENVIRONMENT NOT READY: install Chromium with npx playwright install chromium or set HUAYU_TEST_CHROMIUM to a working executable.');
+  process.exit(2);
+}
+console.log('Browser and database prerequisites available. Running test files; file counts are not individual assertion counts.');
 const env = {...process.env, HUAYU_TEST_CHROMIUM: chrome, CHROMIUM: chrome, HUAYU_CHROME: chrome, TBCL_INDEX: process.env.TBCL_INDEX || join(root, 'data/tbcl-2026-index.json')};
 const tests = readdirSync(join(root, 'tests')).filter(name => /\.(cjs|mjs|js)$/.test(name) && name !== 'run-all.mjs').sort();
 const assessment = [
@@ -23,7 +41,8 @@ for (const file of files) {
 }
 
 if (failed.length) {
-  console.error('\nFAILED (' + failed.length + '): ' + failed.join(', '));
+  console.error('\nFAIL: ' + (files.length-failed.length) + '/' + files.length + ' test files passed; ' + failed.length + ' failed.');
+  console.error('FAILED FILES: ' + failed.join(', '));
   process.exit(1);
 }
 console.log('\nPASS: ' + files.length + ' huayu-tongtongtong test files.');
