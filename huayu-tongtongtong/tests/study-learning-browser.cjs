@@ -110,8 +110,15 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  const hist=p.locator('.history-study-review');await hist.getByText('常錯詞彙／構式（按答錯次數）',{exact:true}).waitFor();
  await hist.getByLabel('詞句練習學生').selectOption('1');
  await hist.getByText(/1 位已同步學習位置/).waitFor();
- await hist.locator('details').first().locator('summary').click();
- await hist.getByText(/座號 1｜/).first().waitFor();
+ await hist.getByText(/字卡自評：已自評 1 種項目／1 筆學生×項目紀錄／1 位學生/).waitFor();
+ await hist.getByText(/配對：已作答 1 種項目／1 筆學生×項目紀錄／1 位學生/).waitFor();
+ const chart=hist.getByRole('list',{name:'常錯詞彙與構式答錯次數長條圖'}),rank=chart.getByRole('button',{name:/詞彙｜爬山/});
+ await chart.waitFor();assert.equal(await rank.locator('.fill').evaluate(x=>x.style.width),'100%');
+ await rank.click();await hist.getByText('目前檢視：詞彙｜爬山',{exact:true}).waitFor();
+ assert.equal(await hist.locator('[data-study-term-detail]').count(),1);
+ assert.equal(await hist.locator('[data-study-term-detail]').getAttribute('open'),'');
+ await hist.getByText(/教材線索：hike/).waitFor();await hist.getByText(/座號 1｜/).first().waitFor();
+ await hist.getByRole('button',{name:'清除詞句篩選'}).click();assert.equal(await hist.locator('[data-study-term-detail]').count(),2);
  assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);
  console.log('PASS: learner suggested route, real card/matching evidence not browsing, targeted review, server resume without local data, class/individual teacher stats, full dialogue and article-only route, practice draft preserved, teacher preview and no learner AI calls.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

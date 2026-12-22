@@ -11727,16 +11727,16 @@ function learningHistory(root,data,services){
  if(data.historyLimited)filters.after(el('p','目前圖表顯示最近 200 筆紀錄。','notice'));
  if(services.demo)head.append(el('p','介面預覽：所有班級、紀錄與錄音都是示範資料。'));
  const controls=el('div',null,'flexrow');if(services.refresh)controls.append(btn('重新整理歷程',services.refresh));if(controls.children.length)filters.before(controls);
- let studyLink='',studyReviewClass='',studyReviewSeq=0,studyReviewData=null,studyReviewSeat='',studyReviewBusy=false;
+ let studyLink='',studyReviewClass='',studyReviewSeq=0,studyReviewData=null,studyReviewSeat='',studyReviewTerm='',studyReviewBusy=false;
  function drawStudyReview(){
   const cls=filtersBy.class.value;
   studyReview.hidden=services.demo===true||filtersBy.kind.value==='exam';if(studyReview.hidden)return;
-  if(cls!==studyReviewClass){studyReviewClass=cls;studyLink='';studyReviewSeat='';studyReviewData=null;studyReviewBusy=false;++studyReviewSeq;}
+  if(cls!==studyReviewClass){studyReviewClass=cls;studyLink='';studyReviewSeat='';studyReviewTerm='';studyReviewData=null;studyReviewBusy=false;++studyReviewSeq;}
   studyReview.replaceChildren(el('h3','詞句練習與常錯統計'));
   if(!cls||cls===unknown){studyReview.append(el('p','先選班級，再選一份自學活動；各班及不同版本不混算。','sub'));return;}
   const picker=el('select',null);picker.setAttribute('aria-label','詞句練習活動');picker.append(new Option('選擇自學活動',''),...[...allLinks.values()].filter(l=>l.class_id===cls&&l.kind==='study').map(l=>new Option((services.title(l.title)||'自學')+'｜'+l.id.slice(0,6),l.id)));
   if([...picker.options].some(o=>o.value===studyLink))picker.value=studyLink;
-  picker.onchange=()=>{studyLink=picker.value;studyReviewSeat='';studyReviewData=null;loadStudyReview();};
+  picker.onchange=()=>{studyLink=picker.value;studyReviewSeat='';studyReviewTerm='';studyReviewData=null;loadStudyReview();};
   studyReview.append(picker,el('p','只計已同步的實際作答；翻字卡、看提示不等於答錯。字卡自評與客觀作答分開。非程度認證分數。','sub'));
   if(!studyLink)return;
   if(studyReviewBusy){studyReview.append(el('p','正在取得詞句紀錄…','sub'));return;}
@@ -11747,16 +11747,34 @@ function learningHistory(root,data,services){
   const chosen=A(studyReviewData.rows).filter(r=>!studyReviewSeat||r.seat===studyReviewSeat),g=new Map(),labels={card:'字卡自評',matching:'配對',cloze:'課文填空',structure:'語法對話填空'};
   for(const r of chosen){const k=r.mode+'|'+r.target+'|'+r.line;let a=g.get(k);if(!a){a={...r,attempted:0,wrong:0,unfamiliar:0,familiar:0,people:new Set(),seats:[]};g.set(k,a);}a.attempted+=r.attempted;a.wrong+=r.wrong;a.familiar+=r.latest==='familiar'?1:0;a.unfamiliar+=r.latest==='unfamiliar'?1:0;a.people.add(r.seat);a.seats.push(r);}
   const values=[...g.values()].sort((a,b)=>(b.wrong+b.unfamiliar)-(a.wrong+a.unfamiliar));
+  const progress=el('ul',null);progress.setAttribute('aria-label','各類詞句送出狀況');
+  for(const [mode,caption] of Object.entries(labels)){
+   const records=chosen.filter(r=>r.mode===mode),items=new Set(records.map(r=>r.target+'|'+r.line)),people=new Set(records.map(r=>r.seat)),unique=new Set(records.map(r=>r.seat+'|'+r.target+'|'+r.line));
+   progress.append(el('li',caption+'：'+(mode==='card'?'已自評':'已作答')+' '+items.size+' 種項目／'+unique.size+' 筆學生×項目紀錄／'+people.size+' 位學生'));
+  }
+  studyReview.append(el('h4','各類詞句練習送出狀況'),el('p','同一學生同一項目的重練只計一筆；總可練習項目數未核對，不顯示完成百分比。字卡為自評，不等同答對。','sub'),progress);
   if(!values.length){studyReview.append(el('p','此範圍尚無已同步的詞句作答。','sub'));return;}
-  const ranked=new Map();
-  for(const r of values.filter(x=>x.mode!=='card')){const k=(r.mode==='structure'?'構式':'詞彙')+'｜'+r.term,a=ranked.get(k)||{wrong:0,attempted:0};a.wrong+=r.wrong;a.attempted+=r.attempted;ranked.set(k,a);}
+  const termKey=r=>(r.mode==='structure'?'構式':'詞彙')+'｜'+r.term,ranked=new Map();
+  for(const r of values.filter(x=>x.mode!=='card')){const k=termKey(r),a=ranked.get(k)||{wrong:0,attempted:0};a.wrong+=r.wrong;a.attempted+=r.attempted;ranked.set(k,a);}
+  if(studyReviewTerm&&!values.some(r=>r.mode!=='card'&&termKey(r)===studyReviewTerm))studyReviewTerm='';
   const top=[...ranked].filter(([,r])=>r.wrong>0).sort((x,y)=>y[1].wrong-x[1].wrong).slice(0,8);
-  if(top.length){const chart=el('ol',null);for(const [k,a] of top)chart.append(el('li',k+'：答錯 '+a.wrong+'／'+a.attempted+' 次'));studyReview.append(el('h4','常錯詞彙／構式（按答錯次數）'),chart);}
-  const focusMode=root.studyReviewMode||'',modeControl=el('select',null);modeControl.setAttribute('aria-label','詞句題型');modeControl.append(new Option('全部練習',''),...Object.entries(labels).map(([k,v])=>new Option(v,k)));modeControl.value=focusMode;modeControl.onchange=()=>{root.studyReviewMode=modeControl.value;drawStudyReview();};studyReview.append(modeControl);
+  if(top.length){
+   const chart=el('ol',null);chart.setAttribute('aria-label','常錯詞彙與構式答錯次數長條圖');
+   const max=Math.max(1,...top.map(([,a])=>a.wrong));
+   for(const [k,a] of top){
+    const li=el('li',null),b=btn('',()=>{studyReviewTerm=k;root.studyReviewMode='';drawStudyReview();studyReview.querySelector('[data-study-term-detail] summary')?.focus();studyReview.querySelector('[data-study-term-detail]')?.scrollIntoView({block:'nearest'});});
+    b.className='bar';b.setAttribute('aria-pressed',String(studyReviewTerm===k));b.setAttribute('aria-label',k+'：答錯 '+a.wrong+'／'+a.attempted+' 次');b.dataset.studyTermRank='';
+    const track=el('span',null,'track'),fill=el('span',null,'fill');track.setAttribute('aria-hidden','true');fill.style.width=(100*a.wrong/max)+'%';track.append(fill);b.append(el('span',k),track,el('strong',a.wrong+'／'+a.attempted+' 次'));li.append(b);chart.append(li);
+   }
+   studyReview.append(el('h4','常錯詞彙／構式（按答錯次數）'),el('p','點長條查看相關教材線索與學生紀錄；長度代表錯答次數，不是程度評分。','sub'),chart);
+  }
+  const focusMode=root.studyReviewMode||'',modeControl=el('select',null);modeControl.setAttribute('aria-label','詞句題型');modeControl.append(new Option('全部練習',''),...Object.entries(labels).map(([k,v])=>new Option(v,k)));modeControl.value=focusMode;modeControl.onchange=()=>{root.studyReviewMode=modeControl.value;studyReviewTerm='';drawStudyReview();};studyReview.append(modeControl);
+  if(studyReviewTerm)studyReview.append(el('p','目前檢視：'+studyReviewTerm,'sub'),btn('清除詞句篩選',()=>{studyReviewTerm='';drawStudyReview();studyReview.querySelector('[data-study-term-rank]')?.focus();}));
   const list=el('div',null);
-  for(const r of values.filter(r=>!focusMode||r.mode===focusMode)){
+  for(const r of values.filter(r=>(!focusMode||r.mode===focusMode)&&(!studyReviewTerm||r.mode!=='card'&&termKey(r)===studyReviewTerm))){
    const d=el('details',null,'record'),label=labels[r.mode]+'｜'+r.term;
    d.append(el('summary',label+' · '+r.people.size+' 位'));
+   d.dataset.studyTermDetail='';if(studyReviewTerm)d.open=true;
    if(r.mode==='card')d.append(el('p','目前自評不熟 '+r.unfamiliar+' 位／自評記得 '+r.familiar+' 位','sub'));
    else{const m=el('meter',null);m.min=0;m.max=Math.max(1,r.attempted);m.value=r.wrong;m.setAttribute('aria-label','本題已同步答錯次數比例');d.append(m,el('p','答錯 '+r.wrong+'／'+r.attempted+' 次；同一學生可重練。','sub'));}
    if(r.evidence)d.append(el('p','教材線索：'+r.evidence,'sub'));
