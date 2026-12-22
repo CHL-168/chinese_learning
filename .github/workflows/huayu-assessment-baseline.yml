@@ -37,4 +37,11 @@ jobs:
           if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null; then
             npx playwright install --with-deps chromium
           fi
+      - name: Ensure ffmpeg for deterministic audio fixtures
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
       - run: npm run test:dec23
