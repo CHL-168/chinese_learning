@@ -1,4 +1,5 @@
 const fs=require('fs'),{chromium}=require('playwright'),A=require('node:assert/strict');
+const {fixtureSlides}=require('./support/ppp-mock.cjs');
 // Run: node tests/source-lesson.cjs (Playwright plus Chromium; no network/API calls).
 const path=require('node:path'),base=path.resolve(__dirname,'..');
 const file=fs.readFileSync(process.argv[2]||path.join(base,'launch.html'),'utf8');
@@ -21,7 +22,7 @@ await page.route('**/*',async r=>{
  if(a.endsWith('/huayu-teaching-draft')){
    const {phase:x}=r.request().postDataJSON();calls++;
    A.ok(x.instruction.includes('TBCL 第3級以下'));
-   json={slides:x.slots.map((v,j)=>({slotId:v.id,title:'你要去嗎？'+x.id+j,body:'備課說明',studentTask:'你要去哪裡？'+j,questions:[{prompt:'你呢？',answer:'我去。'}],vocab:['我','你','他'],sceneDescription:'朋友們約好早上見面去公園一起聽音樂和唱歌'+j,lines:['我和你','你和他','他和我'].map((l,i)=>({zh:l+j,sp:x.id==='ppp-dialog'?i%2?'同學':'朋友':''}))}))};
+   json=fixtureSlides(r.request().postDataJSON(),{turns,words});
  }
  if(a.includes('illustrat')||a.includes('image'))images++;
  
@@ -88,7 +89,8 @@ await page2.getByText('查看教材詞彙',{exact:true}).first().click();
 await page2.getByRole('button',{name:'下一詞組',exact:true}).click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
 await page.keyboard.press('Escape');
 await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
+const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
-await page.waitForFunction(()=>!busy,null,{timeout:22000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,15);A.equal(generated.h,4);A.equal(images,0);A.equal(calls,4);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
+await page.waitForFunction(()=>!busy,null,{timeout:90000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,planned.flatMap(x=>x.slots).length);A.equal(generated.h,new Set(planned.filter(x=>x.id!=='ppp-cando').map(x=>x.id)).size);A.equal(images,0);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

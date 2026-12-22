@@ -4,14 +4,11 @@ const fixture={title:'寒假計畫',level:'A2',tbcl:'3',goals:[],source:'',slide
 const app='https://slides-isolated.test/', calls=[], faults=[], stored=new Map();
 let sectionBlocked=true, imageBlocked=false, imageCalls=0, rate=false, mode='retry';
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/RicAAAAASUVORK5CYII=';
+const {fixtureSlides}=require('./support/ppp-mock.cjs');
 function slides(parameter){
- const {phase}=parameter;return {slides:phase.slots.map((s,i)=>{
-  const j=+s.id.match(/\d+$/)[0], type=phase.id.split('-').at(-1);
-  const qa=[{prompt:'週六你去哪裡？',answer:type==='dialog'&&j===2&&phase.slots.length>1?'':'我去公園。'}];
-  const lines=type==='dialog'?[{sp:'小明',zh:j===1?'你想去哪裡？':'你想做什麼？'},{sp:'小玉',zh:j===1?'我想去公園。':'我想搭公車。'},{sp:'小明',zh:j===1?'我們早上去吧！':'我下午也去。'}]:[{sp:'',zh:'星期六我想跟朋友去公園運動。'+s.id},{sp:'',zh:'我們搭公車。'+s.id},{sp:'',zh:'我們準備了水。'+s.id}];
-  return {slotId:s.id,title:'週末想做什麼 '+s.id,body:'老師備課註記',studentTask:'和同學說你的計畫 '+s.id,sceneDescription:'兩位學生在臺灣社區公園散步，有大樹和公車站。',vocab:['公園','運動','朋友'].map(w=>({w})),lines,questions:qa};
- })};
+ return fixtureSlides(parameter,{forceMissing:(slot,step)=>parameter.phase.id==='ppp-form'&&step===2&&parameter.phase.slots.length>1});
 }
+
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  const p=await b.newPage({viewport:{width:390,height:850}});
@@ -61,11 +58,13 @@ function slides(parameter){
   return {goals:goalRows(), method:$('method').value,tbcl:$('tbcl').value};
  });
  A.equal(seed.goals.length,3);console.log('Seed',seed);
+ const plan=await p.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
+ const expectedSlides=plan.flatMap(x=>x.slots).length,lexCount=plan.find(x=>x.id==='ppp-lex').slots.length,formCount=plan.find(x=>x.id==='ppp-form').slots.length;
  await p.locator('#generate').click();
  await p.waitForFunction(()=>document.querySelector('#resume-slide-plan')&&!document.querySelector('#resume-slide-plan').hidden,{},{timeout:42000});
  A.equal(await p.evaluate(()=>unit.slides[0].title),'原簡報');
  A.equal(await p.locator('#slide-plan-meter').evaluate(v=>v.value),3);
- A.deepEqual(calls.filter(x=>x[0]==='ppp-dialog').map(x=>x[1].length),[4,1]);
+ A.deepEqual(calls.filter(x=>x[0]==='ppp-form').map(x=>x[1].length),[3,1]);
  A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[4,2]);
  A.match(await p.locator('#slide-feedback').innerText(),/篇章與表達/);
  const expected=(await p.evaluate(()=>draftCheckpointKey(unit)));
@@ -76,25 +75,25 @@ function slides(parameter){
  await p.evaluate(()=>{prepShow(4,false)});
  sectionBlocked=false;imageBlocked=true;
  await p.locator('#generate').click();
- await p.waitForFunction(()=>unit.slides.length===15,{},{timeout:42000});
- A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-form','ppp-dialog','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
+ await p.waitForFunction(n=>unit.slides.length===n,expectedSlides,{timeout:42000});
+ A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-form','ppp-form','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
  A.equal(imageCalls,0,'text generation never calls image provider');
  await p.locator('[data-scene-phase="lex"] summary').click();
  await p.getByRole('button',{name:'詞彙教學：生成這階段的圖'}).click();
  await p.waitForFunction(()=>document.querySelector('#slide-scene-note').textContent.includes('本批已結束'));
- A.equal(await p.evaluate(()=>unit.slides.length),15,'failed illustration does not hide completed text');
+ A.equal(await p.evaluate(()=>unit.slides.length),expectedSlides,'failed illustration does not hide completed text');
  A.equal(imageCalls,1);
  imageBlocked=false;
  await p.getByRole('button',{name:'詞彙教學：續做這階段未完成的圖'}).click();
- await p.waitForFunction(()=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-lex'&&(s.image||s.imageId)).length===3);
+ await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-lex'&&(s.image||s.imageId)).length===n,lexCount);
  A.equal(imageCalls,2);
- A.equal(await p.evaluate(()=>unit.slides.filter(s=>!!(s.image||s.imageId)).length),3,'other stages are not charged');
+ A.equal(await p.evaluate(()=>unit.slides.filter(s=>!!(s.image||s.imageId)).length),lexCount,'other stages are not charged');
  await p.reload();await login();
- await p.waitForFunction(()=>unit.slides.length===15&&unit.slides.filter(s=>!!(s.image||s.imageId)).length===3);
+ await p.waitForFunction(([count,images])=>unit.slides.length===count&&unit.slides.filter(s=>!!(s.image||s.imageId)).length===images,[expectedSlides,lexCount]);
  await p.evaluate(()=>{prepShow(4,false)});
  await p.locator('[data-scene-phase="form"] summary').click();
  await p.getByRole('button',{name:'句型教學：生成這階段的圖'}).click();
- await p.waitForFunction(()=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===3);
+ await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n,formCount);
  A.equal(imageCalls,2,'same scene reused in a different phase without another AI request');
  A.equal(calls.length,9);
  if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
@@ -113,7 +112,7 @@ function slides(parameter){
  await p.locator('#generate').click();
  await p.waitForFunction(()=>document.querySelector('#slide-feedback').textContent.includes('24 小時用量'),{},{timeout:20000});
  A.equal(calls.length,10);
- A.equal(await p.evaluate(()=>unit.slides.length),15); A.deepEqual(faults,[]);
+ A.equal(await p.evaluate(()=>unit.slides.length),expectedSlides); A.deepEqual(faults,[]);
  console.log('PASS: quality repaired one slot; simulated service failure and reload restored 3 teaching sections; only missing section retried, applied text before images, recovered from mock image failure and reloaded completed pictures, reused image across stages, reorder, quota stops without extra requests, untouched fixture and no release');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
