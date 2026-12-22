@@ -90,7 +90,11 @@ function loadDemo() {
     localStorage: new Proxy({}, {get: () => forbid('localStorage')()}), sessionStorage: new Proxy({}, {get: () => forbid('sessionStorage')()})
   };
   vm.createContext(ctx);
-  const api = vm.runInContext(demoSource + '\n;({DEMO_LESSON,DEMO_STAGES,demoFresh,demoPanelHTML,demoEnter,demoExit,demoSpeak,demoGrade,demoSlideCount,demoExamCount,loginEntrySplit,get state(){return demoState}})', ctx);
+  // Inject the pure, shared helpers that are outside the guest sandbox region in launch.html.
+  const scalar=html.slice(html.indexOf('const A=x=>Array.isArray(x)?x:[], T='),html.indexOf('\n',html.indexOf('const A=x=>Array.isArray(x)?x:[], T=')));
+  const recurrence=html.slice(html.indexOf('function tbclAnalysisMatch('),html.indexOf('function makeTbclAnalysis('));
+  assert.ok(scalar.includes('T=')&&recurrence.includes('function tbclPatternTraces'));
+  const api = vm.runInContext(scalar+'\n'+recurrence+'\n'+demoSource + '\n;({DEMO_LESSON,DEMO_STAGES,demoFresh,demoPanelHTML,demoEnter,demoExit,demoSpeak,demoGrade,demoSlideCount,demoExamCount,loginEntrySplit,get state(){return demoState}})', ctx);
   return {ctx, api};
 }
 
@@ -300,6 +304,12 @@ test('P0-1 (2): language assistance keeps English on a subordinate line and does
   assert.match(analysis, /臺灣華語文能力基準 TBCL/);
   assert.match(analysis, /本課 TBCL 詞彙分級分布/);
   assert.match(analysis, /四大能力與 Can-do 達標分析/);
+  assert.match(analysis, /詞彙複現熱圖/);
+  assert.match(analysis, /語法點複現熱圖/);
+  const wordEvidence=api.demoPanelHTML({...api.demoFresh(),stage:3,tbclRecurrence:'w-0-slides'});
+  assert.match(wordEvidence,/素材線索[\s\S]*簡報第[\s\S]*爬山/);
+  const grammarEvidence=api.demoPanelHTML({...api.demoFresh(),stage:3,tbclRecurrence:'g-1-exam'});
+  assert.match(grammarEvidence,/素材線索[\s\S]*評量第[\s\S]*還是/);
   const guide = api.demoPanelHTML({...api.demoFresh(), stage: 4, guideView: 'idea'});
   assert.match(guide, /設計理念與使用說明/);
   assert.match(guide, /教・學・評・析/);

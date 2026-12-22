@@ -6,6 +6,7 @@ const app='https://tbcl4-pdf-flow.test/launch.html';
 const chrome=process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||'/usr/bin/google-chrome';
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
 const VOCAB=['科技','成為','缺少','不論','便利','隨著','依賴','獲得','資訊','教學','影片','甚至','解決','思考','弱','其次','價格','負擔','經濟','升級','造成','資源','浪費','挑戰','因此','保持','並','合理','適應','變化'];
+const localPdfjs=process.env.HUAYU_TEST_PDFJS_DIR||'';
 const MIME={'.webp':'image/webp','.js':'application/javascript','.css':'text/css','.json':'application/json','.pdf':'application/pdf'};
 
 function localFile(urlPath){
@@ -26,7 +27,14 @@ function localFile(urlPath){
  await page.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url());
   if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
-  if(u.hostname==='cdn.jsdelivr.net')return r.continue();
+  if(u.hostname==='cdn.jsdelivr.net'){
+   if(localPdfjs&&u.pathname.startsWith('/npm/pdfjs-dist@4.10.38/')){
+    const rel=u.pathname.slice('/npm/pdfjs-dist@4.10.38/'.length),candidate=path.resolve(localPdfjs,rel);
+    if(!candidate.startsWith(path.resolve(localPdfjs)+path.sep)||!fs.existsSync(candidate))return r.fulfill({status:404,body:''});
+    return r.fulfill({headers:cors,body:fs.readFileSync(candidate),contentType:'application/javascript'});
+   }
+   return r.continue();
+  }
   if(u.hostname.endsWith('.supabase.co')||/\/(rest|auth|functions)\//.test(u.pathname)){
    writes.push(q.method()+' '+u.pathname);
    if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
@@ -81,6 +89,20 @@ function localFile(urlPath){
  assert.match(parsed.page5,/結果都不會改變/);
  assert.match(parsed.page24,/不論/);
  assert.ok(parseMs<20000,'parse stalled '+parseMs+'ms');
+
+ // The actual parsed B1 PDF has a standalone prose passage. Check the new
+ // source-scoped planner before opening a legacy multi-module snapshot below.
+ const scoped=await page.evaluate(vocab=>{
+  const p2=materialResult.pageTexts.find(p=>p.n===2).text;
+  const start=p2.indexOf('在現代社會，科技已經成為');
+  const passage=p2.slice(start).replace(/\n\d+\s*$/,'').trim();
+  const source=['【篇章】',passage,'---','【詞彙】','詞語 | 拼音 | 釋義',...vocab.map(w=>w+' | fixture | fixture')].join('\n');
+  const d={source,sourceChecked:true};
+  const scope=materialTeachingScope(d),plan=scopedPppBlueprint('任務型',100,['能說明科技帶來的問題'],scope);
+  return {start,vocab:new Set(plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[])).size,hasText:plan.some(x=>x.id==='ppp-text'),hasDialog:plan.some(x=>x.id==='ppp-dialog'),minutes:plan.reduce((n,x)=>n+x.minutes,0)};
+ },VOCAB);
+ assert.ok(scoped.start>=0);assert.equal(scoped.vocab,30);assert.equal(scoped.hasText,true);assert.equal(scoped.hasDialog,false);assert.equal(scoped.minutes,100);
+
 
  await page.evaluate(VOCAB=>{
   const goals=['能運用進階級詞彙與結構討論科技對現代社會的影響','能分析科技對學生、工作者與長者的影響','能結合生活經驗提出對科技與社會文化的見解'];
@@ -185,6 +207,6 @@ function localFile(urlPath){
  assert.deepEqual(unexpected,['POST /functions/v1/huayu-materials']);
  assert.deepEqual(errors.filter(x=>!/503|Failed to load resource/.test(x)),[]);
  console.log(JSON.stringify({parseMs,pages:parsed.total,textLen:parsed.textLen,vocab:parsed.vocab.length,slides:slideCount,writes:writes.length},null,2));
- console.log('PASS: TBCL 4 PDF parse, five-module slides, study/exam/TBCL/guide flow, no production writes.');
+ console.log('PASS: TBCL 4 PDF parse, source-scoped prose plan, legacy outline unchanged, study/exam/TBCL/guide flow, no production writes.');
  await browser.close();
 })().catch(e=>{console.error(e);process.exitCode=1;process.exit(1);});
