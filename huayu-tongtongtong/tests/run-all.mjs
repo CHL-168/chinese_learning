@@ -23,7 +23,7 @@ if (!chrome) {
   process.exit(2);
 }
 console.log('Browser and database prerequisites available. Running test files; file counts are not individual assertion counts.');
-const env = {...process.env, HUAYU_TEST_CHROMIUM: chrome, CHROMIUM: chrome, HUAYU_CHROME: chrome, TBCL_INDEX: process.env.TBCL_INDEX || join(root, 'data/tbcl-2026-index.json')};
+const env = {...process.env, HUAYU_TEST_CHROMIUM: chrome, CHROMIUM: chrome, HUAYU_CHROME: chrome, CHROMIUM_PATH: chrome, TBCL_INDEX: process.env.TBCL_INDEX || join(root, 'data/tbcl-2026-index.json')};
 const tests = readdirSync(join(root, 'tests')).filter(name => /\.(cjs|mjs|js)$/.test(name) && name !== 'run-all.mjs').sort();
 const assessment = [
   'ops/assessment-principles-edge.test.mjs',
