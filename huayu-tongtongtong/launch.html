@@ -5613,12 +5613,12 @@ function teacher(d,authenticatedTeacher){
   const slideRefs=referenceSlides?A(unit.slides).map(sl=>[slideDirectTitle(sl),...A(sl.questions).slice(0,4).map(q=>T(q.prompt,130))].filter(Boolean).join('／')).join('；').slice(0,1550):'';
   const band=(unit.examBand==='B'||unit.examBand==='A')?unit.examBand:([ 'B1','B2' ].includes(unit.level)?'B':'A');
   if(scope==='exam')window.huayuBandDraftContext(unit); // validate the teacher-selected level and format
-  const focus={slides:'只採用 slides。title 要直接對學生說話，body 是教師備註不投影。每個情境圖可搭配多輪問題；可視化的投影片請回傳 sceneDescription，寫出適合用黑白線條圖呈現的角色、場景與動作，不放答案或文字。',study:'只採用 study。學生不看教師指示，依序安排生活情境 stimulus、先提示要注意的焦點 material.focus、聽後跟讀或具體口頭練習 material.practice、換一個小情境自主應用 material.transfer。給一個清楚 prompt、短 hint、可比較的 example；stimulus 須有與本題相關的 2 至 4 句課文或簡短練習情境，不必重覆同組相同情境，不可直接透露答案；都對應核准教材和目標，新情境不新增教材事實。可參考以下課堂簡報（若空白，直接依已核對教材與教學目標設計）：'+slideRefs}[scope]||'';
+  // Task instructions belong to the server-owned draft scope, not textbook text.
   const raw=tbclDraftSource(sourceForAI(),scope==='study'&&unit.tbclConfirmed!==true?[]:A(unit.tbclExtras));
-  if((raw.length+(scope==='exam'?0:focus.length))>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
+  if(raw.length>39800)throw Error('教材與活動設定過長；請先選擇需要的教材分區，不會截斷原文。');
   const askDraft=scope==='exam'?assessmentDraft:data=>guardedGeneration(()=>ai('draft',data),'自學生成',{retained:' 原自學草稿未更動。'});
   const before=unit, studyBase=scope==='study'?studyFingerprint(unit):'';
-  const draftResponse=(await askDraft({...(scope==='exam'?{draftScope:'assessment',goals:A(unit.goals)}:{}),source:scope==='exam'?raw:raw+'\n\n【本次工作區需求】'+focus,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}));const result=draftResponse?.draft;
+  const draftResponse=(await askDraft({...(scope==='exam'?{draftScope:'assessment',goals:A(unit.goals)}:{draftScope:'study',studyReference:slideRefs,goals:A(unit.goals)}),source:raw,level:unit.level,tbcl:unit.tbcl,...(scope==='study'?studyTransportFields():{minutes:unit.minutes,method:unit.method}),goal:unit.goal,evidence:'僅教師使用；遵循 TBCL 第 '+unit.tbcl+' 級與核准教學目標',approved:true}));const result=draftResponse?.draft;
   if(scope==='study'){
    if(unit!==before||studyFingerprint(unit)!==studyBase)throw Error('教材、目標或活動已變更，未套用草稿。');
    if(!A(result?.study).some(x=>T(x?.prompt)))throw Error('沒有取得含提問的活動。原草稿已保留；可先帶入已核對教材，或新增個別活動。');
@@ -10810,18 +10810,16 @@ async function regenerateStudyGuidance(item,d,missingOnly=false,{onlyBlank=false
  takeHeader();
  verifyStudyGeneration();
  if(unit!==d||!d.study.includes(item))throw Error('已切換活動。');
- const take=()=>JSON.stringify({prompt:T(item.prompt,800),stimulus:T(item.stimulus,2500),hint:T(item.hint,800),example:T(item.example,1200),material:item.material});
+ const take=()=>JSON.stringify({prompt:T(item.prompt,800),stimulus:T(item.stimulus,2500),hint:T(item.hint,800),example:T(item.example,1200),options:A(item.options).map(x=>T(x,300)),material:item.material});
  if(!T(item.prompt,800))throw Error('請先填寫學生提問。');
  const current=take(),source=d.source,goal=d.goal,tbcl=d.tbcl;
  const {material,...target}=JSON.parse(current),scene=fixedSceneRead(material?.focus),missing=onlyBlank?studyGuidanceEmpty(material):studyGuidanceMissing(material);
  if(missingOnly&&!missing.length)throw Error('本題的三項引導都已填寫。');
- const context='\n\n【只重做這一題的自學引導】根據原教材、程度與目標回傳且只採用 study[0].material 的三欄：focus（提醒先注意什麼，但不透露答案）、practice（可獨立完成的短步驟）、transfer（換一個平行情境運用）。用符合級別、對學生說的臺灣華語，不改題目，不添加原文未交代的教材事實。本題：'+JSON.stringify(target);
- const instruction=missingOnly?' 只補下列缺少的欄位，已有欄位僅為參考：'+missing.join('、')+'；已有引導：'+JSON.stringify(studyMaterialFields(material)):'';
  const raw=tbclDraftSource(sourceForAI(),d.tbclConfirmed===true?A(d.tbclExtras):[]);
- if(raw.length+context.length+instruction.length>39800)throw Error('教材與本題超過生成上限。請縮短活動情境，或從已核對的教材選用需要的分區。');
- const res=await guardedGeneration(()=>req('/functions/v1/huayu-launch',{mode:'draft',source:raw+context+instruction,level:d.level,tbcl,...studyTransportFields(),goal,evidence:'既有自學活動；只修改三欄引導',approved:true},true,AbortSignal.timeout(80000)),'本題引導');
- const candidate=studyMaterialFields(res?.draft?.study?.[0]?.material);
+ if(raw.length>39800)throw Error('教材超過生成上限。請從已核對的教材選用需要的分區。');
  const priorText=studyMaterialFields(material);if(scene.goal)priorText.focus=scene.note;
+ const res=await guardedGeneration(()=>req('/functions/v1/huayu-launch',{mode:'draft',draftScope:'study_guidance',source:raw,studyTarget:target,studyExistingGuidance:priorText,studyMissing:missingOnly?missing:[],level:d.level,tbcl,...studyTransportFields(),goal,evidence:'既有自學活動；只修改三欄引導',approved:true},true,AbortSignal.timeout(80000)),'本題引導');
+ const candidate=studyMaterialFields(res?.draft?.study?.[0]?.material);
  const combined=missingOnly?{...priorText,...Object.fromEntries(missing.filter(k=>candidate[k]).map(k=>[k,candidate[k]]))}:candidate;
  const next=completeStudyGuidance(combined);
  if(!next||Object.values(next).some(v=>v.includes('【情境詞彙圖')))throw Error('未收到可用的三項引導，原內容已保留。');
