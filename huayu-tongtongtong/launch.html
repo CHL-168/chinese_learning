@@ -2532,7 +2532,7 @@ function takeHeader(){
 }
 function syncHeader(restoreReview=false){
  for(const k of ['title','source','method'])$(k).value=unit[k];
- $('tbcl').value=LEVELS[unit.tbcl]?unit.tbcl:(DEFAULT_TBCL[unit.level]||'3');
+ $('tbcl').value=unit.tbcl===''?'':LEVELS[unit.tbcl]?unit.tbcl:(DEFAULT_TBCL[unit.level]||'3');
  $('minutes').value=unit.minutes||50;
  displayTBCLThemes(unit.tbclThemes??unit.tbclTheme);
  adjustGoals(Array.isArray(unit.goals)&&(unit.goals.length||!unit.goal)?unit.goals:(unit.goal?[unit.goal]:[]));
@@ -3766,6 +3766,7 @@ function tbclDraftSource(source,extras){
 }
 
 function verifiedSetup({requireTime=true}={}){
+ if(!LEVELS[$('tbcl').value])throw Error('請教師先依教材及學生程度選擇 TBCL／TOCFL 級別。');
  if(!sourceReview.parts.length)throw Error('請至少保留一區教材內容。');
  if(sourceReview.parts.length&&!sourceReview.checked.every(Boolean))throw Error('請逐一核對所有文本單元，再生成教案或儲存。');
  if(requireTime&&(!Number.isInteger(unit.minutes)||unit.minutes<10||unit.minutes>360))throw Error('授課時間請填 10 至 360 分鐘的整數');
@@ -3794,6 +3795,7 @@ let prepAt=1;
 function pregate(n){
  if(n>=2&&document.querySelector('#source-sections .unit-editor,#source-sections .material-structure-form'))return '請先完成分區編輯。';
  if(n>=2&&(!sourceReview.parts.length||!sourceReview.checked.every(Boolean)))return '請先完成所有教材分區核對。';
+ if(n>=3&&!LEVELS[$('tbcl').value])return '請教師先選擇本課的 TBCL／TOCFL 級別。';
  if(n>=3&&(!planOK||$('approval')?.checked!==true))return '請先核對並確認教學目標。';
  if(n>=4){
   const mins=Number($('minutes').value);
@@ -4054,7 +4056,7 @@ function extractTeachingGoals(r){
  return [...new Set(choices)];
 }
 async function prepareGoals(){
- takeHeader();if(unit.source.length<50)throw Error('請先上傳或貼上教材文字');
+ takeHeader();if(!unit.level)throw Error('請教師先選擇 TBCL／TOCFL 級別，再擬定教學目標。');if(unit.source.length<50)throw Error('請先上傳或貼上教材文字');
  if(!unit.sourceChecked)throw Error('請先逐區核對教材。');
  const prior=goalRows(),expected=JSON.stringify([prior,unit.source,unit.level,unit.title]);
  if(prior.some(x=>x.trim())&&!confirm('重新擬定三項教學目標？完整取得後才會替換原目標。'))return;
@@ -5357,7 +5359,7 @@ function teacher(d,authenticatedTeacher){
  '<section class="source-review"><h3>教材分區核對</h3><div id="source-sections"></div><div class="flexrow">'+button('archive-material','將核對教材存入教材庫','')+'</div></section>'+
  '<details class="advanced"><summary>進階：貼上或調整全部文字</summary>'+ta('source','教材文字')+'<p class="small">另起一行輸入 <code>---</code> 可以手動分區。</p><div class="flexrow">'+button('organize-paste','請 AI 分析貼上內容','')+button('split-unit','在游標處插入 ---','')+'</div></details>'+
  '<div class="prep-step-actions"><button type="button" data-prep-next="2">下一步：目標與程度 →</button></div></section>'+
- '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
+ '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl"><option value="">請教師選擇級別</option>'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
  '<section class="goal-block"><h3>教學目標</h3>'+button('analyze','AI 擬定教學目標（預設 3 項）')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+'</section>'+
  '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。同級優先。勾選一次，備課、自學與評量共用；AI 例句與建議並非官方語料。</p><details class="tbcl-topic"><summary id="tbcl-theme-summary">選擇情境主題（可複選）</summary><fieldset id="tbcl-theme"><legend>17 項情境主題，可複選；不選則沿用教材與目標</legend><div class="flexrow">'+tbclThemes.map(v=>'<label class="inline"><input type="checkbox" value="'+Q(v)+'"> '+Q(v)+'</label>').join('')+'</div></fieldset></details><p class="small">情境來源：<a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">國教院《說情話境》表 7</a>。此處是情境分類，不是能力指標。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：時間與策略 →</button></div></section>'+
@@ -5715,7 +5717,7 @@ function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=nu
   const excluded=[...A(materialResult?.prepared?.removedItems),...c.ignored];
   if(excluded.length){unit.sourceRawReview=raw;unit.materialReviewAudit={mode:'import',omitted:excluded};sections=c.sections;t=formatMaterialSections(sections);}
  }
- tbclReview=null;unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
+ tbclReview=null;unit.tbcl='';unit.level='';unit.tbclTheme='';unit.tbclThemes=[];unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
 function standaloneMaterialData(){
  const title=T($('title').value,120)||T(unit.title,120),source=$('source').value.trim();
  if(!title||!source||sourceReview.text!==source||!sourceReview.parts.length||!sourceReview.checked.every(Boolean)||$('source-sections').querySelector('.unit-editor,.material-structure-form'))throw Error('請填教材名稱、套用文字修改並完成全部分區核對，再存入教材庫。');
