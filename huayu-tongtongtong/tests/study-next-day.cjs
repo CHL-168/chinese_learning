@@ -52,6 +52,7 @@ const html=fs.readFileSync(process.env.TEST_HTML || require('node:path').join(__
  await p.goto('https://local.test/start#seat='+'a'.repeat(64));await p.fill('#seat-input','07');await p.click('#seat-entry-form button');
  await secondQuestion(p);
  assert.equal(seen.filter(k=>k==='huayu-seat-access').length,1);
+ assert.equal(seen.filter(k=>k==='study_learning').length,0,'opaque legacy seats must not attempt optional study-learning sync');
  nextRefresh='expired';await p.reload();await p.getByRole('heading',{name:/需要新的個人連結/}).waitFor();
  assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(localStorage)),/huayu-study-bookmark/);
  console.log('PASS encrypted next-day resume, same-tab resume after initial claim and correct attempt; recovers after transient failed refresh, distinguishes expired old session');

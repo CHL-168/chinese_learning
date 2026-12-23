@@ -1,0 +1,14 @@
+# 2026-12-23 isolated pedagogy / recurrence candidate
+- `launch.html`: teacher confirms source-based plan and exact time before generation, with version-bound approval persisted in teacher's draft; changes invalidate confirmation. Clear dialogue-only or discourse-only source classifications omit the absent module. Each recognized vocabulary group and grammar point receives a distinct 3P cycle; no fixed page count. If time is insufficient, ask teacher to increase it or choose a narrower source. Unclassified source retains generic planning pending review; original material must not be fabricated.
+- Lexical cycle validation requires all assigned words and their actual introduction in examples/question responses. Multi-anchor construction validation requires two P1 example lines and repeated P2/P3 answers matching the same fixed forms. Source text stays available via the projection's source reader, rather than pretending model excerpts are the complete textbook.
+- `supabase/functions/huayu-teaching-draft/index.ts`: source-grounded recurrence instruction. Frontend checks each new lexical or construction cycle for missing practice sample-response targets; attempts at most one automatic correction of P2/P3 and adopts only when checks still pass and the gap count improves. Cancel aborts; failed optional correction preserves validated material and reports any remaining gap in teacher lesson plan. No edits to approved/released material. Not a guarantee that learners have mastered a target.
+- TBCL analysis separately measures visible text appearances, explicitly requested language use, and teacher-only sample responses. Grammar tracks ordered, same-sentence multi-anchor clues; ambiguous/single-anchor labels require manual review. No semantics guaranteed by text matching. All heat cells expose source evidence; no personal learner data.
+- Draft generation remains text-first and illustration can be continued phase by phase to avoid the former image/provider bottleneck.
+
+## Tests
+```
+node huayu-tongtongtong/tests/tbcl-material-analysis.mjs
+node --test huayu-tongtongtong/tests/lesson-blueprint.test.mjs huayu-tongtongtong/tests/classroom-3p-edge.test.mjs
+HUAYU_TEST_CHROMIUM=/path/to/chromium node huayu-tongtongtong/tests/pedagogy-recurrence.test.cjs
+```
+Test browser uses a synthetic source; optional `HUAYU_PRIVATE_SOURCE` supports the user-provided A2 source fixture outside the repository and prints only counts. Browser test is mocked, not a real AI generation. Actual source inventory verification yielded 18 target words, four grammar points, 13 dialogue turns, no standalone discourse, 11 cycles including Can-do, 100 minutes. Actual content-quality checks, images and Azure/OpenAI service calls require isolated authorized service end-to-end acceptance; no release or deployment is performed here.

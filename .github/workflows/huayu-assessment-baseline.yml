@@ -21,3 +21,27 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run test:assessment
       - run: node --test tests/p0-demo-functions-secdef.test.mjs
+  candidate-experience:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: huayu-tongtongtong
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: huayu-tongtongtong/.node-version
+      - run: npm ci --ignore-scripts
+      - name: Check Chromium or install Playwright browser
+        run: |
+          if ! command -v google-chrome >/dev/null && ! command -v chromium >/dev/null; then
+            npx playwright install --with-deps chromium
+          fi
+      - name: Ensure ffmpeg for deterministic audio fixtures
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+      - run: npm run test:dec23

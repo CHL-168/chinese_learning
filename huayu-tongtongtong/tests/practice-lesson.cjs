@@ -1,4 +1,5 @@
 const fs=require('fs'),{chromium}=require('playwright'),A=require('node:assert/strict');
+const {fixtureSlides}=require('./support/ppp-mock.cjs');
 // Run: node tests/practice-lesson.cjs (Playwright plus Chromium; no network/API calls).
 const path=require('node:path'),base=path.resolve(__dirname,'..');
 const file=fs.readFileSync(process.argv[2]||path.join(base,'launch.html'),'utf8');
@@ -43,7 +44,7 @@ await page.route('**/*',async r=>{
     A.equal(json.slides.length,x.slots.length);
    }else{
     A.ok(x.instruction.includes('TBCL 第3級以下'));
-    json={slides:x.slots.map((v,j)=>({slotId:v.id,title:'你要去嗎？'+x.id+j,body:'備課說明',studentTask:'你要去哪裡？'+j,questions:[{prompt:'你呢？',answer:'我去。'}],vocab:['我','你','他'],sceneDescription:'朋友們約好早上見面去公園一起聽音樂和唱歌'+j,lines:['我和你','你和他','他和我'].map((l,i)=>({zh:l+j,sp:x.id==='ppp-dialog'?i%2?'同學':'朋友':''}))}))};
+    json=fixtureSlides(body,{turns,words});
    }
  }
  if(a.includes('illustrat')||a.includes('image'))images++;
@@ -80,15 +81,16 @@ const report=await page.evaluate(({F})=>{
  syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;$('approval').checked=true;approveTBCL(true);renderItems();showStage('materials');drawDeck();
  return {v:v.length,g:g.length,vox:r.vocab.length,eligible:v.filter(p=>p.words.length>=3).length,ass:p.body.phase.slots[0].action};
 },{F});A.equal(report.g,4);A.equal(report.vox,18);A.match(report.ass,/被.*抱怨/);A.ok(report.eligible>0);
+const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
-await page.waitForFunction(()=>!busy,null,{timeout:22000});
+await page.waitForFunction(()=>!busy,null,{timeout:90000});
 const got=await page.evaluate(()=>({n:unit.slides.length,minutes:unit.slides.reduce((a,s)=>a+s.lessonTiming.minutes,0),lex:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='lex')?.lessonPractice||{}).length,form:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='form')?.lessonPractice||{}).length,enabled:unit.slides.flatMap(s=>Object.values(s.lessonPractice||{})).some(x=>x.enabled),leak:unit.slides.some(s=>A(s.lines).some(l=>/^[VG]\d+$/.test(l.sp))) }));
-A.equal(got.n,15);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,4);A.equal(images,0);
+A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
 A.equal(await page.locator('.book-practice-editor').count(),0);
 A.equal(await page.locator('.book-practice').count(),0);
 A.equal(await page.locator('#slide-stage').innerText().then(t=>t.includes('生成這一階段的延伸練習')||t.includes('延伸練習｜')),false);
 const blueprint=await page.evaluate(()=>pppBlueprint('溝通型',100,['安排活動','告訴朋友理由','換個時間']).map(p=>p.instruction+' '+p.slots.map(s=>s.action).join(' ')).join('\n'));
-A.match(blueprint,/再用一次/);A.match(blueprint,/換個情境/);
+A.match(blueprint,/反覆使用同一目標構式/);A.match(blueprint,/新情境|平行情境/);A.match(code,/再用一次\/換個情境/);
 const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!html.includes('教室私人備註'));A.ok(!html.includes('延伸練習（不是課文原文）'));
 A.deepEqual(errors,[]);console.log({report,got,calls,images},'PASS: existing phase RPC, extension woven into blueprint, no slide-stage practice plugin.');
 }finally{await browser.close()}

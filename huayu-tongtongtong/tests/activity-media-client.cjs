@@ -6,7 +6,7 @@ let calls=[],objects=new Map(),registered=new Map(),responseDamage=false,statusO
 const owner='b28a7502-ff6b-4ce6-931c-114353cbc052',student='cfe13f7e-d15e-4da3-a893-a9394b760f88';
 const fakeAudio='data:audio/x-wav;base64,'+Buffer.concat([Buffer.from('RIFF0000WAVE'),Buffer.alloc(32)]).toString('base64');
 const fakeWebM='data:audio/webm;base64,'+Buffer.concat([Buffer.from([26,69,223,163]),Buffer.alloc(24)]).toString('base64');
-const context={Blob,AbortSignal,crypto,atob,Object,Error,Map,Set,Uint8Array,
+const context={Blob,AbortSignal,crypto,atob,Object,Error,Map,Set,Uint8Array,SLIDE_IMAGE_BUCKET:'huayu-slide-scenes',
  P:'https://fixture.test',K:'fixture',jwt:'teacher-access',seatSession:false,seatBearer:'learner-access',
  slideAssetOwner:owner,prepUserKey:'teacher:fixture',A:x=>Array.isArray(x)?x:[],
  slideAssetId:x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x)?x:'',
@@ -22,7 +22,7 @@ const context={Blob,AbortSignal,crypto,atob,Object,Error,Map,Set,Uint8Array,
  },
  fetch:async (url,opts)=>{
   calls.push({url,opts});
-  const path=url.split('huayu-activity-media/')[1];
+  const path=url.split(/huayu-(?:activity-media|slide-scenes)\//)[1];
   if(opts.method==='POST'){objects.set(path,opts.body);return {ok:true}}
   const blob=objects.get(path);
   if(!blob)return {ok:false,status:404};
@@ -42,6 +42,15 @@ const {storeActivityMedia:store,readActivityMedia:read,activityMediaPath:path}=c
  assert.equal(await read(id),'data:audio/wav;base64,'+fakeAudio.split(',')[1]);
  assert.equal(path('https://public.test/'+saved,id),null);
  await assert.rejects(()=>read(id,{asset:{id,path:owner+'/../'+id+'.wav'}}),/媒體路徑/);
+ const slideId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',slidePath=owner+'/'+slideId+'.png';
+ const image=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==','base64');
+ objects.set(slidePath,new Blob([image],{type:'image/png'}));
+ assert.equal(await read(slideId,{asset:{id:slideId,path:slidePath,bucket:'huayu-slide-scenes'}}),'data:image/png;base64,'+image.toString('base64'));
+ assert.match(calls.at(-1).url,/authenticated\/huayu-slide-scenes\//);
+ const beforeInvalid=calls.length;
+ await assert.rejects(()=>read(slideId,{asset:{id:slideId,path:slidePath,bucket:'unknown-bucket'}}),/用途無法驗證/);
+ await assert.rejects(()=>read(id,{asset:{id,path:saved,bucket:'huayu-slide-scenes'}}),/用途無法驗證/);
+ assert.equal(calls.length,beforeInvalid,'invalid bucket or alias mime must not make network calls');
  const b=await store(fakeWebM,{scope:'exam'});assert.ok(registered.get(b).endsWith('.webm'));
  context.seatSession=true;context.slideAssetOwner='';context.prepUserKey='';
  const out=await read(id,{scope:'exam',token:'fixture:invite',work:student,index:3});

@@ -12,6 +12,25 @@ const methods={
  "溝通型":"溝通型：先建立角色、受眾與真實溝通目的，提供能用來協商意思的輸入與示範，再做有資訊落差的 A/B 互動，互換角色、澄清、確認，最後用新的情境轉移。不要公布彼此私有資訊，分開交代各角色任務。",
  "任務型":"任務型：先講清楚交付成果與條件並讓學生規劃，實做與分工，報告或交換成果，之後從學生完成任務時用到的表達做語言聚焦，立即重做或遷移。不可先用全段語法講授取代主要任務。"
 };
+// Server-owned rules. Client guidance may refine the activity but may not swap its 3P step.
+const CLASSROOM_STEPS={
+ "ppp-lex":[
+  "P1：功能情境圖中以教師問答帶出同組相關詞彙，在完整短句中串聯它們。",
+  "P2：老師看圖提問；學生用同組詞回應、提取、搭配。至少兩組具體提問與參考回應。",
+  "P3：從有溝通目的的情境問答，引導學生用目標詞以詞組或簡單句回答，不只說出單一詞。"],
+ "ppp-form":[
+  "P1：在典型情境先問意義，再示範單一目標構式的功能及自然例句。",
+  "P2：由老師換新情境提問，學生用與 P1 相同的目標構式回答，不以學生練發問或機械換詞替代。",
+  "P3：一至兩個適合重複使用同一構式的情境；至少兩組有順序的描述提問與參考回應，各答都用同一目標構式。不可做跨構式整合，也不可擅增情境數。"],
+ "ppp-dialog":[
+  "P1：先不看文本聽完整原對話，再看文本聽。至少兩組自然理解提問必須能從原對話找到線索；若無原對話，才可改編並在教師備註明示。",
+  "P2：原對話逐句跟讀後，老師演 A、學生演 B，再互換老師演 B、學生演 A。步驟留教師備註。無須新增理解題，不做機械替換或新對話。",
+  "P3：平行情境用所學話步互動，投影只給角色、條件和要完成的行動，不顯示全部示範答案。"],
+ "ppp-text":[
+  "P1：先讀聽完整原文，問主旨與段落組織；若畫面只放原文引句，從教材原文入口補足，勿以另寫文章冒稱原文。",
+  "P2：教師就原段提問、學生運用原課文段落回應。保留逐字段落引句，不可改做平行情境、只找句子位置或另寫原文。",
+  "P3：擷取部分原文篇章結構練習在平行情境表達，不仿寫整篇或複述原文。投影給可用的結構線索，完整示例留教師端。"]
+};
 function readInput(b){
  if(!b||typeof b!=="object"||Array.isArray(b))return null;
  const level=Str(b.level,4),goals=arr(b.goals).slice(0,12).map(x=>Str(x,500)).filter(Boolean),language=langCodes[b.translationLanguage]||"English";
@@ -39,10 +58,13 @@ function readInput(b){
   const normalized=[];
   for(const s of slots){
    if(!s||!ident(s.id)||ids.has(s.id)||!integer(s.minutes,1,360)||!(s.goalIndex===null||s.goalIndex===undefined||integer(s.goalIndex,0,goals.length-1))||!Str(s.action,400))return null;
-   ids.add(s.id);normalized.push({id:s.id,minutes:s.minutes,action:Str(s.action,400),goalIndex:s.goalIndex??null});
+   const bodyAction=Str(s.action,400);
+   const step=Object.hasOwn(CLASSROOM_STEPS,p.id)?Number(s.step??bodyAction.match(/P([123])\s*(?:呈現|操練|練習|產出|運用|加練|延續|再運用)/u)?.[1]):null;
+   if(Object.hasOwn(CLASSROOM_STEPS,p.id)&&!integer(step,1,3))return null;
+   ids.add(s.id);normalized.push({id:s.id,minutes:s.minutes,action:bodyAction,goalIndex:s.goalIndex??null,...(step?{step}:{})});
   }
   if(normalized.reduce((n,s)=>n+s.minutes,0)!==p.minutes||p.minutes>minutes)return null;
-  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),slots:normalized};
+  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),anchor:Str(p.anchor,1500),slots:normalized};
   if(!phase.label||!phase.instruction)return null;
   return {action:"slides",level,tbcl,minutes,method,goals,source,phase,language,previousTitles:arr(b.previousTitles).slice(-20).map(x=>Str(x,140)).filter(Boolean)};
  }
@@ -78,8 +100,12 @@ function makePrompt(req){
   schema:obj({title:s,understanding:s,interaction:s,transfer:s}),
   prompt:common+" 根據已核對教材與程度擬定三項彼此有別且能實際驗收的教學目標，教師會核對增減。不另編教材事實。title 是簡短單元名稱。understanding 指能從原文辨識或取得的實用訊息；interaction 指能與他人互動完成的具體任務；transfer 指換到與教材主題相關的新情境，可獨立完成的生活行動。每項使用「學生能…」完整短句，須具體說出本課可用的關鍵詞句、情境與一項可觀察的行動，程度符合所選級別。不要空泛動詞、編號或換行，三項合計不超過 360 字。"
  };
- if(req.action==="slides")return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+"\n"+
- "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Fill a direct student-facing title and a practical teacher-only body with constrained questions, expected answers and interaction script. studentTask is required only for 產出/production slots; for 呈現 and 練習 leave studentTask as an empty string and do not write 任務 or 共同行動. Presentation and practice are teacher-led with a scene image and constrained questions, not open student tasks. Ground examples in the supplied source. Dialogue should use the textbook dialogue when present. Discourse should present the textbook passage first, then a parallel scenario. For constructions, put the formula with slots only on the construction frame; in example sentences mark only the real fixed words that naturally appear, such as [[不論]] and [[都]] or [[的話]]; never insert ellipsis patterns or slot labels into example sentences. Teach one construction per cycle; never place two unrelated patterns on one slide for comparison. Weave 再用一次/換個情境 into practice and production. Non-dialogue lines must leave sp empty. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
+ if(req.action==="slides"){
+  const rules=Object.hasOwn(CLASSROOM_STEPS,req.phase.id)?CLASSROOM_STEPS[req.phase.id]:null;
+  const classroom=rules?"\n這是課堂教學；教學方法決定活動設計而非替代下列步驟。3P 指呈現、練習、運用，不是教學法，Can-do 回顧在 3P 之外。下列規則優先於一般方法及傳入資料的要求。phase.anchor 若有內容，是前一批 P1 已生成的情境、詞組或構式例句；承接同一組詞、同一構式或原對話，不以該片段取代教材原文。\n"+req.phase.slots.map(slot=>slot.id+"："+rules[slot.step-1]).join("\n")+"\n":"";
+  return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+classroom+"\n"+
+ "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Fill a direct student-facing title and a practical teacher-only body with constrained questions, expected answers and interaction script. studentTask is required only for 產出/production slots; for 呈現 and 練習 leave studentTask as an empty string and do not write 任務 or 共同行動. Presentation and practice are teacher-led, not open student tasks. Use an image where it advances the activity; P2 dialogue is shadowing and role exchange, with no compulsory comprehension questions. Ground examples in the supplied source. Dialogue should use the textbook dialogue when present. Discourse should present the textbook passage first, then a parallel scenario. For constructions, put the formula with slots only on the construction frame; in example sentences mark only the real fixed words that naturally appear, such as [[不論]] and [[都]] or [[的話]]; never insert ellipsis patterns or slot labels into example sentences. Teach one construction per cycle; never place two unrelated patterns on one slide for comparison. Review the actual target words and grammar introduced within this cycle, including approved TBCL supplements appropriate to this phase. Weave 再用一次/換個情境 into practice and production: ensure each deliberately introduced target receives a meaningful learner-response opportunity, with a short sample answer using that target, not just repetition in titles or word lists. Do not force unrelated terms or compromise source fidelity, level constraints or the specific P2/P3 sequence. Never claim a learner has mastered a term solely from its appearance. Non-dialogue lines must leave sp empty. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
+ }
  return {schema:obj({fieldsById:obj(Object.fromEntries(req.fields.map(x=>[x.id,obj({py:s,tr:s})]))),questions:seq(question)}),prompt:common+"\n"+
  "Fill exactly the required object keys under fieldsById, each corresponding to the provided field ID; keep fields tied to supplied Chinese text as data. Use an empty pinyin or translation string when not requested. For tr use "+req.language+". Do not rewrite or correct the supplied Chinese. If and only if suggestQuestions=true, generate one to three teacher questions and short sample answers grounded in title/body and level. If there is not enough content for a unique answer, ask an open prompt and supply an explicitly possible answer, never a claimed hidden fact. Supply aligned pinyin and "+req.language+" translations for suggested Chinese prompts and answers."};
 }
@@ -109,6 +135,10 @@ function shapeOutput(raw,req){
   if(!bySlot||Object.keys(bySlot).length!==slots.length||slots.some(z=>!Object.hasOwn(bySlot,z.id)||!bySlot[z.id]||typeof bySlot[z.id]!=="object"))return null;
   const slides=slots.map(({id})=>{const x=bySlot[id];return {slotId:id,title:Str(x.title,100),body:Str(x.body,1700),studentTask:Str(x.studentTask,420),sceneDescription:Str(x.sceneDescription,450),questions:cleanQuestions(x.questions),lines:arr(x.lines).slice(0,7).map(l=>({sp:Str(l?.sp,60),zh:Str(l?.zh,500),py:Str(l?.py,740),tr:Str(l?.tr,800)})).filter(l=>l.zh),vocab:arr(x.vocab).slice(0,7).map(w=>({w:Str(w?.w,60),py:Str(w?.py,200),tr:Str(w?.tr,320)})).filter(w=>w.w)};});
   if(slides.some(x=>!x.title||!x.body))return null;
+  if(Object.hasOwn(CLASSROOM_STEPS,req.phase.id)){
+   if(slides.some((x,i)=>slots[i].step===3&&!x.studentTask))return null;
+   slides.forEach((x,i)=>{if(slots[i].step!==3)x.studentTask="";});
+  }
   return {slides};
  }
  const byId=raw.fieldsById;

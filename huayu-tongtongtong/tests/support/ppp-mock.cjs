@@ -1,0 +1,58 @@
+// Deterministic, source-based fixtures for exercising classroom generation and retry gates.
+// These outputs are test doubles, not proof of live model teaching quality.
+const A=x=>Array.isArray(x)?x:[];
+const patterns={
+ 'V 起來':['這碗飯吃起來很香。','這杯茶喝起來很甜。'],
+ '不但……而且……':['這家店不但便宜，而且好吃。','這個地方不但近，而且方便。'],
+ '對……有幫助':['每天看書對學中文有幫助。','多和同學說話對學中文有幫助。'],
+ '或者／還是':['可以去公園或者看電影。','你想喝茶還是喝水？'],
+ '想':['我想去公園。','你想看一本故事書嗎？'],
+ '一起':['我們一起去公園。','下午一起看書吧。'],
+ '可以':['這裡可以坐嗎？','可以在公園吃飯。'],
+ '都':['我什麼書都喜歡。','故事書和照片我都喜歡。']
+};
+function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMissing=()=>false}={}){
+ const phase=body.phase,kind=phase.id.split('-').at(-1),targets=phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[],out=[];
+ const actualTurns=turns.map((zh,i)=>({sp:i%2?'小青':'和光',zh}));
+ const defaultLex='星期六我想跟朋友去公園運動。';
+ const corpus=actualTurns.map(x=>x.zh);
+ const q=(prompt,answer)=>({prompt,answer,promptPy:'',promptTr:'',answerPy:'',answerTr:''});
+ for(const slot of phase.slots){
+  const step=slot.step||Number(slot.action.match(/P([123])/)?.[1])||1;
+  let title,lines=[],questions=[],vocab=[],studentTask='',bodyNote='教師依畫面引導學生完成本階段。',sceneDescription='兩位朋友在公園長椅旁聊天，背景是公車站與樹木。';
+  if(kind==='lex'){
+   const terms=targets.length?targets:words;vocab=terms.map(w=>({w,py:'',tr:''}));
+   const example=w=>corpus.find(x=>x.includes(w))||defaultLex;
+   const snippets=[...new Set(terms.map(example))];
+   const joined=snippets.join('');
+   lines=[joined,...snippets.slice(0,3)].map(zh=>({sp:'',zh}));
+   // Reuse actual textbook utterances as sample responses so every introduced word
+   // has a planned response opportunity; prompts are distinct and contextual.
+   questions=terms.map((w,i)=>q(['你想做什麼？','你想去哪裡？','朋友怎麼說？','他還想做什麼？'][i%4]+(i>3?' 再說一次。':''),example(w)));
+   if(questions.length===1)questions.push(q('你也想這麼做嗎？',example(terms[0])));
+   title=step===1?'看看這個情境':step===2?'跟著圖片說一說':'跟朋友分享你的想法';
+   if(step===3)studentTask='看圖說出一個想法。';
+  }else if(kind==='form'){
+   const pattern=targets.join('、'),sentences=patterns[pattern]||['如果今天下雨，我們就改天去。','如果有空，我們就去公園。'];
+   lines=sentences.map(zh=>({sp:'',zh}));
+   questions=[q('天氣變了，你怎麼安排？',sentences[0]),q('換成另一個情況，你會怎麼說？',sentences[1])];
+   title=step===1?'看看這兩句怎麼說':step===2?'現在換個情境':'你會怎麼說';
+   if(step===3)studentTask='看兩個情境，把你的想法說出來。';
+  }else if(kind==='dialog'){
+   lines=actualTurns.length?actualTurns.slice(0,7):[{sp:'小青',zh:'你想去公園嗎？'},{sp:'和光',zh:'我想和朋友去。'},{sp:'小青',zh:'我們早上去吧！'}];
+   questions=[q('他想做什麼？',lines[0].zh),q('另一個人怎麼回答？',lines[1].zh)];
+   title=step===1?'先聽，再找出線索':step===2?'交換角色再說一次':'跟朋友重新約時間';
+   if(step===2){questions=[];bodyNote='逐句跟讀。第一輪教師扮演 A、學生 B；第二輪互換，教師 B、學生 A。';}
+   if(step===3){studentTask='星期天改時間，和朋友約好地點。';lines=[];questions=[q('你想約幾點？','我們約下午三點。')];}
+  }else if(kind==='text'){
+   const source=body.source.split(/[。！？\n]/).map(t=>t.trim()).filter(t=>t.length>8&&!t.includes('【'))[0]||'我們想去公園';
+   title=step===1?'讀一讀本課':step===2?'根據原文回答':'換個情境說一說';
+   lines=step===3?[]:[{sp:'',zh:source}];questions=[q('原文提到什麼？',source),q('朋友做了什麼？',source)];
+   if(step===3)studentTask='用學過的方式說另一個生活計畫。';
+  }
+  if(forceMissing(slot,step))questions=[];
+  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab});
+ }
+ return {slides:out};
+}
+module.exports={fixtureSlides};
