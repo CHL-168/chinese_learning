@@ -779,7 +779,7 @@ async function req(path,data,use=true,signal){
  try{
   const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal:deadline});
   let j;try{j=await r.json()}catch(e){if(deadline.aborted||requestTimedOut(e))throw e}
-  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);if(path==='/functions/v1/huayu-slide-media'&&Number.isFinite(j?.retry_after_ms)&&j.retry_after_ms>0)e.retryAfterMs=Math.min(86400000,j.retry_after_ms);throw e}
+  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);if(path==='/functions/v1/huayu-launch'&&['source_evidence','activity_fields','guidance_fields'].includes(j?.reason))e.studyIssue=j.reason;if(path==='/functions/v1/huayu-slide-media'&&Number.isFinite(j?.retry_after_ms)&&j.retry_after_ms>0)e.retryAfterMs=Math.min(86400000,j.retry_after_ms);throw e}
   return j;
  }catch(e){
   if(!requestTimedOut(e)&&!requestTimedOut(deadline.reason))throw e;
@@ -796,6 +796,7 @@ async function guardedGeneration(run,scope,{retained=' 原內容未更動。',si
   const code=String(e?.code||e?.message||'').trim().toLowerCase();
   if(requestTimedOut(e))rejected(scope+'回應逾時，伺服器可能仍在處理；請稍候檢查進度，不要連續送出。');
   if(e?.status===401)rejected('登入已失效，請重新登入教師工作台後再試。');
+  if(e?.status===422&&code==='study_incomplete')rejected(scope+'未完成：'+({source_evidence:'生成內容缺少可核對的教材線索',activity_fields:'生成活動缺少必要的情境或提問',guidance_fields:'生成引導缺少完整的三項內容'}[e.studyIssue]||'生成活動未通過完整性檢查')+'，可重試。');
   if(/^(?:insufficient_quota|billing_hard_limit_reached)$/.test(code))rejected('AI 服務回報帳務額度不可用；請由管理員檢查，不需調整教師上限。');
   if(/^(?:rate_limit_exceeded|upstream_rate_limit|provider_rate_limit)$/.test(code))rejected('AI 服務暫時繁忙，請稍候再試。');
   if(code==='gate_unavailable'||e?.status===503)rejected(scope+'服務暫時異常，請稍後再試。');
