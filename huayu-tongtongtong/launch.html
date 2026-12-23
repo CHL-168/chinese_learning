@@ -5852,7 +5852,9 @@ function tbclPatternTraces(pattern,rows){
   .map(p=>p.trim().split(/[／/]/u).map(z=>z.trim()).filter(z=>/^\p{Script=Han}{1,9}$/u.test(z)&&!/^(?:主語|名詞|動詞|受詞|形容詞|副詞|主詞|賓語|小句|句子|詞組)$/u.test(z))).filter(x=>x.length);
  const strong=[],possible=[],expected=[],tasks=new Map();
  if(!fixed.length)return {strong,possible,expected,tasks,manual:true};
- const match=line=>{let pos=0;for(const slot of fixed){
+ // The textbook construction 對……有幫助 permits a degree/quantifier between 有 and 幫助.
+ const helpPattern=pattern.normalize('NFKC').replace(/[\s.…⋯～~＿_]+/gu,'')==='對有幫助';
+ const match=line=>{if(helpPattern)return /對[^，,；;：:\n。！？!?]{1,24}有(?:很大(?:的)?|相當大(?:的)?|一定(?:的)?|一些|一點(?:的)?|不少|更多|很少(?:的)?|多大(?:的)?|什麼(?:樣的)?|許多)?幫助/u.test(line);let pos=0;for(const slot of fixed){
   const found=slot.map(w=>[line.indexOf(w,pos),w.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
   if(!found)return false;pos=found[0]+found[1];
  }return true;};
