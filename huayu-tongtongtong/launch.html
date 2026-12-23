@@ -606,6 +606,13 @@ button[aria-busy="true"]::before{content:"";display:inline-block;width:.8em;heig
 .exam-review-item[data-result=correct]{border-left:4px solid #28724f}
 .exam-review-item[data-result=incorrect]{border-left:4px solid #b64a36}
 .exam-review-item[data-result=skipped]{border-left:4px solid #8494a6}
+.exam-matrix-scroll{max-width:100%;overflow:auto;margin:.9rem 0}
+.exam-matrix{border-collapse:collapse;width:100%;min-width:25rem;table-layout:auto}
+.exam-matrix th,.exam-matrix td{border:1px solid #d4dce5;padding:.6rem;text-align:center}
+.exam-matrix th[scope=row]{text-align:left;min-width:8rem}
+.exam-matrix .option{display:flex;justify-content:center;min-height:44px;margin:0;padding:.4rem;border-radius:6px}
+.exam-matrix-passage{white-space:pre-line;line-height:1.65}
+.exam-matrix thead{background:#eaf0f6;color:#152d49}
 .exam-theatre fieldset{min-width:0}
 .exam-theatre progress{max-width:100%;width:100%;accent-color:#317557}
 .exam-theatre [hidden]{display:none!important}
@@ -8879,6 +8886,24 @@ function testPaperCall(p){
    row.state='submitted';return {id,state:row.state};
   }
   const q=items[n];if(!q)throw Error('題序不符');
+  if(['group-preview','group-answer','group-skip'].includes(action)){
+   const shared=q.group&&q.type==='reading'&&['a-read-complete','b-read-cloze'].includes(q.tocflType);
+   const group=shared?items.flatMap((x,i)=>x.group===q.group?[{q:x,i}]:[]):[];
+   const first=group[0]?.i,options=A(q.options);
+   const eligible=group.length>=2&&options.length>=3&&group.every(({q:x,i},j)=>i===first+j&&x.type==='reading'&&x.tocflType===q.tocflType&&x.source===q.source&&x.stimulus===q.stimulus&&JSON.stringify(x.options)===JSON.stringify(options));
+   if(!eligible){if(action==='group-preview')return {available:false};throw Error('非完整共用題組');}
+   const rows=group.map(({q:x,i})=>({n:i,prompt:x.prompt}));
+   if(action==='group-preview')return {available:true,first,last:group.at(-1).i,type:q.tocflType,stimulus:q.stimulus,options,rows,unique:q.tocflType==='a-read-complete'};
+   if(n!==first)throw Error('請從完整題組開始');
+   if(action==='group-answer'){
+    const choices=data.choices;
+    if(!Array.isArray(choices)||choices.length!==group.length||choices.some(v=>!Number.isInteger(v)||v<0||v>=options.length)||(q.tocflType==='a-read-complete'&&new Set(choices).size!==choices.length))throw Error('共用題組選項未完整');
+    for(const [j,{i}] of group.entries()){row.answers[i]=choices[j];row.skips=row.skips.filter(k=>k!==i);}
+   }else{
+    for(const {i} of group){if(!row.skips.includes(i))row.skips.push(i);delete row.answers[i];}
+   }
+   return {saved:true,first,last:group.at(-1).i};
+  }
   if(action==='skip'){if(!row.skips.includes(n))row.skips.push(n);delete row.answers[n];row.voices=row.voices.filter(x=>x!==n);return {n,saved:true}}
   const {type,tocflType,options,stimulus,prompt,group,videoUrl,gapEmbedded}=q;
   let {imageMedia,choiceMedia,audio}=q;
@@ -9105,6 +9130,10 @@ async function quick20Student(call,trial){
   const x=await call('item',attempt.id,index);
   const expected=index<nread?'reading':index<2*nread?'listening':'speaking';
   if(x.n!==index||x.type!==expected||x.answer!=null||x.reason!=null||x.evidence!=null||x.type==='listening'&&(x.stimulus||x.prompt))throw Error();
+  if(x.type==='reading'&&x.group){
+   const group=await call('group-preview',attempt.id,index);
+   if(group.available){return matrix(group);}
+  }
   const problems=[...(trial.issues.get(index)||[])];
   if(x.assetFailed)problems.push('媒體庫中的圖片或音檔無法讀取');
   if(x.type==='listening'&&x.group)problems.push('題組音檔尚不能連續播放');
@@ -9156,6 +9185,27 @@ async function quick20Student(call,trial){
    }
    if(index===meta.count-1)review();
    else await item(index+1);
+  });
+ }
+ async function matrix(group){
+  if(!Number.isInteger(group.first)||!Number.isInteger(group.last)||group.first<0||group.last>=nread||group.last<group.first||!Array.isArray(group.rows)||group.rows.length!==group.last-group.first+1||group.rows.some((r,j)=>r.n!==group.first+j)||!Array.isArray(group.options)||group.options.length<3)throw Error();
+  const first=group.first,last=group.last,cols=group.rows,options=group.options;n=first;
+  const problems=cols.flatMap(r=>A(trial.issues.get(r.n)));
+  const table='<div class="exam-matrix-scroll"><table class="exam-matrix"><caption>每一題選一個答案'+(group.unique?'，每個選項只用一次':'')+'</caption><thead><tr><th scope="col">選項</th>'+cols.map(r=>'<th scope="col">第 '+(r.n+1)+' 題</th>').join('')+'</tr></thead><tbody>'+options.map((v,k)=>'<tr><th scope="row">'+String.fromCharCode(65+k)+'．'+Q(v)+'</th>'+cols.map(r=>'<td><label class="option"><input type="radio" aria-label="第 '+(r.n+1)+' 題，選項 '+String.fromCharCode(65+k)+'" name="q20-matrix-'+r.n+'" value="'+k+'" '+(attempt.answers[r.n]===k?'checked':'')+'></label></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  html('閱讀 · 共用篇章題組','<p class="step">第 '+(first+1)+'–'+(last+1)+'／'+meta.count+' 題</p><progress value="'+(last+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress><p class="source exam-matrix-passage">'+Q(group.stimulus)+'</p><ol start="'+(first+1)+'">'+cols.map(r=>'<li>'+Q(r.prompt)+'</li>').join('')+'</ol>'+(problems.length?'<p role="status">整組尚未就緒：'+Q([...new Set(problems)].join('；'))+'</p>':table)+mark()+'<div class="flexrow">'+(first&&!strictPreview?button('q20-back','上一題',''):'')+(problems.length?'':button('q20-matrix-next',last===meta.count-1?'確認整組作答':'確認整組，繼續'))+button('q20-matrix-skip','略過整組（未作答）','')+'</div>');
+  if($('q20-back'))$('q20-back').onclick=()=>withLock(()=>item(first-1));
+  const advance=()=>last===meta.count-1?review():item(last+1);
+  if($('q20-matrix-next'))$('q20-matrix-next').onclick=()=>withLock(async()=>{
+   const chosen=cols.map(r=>scope.querySelector('[name=q20-matrix-'+r.n+']:checked')?.value);
+   if(chosen.some(x=>x===undefined)){say('請先為整組每一空選擇答案。');return}
+   const choices=chosen.map(Number);
+   if(group.unique&&new Set(choices).size!==choices.length){say('這個題組每個選項限用一次，請重新檢查。');return}
+   const r=await call('group-answer',attempt.id,first,{choices});if(!r.saved||r.first!==first||r.last!==last)throw Error();
+   for(const [j,x] of cols.entries()){attempt.answers[x.n]=choices[j];attempt.skips.delete(x.n);}await advance();
+  });
+  $('q20-matrix-skip').onclick=()=>withLock(async()=>{
+   const r=await call('group-skip',attempt.id,first);if(!r.saved||r.first!==first||r.last!==last)throw Error();
+   for(const x of cols){attempt.skips.add(x.n);delete attempt.answers[x.n];}await advance();
   });
  }
  async function skip(index){
