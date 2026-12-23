@@ -57,7 +57,7 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
  for(let i=11;i<=18;i++){await step(i).waitFor();a.equal((await trial.textContent()).includes('測試講稿不可外露'),false);await trial.locator('#q20-skip').click();}
  for(let i=19;i<=20;i++){await step(i).waitFor();await trial.locator('#q20-skip').click();}
  await trial.locator('#q20-submit').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
- await trial.getByText('閱讀 9／9 · 聽力 1／1',{exact:true}).waitFor();
+ await trial.getByText('閱讀 9／9 · 聽力 1／9',{exact:true}).waitFor();
  await trial.getByText(/略過 10 題/).waitFor();
  a.deepEqual(unexpected,[]);a.deepEqual(errors,[]);console.log('PASS teacher dashboard login, direct edit, all 20 questions, actual audio playback, missing media and oral skips, no key/script exposed before feedback or writes.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

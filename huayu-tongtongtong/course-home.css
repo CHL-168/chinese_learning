@@ -1,0 +1,12 @@
+/* Student course index uses existing brand colours; never overlays lesson/exam. */
+.course-home-class{border:1px solid #d7e2df;border-radius:1.2rem;padding:clamp(.85rem,3vw,1.5rem);margin:1rem 0;background:#f7faf9}
+.course-home-class h2,.course-home-unit h3,.course-home-activity h4{margin:.25rem 0 .65rem}
+.course-home-class progress{display:block;width:100%;accent-color:#307b73;height:.75rem}
+.course-home-pager{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;margin:1rem 0;align-items:center}
+.course-home-pager select{min-width:0;margin:0;width:100%}
+.course-home-pager button{min-height:44px;margin:0}
+.course-home-unit{background:#fff;border:1px solid #d7e2df;padding:1rem;border-radius:.9rem}
+.course-home-activities{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.course-home-activity{border:1px solid #e2eae8;border-radius:.8rem;padding:.9rem;display:flex;flex-direction:column;gap:.25rem}
+.course-home-activity button{margin-top:auto}
+@media(max-width:450px){.course-home-pager{grid-template-columns:1fr 1fr}.course-home-pager select{grid-row:1;grid-column:1/-1}.course-home-activity button{width:100%}}

@@ -1,3 +1,4 @@
+import {generateStudyDraft} from '../supabase/functions/huayu-launch/study-draft-core.mjs';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ verify(eval(stripTypeScriptTypes(apply(old.short.prepend,fix.short.changes)+'\n;
 const src=(f)=>readFileSync(new URL(f,import.meta.url),'utf8');
 const launch=src('../supabase/functions/huayu-launch/index.ts'),exam=src('../supabase/functions/huayu-exam-batch/index.ts');
 const block=(s,end)=>{const i=s.indexOf(end);assert.ok(i>0,'helper block boundary: '+end);return s.slice(0,i);};
-const launchBlock=block(launch,'\nconst ORIGIN='),examBlock=block(exam,'\n// Isolated teacher-only paper batch.');
+const launchBlock=block(launch,'\nconst ORIGIN=').replace("import { generateStudyDraft } from './study-draft-core.mjs';\n",''),examBlock=block(exam,'\n// Isolated teacher-only paper batch.');
 for(const [,after] of fix.short.changes)assert.equal(launch.split(after).length,2,'Dec 20 oral recovery present exactly once in huayu-launch');
 for(const [,after] of fix.batch.changes)assert.equal(exam.split(after).length,2,'Dec 20 B2 dialogue change present exactly once in huayu-exam-batch');
 verify(eval(stripTypeScriptTypes(launchBlock+'\n;asCheck')),eval(stripTypeScriptTypes(examBlock+'\n;asB2Dialogue')));

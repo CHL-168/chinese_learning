@@ -1,3 +1,4 @@
+import {generateStudyDraft} from '../supabase/functions/huayu-launch/study-draft-core.mjs';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
@@ -20,5 +21,6 @@ for(const kind of ['short','batch']){
   const {file,end,wired}=live[kind], src=readFileSync(new URL(file,import.meta.url),'utf8'), cut=src.indexOf(end);
   if(cut<=0) throw new Error(file+': helper block boundary not found');
   for(const w of wired) if(src.split(w).length!==2) throw new Error(file+': expected exactly one wired call: '+w);
-  vm.runInNewContext(stripTypeScriptTypes(src.slice(0,cut)+'\n'+tests[kind]),{require,console,structuredClone});
+  const helperSource=src.slice(0,cut).replace("import { generateStudyDraft } from './study-draft-core.mjs';\n",'');
+  vm.runInNewContext(stripTypeScriptTypes(helperSource+'\n'+tests[kind]),{require,console,structuredClone,generateStudyDraft});
 }
