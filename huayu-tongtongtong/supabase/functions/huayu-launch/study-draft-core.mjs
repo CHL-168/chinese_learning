@@ -2,7 +2,7 @@
 // teaching instructions are fixed here, never appended to source.
 const FIELDS = ['focus', 'practice', 'transfer'];
 const LEVELS = {A1:['1','2'], A2:['3'], B1:['4'], B2:['5']};
-const clean = (value, max) => typeof value === 'string' ? value.trim() : '';
+const clean = (value) => typeof value === 'string' ? value.trim() : '';
 const bounded = (value, max) => { const s=clean(value,max); return s.length<=max?s:''; };
 const norm = value => value.normalize('NFC').replace(/\s+/gu,'');
 const learnerText = (value,max) => {
@@ -24,7 +24,7 @@ function activity(x) {
 export function prepareStudyRequest(b) {
  const scope=b?.draftScope, source=clean(b?.source,39800), level=b?.level, tbcl=String(b?.tbcl??'');
  const goal=bounded(b?.goal,500);
- if(!['study','study_guidance'].includes(scope)||!LEVELS[level]?.includes(tbcl)||b.approved!==true||!goal||source.length<30||source.length>39800)
+ if(!['study','study_guidance'].includes(scope)||(!Object.hasOwn(LEVELS,level)||!LEVELS[level].includes(tbcl))||b.approved!==true||!goal||source.length<30||source.length>39800)
   return {error:'approval_required'};
  const reference=bounded(b?.studyReference,12000);
  if(typeof b?.studyReference==='string'&&b.studyReference.trim()&&!reference) return {error:'study_reference_too_large'};
