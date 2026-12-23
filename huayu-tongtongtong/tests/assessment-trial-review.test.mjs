@@ -21,7 +21,7 @@ test('teacher local mock keeps keys and media review locked until submit',async(
 });
 test('skipped question is listed, without assigning a fabricated selected answer',async()=>{
  const q={type:'reading',tocflType:'a-read-comprehension',options:['甲','乙','丙','丁'],prompt:'題幹',stimulus:'原文',reason:'解析',answer:1};
- const rpc=make({items:[q],policy:'first',weights:[35,35,30],mode:'quick',band:'A'});
- const {id}=await rpc('begin');await rpc('skip',id,0);await rpc('submit',id);
- const r=await rpc('feedback',id);assert.equal(r.items[0].skipped,true);assert.equal(r.items[0].selected,null);assert.equal(r.scores.reading.total,0);assert.equal(r.skipped,1);
+ const rpc=make({items:[q,{...q,prompt:'第二題'}],policy:'first',weights:[35,35,30],mode:'quick',band:'A'});
+ const {id}=await rpc('begin');await rpc('skip',id,0);await rpc('answer',id,1,{choice:1});await rpc('submit',id);
+ const r=await rpc('feedback',id);assert.equal(r.items[0].skipped,true);assert.equal(r.items[0].selected,null);assert.equal(r.items[0].correct,false);assert.equal(r.scores.reading.total,2);assert.equal(r.scores.reading.correct,1);assert.equal(r.skipped,1);
 });
