@@ -25,3 +25,30 @@ test('skipped question is listed, without assigning a fabricated selected answer
  const {id}=await rpc('begin');await rpc('skip',id,0);await rpc('answer',id,1,{choice:1});await rpc('submit',id);
  const r=await rpc('feedback',id);assert.equal(r.items[0].skipped,true);assert.equal(r.items[0].selected,null);assert.equal(r.items[0].correct,false);assert.equal(r.scores.reading.total,2);assert.equal(r.scores.reading.correct,1);assert.equal(r.skipped,1);
 });
+
+test('three blanks use stable shared-option order and an all-or-none local answer transaction',async()=>{
+ const items=Array.from({length:3},(_,j)=>({type:'reading',tocflType:'b-read-cloze',group:'G1',source:'unit',stimulus:'原文有三空',prompt:'空格'+(j+1),options:['甲','乙','丙','丁'],reason:'教師解析',answer:j}));
+ const rpc=make({items,policy:'first',weights:[35,35,30],mode:'quick',band:'B'});
+ const {id}=await rpc('begin');
+ const g=await rpc('group-preview',id,1);
+ assert.equal(g.available,true);assert.equal(g.first,0);assert.equal(g.last,2);
+ assert.equal(JSON.stringify(g.options),JSON.stringify(['甲','乙','丙','丁']));
+ assert.equal(JSON.stringify(g.rows.map(r=>r.n)),JSON.stringify([0,1,2]));
+ assert.ok(g.rows.every(r=>!('answer' in r)&&!('reason' in r)&&!('evidence' in r)));
+ await assert.rejects(rpc('group-answer',id,0,{choices:[0,1]}));
+ await assert.rejects(rpc('group-answer',id,1,{choices:[0,1,2]}));
+ await assert.rejects(rpc('submit',id),'no partial transaction may save an answer');
+ await rpc('group-answer',id,0,{choices:[0,1,2]});
+ await rpc('submit',id);
+ const r=await rpc('feedback',id);assert.equal(r.scores.reading.correct,3);assert.equal(r.scores.reading.total,3);
+});
+test('mixed option order cannot enter a shared matrix; complete groups skip together',async()=>{
+ const q={type:'reading',tocflType:'b-read-cloze',group:'G1',source:'unit',stimulus:'一篇文章',prompt:'空格',options:['甲','乙','丙','丁'],reason:'解析',answer:0};
+ const p={policy:'first',weights:[35,35,30],mode:'quick',band:'B'};
+ const wrongOrder=make({...p,items:[q,{...q,options:['乙','甲','丙','丁']}]});
+ const a=await wrongOrder('begin');assert.equal((await wrongOrder('group-preview',a.id,0)).available,false);
+ const ok=make({...p,items:[q,{...q,prompt:'空格二'},{...q,prompt:'空格三'}]});
+ const b=await ok('begin');await ok('group-skip',b.id,0);await ok('submit',b.id);const f=await ok('feedback',b.id);
+ assert.equal(f.skipped,3);assert.equal(f.scores.reading.total,3);assert.ok(f.items.every(x=>x.skipped&&x.selected===null));
+ assert.match(html,/name="q20-matrix-/);assert.match(html,/q20-matrix-next/);assert.match(html,/scope="col"/);
+});
