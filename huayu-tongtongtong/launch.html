@@ -8862,7 +8862,7 @@ function testPaperCall(p){
    items.forEach((q,i)=>{
     if(q.type==='speaking')return;
     const skipped=row.skips.includes(i);
-    if(skipped)scores[q.type].total--;
+    // Skipped questions remain in the full paper denominator.
     const correct=!skipped&&row.answers[i]===q.answer;if(correct)scores[q.type].correct++;
     out.push({n:i,correct,skipped,selected:Number.isInteger(row.answers[i])?row.answers[i]:null,answer:q.answer,reason:q.reason,evidence:q.evidence,type:q.type,tocflType:q.tocflType,prompt:q.prompt,stimulus:q.stimulus,options:q.options});
    });
@@ -9060,7 +9060,7 @@ async function quick20Student(call,trial){
   if(m.available!==true||!['quick','whole'].includes(m.mode)||m.count!==(m.mode==='quick'?20:50)||!['A','B'].includes(m.band)||!Object.hasOwn(policies,m.policy)||!Array.isArray(m.weights)||m.weights.length!==3||m.weights.some(x=>!Number.isInteger(x)||x<=0)||m.weights.reduce((a,b)=>a+b,0)!==100)throw Error('這份評量尚未開放或規格不符。');
   meta=m;nread=m.count===20?9:23;nvoice=m.count-2*nread;
   const prior=A(meta.attempts).slice().sort((a,b)=>b.seq-a.seq),last=prior[0],again=last?.state==='submitted';
-  html(meta.title,'<p class="step">課堂合卷 · Band '+meta.band+' · '+meta.count+' 題</p><ul><li>閱讀 '+nread+' 題 · '+meta.weights[0]+'%</li><li>聽力 '+nread+' 題 · '+meta.weights[1]+'%</li><li>口語 '+nvoice+' 題 · '+meta.weights[2]+'%</li></ul><p>採計'+policies[meta.policy]+'，試做不評分。這是課堂評量，不是正式華語文能力測驗。</p><p>可直接作答。麥克風到口語題再開啟，也可以跳過口語試錄。'+(trial.issues.size?' 有 '+trial.issues.size+' 題待核對，試答時會標示，略過的題目不列入結果。':'')+'</p>'+button('q20-test','試錄 2 秒','')+'<audio id="q20-check" controls hidden></audio>'+mark()+button('q20-start',again?'再練一次':last?'繼續作答':'開始作答')+'<details><summary>試答設定（本次）</summary><label class="inline"><input type="checkbox" id="q20-strict"> 模擬順序作答（不能回上一題）</label><label class="inline"><input type="checkbox" id="q20-chime"> 播放提示叮聲（分段音檔不重疊）</label><p class="small">沿用各題型播放次數；作答時間為本次試答提醒，不是官方規定。</p>'+ExamRules.profile(meta.band,meta.mode).subtypes[1].map(t=>'<label class="field">'+Q(t)+' 作答時間（秒，0 為不限時）<input type="number" min="0" max="120" value="'+(answerSeconds.get(t)||0)+'" data-q20-time="'+Q(t)+'"></label>').join('')+'</details><div id="q20-history"></div>');
+  html(meta.title,'<p class="step">課堂合卷 · Band '+meta.band+' · '+meta.count+' 題</p><ul><li>閱讀 '+nread+' 題 · '+meta.weights[0]+'%</li><li>聽力 '+nread+' 題 · '+meta.weights[1]+'%</li><li>口語 '+nvoice+' 題 · '+meta.weights[2]+'%</li></ul><p>採計'+policies[meta.policy]+'，試做不評分。這是課堂評量，不是正式華語文能力測驗。</p><p>可直接作答。麥克風到口語題再開啟，也可以跳過口語試錄。'+(trial.issues.size?' 有 '+trial.issues.size+' 題待核對，試答時會標示，略過的題目會列為未作答。':'')+'</p>'+button('q20-test','試錄 2 秒','')+'<audio id="q20-check" controls hidden></audio>'+mark()+button('q20-start',again?'再練一次':last?'繼續作答':'開始作答')+'<details><summary>試答設定（本次）</summary><label class="inline"><input type="checkbox" id="q20-strict"> 模擬順序作答（不能回上一題）</label><label class="inline"><input type="checkbox" id="q20-chime"> 播放提示叮聲（分段音檔不重疊）</label><p class="small">沿用各題型播放次數；作答時間為本次試答提醒，不是官方規定。</p>'+ExamRules.profile(meta.band,meta.mode).subtypes[1].map(t=>'<label class="field">'+Q(t)+' 作答時間（秒，0 為不限時）<input type="number" min="0" max="120" value="'+(answerSeconds.get(t)||0)+'" data-q20-time="'+Q(t)+'"></label>').join('')+'</details><div id="q20-history"></div>');
   const g=generation,begin=$('q20-start'),check=$('q20-check'),test=$('q20-test');
   let stream,rec,timer,url;
   const tidy=()=>{clearTimeout(timer);if(rec?.state==='recording')rec.stop();release(stream);if(url)URL.revokeObjectURL(url);url=null};
@@ -9109,7 +9109,7 @@ async function quick20Student(call,trial){
   if(x.assetFailed)problems.push('媒體庫中的圖片或音檔無法讀取');
   if(x.type==='listening'&&x.group)problems.push('題組音檔尚不能連續播放');
   if(problems.length){
-   n=index;html(label[expected],'<p class="step">第 '+(n+1)+'／'+meta.count+' 題</p><h2>這題尚不能試答</h2><p role="status">'+Q(problems.join('；'))+'。</p>'+mark()+'<div class="flexrow">'+(n&&!strictPreview?button('q20-back','上一題',''):'')+button('q20-skip','略過此題（不計分）')+'</div>');
+   n=index;html(label[expected],'<p class="step">第 '+(n+1)+'／'+meta.count+' 題</p><h2>這題尚不能試答</h2><p role="status">'+Q(problems.join('；'))+'。</p>'+mark()+'<div class="flexrow">'+(n&&!strictPreview?button('q20-back','上一題',''):'')+button('q20-skip','略過此題（未作答）')+'</div>');
    if(n&&!strictPreview)$('q20-back').onclick=()=>withLock(()=>item(index-1));$('q20-skip').onclick=()=>withLock(()=>skip(index));return;
   }
   if(expected!=='listening'&&!T(x.prompt)||!T(x.tocflType))throw Error();
@@ -9124,7 +9124,7 @@ async function quick20Student(call,trial){
   const prev=attempt.answers[n];
   const choices=oral?'':'<fieldset id="q20-options"><legend>請選一個答案</legend>'+options.map((o,j)=>'<label class="option"><input type="radio" name="q20-choice" value="'+j+'" '+(prev===j?'checked':'')+'>'+'<span>'+String.fromCharCode(65+j)+'</span>'+(renderPic(x.choiceMedia?.[j],'選項 '+(j+1))||Q(o))+'</label>').join('')+'</fieldset>';
   const media=listen?button('q20-play','播放聽力')+'<audio id="q20-audio" preload="auto"></audio>':oral?'<div id="q20-record"></div>':'';
-  html(label[expected],'<p class="step">第 '+attempt.seq+' 次 · 第 '+(n+1)+'／'+meta.count+' 題'+(x.group?' · 同一題組':'')+'</p><progress value="'+(n+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress>'+(x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'')+renderPic(x.imageMedia,'情境圖')+ '<h2>'+Q(listen?(x.displayPrompt||'聽完後，選出合適的答案。'):x.prompt)+'</h2>'+media+choices+mark()+'<div class="flexrow">'+(n&&!strictPreview?button('q20-back','上一題',''):'')+button('q20-next',n===meta.count-1?'檢查作答':'下一題')+(oral?button('q20-skip','略過口語試錄',''):'<button type="button" id="q20-skip" hidden>略過此題（不計分）</button>')+'</div>');
+  html(label[expected],'<p class="step">第 '+attempt.seq+' 次 · 第 '+(n+1)+'／'+meta.count+' 題'+(x.group?' · 同一題組':'')+'</p><progress value="'+(n+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress>'+(x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'')+renderPic(x.imageMedia,'情境圖')+ '<h2>'+Q(listen?(x.displayPrompt||'聽完後，選出合適的答案。'):x.prompt)+'</h2>'+media+choices+mark()+'<div class="flexrow">'+(n&&!strictPreview?button('q20-back','上一題',''):'')+button('q20-next',n===meta.count-1?'檢查作答':'下一題')+(oral?button('q20-skip','略過口語試錄',''):'<button type="button" id="q20-skip" hidden>略過此題（未作答）</button>')+'</div>');
   const g=generation,next=$('q20-next'),back=$('q20-back'),photos=[...scope.querySelectorAll('.quick20 img')];
   let locked=false,blocked=!!photos.length;
   const lock=value=>{locked=value;next.disabled=value||blocked;if(back)back.disabled=value;
@@ -9134,7 +9134,7 @@ async function quick20Student(call,trial){
   if(photos.length){
    lock(false);
    try{await Promise.all(photos.map(photo=>photo.decode()));if(g!==generation)return;blocked=false;lock(false)}
-   catch{if(g===generation){say('圖片未能顯示。可略過此題，不列入結果。');$('q20-skip').hidden=false;}return}
+   catch{if(g===generation){say('圖片未能顯示。可略過此題，列為未作答。');$('q20-skip').hidden=false;}return}
   }
   if(listen)setupListening(x,g,lock);
   if(oral)setupRecorder(x,g,lock);
@@ -9192,7 +9192,7 @@ async function quick20Student(call,trial){
     }
    });
   };
-  a.onerror=()=>{if(g!==generation)return;end('無法讀取音檔。可略過此題，不列入結果。');play.disabled=true;$('q20-next').disabled=true;$('q20-skip').hidden=false};
+  a.onerror=()=>{if(g!==generation)return;end('無法讀取音檔。可略過此題，列為未作答。');play.disabled=true;$('q20-next').disabled=true;$('q20-skip').hidden=false};
   if(!/^data:audio\/(?:mpeg|webm|ogg|mp4|wav|x-wav);base64,[A-Za-z0-9+/]+=*$/.test(x.audio||'')){a.onerror();return}
   a.src=x.audio;
   play.onclick=()=>{if(!busy)start()};
