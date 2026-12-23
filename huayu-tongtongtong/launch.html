@@ -712,6 +712,13 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 .huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role]{background:var(--lesson-wash);color:var(--lesson-ink);border-inline-start:4px solid var(--lesson-accent);max-width:96%}
 .huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role="2"]{justify-self:end;background:var(--lesson-paper);border:1px solid var(--lesson-rule);border-inline-end:4px solid var(--lesson-accent)}
 .huayu-classroom-layout .huayu-speaker{font-size:.82em;letter-spacing:.01em;font-weight:800;white-space:normal}
+.huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role]{padding:.35em .55em}
+.huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role] .slide-line-flow{display:flex;align-items:baseline;gap:.4em;line-height:1.6}
+.huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role] .huayu-speaker{flex:0 1 auto;min-width:3.4em;max-width:40%;overflow-wrap:anywhere}
+.huayu-classroom-layout[data-huayu-layout="dialog"] .deck-dialogue[data-huayu-role] .guide-block{flex:1;min-width:0}
+.huayu-classroom-layout .deck-q-item p{margin:.2em 0 .4em}
+.huayu-classroom-layout .deck-q-actions button{min-height:44px;font-size:.72em;line-height:1.4}
+
 .huayu-classroom-layout[data-huayu-layout="text"] .deck-dialogue{background:transparent;border:none;border-inline-start:3px solid var(--lesson-rule);border-radius:0;padding:.45em .75em}
 .huayu-classroom-layout[data-huayu-layout="text"] .slide-line-flow{line-height:1.9}
 .huayu-classroom-layout .slide-student-action:not([hidden]){color:var(--lesson-ink);background:var(--lesson-wash);border-color:var(--lesson-accent);border-radius:.5em;padding:.5em .7em;margin:0 0 .6em;line-height:1.55}
