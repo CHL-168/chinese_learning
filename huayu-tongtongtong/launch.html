@@ -11219,7 +11219,14 @@ async function saveIndependentActivity(kind,capture){
  const payload=JSON.parse(bytes),request=await stableReleaseRequest(bytes,kind);
  const saved=await api('snapshot',{p_request:request,p_kind:kind,p_data:payload});
  if(!releaseUuid(saved?.id)||saved.kind!==kind)throw Error('尚未確認版本已儲存。草稿仍保留，請重試。');
- return {saved,payload};
+ let materialLinked=null;
+ if(releaseUuid(next.u.materialLibraryId)){
+  // Associate only after approval. The server independently verifies exact
+  // teacher ownership and source; a failed association does not revoke approval.
+  try{const relation=await api('course_register_material',{p_unit:saved.id,p_material:next.u.materialLibraryId});materialLinked=relation?.unit===saved.id&&relation.material===next.u.materialLibraryId;}
+  catch{materialLinked=false;}
+ }
+ return {saved,payload,materialLinked};
 }
 function showIndependentRelease(kind){
  if(busy||mic||mediaPromise||studyAudioRuns.has(unit)||!['study','exam'].includes(kind)||teacherStage!==kind){if(studyAudioRuns.has(unit))status('音檔仍在合成，請等候完成或先暫停再核准。');return;}
@@ -11252,7 +11259,7 @@ function showIndependentRelease(kind){
     const reportError=x=>{report.textContent=x;release.disabled=false;close.disabled=false;select.disabled=false;};
     release.disabled=true;close.disabled=true;select.disabled=true;
     try{
-     const {saved,payload}=await saveIndependentActivity(kind,capture);
+     const {saved,payload,materialLinked}=await saveIndependentActivity(kind,capture);
      let issued;
      try{issued=await api('publish_class',{p_class:classId,p_unit:saved.id,p_kind:kind});}
      catch{throw Error('活動版本已儲存，但尚未確認發給班級。重試不會建立重複版本。');}
@@ -11274,7 +11281,7 @@ function showIndependentRelease(kind){
       status('活動已核准，尚未發放：「'+className+'」沒有已綁定的學生。請先為學生建立個別座號入口。');return;
      }
      dlg.close();
-     status(issued.existing&&!/^[0-9a-f]{64}$/.test(issued.token||'')?'「'+className+'」的個別座號入口已開放。需要時可從班級活動頁補發個人 QR Code。':'已發給「'+className+'」｜'+payload.title+' · '+activity+(issued.existing?'（沿用既有入口）':'（已核准）')+'。');
+     status((issued.existing&&!/^[0-9a-f]{64}$/.test(issued.token||'')?'「'+className+'」的個別座號入口已開放。需要時可從班級活動頁補發個人 QR Code。':'已發給「'+className+'」｜'+payload.title+' · '+activity+(issued.existing?'（沿用既有入口）':'（已核准）')+'。')+(materialLinked===false?' 此版本尚未確認教材關聯；學生仍可開啟個別活動。':''));
     }catch(e){reportError(e?.status===404?'獨立發放服務尚未就緒。原草稿與舊活動均保留。':T(e?.message,150)||'未能完成發放。');throw e}
    });
   };
