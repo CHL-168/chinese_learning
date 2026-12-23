@@ -5370,7 +5370,7 @@ function teacher(d,authenticatedTeacher){
  '<section class="pane publish-hub" id="exam"><button type="button" class="guide-help" data-guide-help="exam" aria-label="使用說明">？</button>'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
- '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
+ '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
  prepAt=1;$('prep-save-host').append($('save-dialog'));bindReleaseEditorStatus();bindPrepStages();bindClassQuestion();
  on('prep-quick',()=>{if(busy||mic||mediaPromise)return;savedCourseTarget='';prepShow(1);$('upload').focus({preventScroll:true});$('upload').scrollIntoView({block:'center'});if(!$('source').value.trim()&&!active)$('upload').click();else $('prep-step-status').textContent='目前的內容已保留。選擇其他教材前，請先儲存需要的草稿。'});on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));on('prep-material-library',openMaterialLibrary);
  function openMaterialLibrary(){if(!busy&&!mic&&!mediaPromise)showStage('material-library');}
@@ -5688,7 +5688,10 @@ function teacher(d,authenticatedTeacher){
  });
  }
  on('student-new',()=>work('建立獨立學習者帳號…',async()=>{const label=T($('student-label').value,40);if(!label)throw Error('請填示範代號');const c=await ai('learner',{label});$('credential').innerHTML='<p class="heroNote">只顯示一次，請個別交給該學生。不要貼進公開教案。</p>'+field('once-code','登入代號')+field('once-pw','一次顯示的密碼','password')+button('reveal-pw','顯示密碼','');$('once-code').value=c.code;$('once-code').readOnly=true;$('once-pw').value=c.password;$('once-pw').readOnly=true;on('reveal-pw',()=>$('once-pw').type=$('once-pw').type==='password'?'text':'password');await updateDash();status('已建立。發放邀請後，學生用這組帳號登入。')}));
- for(const k of ['study','exam'])on('issue-'+k,()=>work('正在為所選班級開放活動…',async()=>{
+ for(const k of ['study','exam'])on('issue-'+k,()=>{
+  const selected=$('units').value;
+  if(k==='study'&&selected&&!teacherView?.snapshotKinds?.[selected]){openSavedPackage(selected,null,'study');return;}
+  return work('正在為所選班級開放活動…',async()=>{
   const cls=$('publish-class').value,id=$('units').value;
   if(teacherView?.snapshotKinds?.[id]&&teacherView.snapshotKinds[id]!==k)throw Error('選定的課程不符合活動類別。');
   if(!cls||!id||!teacherView?.classPublishReady)throw Error('請先選班級與已核准課程。');
@@ -5701,7 +5704,7 @@ function teacher(d,authenticatedTeacher){
   if($('publish-class').value===cls&&$('units').value===id&&classInviteCache.has(x.id))
    showClassInvite(x.id,A(teacherView.classes).find(c=>c.id===cls)?.label,A(teacherView.units).find(u=>u.id===id)?.title,k);
   status(x.existing?'本班已有此活動，未重複建立。':label(k)+'已為所選班級開放。')
- }));
+ });});
 
 }
 function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=null;explicitReleaseVersion='';delete unit.materialLibraryId;
@@ -11362,8 +11365,10 @@ function renderClassDistribution(d){
    next.onclick=()=>showReleaseHistory(group,chosen,viewKind,target&&publicTitle(target.title));
   }
   unit.disabled=!group||!d.historyReady;
-  for(const k of ['study','exam'])$('issue-'+k).disabled=!d.classPublishReady||!group||!chosen||!!(d.snapshotKinds?.[chosen]&&d.snapshotKinds[chosen]!==k)||related.some(l=>l.unit_id===chosen&&l.kind===k&&!l.closed);
-  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放班級共用連結或 QR Code。學生每次使用自己的固定帳密登入。';
+  for(const k of ['study','exam'])$('issue-'+k).disabled=!d.classPublishReady||!group||!chosen||!!(d.snapshotKinds?.[chosen]&&d.snapshotKinds[chosen]!==k)||related.some(l=>l.unit_id===chosen&&l.kind===k&&!l.closed)&&!(k==='study'&&!d.snapshotKinds?.[chosen]);
+  const legacyStudy=!!chosen&&viewKind==='study'&&!d.snapshotKinds?.[chosen];
+  $('issue-study').textContent=legacyStudy?'開啟已核准內容，確認自學後發放':'開放學生自學';
+  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':legacyStudy?'這份課程需先獨立核准自學教材，才能提供完整課文及詞句練習。可開啟已核准內容，不必重新生成；確認後使用「準備發放自學」。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放班級共用連結或 QR Code。學生每次使用自己的固定帳密登入。';
   list.replaceChildren();archive.replaceChildren();
   if(!group)list.append(h('p','選擇班級後才顯示該班的活動。'));
   else if(!related.some(l=>!l.closed))list.append(h('p','這個班級目前沒有進行中的活動。'));
@@ -13056,7 +13061,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  }
  studyNav(true);
  previewBanner();
- if(!journeyAvailable)studyReaderPractice($('study-grounded'),reader,dialogue,{record:recordStudyPractice,results:()=>practiceResults});
+ if(!journeyAvailable){studyReaderPractice($('study-grounded'),reader,dialogue,{record:recordStudyPractice,results:()=>practiceResults});if(!reader&&!dialogue.length){const message=srNode('p','這份活動目前只提供練習。若需要完整課文、生詞及學習路徑，請老師確認並發放含教材的自學版本。','small');message.setAttribute('role','status');$('study-grounded').append(message);}}
  if(dialogue.length){
   const guides=dialogue.map(x=>studyGuideMedia(x.guide,x.zh,x));
   mountStudyHelp($('dialogue-language-settings'),guides,Array.from($('dialogue-drill').querySelectorAll('[data-language-line]')));
