@@ -10818,7 +10818,7 @@ async function regenerateStudyGuidance(item,d,missingOnly=false,{onlyBlank=false
  const raw=tbclDraftSource(sourceForAI(),d.tbclConfirmed===true?A(d.tbclExtras):[]);
  if(raw.length>39800)throw Error('教材超過生成上限。請從已核對的教材選用需要的分區。');
  const priorText=studyMaterialFields(material);if(scene.goal)priorText.focus=scene.note;
- const res=await guardedGeneration(()=>req('/functions/v1/huayu-launch',{mode:'draft',draftScope:'study_guidance',source:raw,studyTarget:target,studyExistingGuidance:priorText,studyMissing:missingOnly?missing:[],level:d.level,tbcl,...studyTransportFields(),goal,evidence:'既有自學活動；只修改三欄引導',approved:true},true,AbortSignal.timeout(80000)),'本題引導');
+ const res=await guardedGeneration(()=>req('/functions/v1/huayu-launch',{mode:'draft',draftScope:'study_guidance',source:raw,studyTarget:target,studyExistingGuidance:Object.fromEntries(Object.keys(STUDY_MATERIAL_FIELDS).map(k=>[k,T(priorText[k],1200)])),studyMissing:missingOnly?missing:[],level:d.level,tbcl,...studyTransportFields(),goal,evidence:'既有自學活動；只修改三欄引導',approved:true},true,AbortSignal.timeout(80000)),'本題引導');
  const candidate=studyMaterialFields(res?.draft?.study?.[0]?.material);
  const combined=missingOnly?{...priorText,...Object.fromEntries(missing.filter(k=>candidate[k]).map(k=>[k,candidate[k]]))}:candidate;
  const next=completeStudyGuidance(combined);
