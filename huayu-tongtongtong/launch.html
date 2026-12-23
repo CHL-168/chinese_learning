@@ -686,7 +686,7 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 @media(min-width:760px) and (orientation:landscape),(min-width:1200px){.student-study .study-layout,.huayu-journey .j-learning-layout{grid-template-columns:minmax(12rem,24%) minmax(0,1fr);gap:1rem}.huayu-journey .j-curriculum-heading{display:none!important}.student-study .study-side,.huayu-journey .j-learning-side{position:sticky;top:4.7rem;max-height:calc(100vh - 5.5rem);overflow:auto}.student-study .study-question-list{justify-content:flex-start}}
 
 </style>
-</head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><aside id="operation-toast" data-visible="false" data-kind="info" aria-label="操作訊息"><p id="note" class="fixedStatus" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="operation-toast-close" aria-label="關閉操作訊息">×</button></aside><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
+<link rel="stylesheet" href="course-home.css"><script src="course-home.js"></script></head><body><div class="wrap"><header class="bar"><span class="bar-brand"><span class="aom-mark aom-bell" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" focusable="false"><rect width="96" height="96" rx="21" fill="#1F4E3D"/><circle cx="48" cy="19" r="4.5" fill="none" stroke="#E0A956" stroke-width="2.8"/><path d="M48 24v3" stroke="#E0A956" stroke-width="3.8" stroke-linecap="round"/><path d="M42 71c-7-.3-14-1.9-18-4.3 5.2-7.4 5.9-11.4 6.4-20.2C31.1 33.3 39.4 27.6 48 27.6s16.9 5.7 17.6 18.9c.5 8.8 1.2 12.8 6.4 20.2-4.4 2.5-11.2 4-18.7 4.4" fill="none" stroke="#F4F1EA" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 82c6.3-4.9 12.6-5.1 18.4-4.3 7.5-.5 13.1-4 13.8-10.3M36.9 77.7c11.9 1.1 20.3 10.3 40.4.3" fill="none" stroke="#E0A956" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 36.1c-5.1 0-9.2 4.1-9.2 9.2 0 4.2 3.9 6.7 4.6 11.7.1.8.6 1.1 1.4 1.1h6.4c.8 0 1.3-.3 1.4-1.1.7-5 4.6-7.5 4.6-11.7a9.2 9.2 0 0 0-9.2-9.2Z" fill="none" stroke="#E0A956" stroke-width="1.65"/><path d="M44.6 60.4h6.8m-6.2 2.5h5.6M48 32.4v-2m-9.8 7.7-1.6-1.6m21.2 1.6 1.6-1.6m-22 8.6h-2.1m25.4 0h-2.1" fill="none" stroke="#E0A956" stroke-width="1.5" stroke-linecap="round"/><g class="aom-inscription" fill="#E0A956" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="7.3" font-weight="800" text-anchor="middle" lang="zh-Hant"><text x="48" y="44.3">華</text><text x="48" y="52.9">語</text></g><g class="aom-bulb-nodes" fill="#E0A956"><circle cx="44.7" cy="47" r="1.1"/><circle cx="48" cy="47" r="1.1"/><circle cx="51.3" cy="47" r="1.1"/></g></svg></span><span class="aom-wordmark"><b>華語通通通</b><span lang="en" class="aom-en">All-in-One Mandarin</span></span></span><small class="aom-tagline">一份教材，串起教與學</small></header><main id="app"></main><footer class="site-footer"><span lang="en">All-in-One Mandarin</span> · 以教學目標串連備課、自學與評量</footer></div><aside id="operation-toast" data-visible="false" data-kind="info" aria-label="操作訊息"><p id="note" class="fixedStatus" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="operation-toast-close" aria-label="關閉操作訊息">×</button></aside><script>/* QR Code Generator for JavaScript, copyright (c) 2009 Kazuhiko Arase. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
@@ -1105,7 +1105,37 @@ function openAnonymousPollGuest(){
 const liveMode=classLinkParams.has('question')?'question':classLinkParams.has('slides')?'slides':null;
 const liveKey=liveMode?classLinkParams.get(liveMode):null;
 const liveTokens=new Map();
-const liveStudentEntry=()=>!!(invite||liveKey);
+const courseHomeEntry=new URLSearchParams(location.hash.slice(1)).get('courses')==='1';
+let courseHomeSession=false,courseHomeFocus=null;
+const liveStudentEntry=()=>!!(invite||liveKey||courseHomeEntry);
+async function openCourseHome(){
+ if(!jwt||seatSession||liveKey)throw Error('請使用老師提供的固定學生帳密。');
+ let data;
+ try{data=await api('course_home',{});}catch(e){
+  if(e?.status===404||e?.code==='PGRST202')throw Error('我的課程服務尚未啟用，請使用老師原先發放的活動連結。');
+  throw e;
+ }
+ if(!Array.isArray(data?.items)||!window.HuayuCourseHome)throw Error('暫時無法讀取課程，請使用原活動連結。');
+ courseHomeSession=true;invite=null;
+ view('我的課程','<p>選擇班級及單元，開始或接續自學、評量。完成後可以查看回饋及重複練習。</p><div id="student-course-home"></div>','student-study');
+ window.HuayuCourseHome.mount($('student-course-home'),data.items,{
+  focusLink:courseHomeFocus,
+  onOpen:id=>{if(busy)return;work('確認這項活動…',async()=>{
+   const t=await api('course_open',{p_link:id});
+   if(t?.id!==id||!/^[0-9a-f]{64}$/.test(t?.token||''))throw Error('這項活動尚未開放或沒有權限。');
+   const session=await api('open',{p_token:t.token});
+   if(!session||!['study','exam'].includes(session.kind))throw Error('活動尚未就緒，請告知老師。');
+   courseHomeFocus=id;invite=t.token;student(session);showFixedStudentLogout();
+  });}
+ });
+ showFixedStudentLogout();
+}
+function courseHomeBack({beforeOpen=()=>{}}={}){
+ if(!courseHomeSession||!jwt||seatSession)return;
+ const host=$('app')?.firstElementChild;if(!host)return;
+ const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='← 回我的課程';b.onclick=()=>work('更新我的課程…',async()=>{beforeOpen();await openCourseHome()});
+ host.prepend(b);
+}
 const classQuestionRPC=(action,x={})=>api('classroom_question',{p_action:action,...x});
 function liveEl(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 function liveBtn(label,fn){const x=liveEl('button',label);x.type='button';x.onclick=fn;return x}
@@ -1242,14 +1272,14 @@ function login(){
  view(liveStudentEntry()?'學生登入':'教師登入','<p>'+(liveStudentEntry()?(liveKey?'若你用座號免密碼登入，請回原本已登入的活動頁，按「在本分頁開啟班級簡報／作答」，貼上這個網址。若你有學習者密碼，也可在此登入。':'請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口。'):'從教材、教學目標出發，建立互動簡報、自學與評量活動。')+'</p>'+(liveStudentEntry()?'':loginEntrySplit())+'<form id="form">'+field('who',liveStudentEntry()?'學生代號':'電子郵件',liveStudentEntry()?'text':'email')+field('pass','密碼','password')+'<button class="primary">登入</button></form>');
  $('who').required=$('pass').required=true;$('who').autocomplete='username';$('pass').autocomplete='current-password';
  if(!liveStudentEntry())on('demo-enter-btn',demoEnter);
- $('form').onsubmit=e=>{e.preventDefault();work('正在登入…',async()=>{const u=$('who').value.trim().toLowerCase(),p=$('pass').value;if(liveStudentEntry()&&!/^h[a-f0-9]{15}$/.test(u))throw Error('請輸入老師給的學生代號');let r;try{r=await req('/auth/v1/token?grant_type=password',{email:liveStudentEntry()?u+'@students.pilot.test':u,password:p},false)}catch(e){if(liveStudentEntry()&&[400,401,403].includes(e?.status))throw Error('學生帳號或密碼不符。請核對老師提供的固定帳密。');throw e}if(!r?.access_token)throw Error('無法登入');jwt=r.access_token;if(liveKey){await classQuestionOpen();showFixedStudentLogout();return}if(invite){const session=await api('open',{p_token:invite});if(!session){jwt='';throw Error('沒有這項活動的權限，或連結已關閉')}student(session);showFixedStudentLogout()}else{const d=await api('dashboard');if(!d.allowed){jwt='';throw Error('需要教師權限')}teacher(await withHistory(d),r.user?.id||u)}})};
+ $('form').onsubmit=e=>{e.preventDefault();work('正在登入…',async()=>{const u=$('who').value.trim().toLowerCase(),p=$('pass').value;if(liveStudentEntry()&&!/^h[a-f0-9]{15}$/.test(u))throw Error('請輸入老師給的學生代號');let r;try{r=await req('/auth/v1/token?grant_type=password',{email:liveStudentEntry()?u+'@students.pilot.test':u,password:p},false)}catch(e){if(liveStudentEntry()&&[400,401,403].includes(e?.status))throw Error('學生帳號或密碼不符。請核對老師提供的固定帳密。');throw e}if(!r?.access_token)throw Error('無法登入');jwt=r.access_token;if(liveKey){await classQuestionOpen();showFixedStudentLogout();return}if(courseHomeEntry&&!invite){try{await openCourseHome();}catch(e){jwt='';throw e;}return;}if(invite){const session=await api('open',{p_token:invite});if(!session){jwt='';throw Error('沒有這項活動的權限，或連結已關閉')}student(session);showFixedStudentLogout()}else{const d=await api('dashboard');if(!d.allowed){jwt='';throw Error('需要教師權限')}teacher(await withHistory(d),r.user?.id||u)}})};
 }
 /* P0-1 reviewer/guest demo sandbox: begin.
    Read-only and front-end only: no backend request helpers, no network APIs, no browser storage, no paid AI/TTS.
    Optional reading aloud uses the browser's own window.speechSynthesis with a text fallback. */
 function loginEntrySplit(){
  return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-entry-title"><p class="kicker">免登入體驗</p><h2 id="demo-entry-title">評審／訪客示範模式</h2><p>不需帳號，直接體驗同一課的完整版簡報、完整版自學與 20 題學習評量。全程使用內建範例，不寫入正式資料。</p><button type="button" id="demo-enter-btn" class="primary demo-cta">免登入體驗：評審／訪客示範模式</button></section>'
- +'<aside class="student-guide" id="student-guide" aria-labelledby="student-guide-title"><p class="kicker">學生由此進</p><h2 id="student-guide-title">我是學生，要從哪裡進？</h2><p>這裡是教師登入頁，學生不用在這裡輸入帳號。</p><ol><li>打開老師提供的個人學習連結，或用手機掃描課堂上的 QR Code，就會直接進入活動。</li><li>如果是座號連結，打開後選自己的座號即可。</li><li>老師若另外發了學生帳號與密碼，請先打開老師給的活動連結，再在那一頁登入。</li></ol><p>找不到連結或 QR Code，請直接問任課老師。</p></aside></div><h2 class="login-title">教師帳號登入</h2>';
+ +'<aside class="student-guide" id="student-guide" aria-labelledby="student-guide-title"><p class="kicker">學生由此進</p><h2 id="student-guide-title">我是學生，要從哪裡進？</h2><p>使用老師提供的固定帳號與密碼，直接查看所有已開放的單元。</p><p><a class="primary" href="#courses=1">學生登入｜我的課程</a></p><ol><li>打開老師提供的個人學習連結，或用手機掃描課堂上的 QR Code，就會直接進入活動。</li><li>如果是座號連結，打開後選自己的座號即可。</li><li>老師若另外發了學生帳號與密碼，請先打開老師給的活動連結，再在那一頁登入。</li></ol><p>找不到連結或 QR Code，請直接問任課老師。</p></aside></div><h2 class="login-title">教師帳號登入</h2>';
 }
 const DEMO_LESSON={
  title:'週末去哪裡',level:'A2',tbcl:'3',band:'A',
@@ -6144,12 +6174,18 @@ async function populateCourseAssignments(){
   add.onclick=()=>{if(busy||add.disabled)return;work('新增班級課程…',async()=>{const result=await api('course_assignments',{p_action:'save',p_class:cl.value,p_material:material.value});if(!result?.id)throw Error('未確認班級課程已新增。');await populateCourseAssignments();status('已新增班級課程；尚未發放給學生。');});};host.append(controls,add);
   if(!m.items.length||!classes.length)host.append(make('p','先在教材庫存入核對教材，並在班級管理中建立班級。'));
   if(!a.items.length)host.append(make('p','尚未安排班級課程。'));
-  for(const item of a.items){
+  const sortedAssignments=[...a.items].sort((x,y)=>classes.findIndex(c=>c.id===x.class)-classes.findIndex(c=>c.id===y.class));
+  let lastClass=null,classGroup=null;
+  for(const item of sortedAssignments){
+   if(lastClass!==item.class){lastClass=item.class;classGroup=make('section');classGroup.className='pane';
+    const heading=make('h3',labels.get(item.class)||'班級');classGroup.append(heading,make('p','教材安排不等於發放；正式發放後才進入學生的「我的課程」。'));
+    const show=make('button','查看本班發放與學習紀錄');show.type='button';show.onclick=()=>{showPublishTab('distribution',true);const choice=$('publish-class');if(choice){choice.value=item.class;choice.dispatchEvent(new Event('change'));}};
+    classGroup.append(show);host.append(classGroup);}
    const row=make('article');row.className='hub-course';
    row.append(make('strong',(labels.get(item.class)||'班級')+'｜'+item.title+(item.archivedMaterial?'（教材已封存）':'')));
    const archive=make('button','移除這項安排');archive.type='button';
    archive.onclick=()=>{if(!busy&&confirm('只移除此班的教材安排？可從「已移除的班級安排」加回；這不會封存教材、關閉學生入口或移除學習紀錄。'))work('移除課程安排…',async()=>{const r=await api('course_assignments',{p_action:'archive',p_id:item.id});if(r?.id!==item.id)throw Error('未能確認已移除此安排。');await populateCourseAssignments();status('已移除這項班級安排。');});};
-   row.append(archive);host.append(row);
+   row.append(archive);classGroup.append(row);
   }
   host.append(teacherArchivePanel('assignment',archived,{expanded:previous.expanded,refresh:populateCourseAssignments}));
  }catch(e){if(valid())host.textContent=e.status===404?'班級課程安排後台尚未啟用；下方既有課程仍可使用。':'目前無法讀取班級課程安排。';}
@@ -11555,7 +11591,7 @@ function showFixedStudentLogout(){
  let out=$('fixed-student-logout');
  if(!out){out=document.createElement('button');out.type='button';out.id='fixed-student-logout';out.textContent='登出學生';
   out.onclick=async()=>{if(busy||!confirm('確定登出？尚未暫存的答案不會保留。'))return;
-   const token=jwt;jwt='';out.remove();login();
+   const token=jwt;jwt='';if(courseHomeSession){invite=null;courseHomeFocus=null;courseHomeSession=false;}out.remove();login();
    try{await fetch(P+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:K,'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(5000)});}catch{}
   };
   document.querySelector('footer')?.append(out);
@@ -12566,6 +12602,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   await persistStudyDraft(i,true);
   stopStudyAudio();clearStudyRecordings();studyText.clear();studyChoices.clear();studyModes.clear();
   const wasSeat=seatSession;
+  if(courseHomeSession&&!wasSeat){await openCourseHome();return;}
   if(!wasSeat)jwt='';
   view('自學已暫存','<p>已保留文字草稿、練習選項與目前題目。已送出的文字和錄音仍在原紀錄。</p>'+button('study-reenter',wasSeat?'返回活動':'重新登入'),'student-study');
   on('study-reenter',()=>{if(wasSeat)return void work('讀取自學活動…',()=>seatOpen(true));login()});
@@ -13017,6 +13054,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   if(state)itemFeedback('student-item-feedback',state);
   else loadItemState(viewingId,false).then(v=>{if(feedbackHost.isConnected)itemFeedback('student-item-feedback',v);});
   studentAttemptList($('student-attempts'),viewingId,isStudy?{sent}:null);
+  if(!preview&&(isStudy||r.done))courseHomeBack({beforeOpen:()=>{if(isStudy)stopStudyAudio();}});
   if(isStudy&&!preview&&!r.done&&currentAttempt?.id){
    const resume=srButton('接續本次練習',()=>work('讀取本次進度…',async()=>resumeAttempt((await attemptsRPC('start')).current)));
    feedbackHost.before(resume);
@@ -13043,6 +13081,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   view(publicTitle(data.title),'<div class="exam-scope"><p><strong>課堂評量</strong> · 非華語文能力測驗正式模擬卷</p>'+(listed?'<ul>'+listed+'</ul>':'')+'<p>每次只顯示一題。'+(forwardExam?'確認本題後不能回頭修改；交卷後才能看回饋。已確認的題目會儲存，下次可接續。':'這是教師預覽，可返回檢查，不會儲存作答。')+'</p></div>'+
    (problem?'<p role="alert">'+Q(problem)+'</p>':button('begin',forwardExam?'開始／接續評量':'開始評量')),'exam');
   if(!problem)on('begin',()=>work('確認活動…',startLearnerActivity));
+  if(!preview)courseHomeBack();
   return;
  }
  const reader=isStudy?data.reader:null;
@@ -13104,6 +13143,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   slow.onchange=()=>{audio.playbackRate=slow.checked?.75:1};
  }
  on('begin',()=>{studyModeFocus='practice';openJourneyPractice(null);});
+ if(!preview)courseHomeBack({beforeOpen:stopStudyAudio});
  }
  function page(){const x=items[i],last=i===items.length-1;
   if(isStudy){practiceOpen=true;studyResult=null;}
@@ -13201,7 +13241,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
 }
 addEventListener('hashchange',event=>{
  const a=new URLSearchParams(new URL(event.oldURL).hash.slice(1)),b=new URLSearchParams(location.hash.slice(1));
- if(['seat','a','slides','question','learn','guest-demo'].some(k=>a.get(k)!==b.get(k)))location.reload();
+ if(['seat','a','slides','question','learn','guest-demo','courses'].some(k=>a.get(k)!==b.get(k)))location.reload();
 });
 if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();
 if(!liveStudentEntry()&&typeof demoWanted==='function'&&demoWanted())demoEnter();
