@@ -14,6 +14,10 @@ async function run(browser, viewport){
  await page.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url());
   if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  if(u.origin===new URL(app).origin&&['/site-ui-language.js','/course-home.js','/course-home.css'].includes(u.pathname)){
+   const file=path.join(__dirname,'..',u.pathname.slice(1));
+   return r.fulfill({body:fs.readFileSync(file),contentType:u.pathname.endsWith('.js')?'application/javascript':'text/css'});
+  }
   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
   let json={ok:true,items:[]};
   if(u.pathname.endsWith('/token'))json={access_token:'fixture',user:{id:'teacher'}};
