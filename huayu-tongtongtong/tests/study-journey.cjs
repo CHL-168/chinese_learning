@@ -87,6 +87,23 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await p.evaluate(f=>{unit={...unit,title:f.title,level:f.level,tbcl:'3',goals:f.goals,goal:f.goals[0],study:f.items.map((v,i)=>({...v,media:{enabled:false},...(i?{}:{reader:f.reader})}))};syncHeader(true);renderItems();showStage('study');},weekend);
  const before=writes.length;await p.locator('#study-learner-preview').click();await panel(p).getByText('約同伴並選擇交通方式',{exact:true}).waitFor();
  await p.getByRole('button',{name:'回教師工作台'}).click();await p.locator('#study-learner-preview').waitFor({state:'visible'});
+ const scoped=await p.evaluate(async()=>{
+  const host=document.createElement('div');document.body.append(host);
+  const reader={vocab:[{w:'爬山',tr:'hike'},{w:'拍照',tr:'take pictures'}],grammar:['或者／還是','不但……而且……'],lines:[{sp:'甲',zh:'今天要拍照。'},{sp:'甲',zh:'你想去哪裡？'},{sp:'乙',zh:'不但要爬山，而且要拍照。'}].map((x,index)=>({...x,index}))};
+  let events=[];const tick=()=>new Promise(r=>setTimeout(r,0));
+  const record=async v=>{events.push(v);return {saved:true};};
+  function click(label){const b=[...host.querySelectorAll('button')].find(x=>x.textContent===label);if(!b)throw Error('missing scoped button '+label);b.click();}
+  studyReaderPractice(host,reader,reader.lines,{record,scope:{id:'vocabulary',words:['拍照'],lines:[0]}});
+  click('翻面');const browsing=events.length;click('我還不熟');await tick();
+  click('配對');click('take pictures');await tick();
+  click('課文填空');host.querySelector('input').value='拍照';click('核對');await tick();
+  host.replaceChildren();
+  studyReaderPractice(host,reader,reader.lines,{record,scope:{id:'structure',pattern:'不但……而且……',lines:[2]}});
+  host.querySelector('input').value='而且';click('核對');await tick();
+  host.remove();return {browsing,events:events.map(({mode,target,line,response})=>({mode,target,line,response}))};
+ });
+ assert.equal(scoped.browsing,0);
+ assert.deepEqual(scoped.events,[{mode:'card',target:1,line:-1,response:'unfamiliar'},{mode:'matching',target:1,line:-1,response:'1'},{mode:'cloze',target:1,line:0,response:'拍照'},{mode:'structure',target:1,line:2,response:'而且'}]);
  assert.equal(writes.length,before);assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);
  console.log('PASS: fixed learner and teacher preview, full dialogue and article-only route, grounded feedback, source recheck, same-tab reading resume, practice draft preserved on return, no learner AI calls.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
