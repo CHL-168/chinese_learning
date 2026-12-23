@@ -43,12 +43,12 @@ await db.exec(`
  insert into huayu_launch.history_classes values('${ca}','${teacher}','甲班'),('${cb}','${teacher}','乙班'),('${cc}','${otherTeacher}','他師班級');
  insert into huayu_launch.seat_roster values('${ca}','1','${alice}'),('${ca}','2','${disabled}'),('${cb}','1','${bob}'),('${cc}','1','${other}');
  insert into huayu_launch.teacher_material_library(id,owner,title,material) values
- ('${mat1}','${teacher}','週末計畫','{}'),('${mat2}','${teacher}','認識臺灣','{}');
+ ('${mat1}','${teacher}','週末計畫','{"source":"same source"}'),('${mat2}','${teacher}','認識臺灣','{}');
  insert into huayu_launch.teacher_course_assignments(owner,material,class,created_at) values
  ('${teacher}','${mat1}','${ca}','2026-10-01'),('${teacher}','${mat2}','${ca}','2026-10-02'),('${teacher}','${mat1}','${cb}','2026-10-01');
  insert into huayu_launch.units(id,owner,title,data) values
  ('${u1}','${teacher}','週末計畫 study','{"materialLibraryId":"${mat1}","study":[{"secret":"DRAFT_SECRET"}]}'),
- ('${u2}','${teacher}','週末計畫 exam','{"materialLibraryId":"${mat1}","exam":[{"answer":"ANSWER_SECRET"}]}'),
+ ('${u2}','${teacher}','週末計畫 exam','{"source":"same source","exam":[{"answer":"ANSWER_SECRET"}]}'),
  ('${u3}','${teacher}','認識臺灣 study','{"materialLibraryId":"${mat2}","study":[{}]}'),
  ('${u4}','${teacher}','只保存未發放','{"study":[{}]}'),
  ('${u5}','${otherTeacher}','另一教師課程','{"study":[{}]}'),
@@ -72,7 +72,13 @@ const home=async()=>(await db.query('select public.huayu_launch_course_home() re
 const open=async(l)=>(await db.query('select public.huayu_launch_course_open($1) result',[l])).rows[0].result;
 const grants=(await db.query("select has_function_privilege('anon','public.huayu_launch_course_home()','execute') anon_home,has_function_privilege('authenticated','public.huayu_launch_course_home()','execute') auth_home,has_function_privilege('authenticated','huayu_launch.course_home_entry(uuid)','execute') helper")).rows[0];
 assert.deepEqual(grants,{anon_home:false,auth_home:true,helper:false});
-await actor(alice);
+const bind=async(u,m)=>(await db.query('select public.huayu_launch_course_register_material($1,$2) result',[u,m])).rows[0].result;
+await actor(otherTeacher);await assert.rejects(bind(u2,mat1),/not matched/);
+await actor(teacher);await assert.rejects(bind(u2,mat2),/not matched/);
+assert.deepEqual(await bind(u2,mat1),{unit:u2,material:mat1});
+assert.deepEqual(await bind(u2,mat1),{unit:u2,material:mat1});
+assert.equal((await db.query("select data->>'materialLibraryId' as result from huayu_launch.units where id=$1",[u2])).rows[0].result,null);
+await actor(alice);await assert.rejects(bind(u2,mat1),/Teacher authorization/);
 const first=await home();assert.deepEqual(first.items.map(x=>x.link).sort(),[l1,l2,l3].sort());
 assert.equal(first.items.find(x=>x.link===l1).attempts,2);assert.equal(first.items.find(x=>x.link===l1).latestAttempt,2);assert.equal(first.items.find(x=>x.link===l1).completedAttempts,1);
 assert.equal(first.items.find(x=>x.link===l1).progress,'ongoing');
