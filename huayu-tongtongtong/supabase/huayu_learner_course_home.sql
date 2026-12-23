@@ -5,6 +5,36 @@
 begin;
 set local lock_timeout='3s';
 
+-- Independent approval's snapshot allowlist strips materialLibraryId. Preserve
+-- future explicit unit association separately, without modifying frozen docs.
+create table if not exists huayu_launch.course_unit_material(
+ unit uuid primary key references huayu_launch.units(id) on delete cascade,
+ material uuid not null references huayu_launch.teacher_material_library(id),
+ owner uuid not null
+);
+alter table huayu_launch.course_unit_material enable row level security;
+revoke all on huayu_launch.course_unit_material from public,anon,authenticated;
+create or replace function public.huayu_launch_course_register_material(p_unit uuid,p_material uuid)
+returns jsonb language plpgsql security definer set search_path='' as $
+declare me uuid:=auth.uid(); retained uuid;
+begin
+ if me is null or not coalesce(huayu_suite.is_teacher(me),false) then
+  raise exception 'Teacher authorization required' using errcode='42501';
+ end if;
+ if not exists(select 1 from huayu_launch.units u
+  join huayu_launch.teacher_material_library m on m.id=p_material and m.owner=me
+  where u.id=p_unit and u.owner=me and nullif(u.data->>'source','') is not null
+   and u.data->>'source'=m.material->>'source')
+ then raise exception 'Approved source and material not matched' using errcode='42501';end if;
+ insert into huayu_launch.course_unit_material(unit,material,owner)
+ values(p_unit,p_material,me) on conflict(unit) do nothing;
+ select x.material into retained from huayu_launch.course_unit_material x where x.unit=p_unit and x.owner=me;
+ if retained is distinct from p_material then raise exception 'Existing unit relation preserved' using errcode='PT409';end if;
+ return jsonb_build_object('unit',p_unit,'material',retained);
+end $;
+revoke all on function public.huayu_launch_course_register_material(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.huayu_launch_course_register_material(uuid,uuid) to authenticated;
+
 create or replace function huayu_launch.course_home_membership()
 returns boolean language sql stable security definer set search_path='' as $$
  select auth.uid() is not null
@@ -69,13 +99,14 @@ begin
   join huayu_launch.history_classes c on c.id=h.class and c.owner=l.owner
   join huayu_launch.seat_roster r on r.class=c.id and r.student=me
   join huayu_launch.learners a on a.id=r.student and a.enabled and a.owner=l.owner
+  left join huayu_launch.course_unit_material mapped on mapped.unit=u.id and mapped.owner=l.owner
   left join lateral (
    select x.id,x.title from huayu_launch.teacher_material_library x
-   where x.owner=l.owner and (x.id::text=u.data->>'materialLibraryId'
+   where x.owner=l.owner and (x.id=mapped.material or x.id::text=u.data->>'materialLibraryId'
     or (nullif(u.data->>'materialLibraryId','') is null
        and jsonb_typeof(x.material->'legacyPackageIds')='array'
        and x.material->'legacyPackageIds' ? u.id::text))
-   order by (x.id::text=u.data->>'materialLibraryId') desc nulls last,x.created_at desc,x.id
+   order by (x.id=mapped.material) desc nulls last,(x.id::text=u.data->>'materialLibraryId') desc nulls last,x.created_at desc,x.id
    limit 1
   ) m on true
   left join huayu_launch.teacher_course_assignments t on t.owner=l.owner and t.class=c.id
