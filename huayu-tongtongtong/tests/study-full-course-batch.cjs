@@ -40,7 +40,8 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
     else if(args.p_action==='read')json={id:draftId,revision,snapshot:draft};
    }
    if(op==='huayu-launch'){
-    const prompt=args.source.includes('第二題')?'第二題':'第三題';guides.push(prompt);
+    assert.equal(args.draftScope,'study_guidance');assert.equal(typeof args.studyTarget.prompt,'string');assert(!args.source.includes('【只重做這一題的自學引導】'));assert(Array.isArray(args.studyMissing));assert.equal(typeof args.studyExistingGuidance.focus,'string');
+    const prompt=args.studyTarget.prompt;guides.push(prompt);
     if(prompt==='第三題'&&guideFails){guideFails=false;return route.fulfill({headers,status:429,json:{error:'teacher_limit',code:'teacher_limit'}});}
     json={draft:{study:[{material:{focus:'AI生成的注意事項',practice:'先回答問題，再說出理由。',transfer:'換成朋友問你的計畫。'}}]}};
    }
