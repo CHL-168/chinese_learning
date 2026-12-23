@@ -119,6 +119,30 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  assert.equal(await hist.locator('[data-study-term-detail]').getAttribute('open'),'');
  await hist.getByText(/教材線索：hike/).waitFor();await hist.getByText(/座號 1｜/).first().waitFor();
  await hist.getByRole('button',{name:'清除詞句篩選'}).click();assert.equal(await hist.locator('[data-study-term-detail]').count(),2);
+
+ // Regression from live acceptance: old approved packages must never show an empty
+ // learning page, and selected approved independent versions have a visible release control.
+ await p.evaluate(()=>student({kind:'study',title:'僅有練習的既有活動',items:[{prompt:'你想去哪裡？'}]},{preview:true,onClose:()=>{}}));
+ await p.getByText(/這份活動目前只提供練習/).waitFor();
+ await p.getByRole('button',{name:'動手練習',exact:true}).waitFor();
+ // Open a fresh teacher session for the new source and release controls.
+ p=await make(1000);await login(p,null);await p.locator('#prep-steps').waitFor({state:'attached'});
+ await p.evaluate(({classId,releaseId})=>{
+  const legacy='44444444-4444-4444-8444-444444444444';
+  unit={...unit,tbcl:'5',level:'B2',tbclTheme:'文化',tbclThemes:['文化']};syncHeader(true);
+  newSource('【課文】\\n今天我們一起去圖書館。','新教材',[]);
+  teacherView={allowed:true,historyReady:true,classPublishReady:true,classes:[{id:classId,label:'測試班'}],units:[{id:releaseId,title:'核准自學',level:'A2'},{id:legacy,title:'既有教材',level:'A2'}],links:[],learners:[],work:[],snapshotKinds:{[releaseId]:'study'}};
+  showStage('study');
+ },{classId,releaseId});
+ assert.equal(await p.locator('#tbcl').inputValue(),'','new material requires explicit teacher level');
+ assert.equal(await p.evaluate(()=>readTBCLThemes().length),0);
+ await p.locator('#publish-class').selectOption(classId);
+ await p.locator('#units').selectOption(releaseId);
+ const issue=p.getByRole('button',{name:'開放學生自學',exact:true});
+ await issue.waitFor({state:'visible'});assert.equal(await issue.isEnabled(),true);
+ await p.locator('#units').selectOption('44444444-4444-4444-8444-444444444444');
+ await p.getByRole('button',{name:'開啟已核准內容，確認自學後發放',exact:true}).waitFor({state:'visible'});
+ await p.getByText(/需先獨立核准自學教材/).waitFor();
  assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);
  console.log('PASS: learner suggested route, real card/matching evidence not browsing, targeted review, server resume without local data, class/individual teacher stats, full dialogue and article-only route, practice draft preserved, teacher preview and no learner AI calls.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

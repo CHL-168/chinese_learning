@@ -2532,7 +2532,7 @@ function takeHeader(){
 }
 function syncHeader(restoreReview=false){
  for(const k of ['title','source','method'])$(k).value=unit[k];
- $('tbcl').value=LEVELS[unit.tbcl]?unit.tbcl:(DEFAULT_TBCL[unit.level]||'3');
+ $('tbcl').value=unit.tbcl===''?'':LEVELS[unit.tbcl]?unit.tbcl:(DEFAULT_TBCL[unit.level]||'3');
  $('minutes').value=unit.minutes||50;
  displayTBCLThemes(unit.tbclThemes??unit.tbclTheme);
  adjustGoals(Array.isArray(unit.goals)&&(unit.goals.length||!unit.goal)?unit.goals:(unit.goal?[unit.goal]:[]));
@@ -3766,6 +3766,7 @@ function tbclDraftSource(source,extras){
 }
 
 function verifiedSetup({requireTime=true}={}){
+ if(!LEVELS[$('tbcl').value])throw Error('請教師先依教材及學生程度選擇 TBCL／TOCFL 級別。');
  if(!sourceReview.parts.length)throw Error('請至少保留一區教材內容。');
  if(sourceReview.parts.length&&!sourceReview.checked.every(Boolean))throw Error('請逐一核對所有文本單元，再生成教案或儲存。');
  if(requireTime&&(!Number.isInteger(unit.minutes)||unit.minutes<10||unit.minutes>360))throw Error('授課時間請填 10 至 360 分鐘的整數');
@@ -3794,6 +3795,7 @@ let prepAt=1;
 function pregate(n){
  if(n>=2&&document.querySelector('#source-sections .unit-editor,#source-sections .material-structure-form'))return '請先完成分區編輯。';
  if(n>=2&&(!sourceReview.parts.length||!sourceReview.checked.every(Boolean)))return '請先完成所有教材分區核對。';
+ if(n>=3&&!LEVELS[$('tbcl').value])return '請教師先選擇本課的 TBCL／TOCFL 級別。';
  if(n>=3&&(!planOK||$('approval')?.checked!==true))return '請先核對並確認教學目標。';
  if(n>=4){
   const mins=Number($('minutes').value);
@@ -4054,7 +4056,7 @@ function extractTeachingGoals(r){
  return [...new Set(choices)];
 }
 async function prepareGoals(){
- takeHeader();if(unit.source.length<50)throw Error('請先上傳或貼上教材文字');
+ takeHeader();if(!unit.level)throw Error('請教師先選擇 TBCL／TOCFL 級別，再擬定教學目標。');if(unit.source.length<50)throw Error('請先上傳或貼上教材文字');
  if(!unit.sourceChecked)throw Error('請先逐區核對教材。');
  const prior=goalRows(),expected=JSON.stringify([prior,unit.source,unit.level,unit.title]);
  if(prior.some(x=>x.trim())&&!confirm('重新擬定三項教學目標？完整取得後才會替換原目標。'))return;
@@ -5357,7 +5359,7 @@ function teacher(d,authenticatedTeacher){
  '<section class="source-review"><h3>教材分區核對</h3><div id="source-sections"></div><div class="flexrow">'+button('archive-material','將核對教材存入教材庫','')+'</div></section>'+
  '<details class="advanced"><summary>進階：貼上或調整全部文字</summary>'+ta('source','教材文字')+'<p class="small">另起一行輸入 <code>---</code> 可以手動分區。</p><div class="flexrow">'+button('organize-paste','請 AI 分析貼上內容','')+button('split-unit','在游標處插入 ---','')+'</div></details>'+
  '<div class="prep-step-actions"><button type="button" data-prep-next="2">下一步：目標與程度 →</button></div></section>'+
- '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl">'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
+ '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl"><option value="">請教師選擇級別</option>'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
  '<section class="goal-block"><h3>教學目標</h3>'+button('analyze','AI 擬定教學目標（預設 3 項）')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+'</section>'+
  '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。同級優先。勾選一次，備課、自學與評量共用；AI 例句與建議並非官方語料。</p><details class="tbcl-topic"><summary id="tbcl-theme-summary">選擇情境主題（可複選）</summary><fieldset id="tbcl-theme"><legend>17 項情境主題，可複選；不選則沿用教材與目標</legend><div class="flexrow">'+tbclThemes.map(v=>'<label class="inline"><input type="checkbox" value="'+Q(v)+'"> '+Q(v)+'</label>').join('')+'</div></fieldset></details><p class="small">情境來源：<a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">國教院《說情話境》表 7</a>。此處是情境分類，不是能力指標。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：時間與策略 →</button></div></section>'+
@@ -5370,7 +5372,7 @@ function teacher(d,authenticatedTeacher){
  '<section class="pane publish-hub" id="exam"><button type="button" class="guide-help" data-guide-help="exam" aria-label="使用說明">？</button>'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
- '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions" style="display:none"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
+ '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
  prepAt=1;$('prep-save-host').append($('save-dialog'));bindReleaseEditorStatus();bindPrepStages();bindClassQuestion();
  on('prep-quick',()=>{if(busy||mic||mediaPromise)return;savedCourseTarget='';prepShow(1);$('upload').focus({preventScroll:true});$('upload').scrollIntoView({block:'center'});if(!$('source').value.trim()&&!active)$('upload').click();else $('prep-step-status').textContent='目前的內容已保留。選擇其他教材前，請先儲存需要的草稿。'});on('prep-library',()=>{savedCourseTarget='';showStage('courses')});on('prep-accounts',()=>showStage('accounts'));on('prep-material-library',openMaterialLibrary);
  function openMaterialLibrary(){if(!busy&&!mic&&!mediaPromise)showStage('material-library');}
@@ -5688,7 +5690,10 @@ function teacher(d,authenticatedTeacher){
  });
  }
  on('student-new',()=>work('建立獨立學習者帳號…',async()=>{const label=T($('student-label').value,40);if(!label)throw Error('請填示範代號');const c=await ai('learner',{label});$('credential').innerHTML='<p class="heroNote">只顯示一次，請個別交給該學生。不要貼進公開教案。</p>'+field('once-code','登入代號')+field('once-pw','一次顯示的密碼','password')+button('reveal-pw','顯示密碼','');$('once-code').value=c.code;$('once-code').readOnly=true;$('once-pw').value=c.password;$('once-pw').readOnly=true;on('reveal-pw',()=>$('once-pw').type=$('once-pw').type==='password'?'text':'password');await updateDash();status('已建立。發放邀請後，學生用這組帳號登入。')}));
- for(const k of ['study','exam'])on('issue-'+k,()=>work('正在為所選班級開放活動…',async()=>{
+ for(const k of ['study','exam'])on('issue-'+k,()=>{
+  const selected=$('units').value;
+  if(k==='study'&&selected&&!teacherView?.snapshotKinds?.[selected]){openSavedPackage(selected,null,'study');return;}
+  return work('正在為所選班級開放活動…',async()=>{
   const cls=$('publish-class').value,id=$('units').value;
   if(teacherView?.snapshotKinds?.[id]&&teacherView.snapshotKinds[id]!==k)throw Error('選定的課程不符合活動類別。');
   if(!cls||!id||!teacherView?.classPublishReady)throw Error('請先選班級與已核准課程。');
@@ -5701,7 +5706,7 @@ function teacher(d,authenticatedTeacher){
   if($('publish-class').value===cls&&$('units').value===id&&classInviteCache.has(x.id))
    showClassInvite(x.id,A(teacherView.classes).find(c=>c.id===cls)?.label,A(teacherView.units).find(u=>u.id===id)?.title,k);
   status(x.existing?'本班已有此活動，未重複建立。':label(k)+'已為所選班級開放。')
- }));
+ });});
 
 }
 function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=null;explicitReleaseVersion='';delete unit.materialLibraryId;
@@ -5712,7 +5717,7 @@ function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=nu
   const excluded=[...A(materialResult?.prepared?.removedItems),...c.ignored];
   if(excluded.length){unit.sourceRawReview=raw;unit.materialReviewAudit={mode:'import',omitted:excluded};sections=c.sections;t=formatMaterialSections(sections);}
  }
- tbclReview=null;unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
+ tbclReview=null;unit.tbcl='';unit.level='';unit.tbclTheme='';unit.tbclThemes=[];unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
 function standaloneMaterialData(){
  const title=T($('title').value,120)||T(unit.title,120),source=$('source').value.trim();
  if(!title||!source||sourceReview.text!==source||!sourceReview.parts.length||!sourceReview.checked.every(Boolean)||$('source-sections').querySelector('.unit-editor,.material-structure-form'))throw Error('請填教材名稱、套用文字修改並完成全部分區核對，再存入教材庫。');
@@ -5847,7 +5852,9 @@ function tbclPatternTraces(pattern,rows){
   .map(p=>p.trim().split(/[／/]/u).map(z=>z.trim()).filter(z=>/^\p{Script=Han}{1,9}$/u.test(z)&&!/^(?:主語|名詞|動詞|受詞|形容詞|副詞|主詞|賓語|小句|句子|詞組)$/u.test(z))).filter(x=>x.length);
  const strong=[],possible=[],expected=[],tasks=new Map();
  if(!fixed.length)return {strong,possible,expected,tasks,manual:true};
- const match=line=>{let pos=0;for(const slot of fixed){
+ // The textbook construction 對……有幫助 permits a degree/quantifier between 有 and 幫助.
+ const helpPattern=pattern.normalize('NFKC').replace(/[\s.…⋯～~＿_]+/gu,'')==='對有幫助';
+ const match=line=>{if(helpPattern)return /對[^，,；;：:\n。！？!?]{1,24}有(?:很大(?:的)?|相當大(?:的)?|一定(?:的)?|一些|一點(?:的)?|不少|更多|很少(?:的)?|多大(?:的)?|什麼(?:樣的)?|許多)?幫助/u.test(line);let pos=0;for(const slot of fixed){
   const found=slot.map(w=>[line.indexOf(w,pos),w.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
   if(!found)return false;pos=found[0]+found[1];
  }return true;};
@@ -11362,8 +11369,10 @@ function renderClassDistribution(d){
    next.onclick=()=>showReleaseHistory(group,chosen,viewKind,target&&publicTitle(target.title));
   }
   unit.disabled=!group||!d.historyReady;
-  for(const k of ['study','exam'])$('issue-'+k).disabled=!d.classPublishReady||!group||!chosen||!!(d.snapshotKinds?.[chosen]&&d.snapshotKinds[chosen]!==k)||related.some(l=>l.unit_id===chosen&&l.kind===k&&!l.closed);
-  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放班級共用連結或 QR Code。學生每次使用自己的固定帳密登入。';
+  for(const k of ['study','exam'])$('issue-'+k).disabled=!d.classPublishReady||!group||!chosen||!!(d.snapshotKinds?.[chosen]&&d.snapshotKinds[chosen]!==k)||related.some(l=>l.unit_id===chosen&&l.kind===k&&!l.closed)&&!(k==='study'&&!d.snapshotKinds?.[chosen]);
+  const legacyStudy=!!chosen&&viewKind==='study'&&!d.snapshotKinds?.[chosen];
+  $('issue-study').textContent=legacyStudy?'開啟已核准內容，確認自學後發放':'開放學生自學';
+  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':legacyStudy?'這份課程需先獨立核准自學教材，才能提供完整課文及詞句練習。可開啟已核准內容，不必重新生成；確認後使用「準備發放自學」。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放班級共用連結或 QR Code。學生每次使用自己的固定帳密登入。';
   list.replaceChildren();archive.replaceChildren();
   if(!group)list.append(h('p','選擇班級後才顯示該班的活動。'));
   else if(!related.some(l=>!l.closed))list.append(h('p','這個班級目前沒有進行中的活動。'));
@@ -13056,7 +13065,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  }
  studyNav(true);
  previewBanner();
- if(!journeyAvailable)studyReaderPractice($('study-grounded'),reader,dialogue,{record:recordStudyPractice,results:()=>practiceResults});
+ if(!journeyAvailable){studyReaderPractice($('study-grounded'),reader,dialogue,{record:recordStudyPractice,results:()=>practiceResults});if(!reader&&!dialogue.length){const message=srNode('p','這份活動目前只提供練習。若需要完整課文、生詞及學習路徑，請老師確認並發放含教材的自學版本。','small');message.setAttribute('role','status');$('study-grounded').append(message);}}
  if(dialogue.length){
   const guides=dialogue.map(x=>studyGuideMedia(x.guide,x.zh,x));
   mountStudyHelp($('dialogue-language-settings'),guides,Array.from($('dialogue-drill').querySelectorAll('[data-language-line]')));
