@@ -7010,7 +7010,12 @@ function lessonVocabulary(s){
  const terms=A(s.vocab).filter(Boolean).map(slideGuideVocab).filter(v=>v.w);
  if(!terms.length)return '';
  const hasOther=A(s.lines).some(l=>T(l?.zh))||A(s.questions).some(q=>T(q?.prompt));
- const distinct=[...new Map(terms.map(v=>[v.w,v])).values()];
+ const byWord=new Map();
+ for(const v of terms){
+  const first=byWord.get(v.w);
+  byWord.set(v.w,first?{...first,py:first.py||v.py,tr:first.tr||v.tr}:v);
+ }
+ const distinct=[...byWord.values()];
  const rows=distinct.map(v=>'<li>'+slideGuideText(s,v.w,v.py,'',{lexeme:true})+'</li>').join('');
  const list='<ul class="study-words">'+rows+'</ul>';
  if(slideModuleId(s)==='lex')return '<div class="huayu-target-words" aria-label="本組生詞"><h3>本組生詞</h3>'+list+'</div>';
