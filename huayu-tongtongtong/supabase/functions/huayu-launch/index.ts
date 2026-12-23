@@ -1,3 +1,4 @@
+import { generateStudyDraft } from './study-draft-core.mjs';
 // Strictly scoped to teacher-generated unit assessment drafts.
 const AS_LEVEL:Record<string,{tbcl:string[];rule:string}>={
  A1:{tbcl:['1','2'],rule:'日常短句與清楚的一來一往，優先直接擷取明示資訊。'},
@@ -98,6 +99,10 @@ Deno.serve(async(r:Request)=>{const origin=r.headers.get('Origin');if(origin&&or
  const upstream={Authorization:'Bearer '+provider,'Content-Type':'application/json'};
  if(mode==='tts'){const text=cap(b.text,550);if(!text)return send({error:'empty_text'},400);const a=await fetchBound('https://api.openai.com/v1/audio/speech',{method:'POST',headers:upstream,body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'alloy',input:text,response_format:'mp3',instructions:'用自然的臺灣華語清楚朗讀，對話依標點停頓，不另外增添文字。'})});if(!a.ok)return send({error:'tts_provider',status:a.status},502);const bytes=new Uint8Array(await a.arrayBuffer());if(bytes.length>350000)return send({error:'audio_too_large'},413);let v='';for(let i=0;i<bytes.length;i+=16000)v+=String.fromCharCode(...bytes.subarray(i,i+16000));return send({audio:'data:audio/mpeg;base64,'+btoa(v)});}
  if(mode==='draft'&&b.draftScope==='assessment')return await asDraft(b,upstream);
+ if(mode==='draft'&&['study','study_guidance'].includes(b.draftScope)){
+  const result=await generateStudyDraft(b,fetchBound,Deno.env.get('HUAYU_OPENAI_MODEL')||'gpt-4.1-mini',upstream);
+  return send(result.body,result.status);
+ }
  const level=['A1','A2','B1','B2'].includes(b.level)?b.level:'A2';
  const method=['任務型','溝通型','構式型'].includes(b.method)?b.method:'任務型';
  const methodRule=method==='任務型'?'先交代真實任務與成果，再做任務，最後聚焦語言':method==='溝通型'?'先給情境，再做資訊差交換，最後確認理解與回饋':'先比較實例，歸納形式意義，再透過替換進入情境產出';
