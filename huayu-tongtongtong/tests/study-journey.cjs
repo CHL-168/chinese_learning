@@ -47,6 +47,14 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
+ const imported=await p.evaluate(()=>{const book={sourceChecked:true,source:'【語法點】\nV 起來：說明感覺。\n不但……而且……：兩個好處。\n對……有幫助：說明助益。\n或者／還是：兩種做法。\n改編示例：「你去爬山嗎？」\n---\n【對話】\n小青：你去哪裡？\n阿禾：我去爬山。'};return readApprovedStudy(book);});
+ assert.deepEqual(imported.reader.grammar,['V 起來','不但……而且……','對……有幫助','或者／還是']);
+ assert.equal(imported.reader.lines.length,2);
+ await panel(p).locator('[data-journey-module="vocabulary"]').click();
+ await panel(p).getByText('本段生詞',{exact:true}).waitFor();
+ await panel(p).getByRole('heading',{name:'02 · 馬上練習',exact:true}).waitFor();
+ assert.equal(await panel(p).locator('.j-immediate .study-reader').count(),1);
+ await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
  const structured=complete.sections.find(s=>s.id==='structure').blocks[0].check;assert.ok(structured);
  await entry(p,'structure').click();await panel(p).locator('[data-journey-option="'+structured.correct+'"]').click();
  await panel(p).getByText(/教材線索/).waitFor();await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
