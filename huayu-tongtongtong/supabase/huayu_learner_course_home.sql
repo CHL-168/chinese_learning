@@ -15,7 +15,7 @@ create table if not exists huayu_launch.course_unit_material(
 alter table huayu_launch.course_unit_material enable row level security;
 revoke all on huayu_launch.course_unit_material from public,anon,authenticated;
 create or replace function public.huayu_launch_course_register_material(p_unit uuid,p_material uuid)
-returns jsonb language plpgsql security definer set search_path='' as $
+returns jsonb language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid(); retained uuid;
 begin
  if me is null or not coalesce(huayu_suite.is_teacher(me),false) then
@@ -31,7 +31,7 @@ begin
  select x.material into retained from huayu_launch.course_unit_material x where x.unit=p_unit and x.owner=me;
  if retained is distinct from p_material then raise exception 'Existing unit relation preserved' using errcode='PT409';end if;
  return jsonb_build_object('unit',p_unit,'material',retained);
-end $;
+end $$;
 revoke all on function public.huayu_launch_course_register_material(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.huayu_launch_course_register_material(uuid,uuid) to authenticated;
 
