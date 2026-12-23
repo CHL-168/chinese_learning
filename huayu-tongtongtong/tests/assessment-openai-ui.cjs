@@ -15,6 +15,7 @@ const course={title,source:source.repeat(4),sourceChecked:true,slides:[],study:[
  const teacher='11111111-1111-4111-8111-111111111111', learner='22222222-2222-4222-8222-222222222222', work='33333333-3333-4333-8333-333333333333', invite='9'.repeat(64);
  await ctx.route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url());
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
   if(u.origin===app)return r.fulfill(u.pathname.includes('/vendor/')?{body:vendor,contentType:'application/javascript'}:{body:html,contentType:'text/html;charset=UTF-8'});
   if(!u.hostname.endsWith('.supabase.co'))return r.abort();
   if(q.method()==='OPTIONS')return r.fulfill({headers,status:204});

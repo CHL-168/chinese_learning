@@ -11,6 +11,7 @@ const sample='data:audio/wav;base64,'+wav.toString('base64');
   let failure=true;
   await page.route('**/*',async r=>{
    const req=r.request(),u=req.url();let json={ok:true};
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,target))return;
    if(u===target)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
    if(u.includes('/auth/v1/token'))json={access_token:'fixture',user:{id:'11111111-1111-4111-8111-111111111111'}};

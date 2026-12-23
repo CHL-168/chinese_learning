@@ -11,6 +11,7 @@ const html=fs.readFileSync(process.env.TEST_HTML || require('node:path').join(__
  p.on('pageerror',e=>error.push(String(e)));
  await c.route('**/*',async r=>{
   const q=r.request(), u=new URL(q.url());
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,'https://local.test'))return;
   if(u.hostname==='local.test')return r.fulfill({body:html,contentType:'text/html; charset=UTF-8'});
   const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
   if(q.method()==='OPTIONS')return r.fulfill({headers,status:204});

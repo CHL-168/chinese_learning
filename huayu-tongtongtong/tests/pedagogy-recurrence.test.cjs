@@ -14,6 +14,7 @@ const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/tbcl-2026-
 const approvedDoc={title:'已核准測試教材',source:synthetic,sourceChecked:true,level:'A2',tbcl:'3',goals:['能說明交通選擇'],slides:[{title:'哪一種交通？',lines:[{zh:'如果下雨，我們就搭公車。'}],questions:[{prompt:'用公車說一說。',answer:'我搭公車。'}]}],study:[],exam:[]};
 await p.route('**/*',async r=>{
  const q=r.request(),u=new URL(q.url());
+ if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
  if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
  if(q.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
  let json={ok:true,items:[]};

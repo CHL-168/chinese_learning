@@ -12,6 +12,7 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   p.on('dialog',d=>d.accept());p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(25000);
   await ctx.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url());
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.origin===app)return r.fulfill({body:u.pathname.includes('/vendor/')?'':html,contentType:u.pathname.includes('/vendor/')?'application/javascript':'text/html;charset=UTF-8'});
    if(!u.hostname.endsWith('.supabase.co'))return r.abort();
    if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});

@@ -42,6 +42,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
   page.on('dialog',d=>d.dismiss());
   await page.route('**/*', async r=>{
    const q=r.request(),u=new URL(q.url());
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(u.pathname.endsWith('pinyin-pro-3.29.5.js'))return r.fulfill({body:vendor,contentType:'text/javascript'});
    if(u.pathname.endsWith('tbcl-2026-index.json'))return r.fulfill({json:index,headers:cors});
