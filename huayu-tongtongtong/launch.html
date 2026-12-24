@@ -12405,7 +12405,7 @@ function assessmentListen(el,btn,counts,index,countText,live=()=>true){
 
 function buildHuayuJourney(data={}){
  const a=x=>Array.isArray(x)?x:[], t=(x,n=1200)=>typeof x==='string'?x.trim().slice(0,n):'';
- const key=x=>t(x).normalize('NFKC').replace(/[\s，。！？、；：「」『』]/gu,'');
+ const key=x=>t(x).normalize('NFKC').replace(/[\s,.!?;:，。！？、；：「」『』]/gu,'');
  const reader=data.reader&&typeof data.reader==='object'?data.reader:null;
  const original=(a(reader?.lines).length?reader.lines:a(data.dialogue)).map((v,index)=>({
   index,sp:t(v?.sp??v?.speaker,80),zh:t(v?.zh??v?.text),py:studyReaderPy(v?.py),tr:studyReaderEnglish(v?.tr,v?.zh),
@@ -12426,7 +12426,7 @@ function buildHuayuJourney(data={}){
  const terms=new Map();
  function addTerm(v,supp=false){
   const word=t(typeof v==='string'?v:v?.w??v?.word??v?.name,120),k=key(word);if(!k||terms.has(k))return;
-  terms.set(k,{word,gloss:studyGlossClean(v,reader?.lines),py:studyReaderPy(v?.py??v?.pinyin),tr:studyReaderEnglish(v?.tr??v?.translation,word),source:supp?'TBCL 補充':'教材詞彙'});
+  terms.set(k,{word,gloss:studyGlossClean(v,reader?.lines),py:studyReaderPy(v?.py??v?.pinyin),tr:studyReaderEnglish(v?.tr??v?.translation,word),source:supp?'TBCL 補充':v?.origin==='supplement'?'教材補充詞彙':'教材詞彙',sourceKey:supp?'journeySourceTbclSupplement':v?.origin==='supplement'?'journeySourceBookSupplement':'journeySourceBook'});
  }
  a(reader?.vocab).forEach(v=>addTerm(v));
  if(data.tbclConfirmed===true)for(const v of a(data.tbclExtras))if(v?.kind==='w'&&v.use!==false&&v.id!=null&&v.author!=='teacher')addTerm(v,true);
@@ -12445,6 +12445,10 @@ function buildHuayuJourney(data={}){
   if(n.includes('有幫助'))return /對.+有.{0,8}幫助/u.test(z);
   if(n.includes('起來'))return /[\p{Script=Han}]{1,3}起來/u.test(z);
   if(n.includes('或者')&&n.includes('還是'))return /或者|還是/u.test(z);
+  // For constructions with two or more fixed anchors, require their ordered
+  // presence in the same sentence. A lone 不僅 is not an example of 不僅…也….
+  const trace=tbclPatternTraces(label,[{text:zh}]);
+  if(!trace.manual)return trace.strong.length>0;
   return label.split(/[\/／…․.＋+\s（）()]/u).map(key).filter(x=>/^[\p{Script=Han}]{2,12}$/u.test(x)).some(x=>z.includes(x));
  }
  if(grammar.length)sections.push({id:'structure',title:'結構｜聽懂說法的差異',subtitle:'先理解一句話的作用，再在別的情境用一遍。',minutes:grammar.length*3,blocks:grammar.map((pattern,i)=>{
@@ -12549,7 +12553,7 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
   const update=()=>{const v=(g?studyGlossText(g.values[glossLang],glossLang,term.word):'')||(glossLang==='en'&&!g?str(term.tr):'');
    note.textContent=v||'這個語言尚未核對';note.lang=v?glossLang:'zh-Hant';};
   update();glossClients.push(update);
-  if(str(term.source))li.append(el('small',term.source,'j-muted'));
+  if(str(term.source)){const label=el('small',term.source,'j-muted');if(str(term.sourceKey))label.dataset.uiKey=term.sourceKey;li.append(label);}
   return li;
  }
  function source(){if(!list(model?.original).length)return null;const d=attr(el('details','','j-source'),'data-journey-source');const reader=el('div');d.append(el('summary','回查完整教材'),reader);
