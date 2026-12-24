@@ -5999,7 +5999,7 @@ function teacher(d,authenticatedTeacher){
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：時間與策略 →</button></div></section>'+
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">授課時間與教學策略</h3><p class="small">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label><label class="field">每堂課分鐘（選填）<input id="session-minutes" type="number" min="10" max="360" step="1" inputmode="numeric" placeholder="留空：整課一起規劃"></label>'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">確認課程流程與時間 → 教案與簡報</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：時間與策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
- '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始上課')+button('open-class-question','分享學生版簡報','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div class="deck-viewer" id="slide-viewer" data-outline="open" data-outline-width="narrow"><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構｜模塊導覽</summary><div class="deck-outline-tools"><button type="button" id="slide-outline-toggle">◀ 收合大綱</button><button type="button" id="slide-outline-narrow">窄</button><button type="button" id="slide-outline-mid">中</button><button type="button" id="slide-outline-wide">寬</button></div><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand" hidden>▶ 展開大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span></div><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>分享學生版簡報</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
+ '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始上課')+button('open-class-question','分享學生版簡報','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div id="slide-english-repair" class="flexrow"></div><div class="deck-viewer" id="slide-viewer" data-outline="open" data-outline-width="narrow"><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構｜模塊導覽</summary><div class="deck-outline-tools"><button type="button" id="slide-outline-toggle">◀ 收合大綱</button><button type="button" id="slide-outline-narrow">窄</button><button type="button" id="slide-outline-mid">中</button><button type="button" id="slide-outline-wide">寬</button></div><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand" hidden>▶ 展開大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span></div><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>分享學生版簡報</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study"><button type="button" class="guide-help" data-guide-help="study" aria-label="使用說明">？</button>'+stageHead('02','學生自學','核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox">選用已核准的課堂簡報作為參考</label><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
@@ -6835,7 +6835,7 @@ function slideDirectTitle(s){
 }
 function normalizedSlideQuestions(value){
  return A(value).filter(q=>q&&typeof q==='object').map(q=>({
-  prompt:T(q.prompt??q.q,800),answer:T(q.answer??q.a,1200),...Object.fromEntries(['promptPy','promptTr','answerPy','answerTr'].filter(k=>T(q[k],1600)).map(k=>[k,T(q[k],1600)])),
+  prompt:T(q.prompt??q.q,800),answer:T(q.answer??q.a,1200),...Object.fromEntries(['promptPy','promptTr','answerPy','answerTr'].filter(k=>T(q[k],1600)).map(k=>[k,k.endsWith('Tr')?slideEnglish(q[k],k==='promptTr'?(q.prompt??q.q):(q.answer??q.a)):T(q[k],1600)])),
   ...(okAudio(q.promptVoice)?{promptVoice:q.promptVoice}:{}),...(okAudio(q.answerVoice)?{answerVoice:q.answerVoice}:{})
  })).filter(q=>q.prompt);
 }
@@ -7619,7 +7619,7 @@ function slideGlossApprovalPayload(d){
  return packet;
 }
 
-function slideGuideVocab(v){return {w:T(v?.w??v?.word??(typeof v==='string'?v:''),120),py:T(v?.py??v?.pinyin,240),tr:T(v?.tr??v?.translation??v?.en,500)}}
+function slideGuideVocab(v){const w=T(v?.w??v?.word??(typeof v==='string'?v:''),120),old=v?.tr??v?.translation??v?.en,english=[v?.tr,v?.translation,v?.en].map(t=>slideEnglish(t,w)).find(Boolean);return {w,py:T(v?.py??v?.pinyin,240),tr:T(english?slideWithEnglish(old,english,w):old,500)}}
 const slideSourceEnglishCache=new WeakMap();
 function slideEnglish(value,zh){
  return guideTranslations(String(value??'').replace(/^(?:English|英文翻譯|英譯)\s*[：:]\s*/iu,''),zh).en||'';
@@ -7723,7 +7723,7 @@ function constructionSentenceHTML(s,zh){
 function slideLineHTML(s,line){
  const speaker=slideSpeakerLabel(s,line);
  const raw=String(line?.zh||'').replace(/^(?:A|B|甲|乙)：/,'');
- const py=line?.py??line?.pinyin,tr=line?.tr??line?.translation;
+ const py=line?.py??line?.pinyin,tr=[line?.tr,line?.translation,line?.en].find(v=>slideEnglish(v,line?.zh));
  const clean=cleanConstructionSentence(raw),fixed=constructionFixedWords(s?.cx||s?.construction,raw);
  const body=slideGuideText(s,clean,py,tr,{context:true,fixed});
  const speakers=[...new Set(A(s.lines).map(l=>T(l?.sp,80)).filter(Boolean))];
@@ -7735,6 +7735,91 @@ function nativeAssist(s){
  const lines=A(s.lines).filter(Boolean).map(l=>slideLineHTML(s,l)).join('');
  const lex=slideModuleId(s)==='lex';
  return (lex?lessonVocabulary(s):'')+(frame?'<p class="cx-frame">'+constructionMarkup(Q(frame))+'</p>':'')+(lines?'<div class="huayu-slide-lines">'+lines+'</div>':'')+(!lex&&slidePppStage(s)!=='呈現'&&slidePppStage(s)!=='練習'?lessonVocabulary(s):'');
+}
+// Teacher-only, exact-text English repair. Never regenerate a slide or invoke AI in learner view.
+function slideEnglishRepairRows(d){
+ const rows=[];
+ function row(s,text,current,apply,still){
+  text=typeof text==='string'?text.trim():'';
+  if(!text||!/\p{Script=Han}/u.test(text))return;
+  rows.push({slide:s,text,current,apply,still});
+ }
+ for(const s of A(d.slides)){
+  function item(x,field,key,aliases=[]){
+   const original=x?.[field];if(typeof original!=='string')return;
+   const current=()=>[x[key],...aliases.map(k=>x[k])].map(v=>slideEnglish(v,original)).find(Boolean)||'';
+   const still=()=>d.slides.includes(s)&&x[field]===original&&(A(s.lines).includes(x)||A(s.questions).includes(x)||A(s.vocab).includes(x));
+   row(s,original,current,v=>{x[key]=slideWithEnglish(x[key],v,original);},still);
+  }
+  for(const x of A(s.lines))if(x)item(x,'zh','tr',['translation','en']);
+  for(const x of A(s.questions))if(x){item(x,'prompt','promptTr');item(x,'answer','answerTr');}
+  for(const [i,x] of A(s.vocab).entries()){
+   if(typeof x==='string')row(s,x,()=>'',v=>{s.vocab[i]={w:x,py:'',tr:v};},()=>d.slides.includes(s)&&s.vocab[i]===x);
+   else if(x)item(x,typeof x.w==='string'?'w':'word','tr',['translation','en']);
+  }
+ }
+ return rows;
+}
+function slideExactEnglishResponse(value,source){
+ const raw=T(value,1800).replace(/^(?:English|英文翻譯|英譯)\s*[：:]\s*/iu,'').replace(/^\[en\]\s*/iu,'');
+ // The endpoint must return a single English rendering, not Chinese, another tagged language, or a copy.
+ if(!raw||!/\p{Script=Latin}/u.test(raw)||/\p{Script=Han}|\[[a-z]{2}\]/iu.test(raw)||raw.normalize('NFKC')===source.normalize('NFKC'))return '';
+ return slideEnglish(raw,source) ? raw : '';
+}
+function slideRepairEnglishCount(d){return slideEnglishRepairRows(d).filter(r=>!r.current()).length;}
+async function repairSlideEnglish(d,{report=()=>{},stopped=()=>false,wait=()=>new Promise(resolve=>setTimeout(resolve,2100)),request,persist,lookup=text=>{const a=slideLineEnglish(d,text),b=slideTermAid(d,text).tr;return a&&b&&a!==b?'':a||b||'';}}={}){
+ const rows=slideEnglishRepairRows(d),valid=()=>unit===d&&prepStaffOpen(),byText=new Map();
+ let changed=0,failure=null,completed=0;
+ for(const r of rows){if(!byText.has(r.text))byText.set(r.text,[]);byText.get(r.text).push(r);}
+ const edited=new Set(),mark=s=>{edited.add(s);slideDraftReceipts.delete(s);slideDirtyUnits.add(d);$('reviewed').checked=false;};
+ function put(group,tr){
+  if(!tr||!valid())return;
+  for(const r of group)if(r.still()&&!r.current()){r.apply(tr);mark(r.slide);changed++;}
+ }
+ function save(){if(edited.size){setSlideStatus();if(!persist())throw Error('目前分頁暫存失敗；已補資料仍在畫面上，請先暫存至教材庫再續作。');edited.clear();}}
+ const todo=[];
+ for(const [text,group] of byText){
+  if(!group.some(r=>!r.current()))continue;
+  const values=[...new Set(group.map(r=>r.current()).filter(Boolean))];
+  // Only reuse a unique, already validated exact source / teacher translation. Conflicts require a fresh suggestion.
+  if(values.length===1)put(group,values[0]);
+  else if(!values.length&&lookup(text))put(group,lookup(text));
+  else if(text.length<=1000)todo.push({text,group});
+ }
+ const total=Math.ceil(todo.length/12);
+ try{
+  save();report({completed,total,changed,missing:slideRepairEnglishCount(d)});
+  for(let i=0;i<todo.length;i+=12){
+   if(stopped()||!valid())break;
+   if(i){await wait();if(stopped()||!valid())break;}
+   const chunk=todo.slice(i,i+12),fields=chunk.map((x,j)=>({id:'en-'+(i+j),text:x.text,needPy:false,needTr:true}));
+   const response=await request(fields);
+   if(!valid())break;
+   for(let j=0;j<fields.length;j++){
+    const f=fields[j],matches=A(response?.fields).filter(x=>x?.id===f.id);
+    if(matches.length!==1||matches[0].text!==f.text)continue;
+    const tr=slideExactEnglishResponse(matches[0].tr,f.text);if(tr)put(chunk[j].group,tr);
+   }
+   completed++;save();report({completed,total,changed,missing:slideRepairEnglishCount(d)});
+  }
+ }catch(e){failure=e;}
+ return {completed,total,changed,missing:slideRepairEnglishCount(d),failure,stopped:stopped()};
+}
+function paintSlideEnglishRepair(){
+ const host=$('slide-english-repair');if(!host)return;
+ host.replaceChildren();if(!A(unit.slides).length)return;
+ const d=unit,count=slideRepairEnglishCount(d),make=(tag,tx)=>{const e=document.createElement(tag);if(tx)e.textContent=tx;return e;};
+ const label=make('p',count?'英文輔助：尚有 '+count+' 處詞語、原文或問答缺少有效英文。':'英文輔助：詞語、原文與問答均已有有效格式的英文（仍可由教師核對語意）。');label.className='small';label.setAttribute('role','status');
+ const run=make('button','一鍵補齊全課缺少的英文'),stop=make('button','完成這批後暫停');run.type=stop.type='button';run.disabled=!count;stop.hidden=true;host.append(run,stop,label);
+ let paused=false;stop.onclick=()=>{paused=true;stop.disabled=true;label.textContent='本批完成後暫停；已補齊資料保留，下次只補缺少的欄位。';};
+ run.onclick=()=>{if(busy||mic||mediaPromise||!prepStaffOpen())return;work('正在補齊全課英文輔助…',async()=>{
+  run.disabled=true;stop.hidden=false;paused=false;
+  const result=await repairSlideEnglish(d,{stopped:()=>paused,persist:storePrepDraft,report:r=>{label.textContent='已處理 '+r.completed+'／'+r.total+' 批，補齊 '+r.changed+' 處，尚缺 '+r.missing+' 處。';},request:fields=>guardedGeneration(()=>req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:'全課簡報英文輔助',body:'給華語第二語言學習者的自然英文。只翻譯原字詞與句子，不新增例句，不可回傳中文或拼音。',goals:[],fields,suggestQuestions:false,translationLanguage:'en'},true,AbortSignal.timeout(45000)),'英文輔助',{retained:' 已補齊資料及原文不變。'})});
+  if(unit!==d)return;
+  renderItems();drawDeck();const msg='已補齊 '+result.changed+' 處；尚缺 '+result.missing+' 處。'+(result.failure?' '+T(result.failure.message,220):result.stopped?' 已暫停，可再次續跑。':result.missing?' 無效或缺少回應未套用，可再次續跑。':' 請核對英文語意，再核准並儲存。');
+  const note=$('slide-english-repair')?.querySelector('[role=status]');if(note)note.textContent=msg;
+  status(msg,result.failure||result.missing?'warning':'success');
+ });};
 }
 function slideLanguageCandidates(s){
  const rows=[], clean=t=>typeof t==='string'?t.trim():'';
@@ -8527,6 +8612,7 @@ function drawDeck(){
  }
  if(s)paintTeacherGuide($('slide-teacher-tools')||deck,s);
  paintSlidePageTools();
+ paintSlideEnglishRepair();
  bindSlideViewerChrome();
  lessonAuditPanel(deck);practiceTeacher(deck);setSlideStatus();slideThumbs();mountSlideImages(deck);mountSlideQA(deck);mountSlideGuide($('slide-viewer')||deck,slideGuideTeacher);paintPrepPlan();sceneBoard();
  const picker=$('slide-theme-picker');if(picker)picker.outerHTML=slideThemePickerHTML('slide-theme-picker');
