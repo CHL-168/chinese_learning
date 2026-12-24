@@ -11,6 +11,16 @@ returns boolean language sql immutable set search_path='' as $$
 $$;
 revoke all on function huayu_launch.whole_paper_count(jsonb,int) from public,anon,authenticated;
 
+-- A frozen review copies question content verbatim while namespacing the
+-- internal group identifier by originating bank to prevent unrelated groups
+-- from being mistaken for one group. Original review rows stay unchanged.
+create or replace function huayu_launch.review_release_items(rows jsonb)
+returns jsonb language sql immutable set search_path='' as $$
+ select jsonb_agg(((v->'item')-'authorNotes')||jsonb_build_object('reviewSourceBank',v->>'bank')||
+  case when coalesce(v#>>'{item,group}','')<>'' then jsonb_build_object('group',(v->>'bank')||':'||(v#>>'{item,group}')) else '{}'::jsonb end order by o)
+ from jsonb_array_elements(rows) with ordinality e(v,o)
+$$;
+revoke all on function huayu_launch.review_release_items(jsonb) from public,anon,authenticated;
 -- Signed-off review rows are the source of truth, never client-supplied replacements.
 create or replace function huayu_launch.review_matches(me uuid,doc jsonb)
 returns boolean language sql stable set search_path='' as $$
@@ -18,8 +28,7 @@ returns boolean language sql stable set search_path='' as $$
  where r.owner=me and r.id::text=doc->>'reviewPaperId'
  and r.title=doc->>'title'
  and not exists(select 1 from jsonb_array_elements(r.data->'rows') x where x->>'level' is distinct from doc->>'level')
- and doc->'exam'=(select jsonb_agg((v->'item')-'authorNotes' order by o)
-  from jsonb_array_elements(r.data->'rows') with ordinality e(v,o)))
+ and doc->'exam'=huayu_launch.review_release_items(r.data->'rows'))
 $$;
 revoke all on function huayu_launch.review_matches(uuid,jsonb) from public,anon,authenticated;
 create or replace function huayu_launch.whole_paper_media_ok(me uuid,q jsonb)
@@ -45,14 +54,43 @@ returns boolean language sql immutable set search_path='' as $$
  and coalesce(q->>'group','')<>'' and case when jsonb_typeof(q->'options')='array' then jsonb_array_length(q->'options')>=3 else false end
  and (select count(*)>=2 and count(*)=max(o)-min(o)+1 from siblings)
  and not exists(select 1 from siblings where x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType'
- or x->'source' is distinct from q->'source' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options'
+ or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options'
  or x?'imageId' or x?'choiceImageIds') from target),false)
 $$;
 revoke all on function huayu_launch.whole_group_valid(jsonb,int) from public,anon,authenticated;
+-- Teacher chooses level/Band; 20-question classroom composite has 9/9/2.
+-- Enforce exact type ordering, known subtype, applicable choice count and
+-- source-level metadata if supplied, without inventing or requiring a new level.
+create or replace function huayu_launch.whole_half_valid(me uuid,doc jsonb)
+returns boolean language sql stable set search_path='' as $$
+ select coalesce(doc->>'examBand' in ('A','B') and
+ (exists(select 1 from huayu_launch.teacher_material_library m where m.owner=me and m.archived_at is null and m.material->>'source'=doc->>'source')
+ or exists(select 1 from huayu_launch.units u where u.owner=me and u.data->'sourceChecked'='true'::jsonb and u.data->>'source'=doc->>'source'))
+ and not exists(
+ select 1 from jsonb_array_elements(doc->'exam') with ordinality e(x,o)
+ where x->>'type' is distinct from case when o<=9 then 'reading' when o<=18 then 'listening' else 'speaking' end
+ or (x?'sourceLevel' and x->>'sourceLevel' is distinct from doc->>'level')
+ or (x?'sourceTbcl' and x->>'sourceTbcl' is distinct from doc->>'tbcl')
+ or not coalesce(x->>'tocflType' like lower(doc->>'examBand')||'-'||case when o<=9 then 'read' when o<=18 then 'list' else 'speak' end||'-%',false)
+ or coalesce(x->>'tocflType','') not in (
+ select lower(doc->>'examBand')||'-'||v from unnest(case doc->>'examBand'
+ when 'A' then array['read-sentence','read-picture','read-cloze','read-complete','read-comprehension','list-picture','list-qa','list-dialogue-picture','list-dialogue-text','speak-answer','speak-experience','speak-video']
+ else array['read-cloze','read-comprehension','list-dialogue','list-monologue','speak-experience','speak-picture','speak-opinion'] end) v)
+ or (x->>'type'<>'speaking' and case when jsonb_typeof(x->'options')='array' then
+   jsonb_array_length(x->'options')<>case when x->>'tocflType'='a-read-complete' then 6
+    when doc->>'examBand'='B' or x->>'tocflType' in ('a-read-comprehension','a-list-dialogue-text') then 4 else 3 end
+   else true end)
+ ),false)
+$$;
+revoke all on function huayu_launch.whole_half_valid(uuid,jsonb) from public,anon,authenticated;
+
 -- Intentional six-option expansion for the Band A cloze matrix, no general
 -- arbitrary inputs. Every answer must still be within the exact stored options.
 alter table huayu_launch.item_choices drop constraint if exists item_choices_choice_check;
 alter table huayu_launch.item_choices add constraint item_choices_choice_check check(choice between 0 and 5);
+alter table huayu_launch.exam_forward_state add column if not exists plays jsonb not null default '{}'::jsonb;
+alter table huayu_launch.exam_forward_state add column if not exists started_at timestamptz not null default now();
+alter table huayu_launch.exam_forward_state add column if not exists played_at jsonb not null default '{}'::jsonb;
 do $migration$
 declare s text; t text; pair text[];
 begin
@@ -61,10 +99,11 @@ begin
   foreach pair slice 1 in array array[
   array['key in (''exam'',''examPaper'',''examBand'')','key in (''exam'',''examPaper'',''examBand'',''reviewPaperId'')'],
   array['if n<1 or n>(case when p_kind=''study'' then 50 else 12 end) then raise exception ''自學可含 1–50 項；單元短評量可含 1–12 題。'';end if;','if (p_kind=''study'' and n not between 1 and 50) or (p_kind=''exam'' and not huayu_launch.whole_paper_count(doc,n)) then raise exception ''卷型題數不符。'';end if;'],
-  array['if p_kind=''exam'' and coalesce(doc->>''examPaper'',''lesson'')<>''lesson'' then raise exception ''整卷不能從短評量發放。'';end if;','if p_kind=''exam'' and doc->>''examPaper''=''review'' and not huayu_launch.review_matches(me,doc) then raise exception ''總複習來源不符。'' using errcode=''42501'';end if; if p_kind=''exam'' and doc->>''examPaper'' in (''half'',''review'') and exists(select 1 from jsonb_array_elements(doc->''exam'') with ordinality e(x,o) where x->>''tocflType'' in (''a-read-complete'',''b-read-cloze'') and not huayu_launch.whole_group_valid(doc->''exam'',o::int-1)) then raise exception ''共用題組不完整。'';end if;'],
+  array['if p_kind=''exam'' and coalesce(doc->>''examPaper'',''lesson'')<>''lesson'' then raise exception ''整卷不能從短評量發放。'';end if;','if p_kind=''exam'' and doc->>''examPaper''=''half'' and not huayu_launch.whole_half_valid(me,doc) then raise exception ''課堂合卷級別、教材或分科題數不符。'';end if; if p_kind=''exam'' and doc->>''examPaper''=''review'' and not huayu_launch.review_matches(me,doc) then raise exception ''總複習來源不符。'' using errcode=''42501'';end if; if p_kind=''exam'' and doc->>''examPaper'' in (''half'',''review'') and exists(select 1 from jsonb_array_elements(doc->''exam'') with ordinality e(x,o) where x->>''tocflType'' in (''a-read-complete'',''b-read-cloze'') and not huayu_launch.whole_group_valid(doc->''exam'',o::int-1)) then raise exception ''共用題組不完整。'';end if;'],
   array['or item->>''tocflType'' in (''a-read-picture'',''a-read-cloze'',''a-list-picture'',''b-speak-picture'',''a-read-sentence'',''a-list-qa'',''a-list-dialogue-picture'',''a-read-complete'',''b-read-cloze'',''a-speak-video'')','or (coalesce(doc->>''examPaper'',''lesson'')=''lesson'' and item->>''tocflType'' in (''a-read-picture'',''a-read-cloze'',''a-list-picture'',''b-speak-picture'',''a-read-sentence'',''a-list-qa'',''a-list-dialogue-picture'',''a-read-complete'',''b-read-cloze'',''a-speak-video'')) or (coalesce(doc->>''examPaper'',''lesson'')<>''lesson'' and not huayu_launch.whole_paper_media_ok(me,item))'],
   array['jsonb_array_length(item->''options'') not between 2 and 5','jsonb_array_length(item->''options'') not between 2 and (case when doc->>''examPaper'' in (''half'',''review'') and item->>''tocflType''=''a-read-complete'' then 6 else 5 end)'],
-  array['coalesce(item->>''answer'','''') !~ ''^[0-4]$''','coalesce(item->>''answer'','''') !~ ''^[0-5]$''']
+  array['coalesce(item->>''answer'','''') !~ ''^[0-4]$''','coalesce(item->>''answer'','''') !~ ''^[0-5]$'''],
+  array['tag:=sha256(convert_to(doc::text,''UTF8''));','if p_kind=''exam'' then doc:=jsonb_set(doc,''{exam}'',(select jsonb_agg(x-''authorNotes'' order by o) from jsonb_array_elements(doc->''exam'') with ordinality e(x,o)));end if;tag:=sha256(convert_to(doc::text,''UTF8''));']
   ] loop
    t:=replace(s,pair[1],pair[2]);if t=s then raise exception 'Whole-paper snapshot anchor mismatch: %',pair[1];end if;s:=t;
   end loop;
@@ -77,7 +116,10 @@ begin
   if t=s then raise exception 'Whole-paper forward limit anchor mismatch';end if;
   s:=replace(t,'or p_choice>4','or p_choice>5');if s=t then raise exception 'Whole-paper choice anchor mismatch';end if;
   t:=replace(s,'q:=bank->p_index;','q:=bank->p_index; if exists(select 1 from huayu_launch.units u where u.id=l.unit and u.data->>''examPaper'' in (''half'',''review'')) and huayu_launch.whole_group_valid(bank,p_index) then raise exception ''Use group submission'' using errcode=''22023'';end if;');
-  if t=s then raise exception 'Whole-paper group guard anchor mismatch';end if;execute t;
+  if t=s then raise exception 'Whole-paper group guard anchor mismatch';end if;
+  s:=replace(t,$a$if q->>'type'='speaking' then$a$,$b$if q->>'type'='listening' and exists(select 1 from huayu_launch.units u where u.id=l.unit and u.data->>'examPaper' in ('half','review')) and coalesce((state.plays->>p_index::text)::int,0)<(case when q->>'tocflType' in ('a-list-picture','a-list-qa','a-list-dialogue-picture') then 2 else 1 end) then raise exception 'Listening not yet played' using errcode='22023';end if;
+  if q->>'type'='speaking' then$b$);
+  if s=t then raise exception 'Whole-paper playback guard anchor mismatch';end if;execute s;
  end if;
  s:=pg_get_functiondef('huayu_launch.review_source_banks(uuid)'::regprocedure);
  if position('huayu_launch.whole_paper_count' in s)=0 then
@@ -123,7 +165,7 @@ begin
  into first_i,last_i,num,rows from jsonb_array_elements(bank) with ordinality e(x,o) where x->>'group'=q->>'group';
  if first_i is distinct from p_index or num<2 or num<>last_i-first_i+1 or jsonb_typeof(q->'options') is distinct from 'array' or jsonb_array_length(q->'options')<3
  or exists(select 1 from jsonb_array_elements(bank) e(x) where x->>'group'=q->>'group' and
-  (x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType' or x->'source' is distinct from q->'source' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options' or x?'imageId' or x?'choiceImageIds'))
+  (x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType' or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options' or x?'imageId' or x?'choiceImageIds'))
  then
   if p_action='preview' and s.next_index=p_index then return jsonb_build_object('available',false);end if;
   raise exception 'Invalid group' using errcode='22023';end if;
@@ -146,8 +188,6 @@ end $$;
 revoke all on function public.huayu_launch_exam_group(text,text,uuid,int,jsonb) from public,anon,authenticated;
 grant execute on function public.huayu_launch_exam_group(text,text,uuid,int,jsonb) to authenticated;
 -- Playback limits survive reloads and stale tabs. No media identifier is returned.
-alter table huayu_launch.exam_forward_state add column if not exists plays jsonb not null default '{}'::jsonb;
-alter table huayu_launch.exam_forward_state add column if not exists started_at timestamptz not null default now();
 create or replace function public.huayu_launch_exam_play(p_action text,p_token text,p_work uuid,p_index int)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid();l huayu_launch.links;w huayu_launch.work;s huayu_launch.exam_forward_state;bank jsonb;q jsonb;n int;lim int;
@@ -165,9 +205,10 @@ begin
  n:=coalesce((s.plays->>p_index::text)::int,0);
  if p_action='reserve' then
   if n>=lim then raise exception 'Playback limit reached' using errcode='22023';end if;
-  n:=n+1;update huayu_launch.exam_forward_state set plays=s.plays||jsonb_build_object(p_index::text,n) where work_id=w.id;
+  if n>0 and clock_timestamp()<((s.played_at->>p_index::text)::timestamptz+interval '5 seconds') then raise exception 'Playback pause not elapsed' using errcode='55000';end if;
+  n:=n+1;update huayu_launch.exam_forward_state set plays=s.plays||jsonb_build_object(p_index::text,n),played_at=s.played_at||jsonb_build_object(p_index::text,clock_timestamp()) where work_id=w.id;
  end if;
- return jsonb_build_object('ok',true,'used',n,'limit',lim,'startedAt',s.started_at);
+ return jsonb_build_object('ok',true,'used',n,'limit',lim,'startedAt',s.started_at,'nextPlayAt',case when n>0 then (coalesce((s.played_at->>p_index::text)::timestamptz,clock_timestamp())+interval '5 seconds') end);
 end $$;
 revoke all on function public.huayu_launch_exam_play(text,text,uuid,int) from public,anon,authenticated;
 grant execute on function public.huayu_launch_exam_play(text,text,uuid,int) to authenticated;
