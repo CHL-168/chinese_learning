@@ -41,6 +41,12 @@ begin
   next:=replace(src,$a$'hasStoredMedia',$a$,$a$'hasStoredVideo',case when v->>'type'='speaking' and v->>'tocflType'='a-speak-video' then huayu_launch.activity_media_owned(u.owner,jsonb_build_array(v->'videoId'),'video',1) and coalesce(huayu_launch.activity_media_canonical_token(l.id)=p_token,false) else false end,'hasStoredMedia',$a$);
   if next=src then raise exception 'Missing open readiness anchor';end if;execute next;
  end if;
+ -- A video description stimulus is an internal script, not learner-visible text.
+ src:=pg_get_functiondef(fn);
+ if position($a$'stimulus',case when v->>'type'!='listening' and coalesce(v->>'tocflType','')<>'a-speak-video' then v->>'stimulus' end$a$ in src)=0 then
+  next:=replace(src,$a$'stimulus',case when v->>'type'!='listening' then v->>'stimulus' end$a$,$a$'stimulus',case when v->>'type'!='listening' and coalesce(v->>'tocflType','')<>'a-speak-video' then v->>'stimulus' end$a$);
+  if next=src then raise exception 'Missing learner stimulus projection anchor';end if;execute next;
+ end if;
 end
 $m$;
 notify pgrst,'reload schema';
