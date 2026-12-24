@@ -84,3 +84,16 @@ test('bounded source-evidence repair replaces only invalid rows and preserves va
  assert.equal(calls,2);assert.equal(generated.status,200);
  assert.deepEqual(generated.body.draft.study.map(x=>x.prompt),[item.prompt,fixed.prompt]);
 });
+
+test('provider schema restricts sourceEvidenceId to actual anchors, preventing fabricated IDs',async()=>{
+ const data=prepareStudyRequest(base).data;
+ const id=Object.keys(data.sourceAnchors)[0];
+ const r=await generateStudyDraft(base,async(url,init)=>{
+  const req=JSON.parse(init.body);
+  assert.equal(req.response_format.type,'json_schema');
+  assert.equal(req.response_format.json_schema.strict,true);
+  assert.deepEqual(req.response_format.json_schema.schema.properties.study.items.properties.sourceEvidenceId.enum,Object.keys(data.sourceAnchors));
+  return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[{...item,sourceEvidence:'',sourceEvidenceId:id}]})}}]})};
+ },'mock',{});
+ assert.equal(r.status,200);
+});
