@@ -51,7 +51,10 @@
     "reviewVocabulary": "詞句練習與複習",
     "startVocabulary": "開始詞句練習",
     "reviewMistakes": "不熟／常錯詞句複習",
-    "listenPrompt": "播放／重聽"
+    "listenPrompt": "播放／重聽",
+    "journeySourceBook": "教材詞彙",
+    "journeySourceBookSupplement": "教材補充詞彙",
+    "journeySourceTbclSupplement": "TBCL 補充"
   },
   "en": {
     "language": "Interface language",
@@ -102,7 +105,10 @@
     "reviewVocabulary": "Vocabulary and sentence review",
     "startVocabulary": "Start vocabulary and sentence practice",
     "reviewMistakes": "Review unfamiliar / frequently missed items",
-    "listenPrompt": "Play / replay"
+    "listenPrompt": "Play / replay",
+    "journeySourceBook": "Textbook vocabulary",
+    "journeySourceBookSupplement": "Textbook supplementary vocabulary",
+    "journeySourceTbclSupplement": "TBCL supplement"
   },
   "vi": {
     "language": "Ngôn ngữ giao diện",
@@ -153,7 +159,10 @@
     "reviewVocabulary": "Luyện tập và ôn tập từ, câu",
     "startVocabulary": "Bắt đầu luyện từ và câu",
     "reviewMistakes": "Ôn từ chưa quen / thường sai",
-    "listenPrompt": "Phát / nghe lại"
+    "listenPrompt": "Phát / nghe lại",
+    "journeySourceBook": "Từ vựng tài liệu",
+    "journeySourceBookSupplement": "Từ vựng bổ sung trong tài liệu",
+    "journeySourceTbclSupplement": "Bổ sung TBCL"
   },
   "id": {
     "language": "Bahasa antarmuka",
@@ -204,7 +213,10 @@
     "reviewVocabulary": "Latihan dan ulasan kosakata serta kalimat",
     "startVocabulary": "Mulai latihan kosakata dan kalimat",
     "reviewMistakes": "Ulangi item yang belum dikuasai / sering salah",
-    "listenPrompt": "Putar / putar ulang"
+    "listenPrompt": "Putar / putar ulang",
+    "journeySourceBook": "Kosakata materi",
+    "journeySourceBookSupplement": "Kosakata tambahan materi",
+    "journeySourceTbclSupplement": "Tambahan TBCL"
   },
   "ja": {
     "language": "表示言語",
@@ -255,7 +267,10 @@
     "reviewVocabulary": "語彙・文の練習と復習",
     "startVocabulary": "語彙・文の練習を始める",
     "reviewMistakes": "未習得・よく間違える項目の復習",
-    "listenPrompt": "再生・再聴取"
+    "listenPrompt": "再生・再聴取",
+    "journeySourceBook": "教材語彙",
+    "journeySourceBookSupplement": "教材の補足語彙",
+    "journeySourceTbclSupplement": "TBCL補足"
   }
 };
   const supported = Object.keys(messages);
