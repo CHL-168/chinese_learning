@@ -6490,7 +6490,7 @@ function tbclAnalysisMatch(rows,terms){
    if(r.role==='expected'){if(!y.expected.has(r.slot))y.expected.set(r.slot,r);continue;}
    y.count++;if(!y.evidence.includes(r))y.evidence.push(r);
    const before=text.slice(Math.max(0,m.index-9),m.index);
-   if(r.role==='practice'&&/(?:用|運用|使用|選用|說出)\s*[「『“（(]?\s*$/u.test(before)){y.tasks.add(r.slot);if(!y.taskEvidence.has(r.slot))y.taskEvidence.set(r.slot,r);}
+   if(r.role==='practice'&&/(?:用|運用|使用|選用|說出)\s*(?:目標詞語|目標詞彙|目標詞)?\s*[「『“（(]?\s*$/u.test(before)){y.tasks.add(r.slot);if(!y.taskEvidence.has(r.slot))y.taskEvidence.set(r.slot,r);}
   }
  }
  return by;
@@ -6499,7 +6499,7 @@ function tbclPatternTraces(pattern,rows){
  // Deliberately conservative: require ordered fixed anchors within one sentence.
  // A single marker, abstract slot name, or alternative-only label is never a validated form.
  const fixed=pattern.normalize('NFKC').split(/(?:\.{2,}|[…⋯～~＿_]+|\s*\+\s*)/u)
-  .map(p=>p.trim().split(/[／/]/u).map(z=>z.trim()).filter(z=>/^\p{Script=Han}{1,9}$/u.test(z)&&!/^(?:主語|名詞|動詞|受詞|形容詞|副詞|主詞|賓語|小句|句子|詞組)$/u.test(z))).filter(x=>x.length);
+  .map(p=>p.trim().split(/[／/]/u).map(z=>z.trim().replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu,'')).filter(z=>/^\p{Script=Han}{1,9}$/u.test(z)&&!/^(?:主語|名詞|動詞|受詞|形容詞|副詞|主詞|賓語|小句|句子|詞組)$/u.test(z))).filter(x=>x.length);
  const strong=[],possible=[],expected=[],tasks=new Map();
  if(!fixed.length)return {strong,possible,expected,tasks,manual:true};
  // The textbook construction 對……有幫助 permits a degree/quantifier between 有 and 幫助.
@@ -6508,15 +6508,18 @@ function tbclPatternTraces(pattern,rows){
   const found=slot.map(w=>[line.indexOf(w,pos),w.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
   if(!found)return false;pos=found[0]+found[1];
  }return true;};
+ // A formula with alternate punctuation/spacing is still a label, not a real example.
+ // Preserve a dedicated placeholder token before ignoring punctuation in the label only.
+ const formulaKey=value=>value.normalize('NFKC').replace(/\.{2,}|[…⋯～~＿_]+/gu,'□').replace(/[\s\p{P}]/gu,'');
+ const formula=/[.…⋯～~＿_]/u.test(pattern)?formulaKey(pattern):'';
  for(const r of rows){
   const sameSentence=r.text.split(/[。！？!?\n]/u).some(match);
   if(!sameSentence)continue;
-  if(r.role==='expected'){if(fixed.length>=2)expected.push(r);continue;}
-  // A displayed pattern formula is a teaching label, not a real example of its use.
-  if(r.text.normalize('NFKC').includes(pattern.normalize('NFKC'))&&/[.…⋯～~＿_]/u.test(pattern)){
+  if(formula&&formulaKey(r.text).includes(formula)){
    if(r.role==='practice'&&/(?:用|運用|使用|說出)/u.test(r.text))tasks.set(r.slot,r);
    continue;
   }
+  if(r.role==='expected'){if(fixed.length>=2)expected.push(r);continue;}
   (fixed.length>=2?strong:possible).push(r);
  }
  return {strong,possible,expected,tasks,manual:fixed.length<2};
