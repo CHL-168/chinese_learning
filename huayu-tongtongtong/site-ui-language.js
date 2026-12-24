@@ -2037,6 +2037,582 @@
     "Xem lại toàn bộ tài liệu",
     "Tinjau materi lengkap",
     "教材全文を確認"
+  ],
+  [
+    ".student-study .study-gloss-picker",
+    "詞義語言",
+    "Gloss language",
+    "Ngôn ngữ nghĩa từ",
+    "Bahasa arti kata",
+    "語義の言語"
+  ],
+  [
+    "#study-journey [data-journey-pinyin]",
+    "拼音",
+    "Pinyin",
+    "Phiên âm Pinyin",
+    "Pinyin",
+    "ピンイン"
+  ],
+  [
+    "#study-journey [data-journey-translation]",
+    "英文翻譯",
+    "English translation",
+    "Dịch tiếng Anh",
+    "Terjemahan Inggris",
+    "英訳"
+  ],
+  [
+    "#study-journey [data-journey-next]",
+    "下一段",
+    "Next section",
+    "Phần tiếp theo",
+    "Bagian berikutnya",
+    "次の部分"
+  ],
+  [
+    "#study-journey [data-journey-prev]",
+    "上一段",
+    "Previous section",
+    "Phần trước",
+    "Bagian sebelumnya",
+    "前の部分"
+  ],
+  [
+    "#study-journey [data-journey-complete]",
+    "完成這段",
+    "Finish this section",
+    "Hoàn thành phần này",
+    "Selesaikan bagian ini",
+    "この部分を完了"
+  ],
+  [
+    "#study-journey [data-journey-play-section]",
+    "聽本段有音檔的句子",
+    "Listen to available sentences",
+    "Nghe các câu có audio",
+    "Dengarkan kalimat dengan audio",
+    "音声のある文を聞く"
+  ],
+  [
+    "#study-journey [data-journey-practice]",
+    "前往老師設計的相關練習",
+    "Open teacher-designed related practice",
+    "Mở luyện tập liên quan do giáo viên thiết kế",
+    "Buka latihan terkait dari guru",
+    "教師が作成した関連練習へ"
+  ],
+  [
+    "#study-journey .j-bar label",
+    "慢速",
+    "Slow",
+    "Chậm",
+    "Lambat",
+    "ゆっくり"
+  ],
+  [
+    "#study-journey .j-chunk>h3",
+    "自由選擇學習內容",
+    "Choose learning content",
+    "Tự chọn nội dung học",
+    "Pilih materi belajar",
+    "学習内容を自由に選ぶ"
+  ],
+  [
+    "#study-journey .j-chunk>h3",
+    "今天想學多久？",
+    "How long will you learn today?",
+    "Hôm nay bạn muốn học bao lâu?",
+    "Berapa lama Anda ingin belajar hari ini?",
+    "今日は何分学びますか？"
+  ],
+  [
+    "#study-journey .j-chunk>p",
+    "先學一小段，完成相應練習；也可以從任一項開始。",
+    "Study a short section, then practice. You can start anywhere.",
+    "Học một phần ngắn rồi luyện. Có thể bắt đầu từ bất cứ mục nào.",
+    "Pelajari bagian pendek lalu berlatih. Mulai dari mana saja.",
+    "短い部分を学んで練習します。どこからでも始められます。"
+  ],
+  [
+    "#study-journey .j-chunk>p",
+    "依建議順序安排未完成段落；也可以直接選擇想學的模組。時間僅供規劃，不會強迫跳題。",
+    "Plan unfinished sections in the suggested order or choose any module. Timing is for planning only.",
+    "Sắp xếp phần chưa xong theo thứ tự gợi ý hoặc tự chọn mô-đun. Thời gian chỉ để lập kế hoạch.",
+    "Susun bagian belum selesai sesuai saran atau pilih modul. Waktu hanya untuk perencanaan.",
+    "推奨順で未完了部分を計画するか、モジュールを選べます。時間は目安であり強制ではありません。"
+  ],
+  [
+    "#study-journey details>summary",
+    "看看最後的生活任務",
+    "View the final real-life task",
+    "Xem nhiệm vụ đời sống cuối bài",
+    "Lihat tugas kehidupan akhir",
+    "最後の生活場面タスクを見る"
+  ],
+  [
+    "#study-journey details>summary",
+    "說完再自我核對",
+    "Check after speaking",
+    "Tự kiểm tra sau khi nói",
+    "Periksa setelah berbicara",
+    "話した後に自己確認"
+  ],
+  [
+    "#study-journey details>summary",
+    "試完再核對",
+    "Check after trying",
+    "Kiểm tra sau khi thử",
+    "Periksa setelah mencoba",
+    "試した後に確認"
+  ],
+  [
+    "#study-journey details>summary",
+    "看本段詞句",
+    "View this section's words and sentences",
+    "Xem từ và câu phần này",
+    "Lihat kata dan kalimat bagian ini",
+    "この部分の語彙・文を見る"
+  ],
+  [
+    "#study-journey details>summary",
+    "看詞義",
+    "View meaning",
+    "Xem nghĩa từ",
+    "Lihat arti",
+    "語義を見る"
+  ],
+  [
+    "#study-journey details>summary",
+    "看表達提綱",
+    "View expression outline",
+    "Xem dàn ý diễn đạt",
+    "Lihat kerangka ungkapan",
+    "表現の構成を見る"
+  ],
+  [
+    "#study-journey details>summary",
+    "我試過了，看看對方的回應",
+    "I tried; reveal the partner's response",
+    "Đã thử; xem phản hồi đối phương",
+    "Sudah mencoba; lihat jawaban lawan bicara",
+    "試したので相手の応答を見る"
+  ],
+  [
+    "#study-journey .j-exercise>h4",
+    "模擬對話",
+    "Simulated dialogue",
+    "Hội thoại mô phỏng",
+    "Simulasi dialog",
+    "模擬会話"
+  ],
+  [
+    "#study-journey .j-exercise>h4",
+    "換角色練對話",
+    "Practice another role",
+    "Luyện vai khác",
+    "Latih peran lain",
+    "役割を変えて練習"
+  ],
+  [
+    "#study-journey .j-exercise>p",
+    "看著已核對的原文，選一個角色。先自己開口，再翻看自己的原句；對方有核准音檔時可以播放。",
+    "Choose a role from the reviewed text. Speak first, then reveal your line; play the partner's approved audio when available.",
+    "Chọn vai từ văn bản đã duyệt. Nói trước rồi xem câu của mình; nghe audio đối phương nếu có.",
+    "Pilih peran dari teks terverifikasi. Bicara dulu, lalu lihat kalimat Anda; putar audio lawan jika tersedia.",
+    "確認済み原文から役を選び、先に話してから自分の文を確認します。相手の承認済み音声があれば再生できます。"
+  ],
+  [
+    "#study-journey [data-journey-source]>summary",
+    "回查完整教材",
+    "Review complete material",
+    "Xem lại toàn bộ tài liệu",
+    "Tinjau materi lengkap",
+    "教材全文を確認"
+  ],
+  [
+    ".student-study .study-reader>summary",
+    "詞句練習 · 自己試試看",
+    "Word and sentence practice",
+    "Luyện từ và câu",
+    "Latihan kata dan kalimat",
+    "語彙・文の練習"
+  ],
+  [
+    ".student-study .study-reader>summary",
+    "不熟與常錯詞句複習",
+    "Review unfamiliar and missed items",
+    "Ôn từ câu chưa quen và sai",
+    "Ulas kata dan kalimat belum dikuasai",
+    "苦手項目を復習"
+  ],
+  [
+    ".student-study .study-reader>.flexrow>button",
+    "字卡",
+    "Flashcards",
+    "Thẻ từ",
+    "Kartu kata",
+    "単語カード"
+  ],
+  [
+    ".student-study .study-reader>.flexrow>button",
+    "配對",
+    "Matching",
+    "Ghép cặp",
+    "Pencocokan",
+    "マッチング"
+  ],
+  [
+    ".student-study .study-reader>.flexrow>button",
+    "課文填空",
+    "Text cloze",
+    "Điền khuyết văn bản",
+    "Isian teks",
+    "本文の穴埋め"
+  ],
+  [
+    ".student-study .study-reader>.flexrow>button",
+    "語法對話填空",
+    "Grammar dialogue cloze",
+    "Điền khuyết hội thoại ngữ pháp",
+    "Isian dialog tata bahasa",
+    "会話文法穴埋め"
+  ],
+  [
+    "#study-card-flip",
+    "翻面",
+    "Flip card",
+    "Lật thẻ",
+    "Balik kartu",
+    "カードを裏返す"
+  ],
+  [
+    ".student-study .study-practice:has(#study-card-flip)>.flexrow>button",
+    "我記得",
+    "I remember",
+    "Tôi nhớ",
+    "Saya ingat",
+    "覚えている"
+  ],
+  [
+    ".student-study .study-practice:has(#study-card-flip)>.flexrow>button",
+    "我還不熟",
+    "Still unfamiliar",
+    "Tôi chưa quen",
+    "Belum hafal",
+    "まだ不慣れ"
+  ],
+  [
+    ".student-study .study-practice>button",
+    "下一個",
+    "Next item",
+    "Mục tiếp theo",
+    "Item berikutnya",
+    "次の項目"
+  ],
+  [
+    ".student-study .study-practice>button",
+    "再練一次",
+    "Practice again",
+    "Luyện lại",
+    "Latihan lagi",
+    "もう一度練習"
+  ],
+  [
+    ".student-study .study-practice:has(input)>.flexrow>button",
+    "核對",
+    "Check",
+    "Kiểm tra",
+    "Periksa",
+    "確認"
+  ],
+  [
+    ".student-study .study-practice:has(input)>.flexrow>button",
+    "看原句",
+    "View original sentence",
+    "Xem câu gốc",
+    "Lihat kalimat asli",
+    "原文を見る"
+  ],
+  [
+    ".student-study .study-practice:has(input)>.flexrow>button",
+    "看提示",
+    "View hint",
+    "Xem gợi ý",
+    "Lihat petunjuk",
+    "ヒントを見る"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "已作自我核對（不計分）。",
+    "Self-check complete (not scored).",
+    "Đã tự kiểm tra (không tính điểm).",
+    "Pemeriksaan mandiri selesai (tanpa nilai).",
+    "自己確認済み（採点なし）。"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "稍後可從複習入口重練。",
+    "Practice again from review later.",
+    "Có thể luyện lại trong mục ôn tập.",
+    "Latih lagi dari ulasan nanti.",
+    "後で復習から練習できます。"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "再看看課文，試試別的意思。",
+    "Review the text and try another meaning.",
+    "Xem lại văn bản và thử nghĩa khác.",
+    "Tinjau teks dan coba arti lain.",
+    "本文を見直して別の意味を選びましょう。"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "先填入自己的答案。",
+    "Enter your own answer first.",
+    "Nhập câu trả lời của bạn trước.",
+    "Masukkan jawaban Anda dahulu.",
+    "先に自分の答えを入力してください。"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "和課文一樣！",
+    "Matches the text!",
+    "Giống văn bản gốc!",
+    "Sesuai teks!",
+    "本文と一致しています！"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "再試一次，或對照課文中的說法。",
+    "Try again or compare with the text.",
+    "Thử lại hoặc đối chiếu văn bản.",
+    "Coba lagi atau bandingkan dengan teks.",
+    "もう一度試すか本文と比較してください。"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]",
+    "正在儲存這次練習…",
+    "Saving this practice…",
+    "Đang lưu lần luyện này…",
+    "Menyimpan latihan ini…",
+    "練習を保存中…"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]",
+    "已儲存這次練習紀錄。",
+    "Practice saved.",
+    "Đã lưu luyện tập.",
+    "Latihan tersimpan.",
+    "練習を保存しました。"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]",
+    "本次只練習，未傳送統計。",
+    "Practice only; no statistics sent.",
+    "Chỉ luyện tập, không gửi thống kê.",
+    "Hanya latihan; statistik tidak dikirim.",
+    "練習のみ。統計は送信していません。"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]",
+    "本次沒有同步至教師；只供自己練習。",
+    "Not synced to teacher; practice only.",
+    "Chưa đồng bộ với giáo viên, chỉ tự luyện.",
+    "Belum tersinkron ke guru; hanya latihan.",
+    "教師へ未同期。自主練習のみです。"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]",
+    "還未同步至教師；本次練習可重試同步。",
+    "Not synced to teacher; retry this practice sync.",
+    "Chưa đồng bộ với giáo viên; thử lại.",
+    "Belum tersinkron ke guru; coba lagi.",
+    "教師へ未同期。再同期できます。"
+  ],
+  [
+    ".student-study .study-reader>p[role=\"status\"]>button",
+    "重試同步",
+    "Retry sync",
+    "Thử đồng bộ lại",
+    "Coba sinkron ulang",
+    "同期を再試行"
+  ],
+  [
+    "#study-route-save-status,[data-study-route-status]",
+    "本次僅能保留本分頁的學習位置；詞句統計未連線。",
+    "Learning position is saved only in this tab; practice statistics are offline.",
+    "Vị trí học chỉ giữ trong tab; thống kê luyện tập chưa kết nối.",
+    "Posisi belajar hanya disimpan di tab ini; statistik offline.",
+    "学習位置はこのタブのみ。練習統計は未接続です。"
+  ],
+  [
+    "#study-route-save-status,[data-study-route-status]",
+    "學習位置已同步。",
+    "Learning position synced.",
+    "Đã đồng bộ vị trí học.",
+    "Posisi belajar tersinkron.",
+    "学習位置を同期しました。"
+  ],
+  [
+    "[data-study-practice-list]>summary",
+    "練習題目目錄",
+    "Practice question list",
+    "Danh sách câu luyện tập",
+    "Daftar soal latihan",
+    "練習問題一覧"
+  ],
+  [
+    "[data-study-practice-drawer=\"lesson\"]>summary",
+    "看課文",
+    "View lesson text",
+    "Xem bài đọc",
+    "Lihat teks pelajaran",
+    "本文を見る"
+  ],
+  [
+    "[data-study-practice-drawer=\"vocab\"]>summary",
+    "看生詞卡",
+    "View vocabulary cards",
+    "Xem thẻ từ mới",
+    "Lihat kartu kosakata",
+    "語彙カードを見る"
+  ],
+  [
+    "#speak-prompt",
+    "播放／重聽",
+    "Play / replay",
+    "Phát / nghe lại",
+    "Putar / ulangi",
+    "再生・再聴取"
+  ],
+  [
+    "[data-study-practice-content] .lifecycle>details>summary",
+    "看參考說法",
+    "View reference response",
+    "Xem cách trả lời mẫu",
+    "Lihat jawaban acuan",
+    "参考回答を見る"
+  ],
+  [
+    "[data-study-practice-content] .lifecycle>details>summary",
+    "看提示",
+    "View hint",
+    "Xem gợi ý",
+    "Lihat petunjuk",
+    "ヒントを見る"
+  ],
+  [
+    "[data-study-practice-content] .lifecycle>p",
+    "有音檔時可以重播跟讀。也可以先想一想，再自己回答。",
+    "Replay the audio and repeat, or think first and answer yourself.",
+    "Nghe lại và đọc theo, hoặc suy nghĩ trước và tự trả lời.",
+    "Putar ulang dan ikuti, atau pikirkan dahulu lalu jawab.",
+    "音声を繰り返して復唱するか、自分で考えて答えましょう。"
+  ],
+  [
+    "#study-voice-wrap>p",
+    "錄音預設只供自己回放。只有你按「確認並上傳給老師」，這題才會送出。",
+    "Recording is private by default. Only send it by selecting Confirm and upload to teacher.",
+    "Bản ghi mặc định chỉ để tự nghe. Chỉ gửi khi chọn xác nhận và gửi giáo viên.",
+    "Rekaman bersifat pribadi secara bawaan. Hanya terkirim setelah konfirmasi unggah ke guru.",
+    "録音は初期状態では自分のみ再生できます。教師への送信を確定した場合のみ提出されます。"
+  ],
+  [
+    "#study-voice-wrap>p",
+    "只在這個頁面供你回放，不會上傳；完成練習或離開頁面後會清除。",
+    "Replay only on this page, not uploaded. Cleared when you finish or leave.",
+    "Chỉ tự nghe trong trang này, không tải lên; xóa khi hoàn thành hoặc rời trang.",
+    "Hanya diputar di halaman ini, tidak diunggah; dihapus setelah selesai atau keluar.",
+    "このページでのみ再生でき、送信しません。練習完了または離脱時に消去します。"
+  ],
+  [
+    "#study-voice-state",
+    "這題尚未上傳。",
+    "This response has not been uploaded.",
+    "Câu này chưa tải lên.",
+    "Jawaban ini belum diunggah.",
+    "この回答は未送信です。"
+  ],
+  [
+    "#study-voice-state",
+    "本次錄音尚未上傳。",
+    "This recording has not been uploaded.",
+    "Bản ghi này chưa tải lên.",
+    "Rekaman ini belum diunggah.",
+    "この録音は未送信です。"
+  ],
+  [
+    "#study-voice-state",
+    "已上傳給老師。",
+    "Uploaded to teacher.",
+    "Đã gửi giáo viên.",
+    "Diunggah ke guru.",
+    "教師に送信しました。"
+  ],
+  [
+    ".student-study #h",
+    "自學已暫存",
+    "Self-study saved",
+    "Đã lưu tự học",
+    "Belajar mandiri tersimpan",
+    "自習を保存しました"
+  ],
+  [
+    "#study-reenter",
+    "返回活動",
+    "Return to activity",
+    "Quay lại hoạt động",
+    "Kembali ke aktivitas",
+    "活動に戻る"
+  ],
+  [
+    "#study-reenter",
+    "重新登入",
+    "Sign in again",
+    "Đăng nhập lại",
+    "Masuk lagi",
+    "再ログイン"
+  ],
+  [
+    ".student-study .study-attempt-review details>summary",
+    "看參考說法",
+    "View reference response",
+    "Xem cách trả lời mẫu",
+    "Lihat jawaban acuan",
+    "参考回答を見る"
+  ],
+  [
+    ".student-study .study-attempt-review p",
+    "尚無教師文字回饋。",
+    "No written feedback from teacher yet.",
+    "Chưa có phản hồi viết từ giáo viên.",
+    "Belum ada umpan balik tertulis.",
+    "教師の記述フィードバックはまだありません。"
+  ],
+  [
+    ".exam .card>p.small",
+    "口語短答。站內錄音最長 23 秒；請勿說出姓名或其他個資。",
+    "Short speaking response. Record up to 23 seconds; do not say your name or personal information.",
+    "Trả lời nói ngắn. Ghi âm tối đa 23 giây; không nói tên hoặc thông tin cá nhân.",
+    "Jawaban lisan singkat. Rekam maksimal 23 detik; jangan sebut nama atau data pribadi.",
+    "短い発話回答。録音は最大23秒です。氏名などの個人情報を話さないでください。"
+  ],
+  [
+    ".exam .card>p.small",
+    "本題音檔可能使用 AI 合成語音。",
+    "Audio for this question may use AI speech.",
+    "Audio câu này có thể dùng giọng AI.",
+    "Audio soal ini mungkin menggunakan suara AI.",
+    "この問題の音声にはAI合成音声が使われる場合があります。"
+  ],
+  [
+    ".exam .card>p",
+    "交卷後不能修改作答。確認送出後，才會將答案和錄音交給老師。",
+    "After submission, answers cannot be changed. Confirm to send answers and recordings to the teacher.",
+    "Không sửa được sau khi nộp. Xác nhận gửi đáp án và ghi âm cho giáo viên.",
+    "Jawaban tidak dapat diubah setelah dikumpulkan. Konfirmasi untuk mengirim jawaban dan rekaman ke guru.",
+    "提出後は回答を変更できません。確定すると回答と録音が教師に送信されます。"
   ]
 ];
 
@@ -2155,8 +2731,326 @@
     "Chưa hoàn thành: $1",
     "Belum selesai: $1",
     "未完了：$1"
+  ],
+  [
+    "#study-journey [data-journey-module]>small",
+    "^(\\d+)／(\\d+) 段自評完成$",
+    "$1/$2 sections self-checked",
+    "Tự kiểm tra $1/$2 phần",
+    "$1/$2 bagian diperiksa sendiri",
+    "$1/$2部分を自己確認"
+  ],
+  [
+    "#study-journey [data-journey-section]>small",
+    "^(\\d+) 段 · 約 (\\d+) 分鐘 · 自評完成 (\\d+) 段$",
+    "$1 sections · about $2 min · $3 self-checked",
+    "$1 phần · khoảng $2 phút · tự kiểm tra $3",
+    "$1 bagian · sekitar $2 menit · $3 diperiksa sendiri",
+    "$1部分・約$2分・自己確認$3"
+  ],
+  [
+    "#study-journey [data-journey-section]>small",
+    "^(\\d+) 段 · 約 (\\d+) 分鐘 · 看過 (\\d+) 段 · 自評完成 (\\d+) 段$",
+    "$1 sections · about $2 min · $3 viewed · $4 self-checked",
+    "$1 phần · khoảng $2 phút · đã xem $3 · tự kiểm tra $4",
+    "$1 bagian · sekitar $2 menit · $3 dilihat · $4 diperiksa sendiri",
+    "$1部分・約$2分・閲覧$3・自己確認$4"
+  ],
+  [
+    "#study-journey [data-journey-role]",
+    "^我是 (.*)$",
+    "I am $1",
+    "Tôi là $1",
+    "Saya $1",
+    "私は $1"
+  ],
+  [
+    ".student-study .study-practice>p.small",
+    "^字卡 (\\d+)／(\\d+)$",
+    "Flashcard $1/$2",
+    "Thẻ từ $1/$2",
+    "Kartu $1/$2",
+    "単語カード $1/$2"
+  ],
+  [
+    ".student-study .study-practice>p.small",
+    "^配對 (\\d+)／(\\d+)$",
+    "Matching $1/$2",
+    "Ghép cặp $1/$2",
+    "Pencocokan $1/$2",
+    "マッチング $1/$2"
+  ],
+  [
+    ".student-study .study-practice>p.small",
+    "^課文填空 (\\d+)／(\\d+)$",
+    "Text cloze $1/$2",
+    "Điền khuyết $1/$2",
+    "Isian teks $1/$2",
+    "本文穴埋め $1/$2"
+  ],
+  [
+    ".student-study .study-practice>p.small",
+    "^語法對話填空 (\\d+)／(\\d+)$",
+    "Dialogue cloze $1/$2",
+    "Điền hội thoại $1/$2",
+    "Isian dialog $1/$2",
+    "会話穴埋め $1/$2"
+  ],
+  [
+    ".student-study .study-practice>p[role=\"status\"]",
+    "^配對正確！ (.*)$",
+    "Correct match! $1",
+    "Ghép đúng! $1",
+    "Cocok! $1",
+    "正しい組み合わせ！ $1"
+  ],
+  [
+    ".student-study .study-jump-widget>p.small",
+    "^看過 (\\d+)／(\\d+) 題 · 第 (\\d+) 題尚未送出作答$",
+    "Viewed $1/$2 · question $3 not submitted",
+    "Đã xem $1/$2 · câu $3 chưa gửi",
+    "Dilihat $1/$2 · soal $3 belum dikirim",
+    "閲覧 $1/$2・第$3問は未提出"
+  ],
+  [
+    ".student-study .study-jump-widget>p.small",
+    "^看過 (\\d+)／(\\d+) 題 · 第 (\\d+) 題有未送出的練習$",
+    "Viewed $1/$2 · question $3 has unsent practice",
+    "Đã xem $1/$2 · câu $3 có bài chưa gửi",
+    "Dilihat $1/$2 · soal $3 memiliki latihan belum dikirim",
+    "閲覧 $1/$2・第$3問は未送信練習あり"
+  ],
+  [
+    ".student-study .study-jump-widget>p.small",
+    "^看過 (\\d+)／(\\d+) 題 · 第 (\\d+) 題有已送出的作答$",
+    "Viewed $1/$2 · question $3 submitted",
+    "Đã xem $1/$2 · câu $3 đã gửi",
+    "Dilihat $1/$2 · soal $3 sudah dikirim",
+    "閲覧 $1/$2・第$3問提出済み"
+  ],
+  [
+    ".exam label:has(>#voice-file)",
+    "^或上傳檔案（最大 (\\d+) KB）$",
+    "Or upload a file (max $1 KB)",
+    "Hoặc tải tệp lên (tối đa $1 KB)",
+    "Atau unggah berkas (maks $1 KB)",
+    "ファイルをアップロード（最大$1 KB）"
   ]
 ].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
+  // Native confirm/alert are intentionally limited to exact, audited messages.
+  // Unknown or user-composed strings go through unchanged; preserve browser confirmation semantics.
+  const dialogRows = [
+  [
+    "無法在這台裝置保留跨日連線，請先在這個分頁完成練習。",
+    "Cannot retain the session overnight on this device. Finish your practice in this tab.",
+    "Không thể giữ phiên qua ngày trên thiết bị này. Hãy hoàn thành luyện tập trong tab này.",
+    "Sesi tidak dapat disimpan lintas hari di perangkat ini. Selesaikan latihan di tab ini.",
+    "この端末では翌日まで接続を保持できません。このタブで練習を完了してください。"
+  ],
+  [
+    "確定登出？共用裝置請記得登出；如要再次登入，請老師補發。",
+    "Sign out? On a shared device, remember to sign out. Ask your teacher for a new link to sign in again.",
+    "Đăng xuất? Hãy đăng xuất trên thiết bị dùng chung. Xin giáo viên cấp lại liên kết để đăng nhập.",
+    "Keluar? Ingat keluar di perangkat bersama. Minta tautan baru dari guru untuk masuk lagi.",
+    "ログアウトしますか？共用端末では必ずログアウトし、再ログインには教師へ再発行を依頼してください。"
+  ],
+  [
+    "補發後舊的啟用連結會失效。確定補發？",
+    "Reissuing invalidates the old activation link. Continue?",
+    "Cấp lại sẽ vô hiệu hóa liên kết cũ. Tiếp tục?",
+    "Penerbitan ulang membatalkan tautan lama. Lanjutkan?",
+    "再発行すると以前のリンクは無効になります。続けますか？"
+  ],
+  [
+    "分享這份已核准簡報給這個班級？連結持續有效，直到你手動停止。學生仍以自己的帳號登入。",
+    "Share approved slides with this class? The link stays active until manually stopped. Students use their own accounts.",
+    "Chia sẻ slide đã duyệt cho lớp? Liên kết có hiệu lực đến khi dừng thủ công. Học viên dùng tài khoản riêng.",
+    "Bagikan slide disetujui ke kelas? Tautan aktif hingga dihentikan manual. Siswa memakai akun sendiri.",
+    "承認済みスライドをこのクラスに共有しますか？手動停止までリンクは有効です。学習者は自分のアカウントで利用します。"
+  ],
+  [
+    "確定停止學生觀看這份簡報？",
+    "Stop student access to these slides?",
+    "Dừng quyền xem slide của học viên?",
+    "Hentikan akses siswa ke slide?",
+    "学習者のスライド閲覧を停止しますか？"
+  ],
+  [
+    "確定刪除本頁？至少保留 1 頁。",
+    "Delete this slide? Keep at least one slide.",
+    "Xóa slide này? Giữ ít nhất một slide.",
+    "Hapus slide ini? Sisakan minimal satu slide.",
+    "このスライドを削除しますか？最低1枚残してください。"
+  ],
+  [
+    "將切換目前分頁的內容。若有新修改，請先暫存。確定切換？",
+    "Switch this tab's content? Save new changes first.",
+    "Chuyển nội dung tab này? Lưu thay đổi mới trước.",
+    "Ganti isi tab ini? Simpan perubahan baru dahulu.",
+    "このタブの内容を切り替えますか？新たな変更は先に保存してください。"
+  ],
+  [
+    "捨棄這份未完成草稿？已核准或已發放的內容不變。",
+    "Discard this unfinished draft? Approved or released content will not change.",
+    "Bỏ bản nháp chưa xong? Nội dung đã duyệt hoặc giao không đổi.",
+    "Buang draf belum selesai? Konten disetujui atau dirilis tidak berubah.",
+    "未完了の下書きを破棄しますか？承認済み・公開済み内容は変更しません。"
+  ],
+  [
+    "重新擬定三項教學目標？完整取得後才會替換原目標。",
+    "Regenerate three learning goals? Existing goals are replaced only after a complete result.",
+    "Tạo lại ba mục tiêu? Chỉ thay mục tiêu cũ sau khi nhận đủ.",
+    "Buat ulang tiga tujuan? Tujuan lama diganti setelah hasil lengkap.",
+    "3件の学習目標を再作成しますか？完全な結果を取得後にのみ置き換えます。"
+  ],
+  [
+    "請先確認管理員已處理帳務或生圖設定。解除暫停不會立即送出生圖請求。繼續嗎？",
+    "Confirm the administrator has fixed billing or image settings. Resuming does not immediately send an image request. Continue?",
+    "Xác nhận quản trị viên đã xử lý thanh toán hoặc cài đặt ảnh. Tiếp tục không gửi yêu cầu tạo ảnh ngay. Tiếp tục?",
+    "Pastikan admin telah memperbaiki pembayaran atau pengaturan gambar. Melanjutkan tidak langsung mengirim permintaan gambar. Lanjutkan?",
+    "管理者が請求・画像生成設定を対応済みか確認してください。再開しても直ちに画像生成は行いません。続けますか？"
+  ],
+  [
+    "只重做互動簡報草稿；完成前不會取代現有簡報。繼續嗎？",
+    "Regenerate only the slide draft; current slides are kept until completion. Continue?",
+    "Chỉ tạo lại bản nháp slide; giữ slide hiện tại đến khi hoàn tất. Tiếp tục?",
+    "Buat ulang hanya draf slide; slide saat ini dipertahankan hingga selesai. Lanjutkan?",
+    "スライドの下書きだけ再作成します。完了まで現在のスライドは保持します。続けますか？"
+  ],
+  [
+    "只重做這個工作區的草稿，會取代目前未儲存的內容。繼續嗎？",
+    "Regenerate only this workspace's draft, replacing unsaved content. Continue?",
+    "Chỉ tạo lại bản nháp trong khu vực này, thay nội dung chưa lưu. Tiếp tục?",
+    "Buat ulang draf ruang kerja ini saja, mengganti konten belum tersimpan. Lanjutkan?",
+    "この作業領域の下書きのみ再作成し、未保存内容を置き換えます。続けますか？"
+  ],
+  [
+    "開啟課程將取代此分頁尚未核准的備課草稿。確定切換？",
+    "Opening the course replaces this tab's unapproved plan. Switch?",
+    "Mở khóa học sẽ thay bản soạn chưa duyệt trong tab. Chuyển?",
+    "Membuka kursus mengganti rencana belum disetujui di tab ini. Beralih?",
+    "コースを開くとこのタブの未承認授業案が置き換わります。切り替えますか？"
+  ],
+  [
+    "將切換目前備課草稿。要繼續嗎？",
+    "Switch the current planning draft. Continue?",
+    "Chuyển bản nháp soạn bài hiện tại. Tiếp tục?",
+    "Ganti draf persiapan saat ini. Lanjutkan?",
+    "現在の授業準備下書きを切り替えます。続けますか？"
+  ],
+  [
+    "只移除此班的教材安排？可從「已移除的班級安排」加回；這不會封存教材、關閉學生入口或移除學習紀錄。",
+    "Remove this class's assignment only? You can restore it later. Materials, student access and records remain unchanged.",
+    "Chỉ xóa phân công lớp này? Có thể khôi phục. Tài liệu, quyền truy cập và hồ sơ không đổi.",
+    "Hapus penugasan kelas ini saja? Dapat dipulihkan. Materi, akses siswa, dan catatan tetap.",
+    "このクラスの割り当てのみ解除しますか？復元可能です。教材・学習者入口・記録は変更しません。"
+  ],
+  [
+    "移除本頁任務卡？已個別加入的班級提問不會刪除。",
+    "Remove this slide's task card? Separately added class questions are retained.",
+    "Xóa thẻ nhiệm vụ slide này? Câu hỏi lớp thêm riêng vẫn giữ.",
+    "Hapus kartu tugas slide ini? Soal kelas yang ditambah terpisah tetap.",
+    "このスライドのタスクカードを削除しますか？個別追加の質問は保持します。"
+  ],
+  [
+    "上一道即時題仍開放。先停止上一題，再開放本題？",
+    "Previous live question is still open. Close it and open this one?",
+    "Câu trực tiếp trước vẫn mở. Đóng câu trước và mở câu này?",
+    "Soal langsung sebelumnya masih terbuka. Tutup lalu buka soal ini?",
+    "前のリアルタイム質問が公開中です。停止してこの質問を開きますか？"
+  ],
+  [
+    "確定刪除本頁？刪除後仍會保留至少 1 頁。",
+    "Delete this slide? At least one slide will remain.",
+    "Xóa slide này? Vẫn giữ ít nhất một slide.",
+    "Hapus slide ini? Minimal satu slide tetap ada.",
+    "このスライドを削除しますか？最低1枚残ります。"
+  ],
+  [
+    "只重試這組。只有新草稿通過格式檢查才會取代這組的舊草稿。繼續？",
+    "Retry just this group? Old draft is replaced only if the new one passes format checks.",
+    "Chỉ thử lại nhóm này? Bản cũ chỉ bị thay khi bản mới qua kiểm tra định dạng.",
+    "Ulangi kelompok ini saja? Draf lama diganti hanya jika draf baru lolos pemeriksaan format.",
+    "このグループだけ再試行しますか？形式検査に合格した場合のみ置き換えます。"
+  ],
+  [
+    "再試一次？本次試做結果僅保留到關閉視窗為止。",
+    "Try again? This trial's result lasts only until the window closes.",
+    "Thử lại? Kết quả làm thử chỉ giữ đến khi đóng cửa sổ.",
+    "Coba lagi? Hasil uji coba hanya disimpan hingga jendela ditutup.",
+    "再試答しますか？結果はウィンドウを閉じるまで保持されます。"
+  ],
+  [
+    "尚未確認的錄音會清除，確定回上一題？",
+    "Unconfirmed recording will be cleared. Return to the previous question?",
+    "Bản ghi chưa xác nhận sẽ bị xóa. Về câu trước?",
+    "Rekaman belum dikonfirmasi akan dihapus. Kembali ke soal sebelumnya?",
+    "未確定録音を消去します。前の問題に戻りますか？"
+  ],
+  [
+    "重錄會取代本機錄音，確定重新作答？",
+    "Rerecording replaces the local recording. Record again?",
+    "Ghi lại sẽ thay bản ghi cục bộ. Ghi lại?",
+    "Merekam ulang mengganti rekaman lokal. Rekam lagi?",
+    "再録音すると端末上の録音が置き換わります。再録音しますか？"
+  ],
+  [
+    "讀回這個卷型會取代此卷目前的編輯。其他卷型不受影響。確定讀回？",
+    "Opening this paper replaces its current edits; other papers are unchanged. Continue?",
+    "Mở đề này sẽ thay chỉnh sửa hiện tại; đề khác không đổi. Tiếp tục?",
+    "Membuka lembar ini mengganti edit saat ini; lembar lain tetap. Lanjutkan?",
+    "この試験を読み込むと現在の編集を置き換えます。他の試験は変更しません。続けますか？"
+  ],
+  [
+    "從目前草稿移除此題？已發放考卷不受影響。",
+    "Remove this question from the draft? Released papers are unchanged.",
+    "Xóa câu này khỏi bản nháp? Đề đã giao không đổi.",
+    "Hapus soal ini dari draf? Lembar dirilis tidak berubah.",
+    "下書きからこの問題を削除しますか？公開済み試験は変更しません。"
+  ],
+  [
+    "只重做本題的三項學習引導，題目、參考說法和音檔都會保留。繼續嗎？",
+    "Regenerate only the three learning hints. The question, reference answer and audio remain unchanged. Continue?",
+    "Chỉ tạo lại ba hướng dẫn học. Câu hỏi, đáp án tham khảo và audio giữ nguyên. Tiếp tục?",
+    "Buat ulang tiga panduan belajar saja. Soal, jawaban acuan, dan audio tetap. Lanjutkan?",
+    "この問題の3件の学習ガイドだけ再作成します。問題・参考回答・音声を保持します。続けますか？"
+  ],
+  [
+    "讀回自學草稿只會取代目前自學編輯內容，確定繼續？",
+    "Opening the study draft replaces only current study edits. Continue?",
+    "Mở bản nháp tự học chỉ thay chỉnh sửa tự học hiện tại. Tiếp tục?",
+    "Membuka draf belajar hanya mengganti edit belajar saat ini. Lanjutkan?",
+    "自習下書きを開くと現在の自習編集のみ置き換えます。続けますか？"
+  ],
+  [
+    "為這班尚未有帳號的座號建立固定帳密？既有帳密與學習紀錄不會更動。",
+    "Create fixed accounts for unassigned seat numbers in this class? Existing accounts and records are unchanged.",
+    "Tạo tài khoản cố định cho số chỗ chưa có tài khoản? Tài khoản và hồ sơ cũ không đổi.",
+    "Buat akun tetap untuk nomor siswa yang belum punya akun? Akun dan catatan lama tetap.",
+    "未登録の座席番号に固定アカウントを作成しますか？既存アカウント・記録は変更しません。"
+  ],
+  [
+    "確定登出？尚未暫存的答案不會保留。",
+    "Sign out? Unsaved answers will be lost.",
+    "Đăng xuất? Câu trả lời chưa lưu sẽ mất.",
+    "Keluar? Jawaban belum tersimpan akan hilang.",
+    "ログアウトしますか？未保存の回答は失われます。"
+  ]
+];
+  function localizeDialog(value) {
+    if (typeof value !== 'string') return value;
+    const row=dialogRows.find(r=>r[0]===value);
+    return row ? row[supported.indexOf(locale)] : value;
+  }
+  function bindDialogs() {
+    for (const key of ['confirm','alert']) {
+      const native=window[key];
+      if (typeof native!=='function' || native.aomLocalized) continue;
+      const fn=function(value){return native.call(window,localizeDialog(value));};
+      fn.aomLocalized=true;
+      window[key]=fn;
+    }
+  }
   const localized = new WeakMap();
   const selectors = [...new Set([...interfaceRows.map(row=>row[0]),...patternRows.map(row=>row.selector)])].join(',');
   function applyInterface(root) {
@@ -2205,6 +3099,7 @@
     const picker = document.getElementById('aom-interface-language');
     if (!picker) return;
     picker.value = locale;
+    bindDialogs();
     apply();
     picker.addEventListener('change', () => {
       if (!supported.includes(picker.value)) return;
