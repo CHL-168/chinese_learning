@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const site='https://video-fixture.test/launch.html',html=fs.readFileSync(require('node:path').join(__dirname,'../launch.html'),'utf8');
 const invite='a'.repeat(64),id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),work=id(1),uid=id(2),teacher=id(3),video=id(4),videoPath=teacher+'/'+video+'.vwebm';
 // Silent synthetic video fixture, no real student/media or external network.
-const bytes=execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x64:r=10:d=1','-an','-c:v','libvpx','-f','webm','pipe:1']);
+const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'huayu-video-fixture-'));const clip=require('node:path').join(dir,'test.webm');let bytes;try{execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x64:r=10:d=1','-an','-c:v','libvpx',clip]);bytes=fs.readFileSync(clip);}finally{fs.rmSync(dir,{recursive:true,force:true});}
 const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
  const p=await b.newPage();p.setDefaultTimeout(8000);let missing=true,requests=0;const errors=[];
