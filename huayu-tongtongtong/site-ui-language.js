@@ -258,6 +258,7 @@
     "listenPrompt": "再生・再聴取"
   }
 };
+  const supported = Object.keys(messages);
   // Selector- and source-specific operational strings; no text scanning in learning
   // content or user-entered fields. Match only direct text nodes of known UI elements.
   const interfaceRows = [
@@ -1430,7 +1431,7 @@
     "この単元には既に50件の活動があります。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在連線…",
     "Connecting…",
     "Đang kết nối…",
@@ -1438,7 +1439,7 @@
     "接続中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在登入…",
     "Signing in…",
     "Đang đăng nhập…",
@@ -1446,7 +1447,7 @@
     "ログイン中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在核對座號…",
     "Checking seat number…",
     "Đang kiểm tra số chỗ…",
@@ -1454,7 +1455,7 @@
     "座席番号を確認中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "更新我的課程…",
     "Refreshing my courses…",
     "Đang cập nhật khóa học…",
@@ -1462,7 +1463,7 @@
     "コースを更新中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "請先完成目前的編輯。",
     "Finish the current edit first.",
     "Hoàn tất chỉnh sửa hiện tại.",
@@ -1470,7 +1471,7 @@
     "現在の編集を完了してください。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在整理教材，原稿會保留…",
     "Organizing material; original will be kept…",
     "Đang sắp xếp tài liệu, giữ bản gốc…",
@@ -1478,7 +1479,7 @@
     "教材を整理中。原稿を保持します…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已復原原有分區與來源資訊。",
     "Original sections and sources restored.",
     "Đã khôi phục các phần và nguồn gốc.",
@@ -1486,7 +1487,7 @@
     "元の区分と出典を復元しました。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已套用草稿；其他已核對的區塊不受影響。",
     "Draft applied; other reviewed sections are unchanged.",
     "Đã áp dụng bản nháp; giữ nguyên phần đã kiểm tra.",
@@ -1494,7 +1495,7 @@
     "下書きを適用しました。他の確認済み区分は変更していません。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已暫存至教材庫。下次請點「繼續備課」；這份草稿未核准，也未發放。",
     "Draft saved to material library. Choose Continue planning next time. Not approved or released.",
     "Đã lưu bản nháp vào kho tài liệu. Chọn tiếp tục soạn bài lần sau. Chưa duyệt hay giao.",
@@ -1502,7 +1503,7 @@
     "教材庫に下書きを保存しました。次回は授業準備を続けてください。未承認・未公開です。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在處理中，完成後再切換。",
     "Wait for processing to finish before switching.",
     "Đợi xử lý xong trước khi chuyển.",
@@ -1510,7 +1511,7 @@
     "処理完了後に切り替えてください。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "AI 正在分析貼上的文字…",
     "AI is analyzing the pasted text…",
     "AI đang phân tích văn bản…",
@@ -1518,7 +1519,7 @@
     "AIが貼り付けた文を分析中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "AI 正在讀教材與擬定三項目標…",
     "AI is reading materials and drafting three goals…",
     "AI đang đọc tài liệu và soạn ba mục tiêu…",
@@ -1526,7 +1527,7 @@
     "AIが教材を読み、3件の目標を作成中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "本次評量出題未完成；已保留通過核對的部分題目。",
     "Assessment generation is incomplete; validated questions were kept.",
     "Chưa tạo xong bài đánh giá; giữ câu đã kiểm tra.",
@@ -1534,7 +1535,7 @@
     "出題未完了。検証済み問題は保持しています。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "評量草稿已生成。請逐題核對；聽力需另行配音。",
     "Assessment draft ready. Review each question; listening needs audio.",
     "Bản nháp đã sẵn sàng. Kiểm tra từng câu; phần nghe cần audio.",
@@ -1542,7 +1543,7 @@
     "評価の下書きができました。各問題を確認し、聴解音声を用意してください。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在儲存核准版本…",
     "Saving approved version…",
     "Đang lưu phiên bản đã duyệt…",
@@ -1550,7 +1551,7 @@
     "承認済み版を保存中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已儲存核准單元，可在自學或評量發放。",
     "Approved unit saved. Release from self-study or assessment.",
     "Đã lưu bài duyệt. Có thể giao tự học hoặc đánh giá.",
@@ -1558,7 +1559,7 @@
     "承認済み単元を保存しました。自習または評価から公開できます。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在讀回已存的單元與圖音…",
     "Opening saved unit and media…",
     "Đang mở bài và phương tiện đã lưu…",
@@ -1566,7 +1567,7 @@
     "保存済み単元とメディアを読込中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在為所選班級開放活動…",
     "Releasing activity to selected class…",
     "Đang mở hoạt động cho lớp đã chọn…",
@@ -1574,7 +1575,7 @@
     "選択したクラスへ活動を公開中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "此班尚未綁定學生，未發放。請先批次建立固定帳密或配對既有帳號。",
     "No learners are linked to this class; not released. Create fixed accounts or link existing ones first.",
     "Chưa có học viên liên kết, chưa giao. Tạo tài khoản cố định hoặc liên kết tài khoản có sẵn trước.",
@@ -1582,7 +1583,7 @@
     "学習者が未登録のため公開していません。固定アカウント作成または既存アカウント登録を先に行ってください。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在生成情境圖…",
     "Generating scene image…",
     "Đang tạo hình tình huống…",
@@ -1590,7 +1591,7 @@
     "場面画像を生成中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "情境圖已更新到草稿。",
     "Scene image updated in draft.",
     "Đã cập nhật hình vào bản nháp.",
@@ -1598,7 +1599,7 @@
     "下書きの場面画像を更新しました。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "試答未啟動，請檢查題目。",
     "Trial not started; check the questions.",
     "Chưa bắt đầu làm thử; kiểm tra câu hỏi.",
@@ -1606,7 +1607,7 @@
     "試答未開始。問題を確認してください。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在準備逐句配音…",
     "Preparing sentence audio…",
     "Đang chuẩn bị audio từng câu…",
@@ -1614,7 +1615,7 @@
     "文ごとの音声を準備中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已配完所有句子。",
     "Audio ready for all sentences.",
     "Đã tạo audio cho mọi câu.",
@@ -1622,7 +1623,7 @@
     "全ての文の音声を作成しました。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已取消。",
     "Canceled.",
     "Đã hủy.",
@@ -1630,7 +1631,7 @@
     "キャンセルしました。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "準備學生畫面…",
     "Preparing learner view…",
     "Đang chuẩn bị giao diện học viên…",
@@ -1638,7 +1639,7 @@
     "学習者画面を準備中…"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已回教師端，未建立學生紀錄。",
     "Returned to teacher view; no student record created.",
     "Đã quay về giao diện giáo viên; không tạo hồ sơ học viên.",
@@ -1646,7 +1647,7 @@
     "教師画面に戻りました。学習記録は作成していません。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "已讀回私人自學草稿，未變更已發放內容。",
     "Private study draft opened; released content is unchanged.",
     "Đã mở bản nháp riêng; giữ nguyên nội dung đã giao.",
@@ -1654,7 +1655,7 @@
     "非公開下書きを開きました。公開済み内容は変更していません。"
   ],
   [
-    "#note,.work-hint",
+    "#note,.work-feedback",
     "正在補齊自學語言輔助…",
     "Completing self-study language aids…",
     "Đang bổ sung hỗ trợ ngôn ngữ tự học…",
@@ -1732,14 +1733,432 @@
     "Đã kiểm tra câu này, có thể luyện lại.",
     "Sudah diperiksa. Anda bisa berlatih lagi.",
     "確認済みです。再練習できます。"
+  ],
+  [
+    "label:has(>#upload)",
+    "上傳教材（PDF、Word (.docx)、TXT、Markdown (.md)）",
+    "Upload material (PDF, Word, TXT, Markdown)",
+    "Tải tài liệu (PDF, Word, TXT, Markdown)",
+    "Unggah materi (PDF, Word, TXT, Markdown)",
+    "教材をアップロード（PDF、Word、TXT、Markdown）"
+  ],
+  [
+    "label:has(>#source)",
+    "教材文字",
+    "Material text",
+    "Văn bản tài liệu",
+    "Teks materi",
+    "教材本文"
+  ],
+  [
+    "label:has(>#title)",
+    "單元名稱",
+    "Unit title",
+    "Tên bài",
+    "Judul unit",
+    "単元名"
+  ],
+  [
+    "label:has(>#tbcl)",
+    "程度（TBCL／TOCFL）",
+    "Level (TBCL / TOCFL)",
+    "Trình độ (TBCL / TOCFL)",
+    "Tingkat (TBCL / TOCFL)",
+    "レベル（TBCL／TOCFL）"
+  ],
+  [
+    "label:has(>#approval)",
+    "已核對教材及目標",
+    "Materials and goals reviewed",
+    "Đã kiểm tra tài liệu và mục tiêu",
+    "Materi dan tujuan terverifikasi",
+    "教材・目標を確認済み"
+  ],
+  [
+    "label:has(>#minutes)",
+    "授課總分鐘",
+    "Total teaching minutes",
+    "Tổng phút dạy",
+    "Total menit mengajar",
+    "授業時間（分）"
+  ],
+  [
+    "label:has(>#method)",
+    "主教學法",
+    "Main teaching approach",
+    "Phương pháp dạy chính",
+    "Pendekatan utama",
+    "主な指導法"
+  ],
+  [
+    "label:has(>#course-search)",
+    "搜尋課程",
+    "Search courses",
+    "Tìm khóa học",
+    "Cari kursus",
+    "コース検索"
+  ],
+  [
+    "label:has(>#student-label)",
+    "學生顯示代號（勿用真名）",
+    "Student display ID (no real names)",
+    "Mã hiển thị học viên (không dùng tên thật)",
+    "ID tampilan siswa (tanpa nama asli)",
+    "学習者表示ID（本名不要）"
+  ],
+  [
+    "label:has(>#study-use-slides)",
+    "選用已核准的課堂簡報作為參考",
+    "Use approved slides as reference",
+    "Dùng slide đã duyệt làm tham khảo",
+    "Gunakan slide terverifikasi sebagai rujukan",
+    "承認済みスライドを参考にする"
+  ],
+  [
+    "label:has(>#reviewed)",
+    "已核對簡報、自學活動、評量題與聽力音檔",
+    "Slides, study, assessment and audio reviewed",
+    "Đã kiểm tra slide, tự học, câu hỏi và audio",
+    "Slide, belajar, soal dan audio terverifikasi",
+    "スライド・自習・評価・音声を確認済み"
+  ],
+  [
+    "label:has(>#publish-class)",
+    "1. 班級",
+    "1. Class",
+    "1. Lớp",
+    "1. Kelas",
+    "1. クラス"
+  ],
+  [
+    "label:has(>#units)",
+    "2. 已核准課程",
+    "2. Approved course",
+    "2. Khóa học đã duyệt",
+    "2. Kursus disetujui",
+    "2. 承認済みコース"
+  ],
+  [
+    "#prep-step-1>.source-review>h3",
+    "教材分區核對",
+    "Review material sections",
+    "Kiểm tra phần tài liệu",
+    "Periksa bagian materi",
+    "教材区分確認"
+  ],
+  [
+    "#prep-step-2>.goal-block>h3",
+    "教學目標",
+    "Learning goals",
+    "Mục tiêu học",
+    "Tujuan belajar",
+    "学習目標"
+  ],
+  [
+    "#prep-step-2>.tbcl-stage>h3",
+    "TBCL 補充建議",
+    "TBCL supplement suggestions",
+    "Gợi ý bổ sung TBCL",
+    "Saran tambahan TBCL",
+    "TBCL補足提案"
+  ],
+  [
+    "#tbcl-theme-summary",
+    "選擇情境主題（可複選）",
+    "Choose situation topics (multiple)",
+    "Chọn chủ đề tình huống (nhiều)",
+    "Pilih topik situasi (beberapa)",
+    "場面テーマを選択（複数可）"
+  ],
+  [
+    "#tbcl>option[value=\"\"]",
+    "請教師選擇級別",
+    "Select level",
+    "Chọn cấp độ",
+    "Pilih tingkat",
+    "レベルを選択"
+  ],
+  [
+    "#panel-material-library>h3",
+    "教材與備課草稿",
+    "Materials and planning drafts",
+    "Tài liệu và bản nháp soạn bài",
+    "Materi dan draf persiapan",
+    "教材・授業準備下書き"
+  ],
+  [
+    "#panel-courses>h3",
+    "班級課程安排",
+    "Class course assignments",
+    "Phân công khóa học cho lớp",
+    "Penugasan kursus kelas",
+    "クラスのコース割り当て"
+  ],
+  [
+    "#panel-courses>h3",
+    "已核准教學版本",
+    "Approved teaching versions",
+    "Phiên bản dạy đã duyệt",
+    "Versi pengajaran disetujui",
+    "承認済み授業版"
+  ],
+  [
+    "#panel-accounts h3",
+    "班級",
+    "Classes",
+    "Lớp",
+    "Kelas",
+    "クラス"
+  ],
+  [
+    "#panel-accounts h3",
+    "學生帳號",
+    "Student accounts",
+    "Tài khoản học viên",
+    "Akun siswa",
+    "学習者アカウント"
+  ],
+  [
+    "#panel-accounts summary",
+    "依班級批次建立固定帳密",
+    "Create fixed class accounts in bulk",
+    "Tạo hàng loạt tài khoản cố định",
+    "Buat akun tetap kelas sekaligus",
+    "クラスの固定アカウントを一括作成"
+  ],
+  [
+    "#panel-accounts summary",
+    "個別新增既有類型的帳號",
+    "Add individual account",
+    "Thêm tài khoản riêng lẻ",
+    "Tambah akun individu",
+    "個別アカウントを追加"
+  ],
+  [
+    "#study-journey .j-immediate h4",
+    "理解練習",
+    "Comprehension practice",
+    "Luyện hiểu",
+    "Latihan pemahaman",
+    "理解練習"
+  ],
+  [
+    "#study-journey .j-immediate h4",
+    "自己試一次",
+    "Try it yourself",
+    "Tự thử một lần",
+    "Coba sendiri",
+    "自分で試す"
+  ],
+  [
+    "#study-journey [data-journey-module=\"vocabulary\"]>strong",
+    "學詞彙",
+    "Vocabulary",
+    "Từ vựng",
+    "Kosakata",
+    "語彙"
+  ],
+  [
+    "#study-journey [data-journey-module=\"structure\"]>strong",
+    "練句型",
+    "Sentence patterns",
+    "Mẫu câu",
+    "Pola kalimat",
+    "文型"
+  ],
+  [
+    "#study-journey [data-journey-module=\"dialogue\"]>strong",
+    "聽對話",
+    "Dialogue",
+    "Hội thoại",
+    "Dialog",
+    "会話"
+  ],
+  [
+    "#study-journey [data-journey-module=\"text\"]>strong",
+    "讀篇章",
+    "Reading",
+    "Đọc đoạn văn",
+    "Membaca wacana",
+    "読解"
+  ],
+  [
+    "[data-study-panel=\"practice\"]>.study-content>.lifecycle>h3",
+    "1. 看情境，聽示範",
+    "1. View the situation and listen",
+    "1. Xem tình huống, nghe mẫu",
+    "1. Lihat situasi, dengarkan contoh",
+    "1. 場面を見て例を聞く"
+  ],
+  [
+    "[data-study-panel=\"practice\"]>.study-content>.lifecycle>h3",
+    "2. 跟讀或自己回答",
+    "2. Repeat or answer yourself",
+    "2. Đọc theo hoặc tự trả lời",
+    "2. Ikuti bacaan atau jawab sendiri",
+    "2. 復唱または自分で答える"
+  ],
+  [
+    "#study-input-control>h3",
+    "3. 試著回答",
+    "3. Try answering",
+    "3. Thử trả lời",
+    "3. Coba jawab",
+    "3. 回答してみる"
+  ],
+  [
+    "label:has(>#study-written)",
+    "寫下你的回答（不計入口說）",
+    "Write your answer (not speaking score)",
+    "Viết câu trả lời (không tính điểm nói)",
+    "Tulis jawaban (bukan nilai lisan)",
+    "回答を書く（発話得点には含めない）"
+  ],
+  [
+    "label:has(>#study-slow)",
+    "慢速",
+    "Slow",
+    "Chậm",
+    "Lambat",
+    "ゆっくり"
+  ],
+  [
+    "label:has(>#voice-confirm)",
+    "確認使用這段錄音",
+    "Confirm use of this recording",
+    "Xác nhận dùng bản ghi âm",
+    "Konfirmasi penggunaan rekaman",
+    "この録音を使用する"
+  ],
+  [
+    "#study-journey [data-journey-source]>summary",
+    "回查完整教材",
+    "Review complete material",
+    "Xem lại toàn bộ tài liệu",
+    "Tinjau materi lengkap",
+    "教材全文を確認"
   ]
 ];
-  const supported = Object.keys(messages);
+
   const key = 'aom-interface-language-v1';
   let locale = 'zh-Hant';
   try { const previous = window.localStorage.getItem(key); if (supported.includes(previous)) locale = previous; } catch (_) {}
+  const patternRows = [
+  [
+    "#student-course-home .course-home-class>h2",
+    "^(.*)｜座號 (.+)$",
+    "$1 | Seat $2",
+    "$1 | Số $2",
+    "$1 | Nomor $2",
+    "$1｜座席番号 $2"
+  ],
+  [
+    "#student-course-home .course-home-class>p",
+    "^活動完成 (\\d+)／(\\d+)（非能力達成率）$",
+    "Activities completed $1/$2 (not a proficiency score)",
+    "Hoàn thành $1/$2 hoạt động (không phải điểm năng lực)",
+    "Aktivitas selesai $1/$2 (bukan nilai kemampuan)",
+    "活動完了 $1/$2（能力達成率ではありません）"
+  ],
+  [
+    "#student-course-home .course-home-unit>h3",
+    "^第 (\\d+)／(\\d+) 單元：(.*)$",
+    "Unit $1/$2: $3",
+    "Bài $1/$2: $3",
+    "Unit $1/$2: $3",
+    "単元 $1/$2：$3"
+  ],
+  [
+    "#student-course-home .course-home-activity>h4",
+    "^自學｜(.*)$",
+    "Self-study | $1",
+    "Tự học | $1",
+    "Belajar mandiri | $1",
+    "自習｜$1"
+  ],
+  [
+    "#student-course-home .course-home-activity>h4",
+    "^評量｜(.*)$",
+    "Assessment | $1",
+    "Đánh giá | $1",
+    "Penilaian | $1",
+    "評価｜$1"
+  ],
+  [
+    "#student-course-home .course-home-activity>p",
+    "^尚未開始$",
+    "Not started",
+    "Chưa bắt đầu",
+    "Belum dimulai",
+    "未開始"
+  ],
+  [
+    "#student-course-home .course-home-activity>p",
+    "^已完成$",
+    "Completed",
+    "Đã hoàn thành",
+    "Selesai",
+    "完了"
+  ],
+  [
+    "#student-course-home .course-home-activity>p",
+    "^進行中 · (\\d+) 次紀錄，(\\d+) 次完成$",
+    "In progress · $1 attempts, $2 completed",
+    "Đang học · $1 lần, $2 hoàn thành",
+    "Sedang berlangsung · $1 percobaan, $2 selesai",
+    "進行中・$1回の記録、$2回完了"
+  ],
+  [
+    "#student-course-home .course-home-activity>p",
+    "^已完成 · (\\d+) 次紀錄，(\\d+) 次完成$",
+    "Completed · $1 attempts, $2 completed",
+    "Đã hoàn thành · $1 lần, $2 hoàn thành",
+    "Selesai · $1 percobaan, $2 selesai",
+    "完了・$1回の記録、$2回完了"
+  ],
+  [
+    "#student-course-home .course-home-activity>p",
+    "^尚未開始 · (\\d+) 次紀錄，(\\d+) 次完成$",
+    "Not started · $1 attempts, $2 completed",
+    "Chưa bắt đầu · $1 lần, $2 hoàn thành",
+    "Belum dimulai · $1 percobaan, $2 selesai",
+    "未開始・$1回の記録、$2回完了"
+  ],
+  [
+    "#study-journey .j-hero .j-muted",
+    "^你已標記完成 (\\d+)／(\\d+) 段（非測驗成績）$",
+    "Marked complete $1/$2 sections (not a test score)",
+    "Đánh dấu hoàn thành $1/$2 phần (không phải điểm kiểm tra)",
+    "Ditandai selesai $1/$2 bagian (bukan nilai tes)",
+    "完了マーク $1/$2（試験成績ではありません）"
+  ],
+  [
+    "#study-journey [data-journey-route]",
+    "^(\\d+) 分鐘$",
+    "$1 min",
+    "$1 phút",
+    "$1 menit",
+    "$1分"
+  ],
+  [
+    "#study-journey .j-feedback",
+    "^答對了。教材線索：(.*)$",
+    "Correct. Evidence: $1",
+    "Đúng rồi. Dẫn chứng: $1",
+    "Benar. Petunjuk: $1",
+    "正解。教材の根拠：$1"
+  ],
+  [
+    "#note,.work-feedback",
+    "^未完成：(.*)$",
+    "Not completed: $1",
+    "Chưa hoàn thành: $1",
+    "Belum selesai: $1",
+    "未完了：$1"
+  ]
+].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
   const localized = new WeakMap();
-  const selectors = [...new Set(interfaceRows.map(row=>row[0]))].join(',');
+  const selectors = [...new Set([...interfaceRows.map(row=>row[0]),...patternRows.map(row=>row.selector)])].join(',');
   function applyInterface(root) {
     const choices = Array.from(root.querySelectorAll(selectors));
     if (root.matches && root.matches(selectors)) choices.unshift(root);
@@ -1752,10 +2171,15 @@
         const previous = localized.get(node);
         const source = previous && previous.rendered === value ? previous.source : value;
         const trimmed = source.trim();
-        const row = matching.find(row=>row[1] === trimmed);
-        if (!row) continue;
+        const progress = element.matches('.work-feedback') && trimmed.startsWith('處理中 · ');
+        const plain = progress ? trimmed.slice('處理中 · '.length) : trimmed;
+        const row = matching.find(row=>row[1] === plain);
+        const pattern = !row && patternRows.find(entry=>element.matches(entry.selector)&&entry.pattern.test(trimmed));
+        if (!row && !pattern) continue;
         const index = supported.indexOf(locale) + 1;
-        const translated = source.replace(trimmed, row[index]);
+        let label = row ? row[index] : locale==='zh-Hant'?trimmed:trimmed.replace(pattern.pattern,pattern.values[index-2]);
+        if (progress && row) label = ['處理中','Working','Đang xử lý','Memproses','処理中'][index-1]+' · '+label;
+        const translated = source.replace(trimmed,()=>label);
         localized.set(node,{source, rendered:translated});
         if (value !== translated) node.nodeValue = translated;
         // Mixed text/control labels retain their existing structure. Mark a
