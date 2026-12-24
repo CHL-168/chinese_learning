@@ -2613,6 +2613,710 @@
     "Không sửa được sau khi nộp. Xác nhận gửi đáp án và ghi âm cho giáo viên.",
     "Jawaban tidak dapat diubah setelah dikumpulkan. Konfirmasi untuk mengirim jawaban dan rekaman ke guru.",
     "提出後は回答を変更できません。確定すると回答と録音が教師に送信されます。"
+  ],
+  [
+    ".staff-banner>.kicker",
+    "備課 · 自學 · 評量",
+    "Plan · Study · Assess",
+    "Soạn bài · Tự học · Đánh giá",
+    "Persiapan · Belajar · Penilaian",
+    "授業準備・自習・評価"
+  ],
+  [
+    ".staff-banner>p",
+    "選教材 → 確認目標 → 產生草稿 → 預覽。要給學生練習時，再選班級發放。",
+    "Choose material → confirm goals → draft → preview. Select a class when ready to release.",
+    "Chọn tài liệu → xác nhận mục tiêu → tạo bản nháp → xem trước. Chọn lớp khi giao bài.",
+    "Pilih materi → konfirmasi tujuan → draf → pratinjau. Pilih kelas saat siap dirilis.",
+    "教材選択→目標確認→下書き→確認。学習者に公開する際はクラスを選択します。"
+  ],
+  [
+    "#prep-local",
+    "尚未暫存",
+    "Not saved yet",
+    "Chưa lưu",
+    "Belum disimpan",
+    "未保存"
+  ],
+  [
+    "#prep-step-1 .import-zone>p",
+    "也可直接貼上文本。舊版 .doc 請先另存為 .docx。",
+    "You can paste text. Save old .doc files as .docx first.",
+    "Có thể dán văn bản. Lưu tệp .doc cũ thành .docx trước.",
+    "Anda juga dapat menempel teks. Simpan .doc lama sebagai .docx dahulu.",
+    "テキストを直接貼り付けられます。古い.docは先に.docxで保存してください。"
+  ],
+  [
+    "#source-sections>p",
+    "上傳教材後，系統會先整理內容，再列出可核對的分區。",
+    "Upload material to organize content into reviewable sections.",
+    "Tải tài liệu để hệ thống sắp xếp thành các phần kiểm tra.",
+    "Unggah materi untuk memilah isi menjadi bagian yang dapat diperiksa.",
+    "教材をアップロードすると内容を整理し、確認できる区分を表示します。"
+  ],
+  [
+    "#prep-step-1 .advanced>summary",
+    "進階：貼上或調整全部文字",
+    "Advanced: paste or adjust full text",
+    "Nâng cao: dán hoặc sửa toàn văn",
+    "Lanjutan: tempel atau sesuaikan teks lengkap",
+    "詳細：全文貼り付け・調整"
+  ],
+  [
+    "#panel-material-library>p",
+    "開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。",
+    "Opening a complete course loads saved slides, study and assessment. To start another plan, choose Prepare again.",
+    "Mở khóa học đầy đủ sẽ tải slide, tự học, đánh giá đã lưu. Muốn soạn bản khác, chọn soạn lại.",
+    "Membuka kursus lengkap memuat slide, belajar dan penilaian tersimpan. Untuk rencana lain, pilih siapkan ulang.",
+    "完全なコースを開くと保存済みスライド・自習・評価を読み込みます。別の授業案には再準備を選びます。"
+  ],
+  [
+    "#panel-courses>p",
+    "開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。",
+    "Opening a course does not regenerate or release it. Assign one approved version to multiple classes. Add material in the library.",
+    "Mở khóa học không tạo lại hay giao bài. Có thể giao một phiên bản cho nhiều lớp. Thêm tài liệu trong kho.",
+    "Membuka kursus tidak membuat ulang atau merilis. Satu versi bisa ditugaskan ke banyak kelas. Tambah materi di pustaka.",
+    "コースを開いても再生成・公開しません。同じ承認済み版を複数クラスに割り当てられます。教材追加は教材庫へ。"
+  ],
+  [
+    "#saved-courses>p",
+    "尚未儲存課程。",
+    "No saved courses.",
+    "Chưa lưu khóa học.",
+    "Belum ada kursus tersimpan.",
+    "保存済みコースがありません。"
+  ],
+  [
+    "#panel-courses summary",
+    "已封存課程版本",
+    "Archived course versions",
+    "Phiên bản khóa học lưu trữ",
+    "Versi kursus diarsipkan",
+    "アーカイブ済みコース版"
+  ],
+  [
+    "#history-classes label",
+    "班級名稱",
+    "Class name",
+    "Tên lớp",
+    "Nama kelas",
+    "クラス名"
+  ],
+  [
+    "#history-classes button",
+    "建立班級",
+    "Create class",
+    "Tạo lớp",
+    "Buat kelas",
+    "クラスを作成"
+  ],
+  [
+    "#history-classes p",
+    "尚未建立班級。",
+    "No classes yet.",
+    "Chưa tạo lớp.",
+    "Belum ada kelas.",
+    "クラスがありません。"
+  ],
+  [
+    "#fixed-class-accounts label",
+    "班級",
+    "Class",
+    "Lớp",
+    "Kelas",
+    "クラス"
+  ],
+  [
+    "#fixed-class-accounts label",
+    "班級人數",
+    "Number of students",
+    "Số học viên",
+    "Jumlah siswa",
+    "学習者数"
+  ],
+  [
+    "#fixed-class-accounts button",
+    "建立尚未有帳號的座號",
+    "Create missing seat accounts",
+    "Tạo tài khoản cho số chỗ còn thiếu",
+    "Buat akun nomor siswa yang belum ada",
+    "未登録座席のアカウント作成"
+  ],
+  [
+    "#fixed-class-accounts button",
+    "讀取本班座號",
+    "Load class seat numbers",
+    "Đọc số chỗ lớp",
+    "Muat nomor siswa kelas",
+    "クラスの座席番号を読み込む"
+  ],
+  [
+    "#learner-list p",
+    "還沒有學習者帳號。",
+    "No learner accounts yet.",
+    "Chưa có tài khoản học viên.",
+    "Belum ada akun siswa.",
+    "学習者アカウントがありません。"
+  ],
+  [
+    "#fixed-class-accounts p",
+    "每位學生一組固定帳密。建立後請個別交給學生，勿貼班級群組；畫面離開後不再顯示密碼。已建立的座號不會重建或改密碼。",
+    "One fixed account per student. Share privately, not in a class group. Passwords are hidden after leaving. Existing seat accounts and passwords stay unchanged.",
+    "Mỗi học viên một tài khoản cố định. Gửi riêng, không gửi nhóm lớp. Rời trang sẽ ẩn mật khẩu. Tài khoản và mật khẩu cũ không đổi.",
+    "Satu akun tetap per siswa. Bagikan secara pribadi, bukan grup kelas. Kata sandi tersembunyi setelah keluar. Akun dan sandi lama tetap.",
+    "一人につき固定アカウント1件。クラスのグループには貼らず個別に渡してください。画面を離れるとパスワードは非表示になります。既存アカウント・パスワードは変わりません。"
+  ],
+  [
+    "#study>.stage-head>p",
+    "核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。",
+    "Generate after reviewing material, level and goals; no need to schedule or make slides first.",
+    "Tạo sau khi kiểm tra tài liệu, trình độ và mục tiêu; không cần xếp lịch hay tạo slide trước.",
+    "Buat setelah memeriksa materi, tingkat, dan tujuan; tidak perlu jadwal atau slide dahulu.",
+    "教材・レベル・目標を確認後に生成できます。時間配分やスライドを先に作る必要はありません。"
+  ],
+  [
+    "#exam>.stage-head>p",
+    "先選 Band 與適用題型，再用本單元的教材設計、核對及發放。",
+    "Select Band and question types, then design, review and release using this unit's material.",
+    "Chọn Band và dạng câu, rồi thiết kế, kiểm tra và giao dựa trên tài liệu bài này.",
+    "Pilih Band dan tipe soal, lalu desain, periksa, dan rilis memakai materi unit ini.",
+    "Bandと出題形式を選び、この単元の教材から作成・確認・公開します。"
+  ],
+  [
+    "#study-edits h3",
+    "全課一鍵補齊",
+    "Complete missing items for unit",
+    "Bổ sung phần thiếu cả bài",
+    "Lengkapi bagian kurang seluruh unit",
+    "単元全体の不足項目を補充"
+  ],
+  [
+    "#study-edits label",
+    "全課缺少的引導（先注意、自己練習、換個情境）",
+    "Missing guidance (notice, practice, transfer)",
+    "Hướng dẫn còn thiếu (chú ý, luyện tập, chuyển tình huống)",
+    "Panduan kurang (perhatikan, latihan, penerapan)",
+    "不足ガイド（気づき・練習・転用）"
+  ],
+  [
+    "#study-edits label",
+    "全課缺少的音檔（Azure）",
+    "Missing audio (Azure)",
+    "Audio còn thiếu (Azure)",
+    "Audio kurang (Azure)",
+    "不足音声（Azure）"
+  ],
+  [
+    "#study-edits label",
+    "也為尚未啟用語音的活動補齊提問與情境",
+    "Include prompts and situations for activities without enabled audio",
+    "Thêm câu hỏi và tình huống cho hoạt động chưa bật audio",
+    "Sertakan pertanyaan dan situasi aktivitas tanpa audio aktif",
+    "音声未設定の活動も質問・場面を補充"
+  ],
+  [
+    "#study-audio-batch-all",
+    "合成全課缺少的音檔（Azure）",
+    "Synthesize missing unit audio (Azure)",
+    "Tạo audio còn thiếu (Azure)",
+    "Sintesis audio kurang (Azure)",
+    "単元の不足音声を合成（Azure）"
+  ],
+  [
+    "#study-import-reader",
+    "重新帶入教材",
+    "Reimport material",
+    "Nhập lại tài liệu",
+    "Impor ulang materi",
+    "教材を再取り込み"
+  ],
+  [
+    "#study-edits summary",
+    "核對課文、詞卡與逐句配音",
+    "Review text, vocabulary and sentence audio",
+    "Kiểm tra văn bản, thẻ từ và audio từng câu",
+    "Periksa teks, kartu dan audio per kalimat",
+    "本文・語彙カード・文別音声を確認"
+  ],
+  [
+    "#study-gloss-generate",
+    "AI 補齊英・日・韓・越詞義草稿",
+    "AI: draft missing EN/JA/KO/VI glosses",
+    "AI: bổ sung nghĩa từ Anh/Nhật/Hàn/Việt",
+    "AI: lengkapi arti EN/JA/KO/VI",
+    "AIで不足英・日・韓・越語義を作成"
+  ],
+  [
+    "#study-edits label",
+    "說話者",
+    "Speaker",
+    "Người nói",
+    "Pembicara",
+    "話者"
+  ],
+  [
+    "#study-edits label",
+    "中文",
+    "Chinese",
+    "Tiếng Trung",
+    "Bahasa Mandarin",
+    "中国語"
+  ],
+  [
+    "#study-edits label",
+    "漢語拼音",
+    "Pinyin",
+    "Pinyin",
+    "Pinyin",
+    "ピンイン"
+  ],
+  [
+    "#study-edits label",
+    "英文翻譯",
+    "English translation",
+    "Bản dịch tiếng Anh",
+    "Terjemahan Inggris",
+    "英訳"
+  ],
+  [
+    "#study-reader-synth",
+    "重新合成本句",
+    "Resynthesize sentence",
+    "Tạo lại audio câu này",
+    "Sintesis ulang kalimat",
+    "この文を再合成"
+  ],
+  [
+    "#study-edits button",
+    "試聽本句片段",
+    "Preview sentence audio clips",
+    "Nghe thử đoạn audio câu này",
+    "Pratinjau audio kalimat",
+    "この文の音声を試聴"
+  ],
+  [
+    "#study-assist-all",
+    "補齊拼音與英譯（含 AI）",
+    "Complete pinyin and English (uses AI)",
+    "Bổ sung pinyin và bản Anh (dùng AI)",
+    "Lengkapi pinyin dan Inggris (dengan AI)",
+    "ピンイン・英訳を補充（AI使用）"
+  ],
+  [
+    "#study-edits label",
+    "選擇要編輯的活動",
+    "Select activity to edit",
+    "Chọn hoạt động để sửa",
+    "Pilih aktivitas untuk diedit",
+    "編集する活動を選ぶ"
+  ],
+  [
+    "[data-study-author-nav=\"previous\"]",
+    "上一項",
+    "Previous activity",
+    "Hoạt động trước",
+    "Aktivitas sebelumnya",
+    "前の活動"
+  ],
+  [
+    "[data-study-author-nav=\"next\"]",
+    "下一項",
+    "Next activity",
+    "Hoạt động tiếp theo",
+    "Aktivitas berikutnya",
+    "次の活動"
+  ],
+  [
+    "#study-move-up",
+    "↑ 上移",
+    "↑ Move up",
+    "↑ Lên",
+    "↑ Pindah ke atas",
+    "↑ 上へ"
+  ],
+  [
+    "#study-move-down",
+    "↓ 下移",
+    "↓ Move down",
+    "↓ Xuống",
+    "↓ Pindah ke bawah",
+    "↓ 下へ"
+  ],
+  [
+    "#study-remove-item",
+    "刪除此項",
+    "Delete activity",
+    "Xóa hoạt động",
+    "Hapus aktivitas",
+    "活動を削除"
+  ],
+  [
+    "#study-edits label",
+    "情境或對話（選填）",
+    "Situation or dialogue (optional)",
+    "Tình huống hoặc hội thoại (tùy chọn)",
+    "Situasi atau dialog (opsional)",
+    "場面・会話（任意）"
+  ],
+  [
+    "#study-edits button",
+    "從本課課文勾選句子帶入",
+    "Select sentences from lesson",
+    "Chọn câu từ bài",
+    "Pilih kalimat dari pelajaran",
+    "本文から文を選ぶ"
+  ],
+  [
+    "#study-edits button",
+    "AI 依本題生成情境對話",
+    "AI: generate situation dialogue",
+    "AI: tạo hội thoại tình huống",
+    "AI: buat dialog situasi",
+    "AIで場面会話を作成"
+  ],
+  [
+    "#study-edits label,#study-edits legend",
+    "學生提問",
+    "Learner prompt",
+    "Câu hỏi cho học viên",
+    "Pertanyaan siswa",
+    "学習者への質問"
+  ],
+  [
+    "#study-edits label",
+    "提示",
+    "Hint",
+    "Gợi ý",
+    "Petunjuk",
+    "ヒント"
+  ],
+  [
+    "#study-edits label,#study-edits legend",
+    "參考說法",
+    "Reference response",
+    "Cách trả lời mẫu",
+    "Jawaban acuan",
+    "参考回答"
+  ],
+  [
+    "#study-edits label",
+    "可供練習的選項（一行一個，不計分）",
+    "Practice options (one per line, unscored)",
+    "Lựa chọn luyện tập (mỗi dòng một mục, không tính điểm)",
+    "Opsi latihan (satu per baris, tanpa nilai)",
+    "練習選択肢（1行1項目、採点なし）"
+  ],
+  [
+    "#study-edits label",
+    "本題錄音時間上限",
+    "Recording time limit",
+    "Giới hạn thời gian ghi âm",
+    "Batas waktu rekaman",
+    "録音時間の上限"
+  ],
+  [
+    "#study-edits summary",
+    "情境詞彙圖 · 搭配課文與已選補充詞句",
+    "Scene vocabulary map · text and selected supplements",
+    "Sơ đồ từ vựng tình huống · văn bản và từ bổ sung",
+    "Peta kosakata situasi · teks dan tambahan",
+    "場面語彙図・本文と選択補足語句"
+  ],
+  [
+    "#study-edits summary",
+    "編輯自學教材與學習順序",
+    "Edit study content and order",
+    "Sửa nội dung và thứ tự tự học",
+    "Edit materi dan urutan belajar",
+    "自習教材・学習順序を編集"
+  ],
+  [
+    "#study-edits button",
+    "補齊本題缺少的引導",
+    "Complete missing guidance",
+    "Bổ sung hướng dẫn còn thiếu",
+    "Lengkapi panduan kurang",
+    "不足ガイドを補充"
+  ],
+  [
+    "#study-edits label",
+    "先注意：本題的語言重點",
+    "Notice: language focus",
+    "Chú ý: trọng điểm ngôn ngữ",
+    "Perhatikan: fokus bahasa",
+    "気づき：言語のポイント"
+  ],
+  [
+    "#study-edits label",
+    "自己練習：一步一步說",
+    "Practice: speak step by step",
+    "Luyện tập: nói từng bước",
+    "Latihan: bicara bertahap",
+    "練習：段階的に話す"
+  ],
+  [
+    "#study-edits label",
+    "換個情境：再試一次",
+    "Transfer: try another situation",
+    "Chuyển tình huống: thử lại",
+    "Penerapan: coba situasi lain",
+    "転用：別場面で試す"
+  ],
+  [
+    "#study-edits legend",
+    "本題語音",
+    "Question audio",
+    "Audio câu hỏi",
+    "Audio soal",
+    "問題音声"
+  ],
+  [
+    "#study-edits label",
+    "提供本題音檔",
+    "Provide audio for question",
+    "Cung cấp audio câu hỏi",
+    "Sediakan audio soal",
+    "問題音声を提供"
+  ],
+  [
+    "#study-edits summary",
+    "朗讀哪些內容？",
+    "What should be read aloud?",
+    "Đọc nội dung nào?",
+    "Apa yang dibacakan?",
+    "読み上げ内容を選ぶ"
+  ],
+  [
+    "#study-edits label",
+    "朗讀情境／對話",
+    "Read situation / dialogue",
+    "Đọc tình huống / hội thoại",
+    "Bacakan situasi / dialog",
+    "場面・会話を読み上げ"
+  ],
+  [
+    "#study-edits label",
+    "朗讀題幹／提問",
+    "Read stem / prompt",
+    "Đọc câu dẫn / câu hỏi",
+    "Bacakan petunjuk / pertanyaan",
+    "問題文・問いを読み上げ"
+  ],
+  [
+    "#study-edits label",
+    "朗讀選項",
+    "Read options",
+    "Đọc lựa chọn",
+    "Bacakan pilihan",
+    "選択肢を読み上げ"
+  ],
+  [
+    "#study-edits button",
+    "合成並套用本題音檔",
+    "Synthesize and apply question audio",
+    "Tạo và áp dụng audio câu hỏi",
+    "Sintesis dan terapkan audio soal",
+    "問題音声を合成して適用"
+  ],
+  [
+    "#study-edits h4",
+    "參考說法音檔",
+    "Reference response audio",
+    "Audio trả lời mẫu",
+    "Audio jawaban acuan",
+    "参考回答音声"
+  ],
+  [
+    "#study-edits button",
+    "合成參考說法音檔",
+    "Synthesize reference response audio",
+    "Tạo audio trả lời mẫu",
+    "Sintesis audio jawaban acuan",
+    "参考回答音声を合成"
+  ],
+  [
+    "#study-edits summary",
+    "進階：上傳、逐段試聽或移除音檔",
+    "Advanced: upload, preview clips or remove audio",
+    "Nâng cao: tải lên, nghe thử, xóa audio",
+    "Lanjutan: unggah, pratinjau, hapus audio",
+    "詳細：アップロード・個別試聴・削除"
+  ],
+  [
+    "#study-edits label",
+    "上傳教師音檔",
+    "Upload teacher audio",
+    "Tải audio giáo viên",
+    "Unggah audio guru",
+    "教師音声をアップロード"
+  ],
+  [
+    "#study-edits summary",
+    "逐段試聽與組合",
+    "Preview and combine clips",
+    "Nghe thử và ghép đoạn",
+    "Pratinjau dan gabungkan klip",
+    "個別試聴・連結"
+  ],
+  [
+    "#study-edits button",
+    "套用已試聽的所有片段",
+    "Apply all previewed clips",
+    "Áp dụng tất cả đoạn đã nghe thử",
+    "Terapkan semua klip yang dipratinjau",
+    "試聴済み音声を全て適用"
+  ],
+  [
+    "#study-edits button",
+    "移除本題音檔",
+    "Remove question audio",
+    "Xóa audio câu hỏi",
+    "Hapus audio soal",
+    "問題音声を削除"
+  ],
+  [
+    "#study-edits button",
+    "移除參考說法音檔",
+    "Remove reference audio",
+    "Xóa audio mẫu",
+    "Hapus audio acuan",
+    "参考音声を削除"
+  ],
+  [
+    "#study-edits summary",
+    "本活動情境圖（選用）",
+    "Activity scene image (optional)",
+    "Hình tình huống hoạt động (tùy chọn)",
+    "Gambar situasi aktivitas (opsional)",
+    "活動場面画像（任意）"
+  ],
+  [
+    "#study-edits summary",
+    "帶入本課簡報既有圖片",
+    "Reuse image from lesson slides",
+    "Dùng lại hình từ slide",
+    "Gunakan ulang gambar slide",
+    "授業スライドの既存画像を使用"
+  ],
+  [
+    "#study-edits legend",
+    "自學情境圖",
+    "Self-study scene image",
+    "Hình tình huống tự học",
+    "Gambar situasi belajar mandiri",
+    "自習場面画像"
+  ],
+  [
+    "#study-edits label",
+    "替代文字（描述圖面，不透露答案）",
+    "Alt text (describe, do not reveal answers)",
+    "Văn bản thay thế (mô tả, không lộ đáp án)",
+    "Teks alternatif (deskripsi tanpa jawaban)",
+    "代替テキスト（描写のみ、答えは含めない）"
+  ],
+  [
+    "#study-edits label",
+    "出圖描述（教師可先調整）",
+    "Image prompt (editable by teacher)",
+    "Mô tả tạo ảnh (giáo viên có thể sửa)",
+    "Deskripsi gambar (guru dapat mengedit)",
+    "画像生成の指示（教師が編集可）"
+  ],
+  [
+    "#study-edits button",
+    "生成情境圖",
+    "Generate scene image",
+    "Tạo hình tình huống",
+    "Buat gambar situasi",
+    "場面画像を生成"
+  ],
+  [
+    "#study-edits summary",
+    "語言輔助：拼音與翻譯",
+    "Language aids: pinyin and translation",
+    "Hỗ trợ ngôn ngữ: pinyin và dịch",
+    "Bantuan bahasa: pinyin dan terjemahan",
+    "言語補助：ピンイン・翻訳"
+  ],
+  [
+    "#study-edits legend",
+    "情境或對話",
+    "Situation or dialogue",
+    "Tình huống hoặc hội thoại",
+    "Situasi atau dialog",
+    "場面・会話"
+  ],
+  [
+    "#study-edits button",
+    "新增關鍵詞",
+    "Add keyword",
+    "Thêm từ khóa",
+    "Tambah kata kunci",
+    "キーワード追加"
+  ],
+  [
+    "#study-edits button",
+    "帶入已核對的詞句",
+    "Import reviewed words and sentences",
+    "Nhập từ và câu đã kiểm tra",
+    "Impor kata dan kalimat terverifikasi",
+    "確認済み語句を取り込む"
+  ],
+  [
+    "#independent-release-study",
+    "準備發放自學",
+    "Prepare self-study release",
+    "Chuẩn bị giao tự học",
+    "Siapkan rilis belajar mandiri",
+    "自習公開を準備"
+  ],
+  [
+    "#release-title",
+    "發放本課自學",
+    "Release this self-study",
+    "Giao tự học bài này",
+    "Rilis belajar mandiri unit ini",
+    "この単元の自習を公開"
+  ],
+  [
+    "#release-title",
+    "發放本課評量",
+    "Release this assessment",
+    "Giao bài đánh giá này",
+    "Rilis penilaian unit ini",
+    "この単元の評価を公開"
+  ],
+  [
+    "#seat-issue-btn",
+    "建立個人連結",
+    "Create personal link",
+    "Tạo liên kết cá nhân",
+    "Buat tautan pribadi",
+    "個人リンクを作成"
+  ],
+  [
+    "#seat-reissue-btn",
+    "補發個人連結",
+    "Reissue personal link",
+    "Cấp lại liên kết cá nhân",
+    "Terbitkan ulang tautan pribadi",
+    "個人リンクを再発行"
+  ],
+  [
+    "#panel-distribution .release-status-badge",
+    "目前有未儲存稿",
+    "Unsaved draft",
+    "Bản nháp chưa lưu",
+    "Draf belum disimpan",
+    "未保存の下書き"
+  ],
+  [
+    "#publish-note",
+    "班級服務尚未就緒，不會建立未分班活動。",
+    "Class service not ready; no unassigned activity will be created.",
+    "Dịch vụ lớp chưa sẵn sàng; không tạo hoạt động ngoài lớp.",
+    "Layanan kelas belum siap; aktivitas tanpa kelas tidak dibuat.",
+    "クラスサービス未準備。クラス未指定活動は作成しません。"
   ]
 ];
 
@@ -2835,6 +3539,62 @@
     "Hoặc tải tệp lên (tối đa $1 KB)",
     "Atau unggah berkas (maks $1 KB)",
     "ファイルをアップロード（最大$1 KB）"
+  ],
+  [
+    "#study-edits summary",
+    "^編輯學生自學（(\\d+)）$",
+    "Edit self-study ($1)",
+    "Sửa tự học ($1)",
+    "Edit belajar mandiri ($1)",
+    "自習を編集（$1）"
+  ],
+  [
+    "#study-reader-lines",
+    "^課文 (\\d+)$",
+    "Sentences $1",
+    "Câu $1",
+    "Kalimat $1",
+    "本文 $1"
+  ],
+  [
+    "#study-reader-vocab",
+    "^生詞 (\\d+)$",
+    "Vocabulary $1",
+    "Từ mới $1",
+    "Kosakata $1",
+    "語彙 $1"
+  ],
+  [
+    "#study-reader-grammar",
+    "^語法 (\\d+)$",
+    "Grammar $1",
+    "Ngữ pháp $1",
+    "Tata bahasa $1",
+    "文法 $1"
+  ],
+  [
+    "#study-reader-batch",
+    "^合成未配音的句子（(\\d+)）$",
+    "Synthesize sentences without audio ($1)",
+    "Tạo audio cho câu chưa có ($1)",
+    "Sintesis kalimat tanpa audio ($1)",
+    "音声未作成の文を合成（$1）"
+  ],
+  [
+    "#study-edits .study-author-position",
+    "^第 (\\d+) 項，共 (\\d+) 項$",
+    "Activity $1 of $2",
+    "Hoạt động $1/$2",
+    "Aktivitas $1/$2",
+    "活動 $1/$2"
+  ],
+  [
+    "#study-edits p.small",
+    "^課文 (\\d+) 句 · 已配音 (\\d+) 句 · 生詞 (\\d+) 個 · 語法 (\\d+) 項$",
+    "$1 sentences · $2 audio ready · $3 words · $4 grammar points",
+    "$1 câu · $2 có audio · $3 từ · $4 mục ngữ pháp",
+    "$1 kalimat · $2 audio siap · $3 kata · $4 poin tata bahasa",
+    "本文$1文・音声$2文・語彙$3語・文法$4項目"
   ]
 ].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
   // Native confirm/alert are intentionally limited to exact, audited messages.
