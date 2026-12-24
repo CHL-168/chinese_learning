@@ -90,6 +90,48 @@ function localFile(urlPath){
  assert.match(parsed.page24,/不論/);
  assert.ok(parseMs<20000,'parse stalled '+parseMs+'ms');
 
+ const report=await page.evaluate(zone=>{
+  const d={source:zone.source,sourceMeta:zone.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議']};
+  const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
+  const deck=plan.flatMap(p=>p.slots.map(slot=>{
+    if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
+    const timing={phaseId:p.id,coverageRevision:1,minutes:slot.minutes,sessionIndex:p.sessionIndex,sessionTotal:p.sessionTotal};
+    if(slot.kind===0&&A(p.originalLines).length)Object.assign(timing,{coverageKind:'source-'+p.id.slice(4)});
+    else if(slot.kind===0&&A(p.targets).length)Object.assign(timing,{coverageKind:'target',coverageTargets:p.targets});
+    return {title:'隔離覆蓋測試',lines:A(p.originalLines).length?A(p.originalLines):p.id==='ppp-form'?[{zh:'測試句一'},{zh:'測試句二'}]:[],vocab:A(p.targets).map(w=>({w})),lessonTiming:timing};
+  }));
+  const coverage=classroomSlideCoverage(d,deck);
+  const output={vocab:scope.groups.flatMap(g=>g.targets).length,grammar:scope.grammar.length,dialogue:scope.sourceBatches.dialog.flat().length,prose:scope.sourceBatches.text.flat().length,examples:scope.grammarExamples.flatMap(g=>g.lines).length,practice:scope.worksheet.reduce((a,x)=>(a[x.type]=(a[x.type]||0)+1,a),{}),sessions:Object.fromEntries([...new Set(plan.map(p=>p.sessionIndex))].map(i=>[i,plan.filter(p=>p.sessionIndex===i).reduce((n,p)=>n+p.minutes,0)])),slides:deck.length,aiCalls:plan.filter(p=>p.id!=='ppp-cando').length,originalPages:deck.filter(s=>s.sourceCoverage).length,coverage,promptLengths:plan.filter(p=>p.id!=='ppp-cando').map(p=>classroomPhaseEvidence(d,p,d.source).source.length),missing:classroomCoverageProblem(d,deck.filter(s=>s.lessonTiming.coverageKind!=='source-text'))};
+  return output;
+ },await page.evaluate(()=>({source:materialResult.text})));
+ assert.equal(report.vocab,30);
+ assert.equal(report.grammar,7);
+ assert.equal(report.dialogue,0,'worksheet turns are practice, not original dialogue');
+ assert.equal(report.prose,12);
+ assert.equal(report.examples,28);
+ assert.deepEqual(report.practice,{'warmup':1,'reading-practice':5,'vocab-practice':12,'order':1,'dialogue-practice':21,'integrated':3,'task':1});
+ assert.deepEqual(report.sessions,{'1':100,'2':100,'3':100});
+ assert.equal(report.coverage.vocabExamples,30);
+ assert.equal(report.coverage.ok,true,JSON.stringify(report.coverage));
+ assert.match(report.missing,/原課文/);
+ assert.equal(report.aiCalls,19);
+ assert.ok(report.originalPages>30);
+ console.log('Actual complete-source plan:',JSON.stringify(report));
+// Aligned self-study uses the very same tracked PDF parsed in this browser.
+ const o=await page.evaluate(async input=>{const d={title:'現代社會與科技',source:input.source,sourceMeta:input.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議'],slides:[],study:[],exam:[]};
+const scope=materialTeachingScope(d), plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
+d.slides=plan.flatMap(p=>p.slots.map((s,i)=>{if(s.sourceOnly)return s.sourcePractice?classroomSourcePracticeSlide(d,p,s,d.goals):classroomSourceExampleSlide(d,p,s,d.goals);return {title:p.label||p.id,stage:['呈現','練習','產出','回顧'][s.kind],lessonTiming:{phaseId:p.id,phase:['呈現','練習','產出','回顧'][s.kind],coverageRevision:1,coverageTargets:p.targets},lines:A(p.originalLines),questions:s.kind===1||s.kind===2?[{prompt:p.id+'-'+p.cycle+'-'+s.kind+' '+(A(p.targets).join('、')||A(p.originalLines).map(x=>x.zh).join('')).slice(0,60)+'？',answer:'Fixture response'}]:[],studentTask:'Fixture extension'};}));
+const reader=studyAlignedReader(d), groups=studyAlignedPlan(d,reader);
+const rows=groups.map(g=>studyAlignedFromSlides(g)||studyAlignedRow({prompt:'測試練習 '+g.id,hint:'回到原文',example:'測試參考',stimulus:g.source,material:{focus:'先讀原文',practice:'自行回答',transfer:'換個場景'}},g));
+reader.learningPlan=studyAlignedPublic(groups,rows);d.study=rows;attachStudyReader(rows,reader);
+const journey=buildHuayuJourney({title:d.title,level:'B1',reader,items:rows});
+return {counts:{words:reader.vocab.length,grammar:reader.grammar.length,lines:reader.lines.length},planned:groups.map(g=>({kind:g.kind,title:g.title,words:g.words.length,examples:g.examples.length,practice:g.sourcePractice.length,indices:g.lineIndices,pages:g.slidePages.length,ref:g.reference.length})),sections:journey.sections.map(s=>({id:s.id,blocks:s.blocks.length,practice:s.blocks.filter(b=>Number.isInteger(b.practiceIndex)).length})),complete:alignedStudyCoverageIssue(d)};
+ },await page.evaluate(()=>({source:materialResult.text})));
+ assert.deepEqual(o.counts,{words:30,grammar:7,lines:12});assert.equal(o.planned.filter(x=>x.kind==='structure').length,7);assert.equal(o.planned.filter(x=>x.kind==='text').length,4);assert.equal(o.planned.filter(x=>x.kind==='dialogue').length,0);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.words,0),30);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.practice,0),21);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.examples,0),28);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.examples,0),30);assert.equal(o.complete,'');assert(o.sections.every(s=>s.practice===s.blocks));
+ console.log("B1 full self-study source gate",JSON.stringify(o.sections));
+
+
+
  // The actual parsed B1 PDF has a standalone prose passage. Check the new
  // source-scoped planner before opening a legacy multi-module snapshot below.
  const scoped=await page.evaluate(vocab=>{

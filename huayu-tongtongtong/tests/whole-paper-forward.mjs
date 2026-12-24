@@ -86,6 +86,13 @@ await db.exec(attempt.slice(attempt.indexOf('create or replace function huayu_la
 await db.exec(attempt.slice(attempt.indexOf('create or replace function public.huayu_launch_attempts('),attempt.indexOf('create or replace function huayu_launch.attempt_apply(')));
 const timed=readFileSync(new URL('../supabase/huayu_timed_assessment.sql',import.meta.url),'utf8');
 await db.exec(timed);await db.exec(timed);
+// Apply score-only migration to the latest deployed review definition, including study text.
+const responsePhase=readFileSync(new URL('../supabase/huayu_study_responses_phase4.sql',import.meta.url),'utf8');
+await db.exec(responsePhase);await db.exec(readFileSync(new URL('../supabase/huayu_history_oral_clip_count.sql',import.meta.url),'utf8'));
+const batch=readFileSync(new URL('../supabase/huayu_class_roster_history.sql',import.meta.url),'utf8');
+await db.exec(batch.slice(batch.indexOf('create or replace function public.huayu_launch_publish_feedback_batch'),batch.lastIndexOf('commit;')));
+const scoreOnly=readFileSync(new URL('../supabase/huayu_exam_score_only.sql',import.meta.url),'utf8');
+await db.exec(scoreOnly);await db.exec(scoreOnly);
 assert.match((await db.query("select pg_get_functiondef('huayu_launch.activity_media_grant_readable(text,text)'::regprocedure) d")).rows[0].d,/x.deadline_at/);
 
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
@@ -181,7 +188,7 @@ for(let i=18;i<20;i++){
 if(withVideo){assert.equal(await canReadVideo(videoPath),0);console.log('PASS integrated video: 20-item a-speak-video approval, private owner, no script/ID at open, exact-current access and revocation.');}else console.log('NOTE video companion migration not present on standalone assessment branch; integrated test runs when companion is merged.');
 
 const result=await forward('submit');assert.equal((await play('review',null)).items[9].stimulus,'錄音內容');assert.equal(result.score,18);assert.equal(result.total,18);
-assert.ok(result.notes.slice(-2).every(x=>x.reason==='口語由老師評閱後提供回饋。'));
+assert.ok(result.notes.every(x=>!('reason' in x)));assert.equal(result.notes[0].selected,'六');assert.equal(result.notes[0].selectedIndex,5);assert.equal(result.notes[0].correctIndex,5);assert.equal(result.notes[0].answered,true);
 const review=async(act,idx=null,feedback=null,score=null,token=null)=>(await q('select public.huayu_launch_item_review($1,$2,$3,$4,null,$5,$6) r',[act,token,work,idx,feedback,score]))[0].r;
 assert.equal((await review('student_clip',18,null,null,et)).voice,clipSentinel);
 await who(t2);await assert.rejects(review('teacher_clip',18),/Work not available/);
@@ -191,6 +198,17 @@ await review('teacher_draft',18,'草稿回饋',2);
 await who(l1);assert.equal((await review('student_state',null,null,null,et)).items[0].feedback,null);
 await who(t1);await review('teacher_publish',18,'教師人工回饋',2);
 await who(l1);assert.equal((await review('student_state',null,null,null,et)).items[0].feedback,'教師人工回饋');assert.equal((await review('student_state',null,null,null,et)).items[0].score,2);
+await who(t1);
+await assert.rejects(review('teacher_publish',0,'不應逐題寫回饋',null),/Submitted speaking response required/);
+await assert.rejects(review('teacher_publish',19,'只有文字',null),/Speaking score required/);
+await review('teacher_publish',18,'',0); // optional empty comment and a valid score of zero
+await review('teacher_draft',19,'',3);
+await who(l1);assert.equal((await review('student_state',null,null,null,et)).items.find(x=>x.index===18).score,0);assert.equal((await review('student_state',null,null,null,et)).items.find(x=>x.index===19).score,null);
+await who(t2);await assert.rejects(q("select public.huayu_launch_publish_feedback_batch($1,$2::jsonb) r",[work,JSON.stringify([{idx:19,feedback:'',score:3}])]),/Work not available/);
+await who(t1);
+assert.equal((await q("select public.huayu_launch_publish_feedback_batch($1,$2::jsonb) r",[work,JSON.stringify([{idx:19,feedback:'',score:3}])]))[0].r.published,1);
+await who(l1);assert.equal((await review('student_state',null,null,null,et)).items.find(x=>x.index===19).score,3);
+
 
 assert.equal((await forward('state',reviewToken,reviewWork)).total,50);
 for(let i=0;i<50;i++)await forward('commit',reviewToken,reviewWork,i,1);

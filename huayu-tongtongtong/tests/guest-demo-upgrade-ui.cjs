@@ -90,9 +90,10 @@ async function assertLexHighlights(page, spec, assistOn){
  await page.locator('[data-key="thumb-'+spec.thumb+'"]').click();
  const slide=page.locator('#demo-slide');
  const text=await slide.innerText();
+ const base=await slide.locator('.demo-slide-line').evaluateAll(lines=>lines.map(l=>[...l.querySelectorAll('.classroom-aid-zh')].map(x=>{const c=x.cloneNode(true);c.querySelectorAll('[data-aid]').forEach(a=>a.remove());return c.textContent}).join('')).join(' '));
  assert.equal(text.includes('本頁詞語：'),false,'lex slide still lists 本頁詞語');
  assert.equal(await slide.locator('.demo-vocab-line').count(),0);
- if(spec.line)assert.match(text,new RegExp(spec.line.replace(/[？?]/g,'[？?]')));
+ if(spec.line)assert.match(base,new RegExp(spec.line.replace(/[？?]/g,'[？?]')));
  for(const word of spec.vocab){
   const marks=slide.locator('.demo-slide-line .demo-vocab-hl',{hasText:word});
   assert.ok(await marks.count()>0, word+' is not highlighted in the sentence');
@@ -103,7 +104,7 @@ async function assertLexHighlights(page, spec, assistOn){
   assert.equal(await slide.locator('.demo-slide-line .demo-aid-py:not([hidden])').count()>0,true);
   assert.equal(await slide.locator('.demo-slide-line .demo-aid-en:not([hidden])').count()>0,true);
   if(spec.line){
-   assert.match(text,/Zhōumò nǐ xiǎng qù nǎlǐ\? Nǐ huì chūmén ma\?/);
+   assert.match((await slide.locator('.demo-slide-line .classroom-aid-top[data-aid-mode=full]:visible').allTextContents()).join('').replace(/\s+/g,''),/ZhōumònǐxiǎngqùnǎlǐNǐhuìchūménma/i);
    assert.match(text,/Where do you want to go this weekend\? Will you go out\?/);
   }
  }else{
@@ -172,6 +173,26 @@ async function runViewport(browser, viewport){
  await ensureOutline(page);
  await page.locator('[data-key="thumb-0"]').click();
 
+ await page.locator('[data-key="thumb-4"]').click();
+ const stage=page.locator('#demo-slide');
+ const rects=()=>stage.locator('.classroom-aid-word').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height,e.textContent]}));
+ const baseRects=await rects();
+ await page.locator('#demo-guide-py').selectOption('keyword');
+ assert.ok(await stage.locator('.classroom-aid-top[data-aid-mode=terms]:visible').count()>0);
+ assert.equal(await stage.locator('.classroom-aid-top[data-aid-mode=full]:visible').count(),0);
+ await page.locator('#demo-guide-py').selectOption('full');
+ const aligned=await stage.locator('.classroom-aid-top[data-aid-mode=full]:visible').evaluateAll(es=>es.map(e=>{const base=e.parentElement.querySelector('.classroom-aid-word'),a=e.getBoundingClientRect(),b=base.getBoundingClientRect();return {py:e.textContent,zh:base.textContent,above:a.bottom<=b.top+2,inside:a.left>=b.left-2&&a.right<=b.right+2};}));
+ assert.ok(aligned.some(x=>x.zh==='下雨'&&x.py.toLowerCase()==='xiàyǔ'));
+ assert.ok(aligned.some(x=>x.zh==='的話'&&x.py==='dehuà'));
+ assert.ok(aligned.every(x=>x.above&&x.inside),JSON.stringify(aligned));
+ assert.deepEqual(await rects(),baseRects,'Chinese geometry must not shift when pinyin toggles');
+ await page.locator('#demo-guide-tr').selectOption('keyword');
+ assert.ok(await stage.locator('.classroom-aid-under:visible').count()>0);
+ assert.equal(await stage.locator('.classroom-aid-full-tr:visible').count(),0);
+ await page.locator('#demo-guide-tr').selectOption('full');
+ assert.ok(await stage.locator('.classroom-aid-full-tr:visible').count()>0);
+ assert.equal(await stage.locator('.classroom-aid-under:visible').count(),0);
+ await noOverflow(page);
  await setAssist(page,true);
  assert.equal(await page.locator('.demo-aid-en:not([hidden])').count()>0,true);
  assert.equal(await page.locator('.demo-aid-py:not([hidden])').count()>0,true);
@@ -184,7 +205,7 @@ async function runViewport(browser, viewport){
  assert.match(await page.locator('#demo-slide').innerText(),/週末你想去哪裡？你會出門嗎？/);
  assert.equal(await page.locator('#demo-slide .demo-slide-line').first().isVisible(),true);
  await setAssist(page,true);
- assert.match(await page.locator('#demo-slide').innerText(),/Zhōumò nǐ xiǎng qù nǎlǐ\? Nǐ huì chūmén ma\?/);
+ assert.match((await page.locator('#demo-slide .demo-slide-line .classroom-aid-top[data-aid-mode=full]:visible').allTextContents()).join('').replace(/\s+/g,''),/ZhōumònǐxiǎngqùnǎlǐNǐhuìchūménma/i);
  assert.match(await page.locator('#demo-slide').innerText(),/Where do you want to go this weekend\? Will you go out\?/);
  await setAssist(page,false);
 

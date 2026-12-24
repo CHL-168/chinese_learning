@@ -62,5 +62,6 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
  await trial.locator('#q20-submit').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
  await trial.getByText('閱讀 9／9 · 聽力 1／9',{exact:true}).waitFor();
  await trial.getByText(/略過 10 題/).waitFor();
+ await trial.getByText('正確答案',{exact:true}).click();await trial.getByText(/我的答案：/).first().waitFor();a.equal((await trial.textContent()).includes('只在核對和交卷後看得到的解析'),false);
  a.deepEqual(unexpected,[]);a.deepEqual(errors,[]);console.log('PASS teacher dashboard login, direct edit, all 20 questions, actual audio playback, missing media and oral skips, no key/script exposed before feedback or writes.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

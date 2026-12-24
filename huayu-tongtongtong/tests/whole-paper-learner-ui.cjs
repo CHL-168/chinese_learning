@@ -7,7 +7,7 @@ async function run(band){const browser=await chromium.launch({executablePath:pro
  let cursor=0,done=false,groupCalls=0,singleCalls=0;
  const unique=band==='A',count=unique?5:4,opts=['甲','乙','丙','丁','戊','己'].slice(0,unique?6:4),items=Array.from({length:20},(_,i)=>({type:'reading',prompt:'閱讀題 '+(i+1),stimulus:'教材情境',options:i<count?(unique?opts:opts.map(z=>z+'（'+i+'）')):['甲','乙']}));
  const picks=unique?[5,1,2,3,4]:[1,1,1,1];
- const state=()=>({ok:true,work_id:work,next_index:cursor,total:20,ready:cursor===20,done,score:20,notes:[]});
+ const state=()=>({ok:true,work_id:work,next_index:cursor,total:20,ready:cursor===20,done,score:20,notes:done?items.map((x,i)=>({type:x.type,selected:x.options[i<count?picks[i]:1],selectedIndex:i<count?picks[i]:1,correct:x.options[i<count?picks[i]:1],correctIndex:i<count?picks[i]:1,reason:'不要顯示逐題解析'})):[]});
  await page.route('**/*',async r=>{
   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,site))return;
   const u=new URL(r.request().url());if(u.origin===new URL(site).origin&&u.pathname==='/launch.html')return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
@@ -44,7 +44,7 @@ async function run(band){const browser=await chromium.launch({executablePath:pro
  for(let j=0;j<count;j++)await page.locator('[name=learner-matrix-'+j+'][value="'+picks[j]+'"]').check();await page.locator('#learner-matrix-next').click();
  for(let i=count;i<20;i++){await page.getByRole('heading',{name:items[i].prompt,exact:true}).waitFor();await page.locator('[name=choice][value="1"]').check();await page.locator('#go').click();}
  await page.locator('#exam-submit').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
- assert.equal(groupCalls,1);assert.equal(singleCalls,20-count);assert.equal(done,true);assert.deepEqual(errors,[]);
+ assert.equal(await page.locator('.exam-answer-receipt li').count(),20);assert.match(await page.locator('.exam-answer-receipt').textContent(),/我的答案：.*正確答案：/);assert.equal(await page.getByText('不要顯示逐題解析').count(),0);assert.equal(groupCalls,1);assert.equal(singleCalls,20-count);assert.equal(done,true);assert.deepEqual(errors,[]);
  console.log('PASS student Band '+band+': independent per-question vertical choices, atomic submission, elapsed display, five languages and forward-only final submission (mock requests).');
  }finally{await browser.close()}}
 (async()=>{await run('A');await run('B')})().catch(e=>{console.error(e);process.exitCode=1});
