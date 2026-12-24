@@ -10130,8 +10130,8 @@ function readApprovedStudy(d,retainRepeatedSource=false){
   block(run.filter(l=>l.zh));parts=[];last=null;
  }
  const dialogueLine=/^([\p{Script=Han}A-Za-z](?:\s?[\p{Script=Han}A-Za-z]){0,7})\s*[:：]\s*(.+)$/u;
- const mark=/^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(課文|會話|本文|對話|短文|閱讀|篇章|生詞|詞彙|語法點?|文法|句型|練習|課後練習|習題|作業|問題)(?:[一二三四五六七八九十\d]*)[：:]?$/u;
- const classify=label=>/練習|習題|作業|測驗|解答|正確答案|選擇題|段落重組/.test(label)?'skip':/補充(?:詞彙|生詞|地名)|地名與景點/.test(label)?'supplement':materialCardKind(label)||(/課文|會話|本文|對話|短文|閱讀|篇章|文本/.test(label)?'text':'');
+ const mark=/^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(課文|會話|本文|對話|短文|閱讀|篇章|補充(?:詞彙|生詞|地名)|地名與景點|生詞|詞彙|語法點?|文法|句型|練習|課後練習|習題|作業|問題|教師活動|課堂活動|暖身活動|活動指引|活動設計|評量指引|教學準備|課前準備)(?:[一二三四五六七八九十\d]*)[：:]?$/u;
+ const classify=label=>/練習|習題|作業|測驗|解答|正確答案|選擇題|段落重組|教師(?:用|活動)|課堂活動|暖身活動|活動指引|活動設計|評量指引|教學準備|課前準備/.test(label)?'skip':/補充(?:詞彙|生詞|地名)|地名與景點/.test(label)?'supplement':materialCardKind(label)||(/課文|會話|本文|對話|短文|閱讀|篇章|文本/.test(label)?'text':'');
  if(d.sourceChecked===true)for(const raw of splitTeacherUnits(String(d.source||''))){
   const sec=readMaterialUnit(raw),rows=sec.text.split('\n');
   let group=[],groupLayout=[],groupKind=classify(sec.label),vocabOpen=false;
@@ -10225,7 +10225,7 @@ function readApprovedStudy(d,retainRepeatedSource=false){
    group=[];groupLayout=[];
   }
   for(const physical of rows){
-   const row=physical.trim(),title=row.replace(/\s/g,''),m=title.match(mark);
+   const row=physical.trim(),title=row.replace(/\s/g,'').replace(/^【([^】]+)】$/u,'$1'),m=title.match(mark);
    if(m||(/(?:生詞|詞彙|詞語)/.test(title)&&/(?:拼音|pinyin)/i.test(title))){
     const previousKind=groupKind;consume();groupKind=m?classify(m[1]):previousKind==='supplement'?'supplement':previousKind==='skip'?'skip':'vocab';vocabOpen=!m&&groupKind!=='skip';
     if(m)continue;
