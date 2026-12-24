@@ -26,8 +26,8 @@ function loadFns() {
   };
   vm.createContext(ctx);
   vm.runInContext(script.slice(start, end) + '\n' + script.slice(normStart, normEnd) + '\n' + script.slice(helpersStart, helpersEnd) +
-    '\n;({pppBlueprint,pppCheck,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
-  return vm.runInContext('({pppBlueprint,pppCheck,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+    '\n;({pppBlueprint,pppCheck,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+  return vm.runInContext('({pppBlueprint,pppCheck,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
 }
 
 test('100-minute communicative blueprint keeps four PPP modules and adds Can-do review', () => {
@@ -135,4 +135,35 @@ test('dialogue P2 may have no fabricated comprehension question; construction P3
   assert.match(api.pppCheck({id:'ppp-form',slots},form),/兩組描述提問/);
   form[2].questions.push(q('箱子裡的衣服呢？','衣服被弄髒了。'));
   assert.equal(api.pppCheck({id:'ppp-form',slots},form),'');
+});
+
+test('explicitly assigned lexical target must be used in P2 and P3 answers, not generic Q&A',()=>{
+ const api=loadFns(),q=(prompt,answer)=>({prompt,answer});
+ const phase={id:'ppp-lex',targets:['205 大樓','公園'],slots:[{kind:0},{kind:1},{kind:2}]};
+ const slides=[
+  {title:'你住在哪裡？',sceneDescription:'一位學生站在公園入口，看著遠處的一棟高樓建築。',vocab:[{w:'205大樓'},{w:'公園'}],lines:[{zh:'205大樓旁邊有一座公園。'}],questions:[q('大樓旁邊有什麼？','公園。')]},
+  {title:'換你說一說',questions:[q('你想去哪裡？','我想去公園。'),q('大樓在哪裡？','公園旁。')]},
+  {title:'跟朋友說地點',studentTask:'說你們約在哪裡。',questions:[q('你約在哪裡？','205 大樓旁。')]}
+ ];
+ assert.equal(api.pppCheck(phase,slides),'');
+ slides[1].questions=[q('你喜歡嗎？','我喜歡。'),q('你累不累？','我很累。')];
+ assert.match(api.pppCheck(phase,slides),/本組指定詞/);
+ slides[1].questions=[q('你想去哪裡？','我想去公園。'),q('大樓在哪裡？','公園旁。')];
+ slides[2].questions=[q('你覺得怎麼樣？','很好。')];
+ assert.match(api.pppCheck(phase,slides),/本組指定詞/);
+});
+test('quote provenance checks actual original text/role rather than examples or exercise sections',()=>{
+ const api=loadFns(),slots=[{kind:0},{kind:1},{kind:2}];
+ const survey={text:[{zh:'小島上有一座燈塔。'},{zh:'海邊有許多小船。'}],dialog:[{sp:'小文',zh:'我本來約兩點。'},{sp:'小良',zh:'改成三點吧。'}]};
+ const stage=(zh,sp='')=>({lines:[{zh,sp}]});
+ const prose=[stage('小島上有一座燈塔。'),stage('海邊有許多小船。'),stage('任意新情境。')];
+ assert.equal(api.classroomSourceQuoteIssue({id:'ppp-text',slots},prose,survey),'');
+ prose[1]=stage('詞表例句：我喜歡去公園。');
+ assert.match(api.classroomSourceQuoteIssue({id:'ppp-text',slots},prose,survey),/原課文段落/);
+ prose[1]=stage('海邊有許多小船。');prose[0]=stage('改寫的原文。');
+ assert.match(api.classroomSourceQuoteIssue({id:'ppp-text',slots},prose,survey),/原課文段落/);
+ const dialog=[stage('我本來約兩點。','小文'),stage('改成三點吧。','小良'),stage('任意新情境。')];
+ assert.equal(api.classroomSourceQuoteIssue({id:'ppp-dialog',slots},dialog,survey),'');
+ dialog[1]=stage('改成三點吧。','小文');
+ assert.match(api.classroomSourceQuoteIssue({id:'ppp-dialog',slots},dialog,survey),/角色及原句/);
 });
