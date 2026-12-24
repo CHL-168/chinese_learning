@@ -682,8 +682,9 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 .classroom-pinned-results p{margin:0;flex:1 1 13rem;min-width:0}.classroom-pinned-results meter{width:min(10rem,50vw)}
 .anonymous-option{display:flex;align-items:center;gap:.65rem;min-height:44px;margin:.35rem 0;padding:.45rem .7rem;border:1px solid #b4c9bb;border-radius:.5rem}.anonymous-option:has(input:checked){background:#e7f4ed;outline:2px solid #3c7355}.anonymous-option input{width:auto;min-width:auto;margin:0}.classroom-projection-live>div{max-height:65dvh;overflow:auto}.classroom-projection-live label{display:grid;gap:.24rem;margin:.4rem 0}
 .classroom-projection-live select{max-width:min(26rem,70vw);min-width:0}
-.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]{flex:1 1 100%;margin-top:.35rem}
-.classroom-shell:has(.classroom-pinned-results:not([hidden])) .classroom-projection-live[open]>div{position:static;min-width:0;width:auto;max-width:100%;box-shadow:none;margin-top:.35rem}
+.classroom-shell .classroom-projection-live[open]{flex:1 1 100%;min-width:0;margin-top:.35rem}
+.classroom-shell .classroom-projection-live[open]>div{position:static;box-sizing:border-box;min-width:0;width:auto;max-width:100%;box-shadow:none;margin-top:.35rem}
+.classroom-shell .classroom-projection-live[open] select{width:100%;max-width:100%}
 
 
 .student-study .wrap{max-width:1240px}

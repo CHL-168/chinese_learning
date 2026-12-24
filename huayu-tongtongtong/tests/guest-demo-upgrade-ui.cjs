@@ -85,12 +85,18 @@ async function assertArt(page, spec){
  assert.equal(layout.hasArt,true);
  await noOverflow(page);
 }
+// Read the rendered Chinese base text, independent of Chromium/OS line breaks
+// around positioned language aids. Visibility and aid placement are tested separately.
+async function visibleSlideChinese(page, area='.demo-slide-line'){
+ return page.locator('#demo-slide '+area+' .classroom-aid-zh:visible').evaluateAll(lines=>
+  lines.map(line=>{const base=line.cloneNode(true);base.querySelectorAll('[data-aid],rt,rp').forEach(a=>a.remove());return base.textContent;}).join(' '));
+}
 async function assertLexHighlights(page, spec, assistOn){
  await ensureOutline(page);
  await page.locator('[data-key="thumb-'+spec.thumb+'"]').click();
  const slide=page.locator('#demo-slide');
  const text=await slide.innerText();
- const base=await slide.locator('.demo-slide-line').evaluateAll(lines=>lines.map(l=>[...l.querySelectorAll('.classroom-aid-zh')].map(x=>{const c=x.cloneNode(true);c.querySelectorAll('[data-aid]').forEach(a=>a.remove());return c.textContent}).join('')).join(' '));
+ const base=await visibleSlideChinese(page);
  assert.equal(text.includes('本頁詞語：'),false,'lex slide still lists 本頁詞語');
  assert.equal(await slide.locator('.demo-vocab-line').count(),0);
  if(spec.line)assert.match(base,new RegExp(spec.line.replace(/[？?]/g,'[？?]')));
@@ -134,17 +140,17 @@ async function runViewport(browser, viewport){
  assert.equal(firstText.includes('任務'),false);
  assert.equal(firstText.includes('共同行動'),false);
  assert.equal(await page.locator('#demo-slide .demo-task').count(),0);
- assert.match(firstText,/他們在看什麼？天氣怎麼樣？/);
+ assert.equal(await visibleSlideChinese(page,'.slide-guide-q'),'他們在看什麼？天氣怎麼樣？');
  await page.locator('#demo-slide').click();
  await page.keyboard.press('ArrowRight');
- assert.match(await page.locator('#demo-slide').innerText(),/天氣好的話，去爬山/);
+ assert.equal(await visibleSlideChinese(page,'h3'),'天氣好的話，去爬山');
  await page.locator('#demo-guide-py').focus();
  await page.keyboard.press('ArrowRight');
- assert.match(await page.locator('#demo-slide').innerText(),/天氣好的話，去爬山/);
+ assert.equal(await visibleSlideChinese(page,'h3'),'天氣好的話，去爬山');
  await page.keyboard.press('ArrowLeft');
  await page.locator('#demo-slide').click();
  await page.keyboard.press('ArrowLeft');
- assert.match(await page.locator('#demo-slide').innerText(),/週末你想去哪裡？你會出門嗎？/);
+ assert.match(await visibleSlideChinese(page),/週末你想去哪裡？你會出門嗎？/);
  await noOverflow(page);
 
  await ensureOutline(page);
@@ -202,7 +208,7 @@ async function runViewport(browser, viewport){
  for(const spec of LEX)await assertLexHighlights(page,spec,false);
  await ensureOutline(page);
  await page.locator('[data-key="thumb-0"]').click();
- assert.match(await page.locator('#demo-slide').innerText(),/週末你想去哪裡？你會出門嗎？/);
+ assert.match(await visibleSlideChinese(page),/週末你想去哪裡？你會出門嗎？/);
  assert.equal(await page.locator('#demo-slide .demo-slide-line').first().isVisible(),true);
  await setAssist(page,true);
  assert.match((await page.locator('#demo-slide .demo-slide-line .classroom-aid-top[data-aid-mode=full]:visible').allTextContents()).join('').replace(/\s+/g,''),/ZhōumònǐxiǎngqùnǎlǐNǐhuìchūménma/i);
