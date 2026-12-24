@@ -4291,12 +4291,12 @@ function paintPrepPlan(){
  if(!pace||!plan)return;
  function el(tag,txt,cl){const x=document.createElement(tag);if(txt)x.textContent=txt;if(cl)x.className=cl;return x}
  function box(target,title,note){target.replaceChildren();const h=el('section',null,'prep-plan');h.append(el('h4',title),el('p',note,'prep-plan-stage-meta'));target.append(h);return h}
- let template=null;
- if(planOK&&goals.length)try{template=slideMethodBlueprint(method,minutes,goals)}catch{}
+ let template=null,planIssue='';
+ if(planOK&&goals.length)try{template=slideMethodBlueprint(method,minutes,goals)}catch(e){planIssue=T(e?.message,300);}
  if(template){
   const paceBox=box(pace,'建議授課節奏','預估 '+minutes+' 分鐘｜'+method+'。這一頁只預覽安排，不會生成、覆寫或發放。');
   paceInputs(paceBox,template,method,minutes);
- }else box(pace,'建議授課節奏','確認教學目標及授課時間，就能預覽各階段。');
+ }else box(pace,'建議授課節奏',planIssue||'確認教學目標及授課時間，就能預覽各階段。');
  if(!unit.slides.length){
   box(plan,'教師教案','生成簡報後，這裡會依投影片順序整理活動指令、時間和教師備註。');
   return;
@@ -4463,10 +4463,19 @@ function pppCheck(phase,slides){
  const q=x=>A(x?.questions).some(v=>T(v?.prompt,200)&&T(v?.answer,200));
  const roles=x=>new Set(lines(x).map(l=>T(l.sp,100)).filter(Boolean)).size;
  const uniqueLines=x=>new Set(lines(x).map(l=>T(l.zh,1000))).size;
- const p=slides[0];if(phase.id==='ppp-lex'&&T(p?.sceneDescription,450).length<15)return '情境導入缺少可畫的角色、場景或動作';
+ const p=slides[0];if(['ppp-lex','ppp-form'].includes(phase.id)&&T(p?.sceneDescription,450).length<15)return '情境導入缺少可畫的角色、場景或動作';
  const prod=slides.find((_,i)=>phase.slots[i].kind===2);
  const completeQuestions=x=>new Set(A(x?.questions).filter(v=>T(v?.prompt,200)&&T(v?.answer,200)).map(v=>T(v.prompt,200))).size;
  const practice=slides.filter((_,i)=>phase.slots[i].kind===1);
+ const visualPrompt=/(?:看(?:一看)?圖|圖中|同一張圖|這張圖|上圖|剛才的圖|觀察.{0,3}圖|(?:依據|根據|參考|按照).{0,4}(?:圖|照片))/u;
+ if(slides.some(v=>visualPrompt.test([v.studentTask,...A(v.questions).map(q=>q.prompt)].join(' '))&&!T(v.sceneDescription,450)))return '看圖提問缺少對應情境圖描述，不能要求學生看不存在的圖';
+ if(['ppp-lex','ppp-form'].includes(phase.id)){
+  // Reject an exact repetition of all question/answer pairs, not legitimate
+  // successive questions that reuse the same picture or target construction.
+  const pairs=v=>A(v?.questions).filter(q=>T(q?.prompt,260)&&T(q?.answer,440)).map(q=>T(q.prompt,260).normalize('NFKC')+'\0'+T(q.answer,440).normalize('NFKC'));
+  const practiced=new Set(practice.flatMap(pairs));
+  if(pairs(prod).length&&pairs(prod).every(x=>practiced.has(x)))return '運用仍完全重複操練問答，請換細節、條件或溝通目的';
+ }
  if(phase.id!=='ppp-dialog'&&!practice.every(q))return '練習缺具體提問與參考答案';
  if(phase.id==='ppp-lex'){
   const key=w=>String(w||'').normalize('NFKC').replace(/\s+/gu,'');
@@ -4475,10 +4484,12 @@ function pppCheck(phase,slides){
   // A generic question/answer must not pass an explicitly assigned vocabulary cycle.
   // Remaining individual target gaps still get the bounded recurrence repair and teacher review.
   if(assigned.length&&(!practice.every(targetAnswer)||!targetAnswer(prod)))return '練習與運用須各有本組指定詞的參考回應';
+  if(assigned.length&&!A(prod?.questions).some(q=>{const answer=key(q.answer).replace(/[\p{P}]/gu,'');return assigned.some(w=>answer.includes(w)&&answer!==w)&&T(q.prompt,260);} ))return '詞彙運用至少須示範一個使用本組目標詞的詞組或句子，不只回答單詞';
   if(actual.size<Math.min(3,expected)||assigned.some(w=>!actual.has(w)||![...lines(p).map(l=>l.zh),...A(p.questions).map(q=>T(q.prompt,260)+' '+T(q.answer,440))].some(t=>key(t).includes(w)))||!lines(p).some(l=>words(p).filter(w=>key(l.zh).includes(key(w))).length>=Math.min(2,expected))||!q(p)||!q(prod))return '詞彙未形成可用情境群、遺漏本組指定詞，或缺詞組／句子回應示例';
  }
  if(phase.id==='ppp-lex'&&!practice.every(x=>completeQuestions(x)>=2))return '詞彙操練缺兩組情境問答';
  if(phase.id==='ppp-form'&&(uniqueLines(p)<2||completeQuestions(prod)<2))return '缺單一構式示範，或缺能反覆運用同一構式的兩組描述提問';
+ if(phase.id==='ppp-form'&&!q(p))return '構式呈現須先有情境意義提問與參考回答，再示範形式';
  if(phase.id==='ppp-form'&&A(phase.targets).length===1){
   const target=phase.targets[0],trace=tbclPatternTraces(target,[]);
   if(!trace.manual){
@@ -4503,6 +4514,13 @@ function classroomSourceQuoteIssue(phase,slides,survey){
   const line=canonical(l.zh);return !line||!originalDialog.some(r=>canonical(r.sp)===canonical(l.sp)&&canonical(r.zh).includes(line));
  }))return '對話呈現與跟讀須使用原教材的角色及原句，不可改寫';
  if(phase.id==='ppp-text'&&originalText&&quoted.some(l=>{const line=canonical(l.zh);return !line||!originalText.includes(line)}))return '篇章呈現與練習引文須來自原課文段落，不可引用詞表例句或課後練習冒充原文';
+ // P2 is answering with the original paragraph, not inventing a new account.
+ // Accept a short exact original phrase or a longer answer containing a full
+ // displayed original sentence; semantic correctness still needs teacher review.
+ if(phase.id==='ppp-text'&&originalText&&slides.some((v,i)=>phase.slots[i]?.kind===1&&A(v.questions).some(q=>{
+  const answer=canonical(q?.answer),display=A(v.lines).map(l=>canonical(l.zh)).filter(Boolean);
+  return answer.length>=2&&!display.join('').includes(answer)&&!display.some(line=>line.length>=4&&answer.includes(line));
+ })))return '篇章練習參考回應須能定位至本頁原課文語句，不能改編後冒充原段作答';
  return '';
 }
 // Build the plan from the approved source inventory, not from a fixed number of modules.
@@ -4520,10 +4538,13 @@ function materialTeachingScope(d){
  const dialogue=content.some(x=>/對話|會話/u.test(x));
  const discourse=content.some(x=>/篇章|短文|閱讀文本/u.test(x));
  const generic=content.some(x=>/課文/u.test(x)&&!/對話|會話|篇章|短文|閱讀文本/u.test(x));
- const active=(dialogue||discourse||generic)?{
-  dialog:dialogue||(generic&&survey.dialog.length>0),
-  text:discourse||(generic&&survey.text.length>0&&!dialogue)
+ const hasOtherContent=headings.some(x=>/詞彙|生詞|語法|句型|文法|構式/u.test(x)&&!/練習|習題|作業|測驗|解答/u.test(x));
+ const active=(dialogue||discourse||generic||hasOtherContent)?{
+  dialog:dialogue||survey.dialog.length>0,
+  text:discourse||survey.text.length>0
  }:null;
+ // A known source section that failed parsing must not become AI-invented original text.
+ const unreadable=[...(dialogue&&!survey.dialog.length?['對話']:[]),...(discourse&&!survey.text.length?['篇章']:[])];
  // Keep both uncertain modules unless one source class has been explicitly identified.
  const groups=A(survey.groups).map(g=>({targets:A(g.words).map(w=>T(w?.w,40)).filter(Boolean),context:A(g.context).map(l=>T(l.zh,200)).filter(Boolean)})).filter(g=>g.targets.length);
  // Consolidate targets lacking a source window into small sets for AI to construct a
@@ -4547,15 +4568,19 @@ function materialTeachingScope(d){
   }
  }
  for(const group of bundles.values())for(let i=0;i<group.targets.length;i+=4)organized.push({...group,targets:group.targets.slice(i,i+4),hints:group.hints.slice(i,i+4)});
- return {active,groups:organized,grammar,supplementGrammar};
+ return {active,groups:organized,grammar,supplementGrammar,unreadable};
 }
 function scopedPppBlueprint(method,minutes,goals,scope){
  const base=pppBlueprint(method,minutes,goals);
+ if(A(scope?.unreadable).length)throw Error('教材標示含 '+scope.unreadable.join('、')+'，目前未能辨識原文。請回教材核對補齊原文，再生成簡報；系統不會代寫原教材。');
  if(!scope||(!scope.active&&!scope.groups.length&&!scope.grammar.length))return base;
  const plan=[];
  for(const original of base.slice(0,4)){
   const k=original.id.slice(4);
   if((k==='dialog'||k==='text')&&scope.active?.[k]===false)continue;
+  // For confirmed lists without a source passage, only teach actual targets.
+  // A source passage can still supply lexical/construction material in context.
+  if(scope.active&&!scope.active.dialog&&!scope.active.text&&((k==='lex'&&!scope.groups.length)||(k==='form'&&!scope.grammar.length)))continue;
   const cycles=k==='lex'&&scope.groups.length?scope.groups:k==='form'&&scope.grammar.length?scope.grammar.map(g=>({targets:[g],context:[],supplement:scope.supplementGrammar?.has(g)})):[{targets:[],context:[]}];
   for(const [idx,cycle] of cycles.entries()){
    const target=cycle.targets.join('、'),suffix=target?'｜'+target:'';
@@ -4565,6 +4590,7 @@ function scopedPppBlueprint(method,minutes,goals,scope){
    plan.push({...original,cycle:idx+1,title:original.title+suffix,targets:cycle.targets,slots,instruction:focus+' '+original.instruction,weight:original.minutes/cycles.length,minutes:slots.length});
   }
  }
+ if(!plan.length)throw Error('未辨識到可教的原教材詞句。請先補齊教材分區再生成簡報。');
  const review={...base.at(-1),slots:base.at(-1).slots.map(x=>({...x,minutes:base.at(-1).minutes})),weight:0};
  const minimum=plan.reduce((n,p)=>n+p.slots.length,0)+review.minutes;
  if(minimum>minutes)throw Error('依原教材需 '+plan.length+' 個教學循環與目標回顧，至少 '+minimum+' 分鐘；請延長授課時間或選擇較少教材區段，不能為符合時間省略教材。');
@@ -5218,10 +5244,11 @@ function cycleRecurrenceGaps(phase,slides,grammar=[]){
  const introduction=slides.find((_,i)=>phase.slots[i]?.kind===0);
  const rows=slides.flatMap((s,i)=>phase.slots[i]?.kind===0?[]:A(s.questions).filter(q=>T(q.prompt,260)&&T(q.answer,440)).map(q=>({text:T(q.answer,440),role:'expected',slot:i})));
  if(!introduction||!rows.length)return {words:[],grammar:[]};
- const terms=[...new Set(A(introduction.vocab).map(v=>T(v?.w??v,40)).filter(w=>/^\p{Script=Han}{1,15}$/u.test(w)))];
+ const key=w=>String(w||'').normalize('NFKC').replace(/\s+/gu,'');
+ const terms=[...new Set(phase.id==='ppp-lex'&&A(phase.targets).length?A(phase.targets).map(v=>T(v,40)):A(introduction.vocab).map(v=>T(v?.w??v,40)).filter(w=>/^\p{Script=Han}{1,15}$/u.test(w)))].filter(Boolean);
  const introduced=A(introduction.lines).map(l=>({text:T(l.zh,500)}));
  const forms=grammar.filter(g=>tbclPatternTraces(g,introduced).strong.length);
- return {words:phase.id==='ppp-lex'?terms.filter(w=>!rows.some(r=>r.text.includes(w))):[],grammar:phase.id==='ppp-form'?forms.filter(g=>!tbclPatternTraces(g,rows).expected.length):[]};
+ return {words:phase.id==='ppp-lex'?terms.filter(w=>!rows.some(r=>key(r.text).includes(key(w)))):[],grammar:phase.id==='ppp-form'?forms.filter(g=>!tbclPatternTraces(g,rows).expected.length):[]};
 }
 function isSlideServiceRepairable(e){
  return [502,504].includes(e?.status)||e?.name==='TimeoutError';
@@ -5285,7 +5312,13 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     const mid=Math.ceil(slots.length/2);
     for(const group of [slots.slice(0,mid),slots.slice(mid)])batch.push(...await ask(group,'前一批輸出逾時或不完整',batch));
    }
-    const normalize=b=>normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:phase.slots[j]?.kind===2?T(b[j]?.studentTask,400):''}));
+    const normalize=b=>{
+     const n=normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:phase.slots[j]?.kind===2?T(b[j]?.studentTask,400):''}));
+     // The same image may support the lexical cycle's successive questions.
+     // A model asking explicitly to keep using this image need not generate a duplicate.
+     if(phase.id==='ppp-lex'&&T(n[0]?.sceneDescription,450))for(const [i,x] of n.entries())if(phase.slots[i]?.kind>0&&!T(x.sceneDescription,450)&&/(?:同一張圖|這張圖|上圖|剛才的圖)/u.test([x.studentTask,...A(x.questions).map(q=>q.prompt)].join(' ')))x.sceneDescription=n[0].sceneDescription;
+     return n;
+    };
    const issues=(b,n)=>{
     if(n.length!==b.length||b.some((v,j)=>!T(v?.title,120)||(phase.slots[j]?.kind===2&&!T(v?.studentTask,400))||!(T(v?.teacherNotes,2000)||T(v?.body,2000))))return '活動內容缺漏';
     if(new Set(b.map((x,j)=>T(x.title,120)+'\0'+T(n[j]?.studentTitle,120)+'\0'+A(x.lines).map(l=>l.zh).join('|'))).size!==b.length)return '活動重複';

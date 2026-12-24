@@ -111,6 +111,20 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
   }
 
+  const lists=await page.evaluate(()=>{
+   const scope=source=>materialTeachingScope({sourceChecked:true,source});
+   const plan=x=>scopedPppBlueprint('溝通型',20,['能在新情境運用教材內容'],scope(x)).map(z=>z.id);
+   const onlyWords='【生詞】\n詞語 | 拼音 | 釋義\n公園 | gōngyuán | park\n圖書館 | túshūguǎn | library';
+   const onlyGrammar='【語法點】\n(一) 如果……就……';
+   let fail='';try{plan(onlyWords+'\n---\n【對話】\n');}catch(e){fail=e.message;}
+   const numeric=cycleRecurrenceGaps({id:'ppp-lex',targets:['205 大樓','公園'],slots:[{kind:0},{kind:1},{kind:2}]},[{vocab:[{w:'205 大樓'},{w:'公園'}]},{questions:[{prompt:'想去哪裡？',answer:'我要去公園。'}]},{questions:[{prompt:'跟朋友說地點。',answer:'公園入口。'}]}]);
+   return {lex:plan(onlyWords),form:plan(onlyGrammar),fail,numeric};
+  });
+  assert.deepEqual(lists.lex,['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
+  assert.deepEqual(lists.form,['ppp-form','ppp-cando'],'no invented source module for construction-only material');
+  assert.match(lists.fail,/未能辨識原文/,'explicit dialogue that cannot be read must stop with a source correction');
+  assert.deepEqual(lists.numeric.words,['205 大樓'],'numbered place-name targets also get recurrence repair');
+
   const learner=await page.evaluate(()=>{
    const source='【篇章】\n這家店不僅方便。附近很安靜。這個地方不僅方便，也很安全。此外，還有圖書館。\n---\n【生詞】\n詞語 | 拼音 | 釋義\n方便 | fāngbiàn | convenient\n---\n【補充詞彙：地名】\nNo.   生詞   漢語拼音   英文翻譯\n1   205   大樓   èr líng wǔ dàlóu   building 205\n---\n【語法點】\n( 一 ) 不僅……也……\n( 二 ) ……，此外，……';
    const {reader}=readApprovedStudy({sourceChecked:true,source});
