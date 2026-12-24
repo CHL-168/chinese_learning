@@ -3332,6 +3332,230 @@
     "Dịch vụ lớp chưa sẵn sàng; không tạo hoạt động ngoài lớp.",
     "Layanan kelas belum siap; aktivitas tanpa kelas tidak dibuat.",
     "クラスサービス未準備。クラス未指定活動は作成しません。"
+  ],
+  [
+    ".student-study #h",
+    "自學預覽",
+    "Self-study preview",
+    "Xem trước tự học",
+    "Pratinjau belajar mandiri",
+    "自習プレビュー"
+  ],
+  [
+    ".student-study #h",
+    "自學進度",
+    "Self-study progress",
+    "Tiến độ tự học",
+    "Progres belajar mandiri",
+    "自習進捗"
+  ],
+  [
+    ".student-study #h",
+    "自學完成",
+    "Self-study complete",
+    "Hoàn thành tự học",
+    "Belajar mandiri selesai",
+    "自習完了"
+  ],
+  [
+    ".student-study #h",
+    "完成部分練習",
+    "Practice partly complete",
+    "Hoàn thành một phần luyện tập",
+    "Latihan selesai sebagian",
+    "練習を一部完了"
+  ],
+  [
+    ".student-study #h",
+    "尚未送出作答",
+    "No response submitted",
+    "Chưa gửi câu trả lời",
+    "Belum mengirim jawaban",
+    "未提出"
+  ],
+  [
+    ".exam #h",
+    "已交卷",
+    "Submitted",
+    "Đã nộp bài",
+    "Sudah dikumpulkan",
+    "提出済み"
+  ],
+  [
+    "#student-item-feedback>h2",
+    "這次練習與回饋",
+    "Practice and feedback",
+    "Luyện tập và phản hồi",
+    "Latihan dan umpan balik",
+    "今回の練習とフィードバック"
+  ],
+  [
+    "#student-item-feedback>h2",
+    "本次錄音與教師逐題回饋",
+    "Recordings and teacher feedback",
+    "Bản ghi và phản hồi giáo viên",
+    "Rekaman dan umpan balik guru",
+    "録音と教師の問題別講評"
+  ],
+  [
+    "#student-item-feedback .study-attempt-review button",
+    "回放本次錄音",
+    "Replay this recording",
+    "Nghe lại bản ghi này",
+    "Putar rekaman ini kembali",
+    "今回の録音を再生"
+  ],
+  [
+    "#pending-title",
+    "還有作答只存在這次練習",
+    "Some answers are only in this session",
+    "Một số câu chỉ lưu trong lần luyện này",
+    "Sebagian jawaban hanya ada di sesi ini",
+    "今回の練習内にのみ保存された回答があります"
+  ],
+  [
+    "dialog[aria-labelledby=\"pending-title\"] button[value=\"cancel\"]",
+    "繼續練習",
+    "Continue practice",
+    "Tiếp tục luyện tập",
+    "Lanjutkan latihan",
+    "練習を続ける"
+  ],
+  [
+    "dialog[aria-labelledby=\"pending-title\"] button[value=\"review\"]",
+    "回去核對作答",
+    "Return to review answers",
+    "Quay lại kiểm tra đáp án",
+    "Kembali periksa jawaban",
+    "回答確認に戻る"
+  ],
+  [
+    "dialog[aria-labelledby=\"pending-title\"] button[value=\"discard\"]",
+    "不送出，查看本次練習",
+    "Review practice without sending",
+    "Xem luyện tập mà không gửi",
+    "Tinjau latihan tanpa mengirim",
+    "提出せず練習を確認"
+  ],
+  [
+    "#study-written-status",
+    "私人草稿，尚未送出給老師。",
+    "Private draft; not sent to teacher.",
+    "Bản nháp riêng, chưa gửi giáo viên.",
+    "Draf pribadi, belum dikirim ke guru.",
+    "非公開下書き。教師へ未送信です。"
+  ],
+  [
+    "#study-written-status",
+    "尚未送出給老師。",
+    "Not sent to teacher.",
+    "Chưa gửi giáo viên.",
+    "Belum dikirim ke guru.",
+    "教師へ未送信です。"
+  ],
+  [
+    "#study-written-status",
+    "教師預覽不會送出任何作答。",
+    "Teacher preview does not submit answers.",
+    "Xem trước của giáo viên không gửi đáp án.",
+    "Pratinjau guru tidak mengirim jawaban.",
+    "教師プレビューでは回答を提出しません。"
+  ],
+  [
+    "#study-written-status",
+    "尚未送出給老師。文字仍在本頁，可重試或暫存。",
+    "Not sent. Text remains here; retry or save draft.",
+    "Chưa gửi. Văn bản còn ở đây; thử lại hoặc lưu nháp.",
+    "Belum dikirim. Teks tetap di sini; coba lagi atau simpan draf.",
+    "未送信です。文章は保持されています。再試行か下書き保存してください。"
+  ],
+  [
+    "#study-written-status",
+    "尚未確認是否送出。文字仍在本頁，可更新後重試。",
+    "Submission not confirmed. Text remains here; refresh status and retry.",
+    "Chưa xác nhận gửi. Văn bản còn ở đây; cập nhật rồi thử lại.",
+    "Pengiriman belum dikonfirmasi. Teks tetap di sini; perbarui lalu coba lagi.",
+    "送信結果が未確認です。文章は保持されています。状態を更新し再試行してください。"
+  ],
+  [
+    "#note,.work-feedback",
+    "請先停止錄音，再切換作答方式。",
+    "Stop recording before switching answer mode.",
+    "Dừng ghi âm trước khi đổi cách trả lời.",
+    "Hentikan rekaman sebelum mengganti mode jawaban.",
+    "回答方式を変更する前に録音を停止してください。"
+  ],
+  [
+    "#note,.work-feedback",
+    "請先結束錄音，再換題。",
+    "Finish recording before changing question.",
+    "Kết thúc ghi âm trước khi đổi câu.",
+    "Selesaikan rekaman sebelum mengganti soal.",
+    "問題を変える前に録音を終えてください。"
+  ],
+  [
+    "#note,.work-feedback",
+    "正在切換練習…",
+    "Switching practice…",
+    "Đang chuyển luyện tập…",
+    "Mengganti latihan…",
+    "練習を切り替え中…"
+  ],
+  [
+    "#note,.work-feedback",
+    "正在送出這題的文字…",
+    "Submitting written response…",
+    "Đang gửi câu trả lời viết…",
+    "Mengirim jawaban tertulis…",
+    "記述回答を送信中…"
+  ],
+  [
+    "#note,.work-feedback",
+    "已載入這次的錄音。",
+    "Recording loaded.",
+    "Đã tải bản ghi.",
+    "Rekaman dimuat.",
+    "録音を読み込みました。"
+  ],
+  [
+    "#note,.work-feedback",
+    "讀取這段錄音…",
+    "Loading recording…",
+    "Đang tải bản ghi…",
+    "Memuat rekaman…",
+    "録音を読み込み中…"
+  ],
+  [
+    "#note,.work-feedback",
+    "這句音檔暫時無法播放。",
+    "This sentence audio is temporarily unavailable.",
+    "Audio câu này tạm thời không phát được.",
+    "Audio kalimat ini sementara tidak tersedia.",
+    "この文の音声は一時的に再生できません。"
+  ],
+  [
+    "#note,.work-feedback",
+    "連線中斷，結果尚未確認。若剛才是儲存或發放，請先檢查是否已生效。",
+    "Connection lost; result unconfirmed. For save or release, verify whether it succeeded first.",
+    "Mất kết nối, chưa xác nhận kết quả. Nếu lưu hoặc giao bài, hãy kiểm tra đã có hiệu lực chưa.",
+    "Koneksi terputus; hasil belum dikonfirmasi. Periksa keberhasilan penyimpanan atau rilis dahulu.",
+    "接続が切断され結果が未確認です。保存・公開の場合は先に反映済みか確認してください。"
+  ],
+  [
+    ".student-study .card>p",
+    "已保留文字草稿、練習選項與目前題目。已送出的文字和錄音仍在原紀錄。",
+    "Written draft, selected options and current question are retained. Submitted text and audio remain in the original record.",
+    "Giữ bản nháp, lựa chọn và câu hiện tại. Văn bản và ghi âm đã gửi vẫn ở hồ sơ cũ.",
+    "Draf, pilihan, dan soal saat ini dipertahankan. Teks dan audio terkirim tetap pada catatan asli.",
+    "文章下書き・選択肢・現在の問題を保持しています。提出済み文章・録音は元の記録にあります。"
+  ],
+  [
+    "#student-item-feedback .study-attempt-review p",
+    "尚無教師文字回饋。",
+    "No written feedback yet.",
+    "Chưa có phản hồi viết.",
+    "Belum ada umpan balik tertulis.",
+    "記述フィードバックはまだありません。"
   ]
 ];
 
@@ -3610,6 +3834,70 @@
     "$1 câu · $2 có audio · $3 từ · $4 mục ngữ pháp",
     "$1 kalimat · $2 audio siap · $3 kata · $4 poin tata bahasa",
     "本文$1文・音声$2文・語彙$3語・文法$4項目"
+  ],
+  [
+    "#student-item-feedback .study-attempt-review h3",
+    "^第 (\\d+) 題：(.*)$",
+    "Question $1: $2",
+    "Câu $1: $2",
+    "Soal $1: $2",
+    "第$1問：$2"
+  ],
+  [
+    "#student-item-feedback .study-attempt-review p",
+    "^提示：(.*)$",
+    "Hint: $1",
+    "Gợi ý: $1",
+    "Petunjuk: $1",
+    "ヒント：$1"
+  ],
+  [
+    "#student-item-feedback .study-written-answer",
+    "^我的私人文字草稿：(.*)$",
+    "My private draft: $1",
+    "Bản nháp riêng của tôi: $1",
+    "Draf pribadi saya: $1",
+    "私の非公開下書き：$1"
+  ],
+  [
+    "#student-item-feedback .study-written-answer",
+    "^我的文字作答：(.*)$",
+    "My written response: $1",
+    "Câu trả lời viết của tôi: $1",
+    "Jawaban tertulis saya: $1",
+    "私の記述回答：$1"
+  ],
+  [
+    "#student-item-feedback .study-attempt-review p",
+    "^老師回饋：(.*)$",
+    "Teacher feedback: $1",
+    "Phản hồi giáo viên: $1",
+    "Umpan balik guru: $1",
+    "教師フィードバック：$1"
+  ],
+  [
+    ".student-study [data-study-panel=\"practice\"]>p",
+    "^老師已收到 (\\d+)／(\\d+) 題。(.*)$",
+    "Teacher received $1/$2 answers. $3",
+    "Giáo viên đã nhận $1/$2 câu. $3",
+    "Guru menerima $1/$2 jawaban. $3",
+    "教師は$1/$2問を受領しました。$3"
+  ],
+  [
+    ".exam .card>p",
+    "^閱讀／聽力：答對 (\\d+)／(\\d+) 題。口語由教師回評。$",
+    "Reading/listening: $1/$2 correct. Teacher reviews speaking.",
+    "Đọc/nghe: đúng $1/$2. Giáo viên đánh giá nói.",
+    "Membaca/menyimak: benar $1/$2. Guru menilai lisan.",
+    "読解・聴解：$1/$2問正解。発話は教師が評価します。"
+  ],
+  [
+    ".exam .card>p",
+    "^先前整份回饋：(.*)$",
+    "Previous overall feedback: $1",
+    "Phản hồi tổng thể trước: $1",
+    "Umpan balik keseluruhan sebelumnya: $1",
+    "前回の全体講評：$1"
   ]
 ].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
   // Native confirm/alert are intentionally limited to exact, audited messages.
@@ -3812,6 +4100,134 @@
     "ログアウトしますか？未保存の回答は失われます。"
   ]
 ];
+  const errorRows = [
+  [
+    "請輸入老師給的學生代號",
+    "Enter the student ID from your teacher.",
+    "Nhập mã học viên giáo viên cấp.",
+    "Masukkan ID siswa dari guru.",
+    "教師からの学習者IDを入力してください。"
+  ],
+  [
+    "學生帳號或密碼不符。請核對老師提供的固定帳密。",
+    "Student ID or password is incorrect. Check the fixed account from your teacher.",
+    "Mã học viên hoặc mật khẩu không đúng. Kiểm tra tài khoản giáo viên cấp.",
+    "ID siswa atau kata sandi salah. Periksa akun dari guru.",
+    "学習者IDまたはパスワードが違います。教師からのアカウントを確認してください。"
+  ],
+  [
+    "無法登入",
+    "Unable to sign in.",
+    "Không thể đăng nhập.",
+    "Tidak dapat masuk.",
+    "ログインできません。"
+  ],
+  [
+    "沒有這項活動的權限，或連結已關閉",
+    "You do not have access to this activity, or the link is closed.",
+    "Bạn không có quyền vào hoạt động hoặc liên kết đã đóng.",
+    "Anda tidak memiliki akses atau tautan ditutup.",
+    "活動への権限がないかリンクが閉じています。"
+  ],
+  [
+    "請使用老師提供的固定學生帳密。",
+    "Use the fixed student account from your teacher.",
+    "Dùng tài khoản cố định giáo viên cấp.",
+    "Gunakan akun siswa tetap dari guru.",
+    "教師から提供された固定学習者アカウントを使用してください。"
+  ],
+  [
+    "我的課程服務尚未啟用，請使用老師原先發放的活動連結。",
+    "My Courses is not active yet. Use the original activity link from your teacher.",
+    "Khóa học của tôi chưa bật. Dùng liên kết hoạt động cũ từ giáo viên.",
+    "Kursus Saya belum aktif. Gunakan tautan awal dari guru.",
+    "マイコースが未開通です。教師の元の活動リンクを使用してください。"
+  ],
+  [
+    "暫時無法讀取課程，請使用原活動連結。",
+    "Cannot load courses temporarily. Use the original activity link.",
+    "Tạm thời không tải được khóa học. Dùng liên kết hoạt động gốc.",
+    "Kursus sementara tidak dapat dimuat. Gunakan tautan awal.",
+    "コースを一時的に読み込めません。元の活動リンクを使用してください。"
+  ],
+  [
+    "這項活動尚未開放或沒有權限。",
+    "Activity not released or access denied.",
+    "Hoạt động chưa mở hoặc không có quyền.",
+    "Aktivitas belum dibuka atau akses ditolak.",
+    "活動が未公開または権限がありません。"
+  ],
+  [
+    "活動尚未就緒，請告知老師。",
+    "Activity is not ready; tell your teacher.",
+    "Hoạt động chưa sẵn sàng; báo giáo viên.",
+    "Aktivitas belum siap; beri tahu guru.",
+    "活動の準備ができていません。教師へ連絡してください。"
+  ],
+  [
+    "請先寫下想法或要說的內容。",
+    "Write your idea or what you want to say first.",
+    "Hãy viết ý tưởng hoặc nội dung muốn nói trước.",
+    "Tuliskan ide atau isi yang ingin dikatakan dahulu.",
+    "先に考えや話したい内容を書いてください。"
+  ],
+  [
+    "這份自學活動目前未開放文字儲存。",
+    "Written responses are not enabled for this study activity.",
+    "Hoạt động này chưa mở lưu câu trả lời viết.",
+    "Jawaban tertulis belum diaktifkan untuk aktivitas ini.",
+    "この自習活動では記述回答が未設定です。"
+  ],
+  [
+    "未收到成功回覆。",
+    "No successful response received.",
+    "Chưa nhận xác nhận thành công.",
+    "Belum menerima respons berhasil.",
+    "成功応答を受信していません。"
+  ],
+  [
+    "目前無法播放這段錄音。",
+    "Recording cannot be played now.",
+    "Hiện không phát được bản ghi.",
+    "Rekaman belum dapat diputar.",
+    "現在この録音を再生できません。"
+  ],
+  [
+    "沒有可回放的已送出錄音。",
+    "No submitted recording is available to replay.",
+    "Không có bản ghi đã gửi để nghe lại.",
+    "Tidak ada rekaman terkirim untuk diputar.",
+    "再生できる提出済み録音がありません。"
+  ],
+  [
+    "暫時無法確認老師收到幾題。這次沒有結束，可稍後再試。",
+    "Cannot confirm how many responses the teacher received. This attempt remains open; try later.",
+    "Chưa xác nhận được giáo viên đã nhận bao nhiêu câu. Lần luyện vẫn mở; thử lại sau.",
+    "Belum dapat memastikan jumlah jawaban yang diterima guru. Sesi masih terbuka; coba nanti.",
+    "教師が受領した回答数を確認できません。練習は終了していません。後で再試行してください。"
+  ],
+  [
+    "尚未確認本次練習已完成，請稍後再試。",
+    "Practice completion is unconfirmed. Try again later.",
+    "Chưa xác nhận hoàn thành luyện tập. Thử lại sau.",
+    "Penyelesaian latihan belum dikonfirmasi. Coba nanti.",
+    "練習完了の確認ができません。後で再試行してください。"
+  ],
+  [
+    "請先停止錄音並等候處理。",
+    "Stop recording and wait for processing.",
+    "Dừng ghi âm và đợi xử lý.",
+    "Hentikan rekaman dan tunggu proses.",
+    "録音を停止し処理を待ってください。"
+  ],
+  [
+    "未能確認目前的自學已暫存；請先不要關頁。",
+    "Save could not be confirmed; do not close the page yet.",
+    "Chưa xác nhận đã lưu; đừng đóng trang.",
+    "Penyimpanan belum dikonfirmasi; jangan tutup halaman.",
+    "保存を確認できません。ページを閉じないでください。"
+  ]
+];
   function localizeDialog(value) {
     if (typeof value !== 'string') return value;
     const row=dialogRows.find(r=>r[0]===value);
@@ -3848,12 +4264,18 @@
         const index = supported.indexOf(locale) + 1;
         let label = row ? row[index] : locale==='zh-Hant'?trimmed:trimmed.replace(pattern.pattern,pattern.values[index-2]);
         if (progress && row) label = ['處理中','Working','Đang xử lý','Memproses','処理中'][index-1]+' · '+label;
+        if (locale!=='zh-Hant' && element.matches('#note,.work-feedback') && plain.startsWith('未完成：')) {
+          const error=errorRows.find(r=>r[0]===plain.slice('未完成：'.length));
+          if (error) label=['未完成：','Not completed: ','Chưa hoàn thành: ','Belum selesai: ','未完了：'][index-1]+error[index-1];
+          const known=matching.find(r=>r[1]===plain.slice('未完成：'.length));
+          if (known) label=['未完成：','Not completed: ','Chưa hoàn thành: ','Belum selesai: ','未完了：'][index-1]+known[index];
+        }
         const translated = source.replace(trimmed,()=>label);
         localized.set(node,{source, rendered:translated});
         if (value !== translated) node.nodeValue = translated;
         // Mixed text/control labels retain their existing structure. Mark a
         // pure UI leaf with the correct pronunciation language.
-        if (!element.childElementCount && element.lang !== locale) element.lang=locale;
+        if (!element.childElementCount && row && element.lang !== locale) element.lang=locale;
       }
     }
   }
