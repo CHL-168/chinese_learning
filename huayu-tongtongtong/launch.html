@@ -9753,12 +9753,14 @@ async function openReviewPaper(){
   const levels=[...new Set(rows.map(x=>x.level))];
   const classSelect=el('select');classSelect.setAttribute('aria-label','總複習發放班級');
   classSelect.append(new Option('請選班級',''),...A(teacherView?.classes).map(c=>new Option(c.label,c.id)));
+  const timing=examTimeSelector(preview);
   const release=examDraftButton('核准並發放 50 題總複習',()=>doWork(async()=>{
    if(rows.length!==50||levels.length!==1||!['A1','A2','B1','B2'].includes(levels[0]))throw Error('請使用相同教材級別組成的總複習。');
    const classId=classSelect.value;if(!A(teacherView?.classes).some(x=>x.id===classId))throw Error('請選班級。');
    if(!confirm('確定發給所選班級？原有教材及題庫不會被改動。'))return;
    const source=[...new Map(rows.map(x=>[x.bank,x.title+'｜核准題庫 '+x.bank])).values()].join('\n');
    const payload={title:data.title,level:levels[0],sourceChecked:true,source,goals:['總複習所選核准教材的學習內容'],examPaper:'review',reviewPaperId:data.id,exam:rows.map(x=>{const {authorNotes,...q}=x.item;return {...q,reviewSourceBank:x.bank,...(q.group?{group:x.bank+':'+q.group}:{})};})};
+   if(timing.value)payload.examTimeMinutes=Number(timing.value);
    const request=await stableReleaseRequest(JSON.stringify(payload),'exam');
    const saved=await api('snapshot',{p_request:request,p_kind:'exam',p_data:payload});
    if(!releaseUuid(saved?.id)||saved.kind!=='exam')throw Error('未確認已核准總複習。');
@@ -11450,12 +11452,12 @@ async function finalizeIndependentData(kind,sample){
  if(new TextEncoder().encode(bytes).length>1760000)throw Error('這份活動的圖音超過目前儲存容量。原草稿保留。');
  return bytes;
 }
-async function saveIndependentActivity(kind,capture){
+async function saveIndependentActivity(kind,capture,timing=''){
  const next=independentData(kind);
  if(next.u!==capture.u||JSON.stringify(next.d)!==capture.key)throw Error('草稿已變更，請關閉後重新預覽與確認。');
  const bytes=await finalizeIndependentData(kind,next);
  if(next.u!==unit||kind!==teacherStage)throw Error('已切換工作區；未核准儲存。');
- const payload=JSON.parse(bytes),request=await stableReleaseRequest(bytes,kind);
+ const payload=JSON.parse(bytes);if(kind==='exam'&&payload.examPaper==='half'&&timing)payload.examTimeMinutes=Number(timing);const request=await stableReleaseRequest(JSON.stringify(payload),kind);
  const saved=await api('snapshot',{p_request:request,p_kind:kind,p_data:payload});
  if(!releaseUuid(saved?.id)||saved.kind!==kind)throw Error('尚未確認版本已儲存。草稿仍保留，請重試。');
  let materialLinked=null;
@@ -11466,6 +11468,12 @@ async function saveIndependentActivity(kind,capture){
   catch{materialLinked=false;}
  }
  return {saved,payload,materialLinked};
+}
+function examTimeSelector(host){
+ const select=document.createElement('select');select.dataset.examTimeMinutes='true';select.setAttribute('aria-label','課堂評量時間限制');
+ select.append(new Option('不限時練習',''),...[5,10,15,20,30,45,60,90,120,180].map(n=>new Option(n+' 分鐘',String(n))));
+ const label=document.createElement('label');label.className='field';label.append('課堂評量時間限制',select);host.append(label);
+ const hint=document.createElement('p');hint.className='small';hint.dataset.timedHint='true';hint.textContent='限時模式非官方華測；開始後持續計時，到時只提交已確認的答案。補考須經教師核准。';host.append(hint);return select;
 }
 function showIndependentRelease(kind){
  if(busy||mic||mediaPromise||studyAudioRuns.has(unit)||!['study','exam'].includes(kind)||teacherStage!==kind){if(studyAudioRuns.has(unit))status('音檔仍在合成，請等候完成或先暫停再核准。');return;}
@@ -11486,6 +11494,7 @@ function showIndependentRelease(kind){
   if(!A(teacherView?.classes).length){
    const create=releaseText('button','前往管理班級');create.type='button';create.onclick=()=>{dlg.close();showStage('accounts');};dlg.append(releaseText('p','目前沒有可發放的班級。'),create);
   }
+  const timing=kind==='exam'&&capture.d.examPaper==='half'?examTimeSelector(dlg):null;
   const release=releaseText('button','核准並發給此班');release.className='primary';release.type='button';
   const close=releaseText('button','返回草稿');close.type='button';close.onclick=()=>{if(!busy)dlg.close();};
   release.disabled=!select.value||!teacherView?.classPublishReady;
@@ -11498,7 +11507,7 @@ function showIndependentRelease(kind){
     const reportError=x=>{report.textContent=x;release.disabled=false;close.disabled=false;select.disabled=false;};
     release.disabled=true;close.disabled=true;select.disabled=true;
     try{
-     const {saved,payload,materialLinked}=await saveIndependentActivity(kind,capture);
+     const {saved,payload,materialLinked}=await saveIndependentActivity(kind,capture,timing?.value||'');
      let issued;
      try{issued=await api('publish_class',{p_class:classId,p_unit:saved.id,p_kind:kind});}
      catch{throw Error('活動版本已儲存，但尚未確認發給班級。重試不會建立重複版本。');}
@@ -12348,6 +12357,11 @@ function learningHistory(root,data,services){
    if(date(w))block.append(el('p','紀錄時間：'+new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Taipei'}).format(new Date(date(w))),'sub'));
    if(w.kind==='exam'&&w.done&&Number.isFinite(w.score)&&Number.isFinite(w.total)&&w.total>0)block.append(el('p','客觀題：'+w.score+'／'+w.total+' 題。口語回饋另列。','sub'));
    if(w.kind==='study')block.append(el('p',studyCount?'只計已送出的錄音或文字，瀏覽和跳題不算作答。':'尚未取得逐題作答統計。','sub'));
+   if(!services.demo&&w.kind==='exam'&&typeof api==='function')api('timed_makeup',{p_work:w.id,p_action:'state'}).then(r=>{
+    if(!r?.timed||!r.canAllow||!block.isConnected)return;
+    const grant=btn(r.allowed?'已核准補考':'結束本次並核准補考',async()=>{if(!confirm('確認結束本次限時作答，保留已答紀錄並允許新一次補考？'))return;grant.disabled=true;try{const out=await api('timed_makeup',{p_work:w.id,p_action:'allow'});if(!out?.allowed)throw Error('未確認補考');grant.textContent='已核准補考';}catch{grant.disabled=false;status('未能核准補考，請再試一次。')}});
+    grant.dataset.timedMakeup='true';grant.disabled=r.allowed;block.append(grant);
+   }).catch(()=>{});
    const useItems=itemReviewsReady&&((w.kind==='exam'&&w.done)||w.kind==='study');
    if(useItems){const action=btn('開啟逐題回饋',()=>loadItems(w,block,action));block.append(action);}
    if(!voice(w))block.append(el('p','這筆紀錄沒有可回放的錄音。','sub'));
@@ -12957,6 +12971,29 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  }
  let attemptSupport='unknown',currentAttempt=null;
  const forwardExam=!isStudy&&!preview,wholeExam=forwardExam&&['half','review'].includes(data.examPaper);
+ const timedExam=wholeExam&&Number(data.examTimeMinutes)>0;
+ let deadlineMono=null,deadlineBusy=false,timerGeneration=0;
+ function updateDeadline(r){
+  if(!timedExam)return;
+  if(r?.done){deadlineMono=null;timerGeneration++;return;}
+  const d=Date.parse(r?.deadlineAt),n=Date.parse(r?.serverNow);
+  if(Number.isFinite(d)&&Number.isFinite(n)){const next=performance.now()+Math.max(0,d-n);deadlineMono=deadlineMono===null?next:Math.min(deadlineMono,next);}
+ }
+ function mountTimedClock(){
+  if(!timedExam||deadlineMono===null)return;
+  const root=document.querySelector('main')||$('app');if(!root)return;
+  const node=document.createElement('p');node.className='small';node.setAttribute('role','timer');root.prepend(node);
+  const gen=++timerGeneration;
+  const tick=async()=>{if(!node.isConnected||gen!==timerGeneration||deadlineMono===null)return;
+   const left=Math.max(0,Math.ceil((deadlineMono-performance.now())/1000));node.textContent='課堂評量剩餘時間 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+   if(left){setTimeout(tick,250);return;}
+   root.querySelectorAll('button,input,textarea,select').forEach(x=>x.disabled=true);root.querySelectorAll('audio,video').forEach(x=>x.pause());
+   if(deadlineBusy){setTimeout(tick,500);return;}deadlineBusy=true;
+   try{const r=await examForward('state');if(r?.done){result(r);return;}deadlineMono=null;updateDeadline(r);applyExamCursor(r);}
+   catch{node.textContent='時間已到；正在確認交卷，請保持連線。';setTimeout(tick,1500);}
+   finally{deadlineBusy=false;}
+  };void tick();
+ }
  async function currentExamGroup(index,choices=null){
   const id=currentAttempt?.id;if(!id)throw Error('找不到本次作答。');
   return api('exam_group',{p_action:choices===null?'preview':'commit',p_token:invite,p_work:id,p_index:index,p_choices:choices});
@@ -12965,11 +13002,13 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   const index=i;
   try{
    const group=await currentExamGroup(index);
+   if(group?.done){result(group);return;}
    const time=await api('exam_play',{p_action:'state',p_token:invite,p_work:currentAttempt.id,p_index:index});
+   if(time?.done){result(time);return;}updateDeadline(time);
    if(i!==index)return;
    if(!time?.question||time.question.type!==items[index]?.type||typeof time.question.prompt!=='string'||'answer' in time.question||'reason' in time.question||'audio' in time.question||'videoId' in time.question)throw Error('目前題目資料不符。');
    items[index]=time.question;
-   const clock=()=>{const root=document.querySelector('main')||$('app');if(!root)return;const node=document.createElement('p');node.className='small';node.setAttribute('role','timer');const start=Date.parse(time.startedAt);const tick=()=>{if(!node.isConnected)return;const sec=Math.max(0,Math.floor((Date.now()-start)/1000));node.textContent='本次作答經過時間（非正式華測倒數） '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');setTimeout(tick,1000);};root.prepend(node);if(Number.isFinite(start))tick();};
+   const clock=()=>{if(timedExam){mountTimedClock();return;}const root=document.querySelector('main')||$('app');if(!root)return;const node=document.createElement('p');node.className='small';node.setAttribute('role','timer');const start=Date.parse(time.startedAt);const tick=()=>{if(!node.isConnected)return;const sec=Math.max(0,Math.floor((Date.now()-start)/1000));node.textContent='本次作答經過時間（非正式華測倒數） '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');setTimeout(tick,1000);};root.prepend(node);if(Number.isFinite(start))tick();};
 
    if(!group?.available){page();clock();return;}
    const rows=A(group.rows),opts=A(group.options);
@@ -13006,14 +13045,14 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    if(e?.code==='22023'&&clip)throw Error('錄音格式或檔案大小不符合，請重新錄音或上傳較短的音檔。');
    throw e;
   }
-  if(!r?.ok||r.work_id!==id)throw Error('未確認本次作答，請再試一次。');
+  if(!r?.ok||r.work_id!==id)throw Error('未確認本次作答，請再試一次。');updateDeadline(r);
   return r;
  }
  function applyExamCursor(r){
   if(r.done){result(r);return;}
   if(r.total!==items.length||!Number.isInteger(r.next_index)||r.next_index<0||r.next_index>r.total||r.ready!==(r.next_index===r.total))
    throw Error('試卷內容已更動，請重新開啟活動或聯絡老師。');
-  if(r.ready){assessmentReview(true);return;}
+  if(r.ready){assessmentReview(true);mountTimedClock();return;}
   i=r.next_index;if(wholeExam){void showWholeQuestion();}else page();
  }
  async function attemptsRPC(action,id=null){
@@ -13077,7 +13116,8 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    }
    if(list.childElementCount)slot.append(list);
    const last=info.current;
-   if(last?.done&&last.number<info.maximum){
+   if(last?.done&&timedExam&&!info.timedRepeatAllowed){slot.append(mk('p','補考須經教師核准。'));}
+   else if(last?.done&&last.number<info.maximum){
     slot.append(mk('p',isStudy?'再練會建立新紀錄，不會覆蓋以前的進度、錄音或回饋。':'重做是同一份評量，供複習；本次及歷次成績、錄音和回饋分開保留。'));
     slot.append(b(isStudy?'再練一次':'重做一份',()=>work('正在開始下一次…',async()=>{const r=await attemptsRPC('repeat',last.id);await resumeAttempt(r.current);})));
    }else if(last?.done)slot.append(mk('p','這個活動已做滿 '+info.maximum+' 次，仍可查看以前的結果和回饋。'));
@@ -13366,13 +13406,14 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   result(r,state);
  }
  function result(r,state=null){
+  if(timedExam){timerGeneration++;deadlineMono=null;}
   if(isStudy){practiceOpen=false;studyResult={record:r,state};}
   const viewingId=r.work_id||currentAttempt?.id||null;
   if(isStudy){stopStudyAudio();clearStudyRecordings();studyText.clear()}
   const sent=state?studySentCount(state):null;
   const studyTitle=preview?'自學預覽':sent===null?'自學進度':sent===items.length&&r.done?'自學完成':sent>0?'完成部分練習':'尚未送出作答';
   const studyMessage=preview?'這是教師預覽，未儲存任何學生紀錄。':(sent===null?'暫時無法核對老師已收到的題數。':'老師已收到 '+sent+'／'+items.length+' 題。')+(studyDraftGateway?' 未送出的文字只保留為私人草稿。':' 僅確認送出的作答會交給老師。')+(!r.done&&viewingId?' 可接續本次練習。':'');
-  view(isStudy?studyTitle:'已交卷',(isStudy?'<section data-study-panel="practice"><p>'+Q(studyMessage)+'</p>':'<p>閱讀／聽力：答對 '+Q(r.score)+'／'+Q(r.total)+' 題。口語由教師回評。</p><ol>'+A(r.notes).map(x=>'<li>'+Q(x.correct?x.correct+'：':'')+Q(x.reason)+'</li>').join('')+'</ol><p>先前整份回饋：'+Q(r.feedback||'尚未回評')+'</p>')+(Number.isInteger(r.attempt_no)?'<p class="small">第 '+Q(r.attempt_no)+' 次'+(isStudy?'自學':r.attempt_no>1?'評量（複習練習）':'評量')+'。</p>':'')+'<section id="student-item-feedback"></section>'+((!isStudy||perItemAvailable||viewingId)?button('check-feedback','更新本次回饋',''):'')+'<section id="student-attempts" class="learner-attempt-history"></section>'+(isStudy?'</section>':''),isStudy?'student-study':'exam');
+  view(isStudy?studyTitle:'已交卷',(isStudy?'<section data-study-panel="practice"><p>'+Q(studyMessage)+'</p>':(r.timedEnd?'<p>'+Q(r.timedEnd==='expired'?'時間已到，已確認作答自動交卷。':'教師已結束本次作答。')+'</p>':'')+'<p>閱讀／聽力：答對 '+Q(r.score)+'／'+Q(r.total)+' 題。口語由教師回評。</p><ol>'+A(r.notes).map(x=>'<li>'+Q(x.answered===false?'未作答｜':'')+Q(x.correct?x.correct+'：':'')+Q(x.reason)+'</li>').join('')+'</ol><p>先前整份回饋：'+Q(r.feedback||'尚未回評')+'</p>')+(Number.isInteger(r.attempt_no)?'<p class="small">第 '+Q(r.attempt_no)+' 次'+(isStudy?'自學':r.attempt_no>1?'評量（複習練習）':'評量')+'。</p>':'')+'<section id="student-item-feedback"></section>'+((!isStudy||perItemAvailable||viewingId)?button('check-feedback','更新本次回饋',''):'')+'<section id="student-attempts" class="learner-attempt-history"></section>'+(isStudy?'</section>':''),isStudy?'student-study':'exam');
   if(isStudy)studyNav(false);
   previewBanner();
   const feedbackHost=$('student-item-feedback');
@@ -13412,7 +13453,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  if(!isStudy){
   const summary=assessmentOverview(items,{allowStoredMedia:forwardExam,placeholders:wholeExam}),listed=summary.kindCounts.map(([name,n])=>'<li>'+Q(name)+' '+n+' 題</li>').join('');
   const problem=items.length?(summary.invalid.length?'第 '+summary.invalid.join('、')+' 題內容或音檔不完整，請告知老師，這份評量暫不能作答。':''):'老師尚未放入題目。';
-  view(publicTitle(data.title),'<div class="exam-scope"><p><strong data-ui-key="classAssessment">課堂評量</strong> · <span data-ui-key="notOfficial">非華語文能力測驗正式模擬卷</span></p>'+(listed?'<ul>'+listed+'</ul>':'')+'<p><span data-ui-key="oneQuestion">每次只顯示一題。</span> '+(forwardExam?'<span data-ui-key="forwardOnly">確認本題後不能回頭修改；交卷後才能看回饋。已確認的題目會儲存，下次可接續。</span>':'<span data-ui-key="previewOnly">這是教師預覽，可返回檢查，不會儲存作答。</span>')+'</p></div>'+
+  view(publicTitle(data.title),'<div class="exam-scope"><p><strong data-ui-key="classAssessment">課堂評量</strong> · <span data-ui-key="notOfficial">非華語文能力測驗正式模擬卷</span></p>'+(listed?'<ul>'+listed+'</ul>':'')+'<p><span data-ui-key="oneQuestion">每次只顯示一題。</span> '+(forwardExam?'<span data-ui-key="forwardOnly">確認本題後不能回頭修改；交卷後才能看回饋。已確認的題目會儲存，下次可接續。</span>':'<span data-ui-key="previewOnly">這是教師預覽，可返回檢查，不會儲存作答。</span>')+'</p>'+(timedExam?'<p data-timed-start>本次課堂評量限時 '+Q(data.examTimeMinutes)+' 分鐘；離開網頁也不會暫停計時。</p>':'')+'</div>'+
    (problem?'<p role="alert">'+Q(problem)+'</p>':button('begin',forwardExam?'開始／接續評量':'開始評量')),'exam');
   if(!problem){$('begin').dataset.uiKey=forwardExam?'resumeAssessment':'startAssessment';on('begin',()=>work('確認活動…',startLearnerActivity));}
   if(!preview)courseHomeBack();

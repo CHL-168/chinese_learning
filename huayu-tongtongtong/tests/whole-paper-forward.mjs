@@ -77,6 +77,11 @@ await db.exec(reviewSql.slice(reviewSql.indexOf('create or replace function huay
 const videoMigration=new URL('../supabase/huayu_assessment_video_storage.sql',import.meta.url),withVideo=existsSync(videoMigration);
 if(withVideo){await db.exec(readFileSync(videoMigration,'utf8'));await db.exec(readFileSync(videoMigration,'utf8'));}
 await db.exec(whole);await db.exec(whole);
+await db.exec('alter table huayu_launch.work add column attempt_started_at timestamptz default now();alter table huayu_launch.work alter column id set default gen_random_uuid()');
+await db.exec(attempt.slice(attempt.indexOf('create or replace function huayu_launch.attempt_view('),attempt.indexOf('create or replace function huayu_launch.attempt_result(')));
+await db.exec(attempt.slice(attempt.indexOf('create or replace function public.huayu_launch_attempts('),attempt.indexOf('create or replace function huayu_launch.attempt_apply(')));
+const timed=readFileSync(new URL('../supabase/huayu_timed_assessment.sql',import.meta.url),'utf8');
+await db.exec(timed);await db.exec(timed);
 
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
 const who=async(id,role='authenticated')=>db.exec(`reset role;set test.uid='${id}';set role ${role}`);
@@ -188,3 +193,36 @@ assert.ok(!(await q("select has_function_privilege('anon','public.huayu_launch_e
 assert.equal((await q('select count(*)::int n from huayu_launch.item_choices'))[0].n,68);
 assert.ok((await q('select data from huayu_launch.units where id=$1',[approved]))[0].data.exam.every(x=>!('authorNotes' in x)));
 console.log('PASS: frozen 20/50, immutable approved review rows, six-choice atomic grouped answer, idempotent retry, no backtracking, cross-student deny and scores');
+
+await who(t1);
+await assert.rejects(snapshot(uuid(120),'exam',{...shell,examPaper:'half',exam:items,examTimeMinutes:0}),/Invalid classroom time limit/);
+const timedUnit=(await snapshot(uuid(121),'exam',{...shell,examPaper:'half',exam:items,examTimeMinutes:5})).id;
+const timedReview=(await snapshot(uuid(122),'exam',{...shell,examPaper:'review',reviewPaperId:reviewId,exam:releaseItems,examTimeMinutes:30})).id;
+await db.exec('reset role');
+const timedLink=uuid(123),timedToken='f1'.repeat(32),timedWork=uuid(124);
+const timedReviewLink=uuid(125),timedReviewToken='f2'.repeat(32),timedReviewWork=uuid(126);
+for(const [id,unit,token,wid] of [[timedLink,timedUnit,timedToken,timedWork],[timedReviewLink,timedReview,timedReviewToken,timedReviewWork]]){
+ await q("insert into huayu_launch.links(id,unit,owner,kind,hash) values($1,$2,$3,'exam',sha256(convert_to($4::text,'UTF8')))",[id,unit,t1,token]);
+ await q('insert into huayu_launch.allowed_links values($1,$2)',[id,l1]);
+ await q('insert into huayu_launch.class_invite_tokens values($1,$2)',[id,token]);
+ await q('insert into huayu_launch.work(id,link,student) values($1,$2,$3)',[wid,id,l1]);
+}
+await who(l1);
+const timedState=await forward('state',timedToken,timedWork);
+assert.equal(timedState.total,20);assert.ok(Date.parse(timedState.deadlineAt)-Date.parse(timedState.serverNow)>290000);
+assert.equal((await forward('state',timedToken,timedWork)).deadlineAt,timedState.deadlineAt);
+assert.equal((await q("select public.huayu_launch_exam_group('commit',$1,$2,0,$3) r",[timedToken,timedWork,[5,1,2]]))[0].r.next_index,3);
+await db.exec('reset role');await q("update huayu_launch.exam_forward_state set deadline_at=clock_timestamp()-interval '1s' where work_id=$1",[timedWork]);
+await who(l1);
+const expired=await forward('commit',timedToken,timedWork,3,1);
+assert.equal(expired.timedEnd,'expired');assert.equal(expired.score,3);assert.equal(expired.total,18);assert.equal(expired.notes[3].answered,false);assert.equal(expired.notes[18].status,'unanswered');
+await assert.rejects(forward('commit',timedToken,timedWork,3,1),/already submitted/);
+await assert.rejects(q("select public.huayu_launch_attempts('repeat',$1,$2)",[timedToken,timedWork]),/Teacher makeup/);
+await who(t2);await assert.rejects(q("select public.huayu_launch_timed_makeup($1,'allow')",[timedWork]),/Work unavailable/);
+await who(t1);assert.ok((await q("select public.huayu_launch_timed_makeup($1,'allow') r",[timedWork]))[0].r.allowed);
+await who(l1);const makeup=(await q("select public.huayu_launch_attempts('repeat',$1,$2) r",[timedToken,timedWork]))[0].r.current;
+assert.equal(makeup.number,2);assert.ok((await forward('state',timedToken,makeup.id)).deadlineAt);
+await forward('state',timedReviewToken,timedReviewWork);await forward('commit',timedReviewToken,timedReviewWork,0,1);
+await who(t1);await q("select public.huayu_launch_timed_makeup($1,'allow')",[timedReviewWork]);await who(l1);
+const stopped=await forward('state',timedReviewToken,timedReviewWork);assert.equal(stopped.timedEnd,'interrupted');assert.equal(stopped.score,1);assert.equal(stopped.total,50);
+console.log('PASS timed: fixed deadline, expired partial score, late writes denied, teacher-only makeup, interrupted 50 review preserved.');
