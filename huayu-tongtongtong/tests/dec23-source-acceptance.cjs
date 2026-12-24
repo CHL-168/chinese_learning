@@ -110,6 +110,17 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    }
    assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
   }
+
+  const learner=await page.evaluate(()=>{
+   const source='【篇章】\n這家店不僅方便。附近很安靜。這個地方不僅方便，也很安全。此外，還有圖書館。\n---\n【生詞】\n詞語 | 拼音 | 釋義\n方便 | fāngbiàn | convenient\n---\n【補充詞彙：地名】\nNo.   生詞   漢語拼音   英文翻譯\n1   205   大樓   èr líng wǔ dàlóu   building 205\n---\n【語法點】\n( 一 ) 不僅……也……\n( 二 ) ……，此外，……';
+   const {reader}=readApprovedStudy({sourceChecked:true,source});
+   const model=buildHuayuJourney({reader,title:'合成自學檢查',level:'B2',goals:['能補充資訊'],items:[],tbclConfirmed:true,tbclExtras:[{kind:'w',id:'official-mock',name:'附近',use:true}]});
+   return {grammar:model.sections.find(s=>s.id==='structure').blocks[0].lines.map(l=>l.zh),additional:model.sections.find(s=>s.id==='structure').blocks[1].lines.map(l=>l.zh),vocabulary:model.vocabulary.map(w=>({word:w.word,source:w.source,sourceKey:w.sourceKey})),sections:model.sections.map(s=>s.id)};
+  });
+  assert.deepEqual(learner.grammar,['這個地方不僅方便，也很安全。'],'multi-anchor learner example must include both fixed forms, same sentence');
+  assert.deepEqual(learner.additional,['此外，還有圖書館。'],'single marker with punctuation must trace to its original sentence');
+  assert.deepEqual(learner.vocabulary,[{word:'方便',source:'教材詞彙',sourceKey:'journeySourceBook'},{word:'205 大樓',source:'教材補充詞彙',sourceKey:'journeySourceBookSupplement'},{word:'附近',source:'TBCL 補充',sourceKey:'journeySourceTbclSupplement'}]);
+  assert.deepEqual(learner.sections,['vocabulary','structure','text'],'no invented dialogue in learner journey');
   assert.deepEqual(errors,[]);
   console.log('PASS: isolated actual application source inventory, applicable module selection, time, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
  }finally{await browser.close();}
