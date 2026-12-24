@@ -53,6 +53,10 @@ const result=await p.evaluate(source=>{
 },synthetic);
 const titles=await p.evaluate(()=>['呈現「對……有幫助」的句型','教師提問，學生用課文內容回答','認識週末活動相關詞彙：父母、爬山、運動'].map(title=>pppStudentTitle({title,questions:[{prompt:'你週末想去哪裡？'}]})));
 A.deepEqual(titles,['你週末想去哪裡？','你週末想去哪裡？','你週末想去哪裡？'],'professional headings are replaced by a learner-facing question');
+const focused=await p.evaluate(source=>classroomPhaseEvidence({source,sourceChecked:true,tbclExtras:[]},{id:'ppp-dialog'},source),synthetic);
+A.equal(focused.originalLines.length,3);A.ok(focused.source.includes('小明：如果下雨，我們就搭公車。'));A.ok(!focused.source.includes('請回答問題：今天做什麼？'));A.ok(focused.source.includes('公車'));
+const grounded=await p.evaluate(source=>classroomGroundedSlides({source,sourceChecked:true},{id:'ppp-dialog',slots:[{kind:0},{kind:1},{kind:2}]},[{lines:[{sp:'A1',zh:'小青：你想搭公車嗎？'},{sp:'B1',zh:'小明：如果下雨，我們就搭公車。'}]},{lines:[{sp:'A',zh:'偽造的新句'}]},{studentTask:'換個情境說說。',lines:[{sp:'小青',zh:'你想搭公車嗎？'},{sp:'朋友',zh:'你要走路嗎？'}]}]).map(x=>x.lines.map(l=>[l.sp,l.zh])),synthetic);
+A.deepEqual(grounded[0],grounded[1]);A.deepEqual(grounded[0].map(l=>l[0]),['小青','小明']);A.deepEqual(grounded[2],[['朋友','你要走路嗎？']]);
 const modifiedHelp=await p.evaluate(()=>{const t=tbclPatternTraces('對……有幫助',[{text:'爬山對健康有很大的幫助。',role:'input'},{text:'看書對學習有一些幫助。',role:'expected'},{text:'運動對健康有幫助。',role:'input'},{text:'他對我說。這件事有幫助。',role:'input'}]);return [t.strong.length,t.expected.length];});
 A.deepEqual(modifiedHelp,[2,1],'degree-modified 有幫助 is grammatical in the same clause; cross-sentence anchors do not count');
 A.equal(result.sum,100);A.ok(result.ids.includes('ppp-dialog')&&!result.ids.includes('ppp-text'));A.ok(result.testIDs.includes('ppp-text')&&!result.testIDs.includes('ppp-dialog'));

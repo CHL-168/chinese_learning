@@ -4506,6 +4506,39 @@ function pppCheck(phase,slides){
  return '';
 }
 
+// Original dialogue turns are data, not newly generated text. Correct mislabelled
+// speakers by matching actual original wording, and reuse exactly the same turns
+// for role exchange. Never silently accept a model-authored replacement quotation.
+function classroomGroundedSlides(u,phase,slides){
+ if(!['ppp-dialog','ppp-text'].includes(phase.id))return slides;
+ const survey=lessonSurvey(u),original=A(phase.id==='ppp-dialog'?survey.dialog:survey.text);
+ if(!original.length)return slides;
+ const key=x=>String(x||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
+ const matched=l=>{const z=key(l?.zh);return original.find(r=>{const zh=key(r.zh),sp=key(r.sp);return z.length>=2&&(z===zh||(sp&&z===sp+zh));});};
+ const sourceLines=(v,max=7)=>{const found=A(v?.lines).map(matched).filter(Boolean);const set=new Set(found);return original.filter(x=>set.has(x)).slice(0,max).map(l=>({...l,sp:phase.id==='ppp-dialog'?l.sp:''}));};
+ if(phase.id==='ppp-dialog'){
+  const p1=slides.findIndex((_,i)=>phase.slots[i]?.kind===0);
+  if(p1<0)return slides;
+  let selected=sourceLines(slides[p1]);if(new Set(selected.map(l=>l.sp).filter(Boolean)).size<2)selected=original.slice(0,7).map(l=>({...l}));
+  return slides.map((v,i)=>phase.slots[i]?.kind===0||phase.slots[i]?.kind===1?{...v,lines:selected.map(l=>({...l}))}:phase.slots[i]?.kind===2?{...v,lines:A(v.lines).filter(l=>!matched(l))}:v);
+ }
+ return slides.map((v,i)=>{
+  const step=phase.slots[i]?.kind;
+  if(step!==0&&step!==1)return v;
+  let selected=sourceLines(v);
+  if(step===1){
+   const exact=A(v.questions).map(q=>key(q?.answer)).filter(a=>a.length>=2);
+   const covers=(l,a)=>key(l.zh).includes(a)||key(l.zh).length>=4&&a.includes(key(l.zh));
+   const firstPerQuestion=exact.map(a=>original.find(l=>covers(l,a))).filter(Boolean);
+   const needed=original.filter(l=>exact.some(a=>covers(l,a)));
+   // Prioritize one exact source line for each question before adding context,
+   // or a later paragraph can be pushed off the page by the first seven lines.
+   const picked=new Set([...firstPerQuestion,...needed,...original.filter(l=>selected.some(x=>key(x.zh)===key(l.zh)))].filter((v,i,a)=>a.indexOf(v)===i).slice(0,7));
+   if(picked.size)selected=original.filter(l=>picked.has(l)).map(l=>({...l,sp:''}));
+  }else if(!selected.length)selected=original.slice(0,7).map(l=>({...l,sp:''}));
+  return {...v,lines:selected};
+ });
+}
 // A quotation must be traceable to the actual source reader, not merely somewhere
 // in the full material (which includes vocab examples, exercises and teacher notes).
 function classroomSourceQuoteIssue(phase,slides,survey){
@@ -4524,6 +4557,14 @@ function classroomSourceQuoteIssue(phase,slides,survey){
   return answer.length>=2&&!display.join('').includes(answer)&&!display.some(line=>line.length>=4&&answer.includes(line));
  })))return '篇章練習參考回應須能定位至本頁原課文語句，不能改編後冒充原段作答';
  return '';
+}
+// The complete reader stays attached to the unit. Use the exact original module
+// and confirmed target inventory, avoiding OCR exercise banks and answer keys.
+function classroomPhaseEvidence(u,phase,raw){
+ const survey=['ppp-dialog','ppp-text'].includes(phase.id)?lessonSurvey(u):null;
+ const originalLines=survey?A(phase.id==='ppp-dialog'?survey.dialog:survey.text).map(l=>({sp:phase.id==='ppp-dialog'?T(l.sp,60):'',zh:T(l.zh,500)})).slice(0,60):[];
+ const focused=originalLines.length?['【已核對原文 '+(phase.id==='ppp-dialog'?'對話':'篇章')+'】',...originalLines.map(l=>(l.sp?l.sp+'：':'')+l.zh),'【教材詞彙】',...A(survey.vocab).map(w=>w.w),'【教材構式】',...A(survey.grammar),'【核准補充詞句】',...A(u.tbclExtras).filter(x=>x.use!==false).map(x=>x.name)].filter(Boolean).join('\n'):raw;
+ return {source:focused.length>=25?focused:raw,originalLines};
 }
 // Build the plan from the approved source inventory, not from a fixed number of modules.
 // If material classification is uncertain, preserve the existing plan and warn; do not
@@ -5300,9 +5341,8 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     const focus=brief+'問答型練習須在 questions 提供實際情境與對應的非空回答；對話第二步以跟讀及交換角色為主，流程寫教師備註，不強制編理解題。開放題的參考說法只是一種可行答案。';
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
-    const originalSurvey=['ppp-dialog','ppp-text'].includes(phase.id)?lessonSurvey(u):null;
-    const originalLines=originalSurvey?A(phase.id==='ppp-dialog'?originalSurvey.dialog:originalSurvey.text).map(l=>({sp:phase.id==='ppp-dialog'?T(l.sp,60):'',zh:T(l.zh,500)})).slice(0,60):[];
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:raw,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:fix+' '+phase.instruction+' '+focus,anchor,slots:wanted,...(originalLines.length&&JSON.stringify(originalLines).length<=10000?{originalLines}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const {source:phaseInput,originalLines}=classroomPhaseEvidence(u,phase,raw);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:fix+' '+phase.instruction+' '+focus,anchor,slots:wanted,...(originalLines.length&&JSON.stringify(originalLines).length<=10000?{originalLines}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
     return wanted.map(x=>byId.get(x.id));
@@ -5317,7 +5357,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     for(const group of [slots.slice(0,mid),slots.slice(mid)])batch.push(...await ask(group,'前一批輸出逾時或不完整',batch));
    }
     const normalize=b=>{
-     const n=normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:phase.slots[j]?.kind===2?T(b[j]?.studentTask,400):''}));
+     const n=classroomGroundedSlides(u,phase,normalizedSlides(b,[]).map((x,j)=>({...x,studentTitle:pppStudentTitle(x),studentTask:phase.slots[j]?.kind===2?T(b[j]?.studentTask,400):''})));
      // The same image may support the lexical cycle's successive questions.
      // A model asking explicitly to keep using this image need not generate a duplicate.
      if(phase.id==='ppp-lex'&&T(n[0]?.sceneDescription,450))for(const [i,x] of n.entries())if(phase.slots[i]?.kind>0&&!T(x.sceneDescription,450)&&/(?:同一張圖|這張圖|上圖|剛才的圖)/u.test([x.studentTask,...A(x.questions).map(q=>q.prompt)].join(' ')))x.sceneDescription=n[0].sceneDescription;
