@@ -50,6 +50,13 @@ test('release-bound route and actual practice history with class/owner isolation
   assert.deepEqual((await rpc('state')).route,route);
   await assert.rejects(rpc('route','a',{...route,anything:'private text'},1),{code:'22023'});
   await assert.rejects(rpc('route','a',route,0),{code:'PT409'});
+  let routeRev=1;
+  for(const sectionId of ['structure','dialogue','text','task']){
+   const next={...route,sectionId,seen:[sectionId+'/0'],completed:[sectionId+'/0'],route:[{sectionId,blockIndex:0}]};
+   assert.equal((await rpc('route','a',next,routeRev)).rev,++routeRev);
+   assert.deepEqual((await rpc('state')).route,next);
+  }
+  await assert.rejects(rpc('route','a',{...route,sectionId:'unknown'},routeRev),{code:'22023'});
   await assert.rejects(rpc('state','b'),{code:'42501'});
   await assert.rejects(history(c,l),{code:'42501'});
   await assert.rejects(db.query('select * from huayu_launch.study_learning_events'),{code:'42501'});
