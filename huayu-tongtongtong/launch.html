@@ -607,13 +607,17 @@ button[aria-busy="true"]::before{content:"";display:inline-block;width:.8em;heig
 .exam-review-item[data-result=correct]{border-left:4px solid #28724f}
 .exam-review-item[data-result=incorrect]{border-left:4px solid #b64a36}
 .exam-review-item[data-result=skipped]{border-left:4px solid #8494a6}
-.exam-matrix-scroll{max-width:100%;overflow:auto;margin:.9rem 0}
-.exam-matrix{border-collapse:collapse;width:100%;min-width:25rem;table-layout:auto}
-.exam-matrix th,.exam-matrix td{border:1px solid #d4dce5;padding:.6rem;text-align:center}
-.exam-matrix th[scope=row]{text-align:left;min-width:8rem}
-.exam-matrix .option{display:flex;justify-content:center;min-height:44px;margin:0;padding:.4rem;border-radius:6px}
-.exam-matrix-passage{white-space:pre-line;line-height:1.65}
-.exam-matrix thead{background:#eaf0f6;color:#152d49}
+.exam-group-choices{display:grid;gap:1.1rem;min-width:0;max-width:100%;margin:1rem 0}
+.exam-group-passage{white-space:pre-line;line-height:1.7;margin-bottom:.8rem}
+.exam-group-instructions{color:#40556b;font-size:.9rem;line-height:1.5;margin:.25rem 0}
+.exam-group-question{min-width:0;max-width:100%;border:1px solid #d4dce5;border-radius:12px;padding:clamp(.65rem,2vw,1rem);margin:0;display:block;background:#fff}
+.exam-group-question legend{max-width:100%;padding:0 .4rem;white-space:normal;overflow-wrap:anywhere;font-weight:700;color:#152d49}
+.exam-group-number{display:block;font-size:.8rem;letter-spacing:.02em;color:#40556b;margin-bottom:.2rem}
+.exam-group-prompt{display:block;white-space:pre-line;overflow-wrap:anywhere;font-size:1.12rem;line-height:1.5}
+.exam-group-options{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;min-width:0}
+.exam-group-options .option{display:flex;align-items:flex-start;justify-content:flex-start;gap:.65rem;min-height:48px;padding:.75rem;margin:0;border:1px solid #cad5e1;border-radius:8px;min-width:0;max-width:100%;cursor:pointer}
+.exam-group-option-text{min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+.exam-group-letter{font-weight:700;flex:none}
 .exam-theatre fieldset{min-width:0}
 .exam-theatre progress{max-width:100%;width:100%;accent-color:#317557}
 .exam-theatre [hidden]{display:none!important}
@@ -5504,6 +5508,15 @@ function assessmentCue(){
 }
 
 // End shared assessment cue helper.
+// Traditional single-choice layout: common passage remains separate; each question has its own radio group.
+function renderExamGroupChoices(rows,options,unique,namePrefix,answers={}){
+ const rule='每一題選一個答案'+(unique?'，每個選項只限使用一次':'');
+ return '<div class="exam-group-choices"><p class="exam-group-instructions">'+Q(rule)+'</p>'+rows.map(r=>{
+  const n=r.n;
+  return '<fieldset class="exam-group-question" data-question-index="'+n+'"><legend><span class="exam-group-number">第 '+(n+1)+' 題</span><span class="exam-group-prompt">'+Q(r.prompt)+'</span></legend><div class="exam-group-options">'+options.map((v,k)=>'<label class="option"><input type="radio" name="'+namePrefix+n+'" value="'+k+'" '+(answers[n]===k?'checked':'')+'><span class="exam-group-letter">'+String.fromCharCode(65+k)+'．</span><span class="exam-group-option-text">'+Q(v)+'</span></label>').join('')+'</div></fieldset>';
+ }).join('')+'</div>';
+}
+
 function teacher(d,authenticatedTeacher){
  classInviteCache.clear();savedCourseTarget='';releaseEditorSnapshot=null;explicitReleaseVersion='';teacherView=d;
  const rail='<aside class="staff-rail"><p>工作流程</p><nav class="navjump" aria-label="教師工作流程">'+STAFF_STAGES.map(([id,t,tag,icon])=>'<a href="#'+id+'"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg></span><span><b>'+t+'</b><small>'+tag+'</small></span></a>').join('')+'</nav><div class="rail-exit">'+button('exit','登出','link')+'</div></aside>';
@@ -9344,8 +9357,8 @@ async function quick20Student(call,trial){
   if(!Number.isInteger(group.first)||!Number.isInteger(group.last)||group.first<0||group.last>=nread||group.last<group.first||!Array.isArray(group.rows)||group.rows.length!==group.last-group.first+1||group.rows.some((r,j)=>r.n!==group.first+j)||!Array.isArray(group.options)||group.options.length<3)throw Error();
   const first=group.first,last=group.last,cols=group.rows,options=group.options;n=first;
   const problems=cols.flatMap(r=>A(trial.issues.get(r.n)));
-  const table='<div class="exam-matrix-scroll"><table class="exam-matrix"><caption>每一題選一個答案'+(group.unique?'，每個選項只用一次':'')+'</caption><thead><tr><th scope="col">選項</th>'+cols.map(r=>'<th scope="col">第 '+(r.n+1)+' 題</th>').join('')+'</tr></thead><tbody>'+options.map((v,k)=>'<tr><th scope="row">'+String.fromCharCode(65+k)+'．'+Q(v)+'</th>'+cols.map(r=>'<td><label class="option"><input type="radio" aria-label="第 '+(r.n+1)+' 題，選項 '+String.fromCharCode(65+k)+'" name="q20-matrix-'+r.n+'" value="'+k+'" '+(attempt.answers[r.n]===k?'checked':'')+'></label></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-  html('閱讀 · 共用篇章題組','<p class="step">第 '+(first+1)+'–'+(last+1)+'／'+meta.count+' 題</p><progress value="'+(last+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress><p class="source exam-matrix-passage">'+Q(group.stimulus)+'</p><ol start="'+(first+1)+'">'+cols.map(r=>'<li>'+Q(r.prompt)+'</li>').join('')+'</ol>'+(problems.length?'<p role="status">整組尚未就緒：'+Q([...new Set(problems)].join('；'))+'</p>':table)+mark()+'<div class="flexrow">'+(first&&!strictPreview?button('q20-back','上一題',''):'')+(problems.length?'':button('q20-matrix-next',last===meta.count-1?'確認整組作答':'確認整組，繼續'))+button('q20-matrix-skip','略過整組（未作答）','')+'</div>');
+  const choicesMarkup=renderExamGroupChoices(cols,options,group.unique,'q20-matrix-',attempt.answers);
+  html('閱讀 · 共用篇章題組','<p class="step">第 '+(first+1)+'–'+(last+1)+'／'+meta.count+' 題</p><progress value="'+(last+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress><p class="source exam-group-passage">'+Q(group.stimulus)+'</p>'+(problems.length?'<ol start="'+(first+1)+'">'+cols.map(r=>'<li>'+Q(r.prompt)+'</li>').join('')+'</ol><p role="status">整組尚未就緒：'+Q([...new Set(problems)].join('；'))+'</p>':choicesMarkup)+mark()+'<div class="flexrow">'+(first&&!strictPreview?button('q20-back','上一題',''):'')+(problems.length?'':button('q20-matrix-next',last===meta.count-1?'確認整組作答':'確認整組，繼續'))+button('q20-matrix-skip','略過整組（未作答）','')+'</div>');
   if($('q20-back'))$('q20-back').onclick=()=>withLock(()=>item(first-1));
   const advance=()=>last===meta.count-1?review():item(last+1);
   if($('q20-matrix-next'))$('q20-matrix-next').onclick=()=>withLock(async()=>{
@@ -13035,8 +13048,8 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    if(!group?.available){page();clock();return;}
    const rows=A(group.rows),opts=A(group.options);
    if(group.first!==index||!Number.isInteger(group.last)||group.last!==index+rows.length-1||rows.length<2||opts.length<3||rows.some((r,j)=>r.n!==index+j||'answer' in r||'reason' in r))throw Error('無法確認整組題目。');
-   const table='<div class="exam-matrix-scroll"><table class="exam-matrix"><caption>每一題選一個答案'+(group.unique?'，每個選項只限使用一次':'')+'</caption><thead><tr><th scope="col">選項</th>'+rows.map(r=>'<th scope="col">第 '+(r.n+1)+' 題</th>').join('')+'</tr></thead><tbody>'+opts.map((v,k)=>'<tr><th scope="row">'+String.fromCharCode(65+k)+'．'+Q(v)+'</th>'+rows.map(r=>'<td><label class="option"><input type="radio" aria-label="第 '+(r.n+1)+' 題，選項 '+String.fromCharCode(65+k)+'" name="learner-matrix-'+r.n+'" value="'+k+'"></label></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
-   view('閱讀 · 共用篇章題組','<p class="step">第 '+(index+1)+'–'+(group.last+1)+'／'+items.length+' 題</p><p class="source exam-matrix-passage">'+Q(group.stimulus)+'</p><ol start="'+(index+1)+'">'+rows.map(r=>'<li>'+Q(r.prompt)+'</li>').join('')+'</ol>'+table+button('learner-matrix-next','確認整組，繼續')+'<p class="small" data-ui-key="cannotChange">確認後不能更改本題作答。</p>','exam');
+   const choicesMarkup=renderExamGroupChoices(rows,opts,group.unique,'learner-matrix-');
+   view('閱讀 · 共用篇章題組','<p class="step">第 '+(index+1)+'–'+(group.last+1)+'／'+items.length+' 題</p><p class="source exam-group-passage">'+Q(group.stimulus)+'</p>'+choicesMarkup+button('learner-matrix-next','確認整組，繼續')+'<p class="small" data-ui-key="cannotChange">確認後不能更改本題作答。</p>','exam');
    clock();
    on('learner-matrix-next',()=>work('確認整組作答…',async()=>{
     const choices=rows.map(r=>document.querySelector('[name=learner-matrix-'+r.n+']:checked')?.value);

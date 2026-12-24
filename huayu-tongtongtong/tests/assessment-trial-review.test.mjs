@@ -42,7 +42,7 @@ test('three blanks use stable shared-option order and an all-or-none local answe
  await rpc('submit',id);
  const r=await rpc('feedback',id);assert.equal(r.scores.reading.correct,3);assert.equal(r.scores.reading.total,3);
 });
-test('mixed option order cannot enter a shared matrix; complete groups skip together',async()=>{
+test('mixed option order cannot enter a shared group; complete groups skip together',async()=>{
  const q={type:'reading',tocflType:'b-read-cloze',group:'G1',source:'unit',stimulus:'一篇文章',prompt:'空格',options:['甲','乙','丙','丁'],reason:'解析',answer:0};
  const p={policy:'first',weights:[35,35,30],mode:'quick',band:'B'};
  const wrongOrder=make({...p,items:[q,{...q,options:['乙','甲','丙','丁']}]});
@@ -50,5 +50,17 @@ test('mixed option order cannot enter a shared matrix; complete groups skip toge
  const ok=make({...p,items:[q,{...q,prompt:'空格二'},{...q,prompt:'空格三'}]});
  const b=await ok('begin');await ok('group-skip',b.id,0);await ok('submit',b.id);const f=await ok('feedback',b.id);
  assert.equal(f.skipped,3);assert.equal(f.scores.reading.total,3);assert.ok(f.items.every(x=>x.skipped&&x.selected===null));
- assert.match(html,/name="q20-matrix-/);assert.match(html,/q20-matrix-next/);assert.match(html,/scope="col"/);
+ assert.match(html,/renderExamGroupChoices\(cols,options,group\.unique,'q20-matrix-',attempt\.answers\)/);assert.match(html,/q20-matrix-next/);
+});
+
+test('classic radio cards keep option order and saved choice, escape textbook text and hide answers',()=>{
+ const start=html.indexOf('function renderExamGroupChoices('),end=html.indexOf('function teacher(',start);
+ const render=vm.runInNewContext(html.slice(start,end)+'\nrenderExamGroupChoices',{Q:x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))});
+ const content=render([{n:2,prompt:'選擇 <內容>',answer:0},{n:3,prompt:'第二題'}],['一','二','三','四','五','六'],true,'teacher-',{2:5});
+ assert.equal((content.match(/<fieldset class="exam-group-question"/g)||[]).length,2);
+ assert.equal((content.match(/type="radio"/g)||[]).length,12);
+ assert.match(content,/選擇 &lt;內容&gt;/);
+ assert.match(content,/name="teacher-2" value="5" checked/);
+ assert.equal((content.match(/ checked/g)||[]).length,1);
+ assert.match(content,/每個選項只限使用一次/);assert.doesNotMatch(content,/<table|answer:|正解/);
 });

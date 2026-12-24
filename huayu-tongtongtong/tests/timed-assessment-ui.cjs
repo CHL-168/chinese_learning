@@ -34,7 +34,7 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
  });
  await page.goto(site+'#a='+invite);await page.locator('#who').fill('h000000000000001');await page.locator('#pass').fill('fixture-pass');await page.getByRole('button',{name:'登入',exact:true}).click();await page.locator('#begin').click();
  assert.equal(await page.evaluate(()=>typeof assessmentCue==='function'),true,'cue helper must be visible from learner scope');
- await page.locator('.exam-matrix').waitFor();assert.equal(await page.locator('.exam-matrix tbody tr').count(),6);
+ await page.locator('.exam-group-choices').waitFor();assert.equal(await page.locator('.exam-group-question').count(),3);assert.equal(await page.locator('.exam-group-option-text').count(),18);
  assert.equal(await page.locator('#back').count(),0);assert.equal(await page.getByText('共同文章',{exact:true}).count(),1);
  await page.getByText(/課堂評量剩餘時間/).waitFor();
  await page.locator('[name=learner-matrix-0][value="5"]').check();await page.locator('[name=learner-matrix-1][value="1"]').check();await page.locator('[name=learner-matrix-2][value="2"]').check();await page.locator('#learner-matrix-next').click();

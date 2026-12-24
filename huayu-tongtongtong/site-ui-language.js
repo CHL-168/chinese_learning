@@ -4205,7 +4205,7 @@
     "読解・共通本文問題グループ"
   ],
   [
-    ".exam .exam-matrix caption",
+    ".exam-group-instructions",
     "每一題選一個答案",
     "Choose one answer for each question",
     "Chọn một đáp án cho mỗi câu",
@@ -4213,7 +4213,7 @@
     "各問題で答えを一つ選ぶ"
   ],
   [
-    ".exam .exam-matrix caption",
+    ".exam-group-instructions",
     "每一題選一個答案，每個選項只限使用一次",
     "Choose one answer per question; use each option only once",
     "Mỗi câu chọn một đáp án; mỗi lựa chọn dùng một lần",
@@ -4221,7 +4221,7 @@
     "各問題で答えを一つ選び、各選択肢は一度のみ使用"
   ],
   [
-    ".exam .exam-matrix thead th:first-child",
+    ".exam-group-choices .exam-group-option-heading",
     "選項",
     "Options",
     "Lựa chọn",
@@ -4837,7 +4837,7 @@
     "残り $1回"
   ],
   [
-    ".exam .exam-matrix thead th",
+    ".exam-group-number",
     "^第 (\\d+) 題$",
     "Question $1",
     "Câu $1",
@@ -5381,7 +5381,7 @@
   ]
 ];
   const attrMemo=new WeakMap();
-  const attrSelectors=[...new Set([...attributeRows.map(x=>x[0]),'.exam .exam-matrix input[name^="learner-matrix-"]'])].join(',');
+  const attrSelectors=[...new Set(attributeRows.map(x=>x[0]))].join(',');
   function applyAttributes(root) {
     const elements=Array.from(root.querySelectorAll(attrSelectors));
     if(root.matches&&root.matches(attrSelectors))elements.unshift(root);
@@ -5400,13 +5400,7 @@
         records[attr]={source,rendered};
         if(current!==rendered)el.setAttribute(attr,rendered);
       }
-      if(el.matches('.exam .exam-matrix input[name^="learner-matrix-"]')){
-        const attr='aria-label',current=el.getAttribute(attr),prev=records[attr];
-        const source=prev&&prev.rendered===current?prev.source:current;
-        const formats=['第 $1 題，選項 $2','Question $1, option $2','Câu $1, lựa chọn $2','Soal $1, pilihan $2','第$1問、選択肢$2'];
-        const re=/^第 (\d+) 題，選項 ([A-F])$/u;
-        if(re.test(source||'')){const rendered=source.replace(re,formats[supported.indexOf(locale)]);records[attr]={source,rendered};if(current!==rendered)el.setAttribute(attr,rendered);}
-      }
+
       attrMemo.set(el,records);
     }
   }

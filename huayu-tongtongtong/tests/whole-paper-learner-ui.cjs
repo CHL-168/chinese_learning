@@ -32,14 +32,18 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
   return r.fulfill({headers,json});
  });
  await page.goto(site+'#a='+invite);await page.locator('#who').fill('h000000000000001');await page.locator('#pass').fill('fixture-pass');await page.getByRole('button',{name:'登入',exact:true}).click();await page.locator('#begin').click();
- await page.locator('.exam-matrix').waitFor();assert.equal(await page.locator('.exam-matrix tbody tr').count(),6);
+ await page.locator('.exam-group-choices').waitFor();assert.equal(await page.locator('.exam-group-question').count(),3);assert.equal(await page.locator('.exam-group-question .option').count(),18);assert.equal(await page.locator('.exam-group-choices table').count(),0);
  assert.equal(await page.locator('#back').count(),0);assert.equal(await page.getByText('共同文章',{exact:true}).count(),1);
  const locales=['zh-Hant','en','vi','id','ja'],buttons=['確認整組，繼續','Confirm group and continue','Xác nhận nhóm và tiếp tục','Konfirmasi kelompok dan lanjut','問題グループを確定して次へ'];
- for(let i=0;i<locales.length;i++){await page.locator('#aom-interface-language').selectOption(locales[i]);assert.equal(await page.locator('#learner-matrix-next').textContent(),buttons[i]);assert.equal(await page.locator('.exam-matrix-passage').textContent(),'共同文章');assert.equal(await page.locator('.exam-matrix tbody tr').count(),6);assert.equal(await page.getByText('閱讀題 1',{exact:true}).count(),1);assert.deepEqual(await page.locator('.exam-matrix tbody th[scope="row"]').allTextContents(),opts.map((x,k)=>String.fromCharCode(65+k)+'．'+x));}
+ for(let i=0;i<locales.length;i++){await page.locator('#aom-interface-language').selectOption(locales[i]);assert.equal(await page.locator('#learner-matrix-next').textContent(),buttons[i]);assert.equal(await page.locator('.exam-group-passage').textContent(),'共同文章');assert.equal(await page.locator('.exam-group-question').count(),3);assert.equal(await page.getByText('閱讀題 1',{exact:true}).count(),1);for(const f of await page.locator('.exam-group-question').all()){assert.deepEqual(await f.locator('.exam-group-option-text').allTextContents(),opts);assert.deepEqual(await f.locator('.exam-group-letter').allTextContents(),opts.map((x,k)=>String.fromCharCode(65+k)+'．'));}}
  await page.locator('#aom-interface-language').selectOption('zh-Hant');
+ const layout=await page.locator('.exam-group-question').first().evaluate(f=>{const a=[...f.querySelectorAll('.option')].map(x=>x.getBoundingClientRect());return {vertical:a.every((r,i)=>i===0||r.top>=a[i-1].bottom-1),fits:document.documentElement.scrollWidth<=innerWidth,height:a.every(x=>x.height>=44)};});
+ assert.deepEqual(layout,{vertical:true,fits:true,height:true});
+ await page.locator('[name=learner-matrix-0][value="5"]').check();await page.locator('[name=learner-matrix-1][value="5"]').check();await page.locator('[name=learner-matrix-2][value="2"]').check();await page.locator('#learner-matrix-next').click();await page.getByText(/每個選項只限使用一次。/).first().waitFor();assert.equal(groupCalls,0);
+
  await page.locator('[name=learner-matrix-0][value="5"]').check();await page.locator('[name=learner-matrix-1][value="1"]').check();await page.locator('[name=learner-matrix-2][value="2"]').check();await page.locator('#learner-matrix-next').click();
  for(let i=3;i<20;i++){await page.getByRole('heading',{name:items[i].prompt,exact:true}).waitFor();await page.locator('[name=choice][value="1"]').check();await page.locator('#go').click();}
  await page.locator('#exam-submit').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
  assert.equal(groupCalls,1);assert.equal(singleCalls,17);assert.equal(done,true);assert.deepEqual(errors,[]);
- console.log('PASS: student login, six-option atomic matrix, 17 following single items, elapsed display and forward-only final submission through the actual page (mock requests).');
+ console.log('PASS: student login, three conventional six-option radio groups with atomic submission, 17 following single items, elapsed display and forward-only final submission through the actual page (mock requests).');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
