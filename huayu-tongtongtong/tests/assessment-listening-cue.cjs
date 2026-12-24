@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'launch.html'),'utf8'),sound=fs.readFileSync(path.join(root,'assets/listening-cue.mp3'));
 const assetHash=crypto.createHash('sha256').update(sound).digest('hex');
 assert.equal(assetHash,'bfd0555c356fa985fbe81bfc0bdaf90e4d3b87d0892790636f6d8caf75f5caf9');
-const cue=html.slice(html.indexOf('let assessmentCueShared;'),html.indexOf('async function quick20Student(call,trial)'));
+const cue=html.slice(html.indexOf('let assessmentCueShared;'),html.indexOf('// End shared assessment cue helper.'));
 const play=html.slice(html.indexOf('function wholePaperListen('),html.indexOf('function assessmentListen('));
 assert(cue.includes('decodeAudioData')&&play.includes('cue?.play()'));assert(!cue.includes('createOscillator'));
 const site='https://assessment-cue.test/launch.html';

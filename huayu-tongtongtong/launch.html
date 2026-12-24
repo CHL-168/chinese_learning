@@ -5479,6 +5479,31 @@ function cleanDraft(d,scope='all'){
  }
  $('reviewed').checked=false;renderItems();drawDeck();
 }
+// Existing CC0 bell recording, same-origin and independent of question audio.
+let assessmentCueShared;
+function assessmentCue(){
+ if(assessmentCueShared)return assessmentCueShared;
+ let ctx=null,buffer=null,loading=null,source=null,closed=false;
+ const stop=()=>{try{source?.stop()}catch{}source=null};
+ const prepare=()=>{
+  if(closed)return Promise.resolve(false);
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve(false);
+  try{
+   ctx||=new C();
+   const resume=ctx.state==='running'?Promise.resolve():ctx.resume();
+   if(!loading)loading=fetch(new URL('assets/listening-cue.mp3',document.baseURI),{credentials:'same-origin',cache:'force-cache'})
+    .then(r=>{if(!r.ok)throw Error('cue unavailable');return r.arrayBuffer()})
+    .then(bytes=>ctx.decodeAudioData(bytes)).then(b=>{buffer=b;return true})
+    .catch(()=>{loading=null;return false;});
+   return Promise.all([resume,loading]).then(([,ok])=>ok&&ctx.state==='running').catch(()=>false);
+  }catch{return Promise.resolve(false)}
+ };
+ const play=()=>{if(!buffer||ctx?.state!=='running'||closed)return false;stop();try{const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);source=node;node.onended=()=>{if(source===node)source=null};node.start();return true}catch{return false}};
+ const close=()=>{closed=true;stop();ctx?.close().catch(()=>{});if(assessmentCueShared===cue)assessmentCueShared=null};
+ const cue={prepare,play,stop,close};assessmentCueShared=cue;window.addEventListener('pagehide',close,{once:true});return cue;
+}
+
+// End shared assessment cue helper.
 function teacher(d,authenticatedTeacher){
  classInviteCache.clear();savedCourseTarget='';releaseEditorSnapshot=null;explicitReleaseVersion='';teacherView=d;
  const rail='<aside class="staff-rail"><p>工作流程</p><nav class="navjump" aria-label="教師工作流程">'+STAFF_STAGES.map(([id,t,tag,icon])=>'<a href="#'+id+'"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+icon+'</svg></span><span><b>'+t+'</b><small>'+tag+'</small></span></a>').join('')+'</nav><div class="rail-exit">'+button('exit','登出','link')+'</div></aside>';
@@ -9156,30 +9181,6 @@ function examInspect(u){
  document.body.append(dlg);dlg.onclose=()=>{dlg.querySelectorAll('audio,video').forEach(x=>x.pause());dlg.remove();if((changed||openStaff)&&unit===u){renderItems();if(openStaff){const pane=document.querySelector('[data-edit-scope="exam"] .exam-next-staff');pane?.querySelector('summary')?.focus();pane?.scrollIntoView({block:'start'});}else document.querySelector('[data-exam-inspect]')?.focus();}};dlg.showModal();
 }
 
-
-// Existing CC0 bell recording, same-origin and independent of question audio.
-let assessmentCueShared;
-function assessmentCue(){
- if(assessmentCueShared)return assessmentCueShared;
- let ctx=null,buffer=null,loading=null,source=null,closed=false;
- const stop=()=>{try{source?.stop()}catch{}source=null};
- const prepare=()=>{
-  if(closed)return Promise.resolve(false);
-  const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve(false);
-  try{
-   ctx||=new C();
-   const resume=ctx.state==='running'?Promise.resolve():ctx.resume();
-   if(!loading)loading=fetch(new URL('assets/listening-cue.mp3',document.baseURI),{credentials:'same-origin',cache:'force-cache'})
-    .then(r=>{if(!r.ok)throw Error('cue unavailable');return r.arrayBuffer()})
-    .then(bytes=>ctx.decodeAudioData(bytes)).then(b=>{buffer=b;return true})
-    .catch(()=>{loading=null;return false;});
-   return Promise.all([resume,loading]).then(([,ok])=>ok&&ctx.state==='running').catch(()=>false);
-  }catch{return Promise.resolve(false)}
- };
- const play=()=>{if(!buffer||ctx?.state!=='running'||closed)return false;stop();try{const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);source=node;node.onended=()=>{if(source===node)source=null};node.start();return true}catch{return false}};
- const close=()=>{closed=true;stop();ctx?.close().catch(()=>{});if(assessmentCueShared===cue)assessmentCueShared=null};
- const cue={prepare,play,stop,close};assessmentCueShared=cue;window.addEventListener('pagehide',close,{once:true});return cue;
-}
 
 async function quick20Student(call,trial){
  let busy=false;
