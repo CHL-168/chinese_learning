@@ -72,15 +72,15 @@ begin
   if jsonb_typeof(p_payload) is distinct from 'object' or octet_length(p_payload::text)>40000 then raise exception 'Invalid learning position' using errcode='22023';end if;
   -- No arbitrary free text/identifiers; bookmark fields are untrusted self-reports.
   for key,val in select e.key,e.value from jsonb_each(p_payload) e loop
-   if key='sectionId' and (val='null'::jsonb or val in ('"vocabulary"','"structure"','"dialogue"','"text"')) then null;
+   if key='sectionId' and (val='null'::jsonb or val in ('"vocabulary"','"structure"','"dialogue"','"text"','"task"')) then null;
    elsif key='blockIndex' and jsonb_typeof(val)='number' and val::text~'^(0|[1-9][0-9]{0,2})$' and (val::text)::int<=119 then null;
    elsif key='showHome' and jsonb_typeof(val)='boolean' then null;
    elsif key='routeMinutes' and val in ('0','5','10','15') then null;
    elsif key in ('seen','checked','completed') and jsonb_typeof(val)='array' and jsonb_array_length(val)<=450 then
-    if exists(select 1 from jsonb_array_elements(val) j where jsonb_typeof(j)<>'string' or j#>>'{}'!~'^(vocabulary|structure|dialogue|text)/(0|[1-9][0-9]{0,2})$') then raise exception 'Invalid learning segment' using errcode='22023';end if;
+    if exists(select 1 from jsonb_array_elements(val) j where jsonb_typeof(j)<>'string' or j#>>'{}'!~'^(vocabulary|structure|dialogue|text|task)/(0|[1-9][0-9]{0,2})$') then raise exception 'Invalid learning segment' using errcode='22023';end if;
    elsif key='route' and jsonb_typeof(val)='array' and jsonb_array_length(val)<=15 then
     for item in select value from jsonb_array_elements(val) loop
-     if jsonb_typeof(item)<>'object' or item-'sectionId'-'blockIndex'<>'{}'::jsonb or coalesce(item->>'sectionId','') not in ('vocabulary','structure','dialogue','text') or jsonb_typeof(item->'blockIndex') is distinct from 'number' or coalesce(item->>'blockIndex','')!~'^(0|[1-9][0-9]{0,2})$' then raise exception 'Invalid suggested segment' using errcode='22023';end if;
+     if jsonb_typeof(item)<>'object' or item-'sectionId'-'blockIndex'<>'{}'::jsonb or coalesce(item->>'sectionId','') not in ('vocabulary','structure','dialogue','text','task') or jsonb_typeof(item->'blockIndex') is distinct from 'number' or coalesce(item->>'blockIndex','')!~'^(0|[1-9][0-9]{0,2})$' then raise exception 'Invalid suggested segment' using errcode='22023';end if;
     end loop;
    else raise exception 'Invalid learning position field' using errcode='22023';end if;
   end loop;
