@@ -9425,7 +9425,7 @@ async function quick20Student(call,trial){
    return '<img src="'+Q(v.src)+'" alt="'+Q(alt)+'">';
   };
   const prev=attempt.answers[n];
-  const choices=oral?'':'<fieldset id="q20-options"><legend>請選一個答案</legend>'+options.map((o,j)=>'<label class="option"><input type="radio" name="q20-choice" value="'+j+'" '+(prev===j?'checked':'')+'>'+'<span>'+String.fromCharCode(65+j)+'</span>'+(renderPic(x.choiceMedia?.[j],'選項 '+(j+1))||Q(o))+'</label>').join('')+'</fieldset>';
+  const choices=oral?'':'<fieldset id="q20-options"><legend>請選一個答案</legend>'+options.map((o,j)=>'<label class="option"><input type="radio" name="q20-choice" value="'+j+'" '+(prev===j?'checked':'')+'>'+'<span>'+String.fromCharCode(65+j)+'</span>'+(renderPic(x.choiceMedia?.[j],'選項 '+(j+1))||(['a-list-picture','a-list-qa','a-list-dialogue-picture','a-read-sentence'].includes(x.tocflType)&&o===String.fromCharCode(65+j)?'':Q(o)))+'</label>').join('')+'</fieldset>';
   const media=listen?button('q20-play','播放聽力')+'<audio id="q20-audio" preload="auto"></audio>':oral?'<div id="q20-record"></div>':'';
   html(label[expected],'<p class="step">第 '+attempt.seq+' 次 · 第 '+(n+1)+'／'+meta.count+' 題'+(x.group?' · 同一題組':'')+'</p><progress value="'+(n+1)+'" max="'+meta.count+'" aria-label="評量進度"></progress>'+(x.stimulus?'<p class="source">'+Q(x.stimulus)+'</p>':'')+renderPic(x.imageMedia,'情境圖')+ '<h2>'+Q(listen?(x.displayPrompt||'聽完後，選出合適的答案。'):x.prompt)+'</h2>'+media+choices+mark()+'<div class="flexrow">'+(n&&!strictPreview?button('q20-back','上一題',''):'')+button('q20-next',n===meta.count-1?'檢查作答':'下一題')+(oral?button('q20-skip','略過口語試錄',''):'<button type="button" id="q20-skip" hidden>略過此題（未作答）</button>')+'</div>');
   const g=generation,next=$('q20-next'),back=$('q20-back'),photos=[...scope.querySelectorAll('.quick20 img')];
@@ -9488,39 +9488,47 @@ async function quick20Student(call,trial){
  }
  function setupListening(x,g,lock){
   const play=$('q20-play'),a=$('q20-audio'),max=playLimit(x.tocflType),index=n;
-  let cancel=()=>{},reserved=false,sequence=false;
-  const off=dispose;dispose=()=>{cancel();cue?.stop();a.onended=null;a.onerror=null;off()};
+  let cancel=()=>{},stopWatch=()=>{},reserved=false,sequence=false,turn=0;
+  const off=dispose;dispose=()=>{++turn;cancel();stopWatch();cue?.stop();off()};
   const count=()=>Number(attempt.plays[index]||0);
   function end(text){if(g!==generation)return;sequence=false;lock(false);play.disabled=count()>=max&&!reserved;say(text)}
+  function interrupted(t,text){
+   if(g!==generation||t!==turn)return;
+   ++turn;stopWatch();cancel();a.pause();end(text);$('q20-next').disabled=true;
+   play.disabled=false;$('q20-skip').hidden=false;
+  }
   async function start(){
    if(g!==generation||sequence)return;
-   sequence=true;lock(true);
+   const t=++turn;sequence=true;lock(true);$('q20-skip').hidden=true;
    try{
     if(!reserved){
      const r=await call('play',attempt.id,index);
-     if(g!==generation)return;
+     if(g!==generation||t!==turn)return;
      if(r.limit!==max||r.played!==count()+1)throw Error();
      attempt.plays[index]=r.played;reserved=true;
     }
-    cue?.stop();a.currentTime=0;await a.play();reserved=false;
-    if(g===generation)say('正在播放第 '+count()+'／'+max+' 遍。');
-   }catch{if(g===generation)end(reserved?'瀏覽器尚未播放，請再按播放。':'未能確認播次，請檢查連線後再試。')}
+    cue?.stop();if(a.error)a.load();a.currentTime=0;
+    const live=()=>g===generation&&t===turn;
+    stopWatch=watchAssessmentAudio(a,live,()=>{
+     if(!live())return;
+     ++turn;reserved=false;
+     const more=count()<max;
+     if(!x.gapEmbedded&&more)chime();
+     cancel=countdown(x.gapEmbedded?0:5,more?'準備再聽一次':'請作答',()=>{
+      if(more){sequence=false;void start()}else{
+       end('播放完畢，請選擇答案。');
+       const seconds=answerSeconds.get(x.tocflType)||0;
+       if(seconds)cancel=countdown(seconds,'作答時間',()=>say('建議作答時間已到，請確認答案再繼續。'));
+      }
+     });
+    },()=>interrupted(t,'音檔未完整播放。可再按播放接續本遍，或略過此題。'));
+    say('正在播放第 '+count()+'／'+max+' 遍。');
+    await a.play();
+   }catch{interrupted(t,reserved?'瀏覽器尚未完整播放，請再按播放接續本遍。':'未能確認播次，請檢查連線後再試。')}
   }
-  a.onended=()=>{if(g!==generation)return;
-   const more=count()<max;
-   if(!x.gapEmbedded)chime();
-   cancel=countdown(x.gapEmbedded?0:5,more?'準備再聽一次':'請作答',()=>{
-    if(more){sequence=false;start()}else{
-     end('播放完畢，請選擇答案。');
-     const seconds=answerSeconds.get(x.tocflType)||0;
-     if(seconds)cancel=countdown(seconds,'作答時間',()=>say('建議作答時間已到，請確認答案再繼續。'));
-    }
-   });
-  };
-  a.onerror=()=>{if(g!==generation)return;end('無法讀取音檔。可略過此題，列為未作答。');play.disabled=true;$('q20-next').disabled=true;$('q20-skip').hidden=false};
-  if(!/^data:audio\/(?:mpeg|webm|ogg|mp4|wav|x-wav);base64,[A-Za-z0-9+/]+=*$/.test(x.audio||'')){a.onerror();return}
+  if(!/^data:audio\/(?:mpeg|webm|ogg|mp4|wav|x-wav);base64,[A-Za-z0-9+/]+=*$/.test(x.audio||'')){end('無法讀取音檔。可略過此題，列為未作答。');play.disabled=true;$('q20-next').disabled=true;$('q20-skip').hidden=false;return}
   a.src=x.audio;
-  play.onclick=()=>{if(!busy)start()};
+  play.onclick=()=>{if(!busy)void start()};
   if(count()>=max)end('本題已達播放次數，仍可選擇答案。');else say('本題可聽 '+max+' 遍。'+(max>1?'兩遍會依序播放。':''));
  }
  function setupRecorder(x,g,lock){
@@ -12602,27 +12610,48 @@ function assessmentMissing(items,answers,clips,confirmed){
  return items.flatMap((x,i)=>(x.type==='speaking'?!(okAudio(clips[i])&&confirmed[i]):!(Number.isInteger(answers[i])&&answers[i]>=0&&answers[i]<A(x.options).length))?[i+1]:[]);
 }
 function wholePaperListen(el,btn,go,cfg,callPlay,countText,live){
- let used=cfg.used,limit=cfg.limit,latest=Date.parse(cfg.nextPlayAt)||0,active=false,reserved=false,seq=0,cue=null;
+ let used=cfg.used,limit=cfg.limit,latest=Date.parse(cfg.nextPlayAt)||0,active=false,reserved=false,seq=0,pass=0,cue=null,stopWatch=()=>{};
  const valid=g=>live()&&g===seq;
  const report=x=>{if(live())countText.textContent=x;};
  const completed=()=>{if(!live())return;active=false;go.disabled=false;btn.disabled=true;report('播放完畢，請作答。');};
  const countdown=(until,label,g,done)=>{const tick=()=>{if(!valid(g))return;const left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left){done();return;}report(label+' · '+left+' 秒');setTimeout(tick,Math.min(250,left*1000));};tick()};
+ const interrupted=(g,msg)=>{if(!valid(g))return;++seq;stopWatch();el.pause();active=false;btn.disabled=false;go.disabled=true;report(msg);};
  const start=async g=>{
-  if(!valid(g))return;
+  if(!valid(g))return;const current=++pass,playing=()=>valid(g)&&current===pass;
   try{
    if(!reserved){const r=await callPlay('reserve');if(!valid(g))return;if(!r?.ok||r.used!==used+1)throw Error('次數未確認');used=r.used;latest=Date.parse(r.nextPlayAt)||0;reserved=true;}
-   cue?.stop();el.currentTime=0;await el.play();if(!valid(g))return;reserved=false;report('正在播放第 '+used+'／'+limit+' 遍。');
-  }catch{
-   if(!valid(g))return;active=false;btn.disabled=!reserved&&used>=limit;go.disabled=true;
-   report(reserved?'尚未成功播放。再按播放可接續已保留的本遍。':'未能確認播放，請重讀目前題目。');
-  }
+   cue?.stop();if(el.error)el.load();el.currentTime=0;
+   stopWatch=watchAssessmentAudio(el,playing,()=>{
+    if(!playing())return;++pass;reserved=false;
+    if(used<limit){cue?.play();const end=Math.max(Date.now()+5000,latest);countdown(end,'準備再聽一次',g,()=>void start(g));}
+    else countdown(Date.now()+5000,'準備作答',g,completed);
+   },()=>{if(playing())interrupted(g,'音檔未完整播放。再按播放可接續已保留的本遍；不另扣播次。')});
+   report('正在播放第 '+used+'／'+limit+' 遍。');
+   await el.play();
+  }catch{if(playing())interrupted(g,reserved?'尚未完整播放。再按播放可接續已保留的本遍。':'未能確認播放，請再按播放。');}
  };
- el.onended=()=>{const g=seq;if(!valid(g))return;if(used<limit){cue?.play();const end=Math.max(Date.now()+5000,latest);countdown(end,'準備再聽一次',g,()=>void start(g));}
- else countdown(Date.now()+5000,'準備作答',g,completed);};
- el.onerror=()=>{if(!live())return;active=false;go.disabled=true;report('音檔讀取失敗；請重讀圖音。');};
- btn.onclick=()=>{if(!live()||active||(!reserved&&used>=limit))return;active=true;btn.disabled=true;go.disabled=true;cue=assessmentCue();void cue.prepare();const g=++seq;countdown(Math.max(Date.now(),latest),'準備播放',g,()=>void start(g));};
+ btn.onclick=()=>{if(!live()||active||(!reserved&&used>=limit))return;active=true;btn.disabled=true;go.disabled=true;cue=assessmentCue();void cue.prepare();const g=++seq;countdown(reserved?Date.now():Math.max(Date.now(),latest),'準備播放',g,()=>void start(g));};
  if(used>=limit){completed();report('本題已達播放次數，可繼續作答。');}
  else {go.disabled=true;btn.disabled=false;report('本題可聽 '+limit+' 遍。'+(limit>1?'兩遍會依序播放，中間停 5 秒。':''));}
+}
+// A missing ended event or unresolved play promise must never leave a test locked.
+// Only media position/ended can qualify as completion, not elapsed wall time.
+function watchAssessmentAudio(el,live,finished,interrupted,{stallMs=12000,intervalMs=250}={}){
+ let done=false,id,last=0,moved=false,progressAt=Date.now();
+ const stop=()=>{if(done)return;done=true;clearInterval(id);el.removeEventListener('ended',onEnded);el.removeEventListener('error',onError)};
+ const report=fn=>{if(done)return;const active=live();stop();if(active)fn()};
+ const onEnded=()=>report(finished),onError=()=>report(interrupted);
+ const tick=()=>{
+  if(!live()){stop();return}
+  const now=Date.now(),pos=Number(el.currentTime)||0,duration=Number(el.duration);
+  if(pos>last+0.005){moved=true;progressAt=now;last=pos;}
+  if(el.ended&&pos>0){report(finished);return}
+  const atEnd=moved&&Number.isFinite(duration)&&duration>0&&pos>=duration-0.08;
+  if(atEnd&&(el.paused||now-progressAt>=1200)){report(finished);return}
+  if(now-progressAt>=stallMs)report(interrupted);
+ };
+ el.addEventListener('ended',onEnded);el.addEventListener('error',onError);id=setInterval(tick,intervalMs);
+ return stop;
 }
 function assessmentListen(el,btn,counts,index,countText,live=()=>true,limit=2,reserve=null){
  let requested=false;
