@@ -32,7 +32,7 @@ test('Band B three blanks keep each independent four-choice order and an all-or-
  const {id}=await rpc('begin');
  const g=await rpc('group-preview',id,1);
  assert.equal(g.available,true);assert.equal(g.first,0);assert.equal(g.last,2);
- assert.equal(JSON.stringify(g.options),JSON.stringify(items[0].options));
+ // The preview was requested at blank 2; its legacy top-level options refer to that blank.\n assert.equal(JSON.stringify(g.options),JSON.stringify(items[1].options));
  assert.deepEqual(JSON.parse(JSON.stringify(g.rows.map(r=>r.options))),items.map(q=>q.options));
  assert.equal(JSON.stringify(g.rows.map(r=>r.n)),JSON.stringify([0,1,2]));
  assert.ok(g.rows.every(r=>!('answer' in r)&&!('reason' in r)&&!('evidence' in r)));
