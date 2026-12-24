@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync,existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const PGlite = (await import(process.env.PGLITE_FILE || '@electric-sql/pglite')).PGlite;
 const db=new PGlite();
@@ -74,7 +74,10 @@ const whole=readFileSync(new URL('../supabase/huayu_whole_paper.sql',import.meta
 const reviewSql=readFileSync(new URL('../supabase/huayu_cross_material_review.sql',import.meta.url),'utf8');
 await db.exec("create table huayu_launch.teacher_material_library(id uuid,owner uuid,title text,archived_at timestamptz,material jsonb,created_at timestamptz);create table huayu_launch.teacher_archived_versions(unit uuid)");
 await db.exec(reviewSql.slice(reviewSql.indexOf('create or replace function huayu_launch.review_source_banks'), reviewSql.indexOf('-- Group links')));
+const videoMigration=new URL('../supabase/huayu_assessment_video_storage.sql',import.meta.url),withVideo=existsSync(videoMigration);
+if(withVideo){await db.exec(readFileSync(videoMigration,'utf8'));await db.exec(readFileSync(videoMigration,'utf8'));}
 await db.exec(whole);await db.exec(whole);
+
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
 const who=async(id,role='authenticated')=>db.exec(`reset role;set test.uid='${id}';set role ${role}`);
 const group=Array.from({length:3},(_,i)=>({type:'reading',tocflType:'a-read-complete',prompt:'空'+i,stimulus:'一篇三空',source:'課',group:'g1',options:['一','二','三','四','五','六'],answer:[5,1,2][i],reason:'解析'}));
@@ -88,6 +91,16 @@ const clipSentinel='data:audio/mpeg;base64,SUQzMDEyMzQ1Njc4OTAxMjM0NTY=';
 const snapshot=async(req,kind,data)=>(await q("select public.huayu_launch_snapshot($1::uuid,$2::text,$3::jsonb) d",[req,kind,data]))[0].d;
 await q("insert into huayu_launch.teacher_material_library(id,owner,title,material) values($1,$2,$3,$4)",[uuid(90),t1,shell.title,{source:shell.source}]);
 shell.examBand='A';shell.tbcl='3';
+const video1=uuid(91),video2=uuid(92),videoPath=t1+'/'+video1+'.mp4',alienPath=t2+'/'+video2+'.mp4';
+const registerVideo=async(actor,id,path)=>{
+ await who(actor);await db.exec("set test.storage_op='object.upload'");
+ await q("insert into storage.objects values('huayu-activity-media',$1,jsonb_build_object('size',256,'mimetype','video/mp4'))",[path]);
+ const r=await q("select public.huayu_launch_activity_media_asset('register',$1,$2,null,null,null,null,null) j",[id,path]);assert.equal(r[0].j.id,id);
+};
+if(withVideo){await registerVideo(t1,video1,videoPath);await registerVideo(t2,video2,alienPath);items[19]={...items[19],tocflType:'a-speak-video',videoId:video1,stimulus:'教師私有影片逐字稿'};
+ await who(t1);await assert.rejects(snapshot(uuid(62),'exam',{...shell,examPaper:'half',exam:[...items.slice(0,19),{...items[19],videoId:video2}]}),/進階|video reference|影片/);
+ await assert.rejects(snapshot(uuid(63),'exam',{...shell,examPaper:'half',exam:[...items.slice(0,19),{...items[19],videoId:null}]}),/進階|video reference|影片/);
+}
 await who(t1);
 await assert.rejects(snapshot(uuid(50),'exam',{...shell,examPaper:'half',exam:items.slice(0,19)}),/卷型題數/);
 await assert.rejects(snapshot(uuid(51),'exam',{...shell,examPaper:'half',exam:[{...items[0],options:[...items[0].options].reverse()},...items.slice(1)]}),/共用題組/);
@@ -108,6 +121,7 @@ const reviewLink=uuid(57),reviewToken='d'.repeat(64),reviewWork=uuid(58),reviewS
 for(const [id,unit,token,wid] of [[examLink,approved,et,work],[reviewLink,reviewApproved,reviewToken,reviewWork]]){
  await q("insert into huayu_launch.links(id,unit,owner,kind,hash) values($1,$2,$3,'exam',sha256(convert_to($4::text,'UTF8')))",[id,unit,t1,token]);
  await q('insert into huayu_launch.allowed_links values($1,$2)',[id,l1]);
+ await q('insert into huayu_launch.class_invite_tokens values($1,$2)',[id,token]);
  await q('insert into huayu_launch.work(id,link,student) values($1,$2,$3)',[wid,id,l1]);
 }
 const forward=async(act,token=et,wid=work,i=null,c=null)=>(await q('select public.huayu_launch_exam_forward($1,$2,$3,$4,$5,null) r',[act,token,wid,i,c]))[0].r;
@@ -135,7 +149,20 @@ assert.equal((await play('state',9)).used,1);
 await assert.rejects(play('state',10),/Only current/);
 await forward('commit',et,work,9,1);
 for(let i=10;i<18;i++){await play('reserve',i);await forward('commit',et,work,i,1);}
-for(let i=18;i<20;i++){const r=await q('select public.huayu_launch_exam_forward($1,$2,$3,$4,null,$5) r',['commit',et,work,i,clipSentinel]);assert.equal(r[0].r.next_index,i+1);}
+const readVideo=async(idx)=>(await q("select public.huayu_launch_activity_media_asset('read_exam',null,null,null,$1,$2,$3,null) r",[et,work,idx]))[0].r;
+const canReadVideo=async(path)=>{await db.exec("set test.storage_op='object.get_authenticated'");return (await q("select name from storage.objects where name=$1",[path])).length;};
+if(withVideo){
+ const open=(await q("select public.huayu_launch_open($1) r",[et]))[0].r;
+ assert.equal(open.items[19].hasStoredVideo,true);assert.ok(!open.items[19].videoId&&!open.items[19].stimulus);
+ await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);
+ assert.equal(await canReadVideo(videoPath),0);
+}
+for(let i=18;i<20;i++){
+ if(withVideo&&i===19){const descriptor=await readVideo(19);assert.equal(descriptor.media.videoId,video1);assert.equal(await canReadVideo(videoPath),1);assert.equal(await canReadVideo(alienPath),0);await who(l2);await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);await who(l1);}
+ const r=await q('select public.huayu_launch_exam_forward($1,$2,$3,$4,null,$5) r',['commit',et,work,i,clipSentinel]);assert.equal(r[0].r.next_index,i+1);
+}
+if(withVideo){assert.equal(await canReadVideo(videoPath),0);console.log('PASS integrated video: 20-item a-speak-video approval, private owner, no script/ID at open, exact-current access and revocation.');}else console.log('NOTE video companion migration not present on standalone assessment branch; integrated test runs when companion is merged.');
+
 const result=await forward('submit');assert.equal(result.score,18);assert.equal(result.total,18);
 assert.ok(result.notes.slice(-2).every(x=>x.reason==='口語由老師評閱後提供回饋。'));
 const review=async(act,idx=null,feedback=null,score=null,token=null)=>(await q('select public.huayu_launch_item_review($1,$2,$3,$4,null,$5,$6) r',[act,token,work,idx,feedback,score]))[0].r;

@@ -91,6 +91,18 @@ alter table huayu_launch.item_choices add constraint item_choices_choice_check c
 alter table huayu_launch.exam_forward_state add column if not exists plays jsonb not null default '{}'::jsonb;
 alter table huayu_launch.exam_forward_state add column if not exists started_at timestamptz not null default now();
 alter table huayu_launch.exam_forward_state add column if not exists played_at jsonb not null default '{}'::jsonb;
+do $grant_range$
+declare c text;
+begin
+ if not exists(select 1 from pg_catalog.pg_constraint where conrelid='huayu_launch.activity_media_grants'::regclass and conname='huayu_media_grant_index_range') then
+  select conname into strict c from pg_catalog.pg_constraint
+  where conrelid='huayu_launch.activity_media_grants'::regclass and contype='c'
+    and pg_get_constraintdef(oid) like '%q_index%11%' and pg_get_constraintdef(oid) like '%work_id%';
+  execute format('alter table huayu_launch.activity_media_grants drop constraint %I',c);
+  alter table huayu_launch.activity_media_grants add constraint huayu_media_grant_index_range
+   check((work_id is null and q_index is null) or (work_id is not null and q_index between 0 and 49));
+ end if;
+end $grant_range$;
 do $migration$
 declare s text; t text; pair text[];
 begin
@@ -126,6 +138,11 @@ begin
   t:=replace(s,$a$coalesce(u.data->>'examPaper','lesson')='lesson'$a$,$b$coalesce(u.data->>'examPaper','lesson') in ('lesson','half') and huayu_launch.whole_paper_count(u.data,case when jsonb_typeof(u.data->'exam')='array' then jsonb_array_length(u.data->'exam') else 0 end)$b$);
   if t=s then raise exception 'Whole-paper review source anchor mismatch';end if;
   s:=replace(t,'^[0-4]$','^[0-5]$');if s=t then raise exception 'Whole-paper review choice anchor mismatch';end if;execute s;
+ end if;
+ s:=pg_get_functiondef('public.huayu_launch_activity_media_asset(text,uuid,text,uuid[],text,uuid,integer,integer)'::regprocedure);
+ if position('huayu_launch.whole_paper_count(doc,' in s)=0 then
+  t:=replace(s,$a$p_index not between 0 and 11$a$,$b$(not huayu_launch.whole_paper_count(doc,case when jsonb_typeof(doc->'exam')='array' then jsonb_array_length(doc->'exam') else 0 end) or p_index<0 or p_index>=jsonb_array_length(doc->'exam'))$b$);
+  if t=s then raise exception 'Whole-paper media range anchor mismatch';end if;execute t;
  end if;
  s:=pg_get_functiondef('public.huayu_launch_open(text)'::regprocedure);
  if position($tag$'examPaper',case when l.kind='exam'$tag$ in s)=0 then
