@@ -9157,6 +9157,30 @@ function examInspect(u){
 }
 
 
+// Existing CC0 bell recording, same-origin and independent of question audio.
+let assessmentCueShared;
+function assessmentCue(){
+ if(assessmentCueShared)return assessmentCueShared;
+ let ctx=null,buffer=null,loading=null,source=null,closed=false;
+ const stop=()=>{try{source?.stop()}catch{}source=null};
+ const prepare=()=>{
+  if(closed)return Promise.resolve(false);
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve(false);
+  try{
+   ctx||=new C();
+   const resume=ctx.state==='running'?Promise.resolve():ctx.resume();
+   if(!loading)loading=fetch(new URL('assets/listening-cue.mp3',document.baseURI),{credentials:'same-origin',cache:'force-cache'})
+    .then(r=>{if(!r.ok)throw Error('cue unavailable');return r.arrayBuffer()})
+    .then(bytes=>ctx.decodeAudioData(bytes)).then(b=>{buffer=b;return true})
+    .catch(()=>{loading=null;return false;});
+   return Promise.all([resume,loading]).then(([,ok])=>ok&&ctx.state==='running').catch(()=>false);
+  }catch{return Promise.resolve(false)}
+ };
+ const play=()=>{if(!buffer||ctx?.state!=='running'||closed)return false;stop();try{const node=ctx.createBufferSource();node.buffer=buffer;node.connect(ctx.destination);source=node;node.onended=()=>{if(source===node)source=null};node.start();return true}catch{return false}};
+ const close=()=>{closed=true;stop();ctx?.close().catch(()=>{});if(assessmentCueShared===cue)assessmentCueShared=null};
+ const cue={prepare,play,stop,close};assessmentCueShared=cue;window.addEventListener('pagehide',close,{once:true});return cue;
+}
+
 async function quick20Student(call,trial){
  let busy=false;
  const scope=trial.area;
@@ -9169,7 +9193,7 @@ async function quick20Student(call,trial){
 
  const label={reading:'閱讀',listening:'聽力',speaking:'口語'},policies={first:'首次',latest:'最近一次',highest:'最高分'};
  let nread,nvoice,meta,attempt,n=0,dispose=()=>{},generation=0,localClip=false,strictPreview=false;
- const answerSeconds=new Map();let promptChime=false,chimeContext;
+ const answerSeconds=new Map();let promptChime=false,cue=null;
  const html=(title,body)=>{dispose();dispose=()=>{};generation++;show(title,'<div class="quick20">'+body+'</div>','exam')};
  const say=t=>{if($('q20-msg'))$('q20-msg').textContent=t;else status(t)};
  const withLock=async(fn)=>{
@@ -9181,7 +9205,7 @@ async function quick20Student(call,trial){
  const mark=()=>'<p role="status" id="q20-msg"></p>';
  const leave=e=>{if(localClip){e.preventDefault();e.returnValue=''}};
  window.addEventListener('beforeunload',leave);
- const finishTrial=()=>{dispose();generation++;chimeContext?.close().catch(()=>{});window.removeEventListener('beforeunload',leave);window.removeEventListener('pagehide',finishTrial)};
+ const finishTrial=()=>{dispose();generation++;cue?.stop();window.removeEventListener('beforeunload',leave);window.removeEventListener('pagehide',finishTrial)};
  window.addEventListener('pagehide',finishTrial,{once:true});
  if(trial)trial.dlg.addEventListener('close',finishTrial,{once:true});
  const bare=s=>String(s||'').split(';')[0].toLowerCase();
@@ -9199,12 +9223,7 @@ async function quick20Student(call,trial){
  const release=s=>s?.getTracks().forEach(t=>t.stop());
  const duration=x=>x.endsWith('-answer')?[0,30]:x.endsWith('-opinion')?[60,120]:[50,meta.band==='A'?60:100];
  const playLimit=x=>ExamRules.pace(x).plays;
- function chime(){
-  if(!promptChime||!chimeContext||chimeContext.state!=='running')return;
-  try{const o=chimeContext.createOscillator(),gain=chimeContext.createGain(),now=chimeContext.currentTime;
-   o.type='sine';o.frequency.value=740;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);o.connect(gain);gain.connect(chimeContext.destination);o.start(now);o.stop(now+.2);
-  }catch{}
- }
+ function chime(){if(promptChime)cue?.play()}
  function countdown(seconds,caption,done){
   const g=generation,end=performance.now()+seconds*1000;
   let id;
@@ -9247,7 +9266,7 @@ async function quick20Student(call,trial){
    if(again&&!confirm('再試一次？本次試做結果僅保留到關閉視窗為止。'))return;
    strictPreview=$('q20-strict').checked;promptChime=$('q20-chime').checked;
    for(const el of scope.querySelectorAll('[data-q20-time]')){const v=Number(el.value);if(!Number.isInteger(v)||v<0||v>120){say('作答時間須為 0 到 120 秒。');return}answerSeconds.set(el.dataset.q20Time,v);}
-   if(promptChime){try{const C=window.AudioContext||window.webkitAudioContext;if(C){chimeContext||=new C();await chimeContext.resume();}}catch{}}
+   if(promptChime){cue=assessmentCue();void cue.prepare();}
    const r=await call('begin',null,null,again?{again:true,previous:last.id}:{});
    if(!r.id||r.state!=='running'||!Number.isInteger(r.position)||r.position<0||r.position>=meta.count)throw Error();
    attempt={...r,answers:{...r.answers},voices:new Set(A(r.voices)),skips:new Set(A(r.skips)),plays:{...r.plays}};
@@ -9348,7 +9367,7 @@ async function quick20Student(call,trial){
  function setupListening(x,g,lock){
   const play=$('q20-play'),a=$('q20-audio'),max=playLimit(x.tocflType),index=n;
   let cancel=()=>{},reserved=false,sequence=false;
-  const off=dispose;dispose=()=>{cancel();a.onended=null;a.onerror=null;off()};
+  const off=dispose;dispose=()=>{cancel();cue?.stop();a.onended=null;a.onerror=null;off()};
   const count=()=>Number(attempt.plays[index]||0);
   function end(text){if(g!==generation)return;sequence=false;lock(false);play.disabled=count()>=max&&!reserved;say(text)}
   async function start(){
@@ -9361,15 +9380,16 @@ async function quick20Student(call,trial){
      if(r.limit!==max||r.played!==count()+1)throw Error();
      attempt.plays[index]=r.played;reserved=true;
     }
-    a.currentTime=0;await a.play();reserved=false;
+    cue?.stop();a.currentTime=0;await a.play();reserved=false;
     if(g===generation)say('正在播放第 '+count()+'／'+max+' 遍。');
    }catch{if(g===generation)end(reserved?'瀏覽器尚未播放，請再按播放。':'未能確認播次，請檢查連線後再試。')}
   }
   a.onended=()=>{if(g!==generation)return;
    const more=count()<max;
+   if(!x.gapEmbedded)chime();
    cancel=countdown(x.gapEmbedded?0:5,more?'準備再聽一次':'請作答',()=>{
-    if(more){if(!x.gapEmbedded)chime();sequence=false;start()}else{
-     if(!x.gapEmbedded)chime();end('播放完畢，請選擇答案。');
+    if(more){sequence=false;start()}else{
+     end('播放完畢，請選擇答案。');
      const seconds=answerSeconds.get(x.tocflType)||0;
      if(seconds)cancel=countdown(seconds,'作答時間',()=>say('建議作答時間已到，請確認答案再繼續。'));
     }
@@ -12430,7 +12450,7 @@ function assessmentMissing(items,answers,clips,confirmed){
  return items.flatMap((x,i)=>(x.type==='speaking'?!(okAudio(clips[i])&&confirmed[i]):!(Number.isInteger(answers[i])&&answers[i]>=0&&answers[i]<A(x.options).length))?[i+1]:[]);
 }
 function wholePaperListen(el,btn,go,cfg,callPlay,countText,live){
- let used=cfg.used,limit=cfg.limit,latest=Date.parse(cfg.nextPlayAt)||0,active=false,reserved=false,seq=0;
+ let used=cfg.used,limit=cfg.limit,latest=Date.parse(cfg.nextPlayAt)||0,active=false,reserved=false,seq=0,cue=null;
  const valid=g=>live()&&g===seq;
  const report=x=>{if(live())countText.textContent=x;};
  const completed=()=>{if(!live())return;active=false;go.disabled=false;btn.disabled=true;report('播放完畢，請作答。');};
@@ -12439,16 +12459,16 @@ function wholePaperListen(el,btn,go,cfg,callPlay,countText,live){
   if(!valid(g))return;
   try{
    if(!reserved){const r=await callPlay('reserve');if(!valid(g))return;if(!r?.ok||r.used!==used+1)throw Error('次數未確認');used=r.used;latest=Date.parse(r.nextPlayAt)||0;reserved=true;}
-   el.currentTime=0;await el.play();if(!valid(g))return;reserved=false;report('正在播放第 '+used+'／'+limit+' 遍。');
+   cue?.stop();el.currentTime=0;await el.play();if(!valid(g))return;reserved=false;report('正在播放第 '+used+'／'+limit+' 遍。');
   }catch{
    if(!valid(g))return;active=false;btn.disabled=!reserved&&used>=limit;go.disabled=true;
    report(reserved?'尚未成功播放。再按播放可接續已保留的本遍。':'未能確認播放，請重讀目前題目。');
   }
  };
- el.onended=()=>{const g=seq;if(!valid(g))return;if(used<limit){const end=Math.max(Date.now()+5000,latest);countdown(end,'準備再聽一次',g,()=>void start(g));}
+ el.onended=()=>{const g=seq;if(!valid(g))return;if(used<limit){cue?.play();const end=Math.max(Date.now()+5000,latest);countdown(end,'準備再聽一次',g,()=>void start(g));}
  else countdown(Date.now()+5000,'準備作答',g,completed);};
  el.onerror=()=>{if(!live())return;active=false;go.disabled=true;report('音檔讀取失敗；請重讀圖音。');};
- btn.onclick=()=>{if(!live()||active||(!reserved&&used>=limit))return;active=true;btn.disabled=true;go.disabled=true;const g=++seq;countdown(Math.max(Date.now(),latest),'準備播放',g,()=>void start(g));};
+ btn.onclick=()=>{if(!live()||active||(!reserved&&used>=limit))return;active=true;btn.disabled=true;go.disabled=true;cue=assessmentCue();void cue.prepare();const g=++seq;countdown(Math.max(Date.now(),latest),'準備播放',g,()=>void start(g));};
  if(used>=limit){completed();report('本題已達播放次數，可繼續作答。');}
  else {go.disabled=true;btn.disabled=false;report('本題可聽 '+limit+' 遍。'+(limit>1?'兩遍會依序播放，中間停 5 秒。':''));}
 }
