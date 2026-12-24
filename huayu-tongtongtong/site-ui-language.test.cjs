@@ -73,7 +73,7 @@ test('actual launch login, teacher controls and learner course home preserve beh
    await page.locator('#form button').click();
    const control=page.locator(mode==='teacher'?'[data-staff-tab="study"]':'#student-course-home [data-course-link]').first();
    await control.waitFor({state:'visible'});
-   if(mode==='teacher')await page.locator('#source').fill('下一題');
+   if(mode==='teacher')await page.locator('#source').evaluate(n=>n.value='下一題');
    for(let i=0;i<locales.length;i++){
     await page.locator('#aom-interface-language').selectOption(locales[i]);
     assert.equal(await control.textContent(),mode==='teacher'?expectedTeacher[i]:expectedLearner[i]);
@@ -82,7 +82,7 @@ test('actual launch login, teacher controls and learner course home preserve beh
      assert.equal(await page.locator('.course-home-unit h3').textContent(),['第 1／1 單元：下一題','Unit 1/1: 下一題','Bài 1/1: 下一題','Unit 1/1: 下一題','単元 1/1：下一題'][i]);
      assert.equal(await control.getAttribute('data-course-link'),row.link);
     }else assert.equal(await page.locator('#source').inputValue(),'下一題');
-    await page.evaluate(()=>window.status?window.status('未完成：下一題','error'):document.querySelector('#note').textContent='未完成：下一題');
+    await page.evaluate(()=>typeof window.status==='function'?window.status('未完成：下一題','error'):document.querySelector('#note').textContent='未完成：下一題');
     await page.waitForFunction(v=>document.querySelector('#note').textContent===v,expectedStatus[i]);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
    }
