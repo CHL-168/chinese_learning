@@ -25,3 +25,10 @@ const launchBlock=block(launch,'\nconst ORIGIN=').replace("import { generateStud
 for(const [,after] of fix.short.changes)assert.equal(launch.split(after).length,2,'Dec 20 oral recovery present exactly once in huayu-launch');
 for(const [,after] of fix.batch.changes)assert.equal(exam.split(after).length,2,'Dec 20 B2 dialogue change present exactly once in huayu-exam-batch');
 verify(eval(stripTypeScriptTypes(launchBlock+'\n;asCheck')),eval(stripTypeScriptTypes(examBlock+'\n;asB2Dialogue')));
+
+// Structured short-question recovery uses actual turns as evidence, never free-form quotes.
+const fromTurns=eval(stripTypeScriptTypes(launchBlock+'\n;asListeningFromTurns'));
+const raw={turns:[{speaker:'male',line:'這個週末圖書館還沒開。'},{speaker:'female',line:'那我們星期一去圖書館吧。'}],evidenceTurnIds:[2],prompt:'他們決定哪一天去圖書館？',options:['星期一','星期二','星期日'],answer:0,reason:'最後決定星期一。',goalIndex:0,authorNotes:{targetSkill:'決定',sourceProvenance:'教材主題的平行情境',distractorRationales:['','未提星期二','未提星期日']}};
+const good=fromTurns(raw,1);assert.equal(good.type,'listening');assert.deepEqual(good.authorNotes.evidence,[raw.turns[1].line]);assert.match(good.stimulus,/男生：.*\n女生：/);
+for(const v of [{...raw,evidenceTurnIds:[0]},{...raw,evidenceTurnIds:[2,2]},{...raw,turns:[raw.turns[0],{speaker:'male',line:'別的說法。'}]},{...raw,turns:[raw.turns[0],{speaker:'female',line:'女生：我想去圖書館。'}]}])assert.equal(fromTurns(v,1),null);
+console.log('Structured short dialogue repair: exact role and spoken evidence tests passed');
