@@ -31,11 +31,11 @@ const rowFor=r=>{const b=banks.find(x=>x.bank===r.bank),row=b.rows.find(x=>x.ind
    }
    if(path==='snapshot'){assert.equal(teacher,true);assert.equal(a.p_data.examPaper,'review');assert.equal(a.p_data.reviewPaperId,reviewId);assert.equal(a.p_data.exam.length,50);assert.deepEqual(a.p_data.exam,saved.data.rows.map(({bank,item})=>{const{authorNotes,...q}=item;return {...q,reviewSourceBank:bank}}));snapshot=a.p_data;json={id:approvedId,kind:'exam'};}
    if(path==='publish_class'){assert.deepEqual(a,{p_class:classId,p_unit:approvedId,p_kind:'exam'});assert.ok(snapshot);issued=true;json={id:id(8),token};}
-   if(path==='open'){assert.equal(teacher,false);assert.ok(issued);json={kind:'exam',examPaper:'review',title:snapshot.title,items:snapshot.exam.map(({answer,reason,...x})=>x)};}
+   if(path==='open'){assert.equal(teacher,false);assert.ok(issued);json={kind:'exam',examPaper:'review',title:snapshot.title,items:snapshot.exam.map(({type})=>({type}))};}
    if(path==='attempts')json={ok:true,current:{id:work,number:1,done},attempts:[],...state()};
    if(path==='item_review')json={ok:true,work_id:work,items:[]};
    if(path==='exam_group'){assert.equal(a.p_index,cursor);json={available:false};}
-   if(path==='exam_play'){assert.equal(a.p_index,cursor);json={ok:true,used:0,limit:0,startedAt:new Date().toISOString()};}
+   if(path==='exam_play'){if(a.p_action==='review'){assert.equal(done,true);json={ok:true,items:snapshot.exam};}else{assert.equal(a.p_index,cursor);const {answer,reason,...question}=snapshot.exam[cursor];json={ok:true,used:0,limit:0,startedAt:new Date().toISOString(),question};}}
    if(path==='exam_forward'){if(a.p_action==='commit'){assert.equal(a.p_index,cursor);assert.equal(a.p_choice,0);cursor++;}if(a.p_action==='submit'){assert.equal(cursor,50);done=true;}json=state();}
    if(path==='activity_media_asset')json={ok:true,media:{},assets:[]};
    assert.ok(!path.includes('huayu-exam-batch'),'50-question review must not generate any questions');

@@ -14,10 +14,10 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
   const a=r.request().postDataJSON()||{},op=u.pathname.split('/').pop();let json={ok:true};
   if(op==='token')json={access_token:'fixture',user:{id:uid}};
-  if(op.endsWith('_open'))json={kind:'exam',examPaper:'half',title:'整卷模擬驗收',items};
+  if(op.endsWith('_open'))json={kind:'exam',examPaper:'half',title:'整卷模擬驗收',items:items.map(x=>({type:x.type}))};
   if(op.endsWith('_attempts'))json={ok:true,current:{id:work,number:1,done},attempts:[],...state()};
   if(op.endsWith('_item_review'))json={ok:true,work_id:work,items:[]};
-  if(op.endsWith('_exam_play')){assert.equal(a.p_index,cursor);json={ok:true,used:0,limit:0,startedAt:new Date().toISOString()};}
+  if(op.endsWith('_exam_play')){if(a.p_action==='review'){assert.equal(done,true);json={ok:true,items};}else{assert.equal(a.p_index,cursor);json={ok:true,used:0,limit:0,startedAt:new Date().toISOString(),question:items[cursor]};}}
   if(op.endsWith('_exam_group')){
    assert.equal(a.p_index,cursor);
    if(a.p_action==='preview')json=cursor===0?{available:true,first:0,last:2,rows:items.slice(0,3).map((x,n)=>({n,prompt:x.prompt})),stimulus:'共同文章',options:opts,unique:true}:{available:false};

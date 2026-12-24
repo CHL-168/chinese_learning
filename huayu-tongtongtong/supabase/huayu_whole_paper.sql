@@ -142,16 +142,32 @@ begin
  s:=pg_get_functiondef('public.huayu_launch_activity_media_asset(text,uuid,text,uuid[],text,uuid,integer,integer)'::regprocedure);
  if position('huayu_launch.whole_paper_count(doc,' in s)=0 then
   t:=replace(s,$a$p_index not between 0 and 11$a$,$b$(not huayu_launch.whole_paper_count(doc,case when jsonb_typeof(doc->'exam')='array' then jsonb_array_length(doc->'exam') else 0 end) or p_index<0 or p_index>=jsonb_array_length(doc->'exam'))$b$);
-  if t=s then raise exception 'Whole-paper media range anchor mismatch';end if;execute t;
+  if t=s then raise exception 'Whole-paper media range anchor mismatch';end if;
+  s:=replace(t,$a$media:=huayu_launch.activity_media_slots('exam',item,null,null);$a$,$b$media:=huayu_launch.activity_media_slots('exam',item,null,null);
+  if doc->>'examPaper' in ('half','review') and item->>'type'='listening' and item->>'voiceId' is null and huayu_launch.audio(item->>'audio') then
+    media:=media||jsonb_build_object('legacyAudio',item->>'audio');
+  end if;$b$);
+  if s=t then raise exception 'Whole-paper current-only legacy audio anchor mismatch';end if;execute s;
  end if;
  s:=pg_get_functiondef('public.huayu_launch_open(text)'::regprocedure);
  if position($tag$'examPaper',case when l.kind='exam'$tag$ in s)=0 then
   t:=replace(s,$old$'kind',l.kind,'dialogue'$old$,$new$'kind',l.kind,'examPaper',case when l.kind='exam' then u.data->>'examPaper' end,'dialogue'$new$);
-  if t=s then raise exception 'Whole-paper open anchor mismatch';end if;execute t;
+  if t=s then raise exception 'Whole-paper open anchor mismatch';end if;
+  s:=replace(t,$a$else (select jsonb_agg(jsonb_build_object('type',v->>'type',$a$,$b$else (select jsonb_agg(case when u.data->>'examPaper' in ('half','review') then jsonb_build_object('type',v->>'type') else jsonb_build_object('type',v->>'type',$b$);
+  if s=t then raise exception 'Whole-paper forward-only open anchor mismatch';end if;
+  t:=replace(s,$a$'options',case when v->>'type'!='speaking' then v->'options' end) order by i)$a$,$b$'options',case when v->>'type'!='speaking' then v->'options' end) end order by i)$b$);
+  if t=s then raise exception 'Whole-paper open item boundary mismatch';end if;execute t;
  end if;
  s:=pg_get_functiondef('huayu_launch.attempt_apply(text,uuid,integer,boolean,jsonb,jsonb,boolean)'::regprocedure);
  if position('^[0-5]$' in s)=0 then
   t:=replace(s,'^[0-4]$','^[0-5]$');if t=s then raise exception 'Whole-paper scoring anchor mismatch';end if;execute t;
+ end if;
+ if to_regprocedure('public.huayu_launch_material_readiness()') is not null then
+  s:=pg_get_functiondef('public.huayu_launch_material_readiness()'::regprocedure);
+  if position('huayu_launch.whole_paper_count' in s)=0 then
+   t:=replace(s,$a$(coalesce(data->>'examPaper','lesson')='lesson' and exam<=12)$a$,$b$(coalesce(data->>'examPaper','lesson') in ('lesson','half') and huayu_launch.whole_paper_count(data,exam))$b$);
+   if t=s then raise exception 'Whole-paper material readiness anchor mismatch';end if;execute t;
+  end if;
  end if;
 end $migration$;
 
@@ -209,12 +225,17 @@ create or replace function public.huayu_launch_exam_play(p_action text,p_token t
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid();l huayu_launch.links;w huayu_launch.work;s huayu_launch.exam_forward_state;bank jsonb;q jsonb;n int;lim int;
 begin
- if p_action is null or p_action not in ('state','reserve') or me is null then raise exception 'Invalid playback request' using errcode='22023';end if;
+ if p_action is null or p_action not in ('state','reserve','review') or me is null then raise exception 'Invalid playback request' using errcode='22023';end if;
  perform pg_advisory_xact_lock(hashtextextended(me::text,83));
  l:=huayu_launch.entry(p_token,me);if l.id is null or l.kind<>'exam' then raise exception 'Assessment unavailable' using errcode='42501';end if;
  select x.* into w from huayu_launch.work x where x.id=p_work and x.student=me and x.link=l.id for update;
- if w.id is null or w.done then raise exception 'Assessment unavailable' using errcode='42501';end if;
+ if w.id is null then raise exception 'Assessment unavailable' using errcode='42501';end if;
  select u.data->'exam' into bank from huayu_launch.units u where u.id=l.unit and u.owner=l.owner and u.data->>'examPaper' in ('half','review');
+ if p_action='review' then
+  if not w.done or bank is null then raise exception 'Assessment not submitted' using errcode='42501';end if;
+  return jsonb_build_object('ok',true,'items',(select jsonb_agg(jsonb_build_object('type',x->>'type','prompt',x->>'prompt','stimulus',case when x->>'tocflType' is distinct from 'a-speak-video' then x->>'stimulus' end,'options',x->'options','answer',x->'answer','reason',case when x->>'type'<>'speaking' then x->>'reason' end) order by o) from jsonb_array_elements(bank) with ordinality e(x,o)));
+ end if;
+ if w.done then raise exception 'Assessment unavailable' using errcode='42501';end if;
  select x.* into s from huayu_launch.exam_forward_state x where x.work_id=w.id for update;
  if bank is null or s.work_id is null or s.bank_fingerprint<>md5(bank::text) or p_index is distinct from s.next_index or p_index>=jsonb_array_length(bank) then raise exception 'Only current question available' using errcode='55000';end if;
  q:=bank->p_index;
@@ -225,7 +246,13 @@ begin
   if n>0 and clock_timestamp()<((s.played_at->>p_index::text)::timestamptz+interval '5 seconds') then raise exception 'Playback pause not elapsed' using errcode='55000';end if;
   n:=n+1;update huayu_launch.exam_forward_state set plays=s.plays||jsonb_build_object(p_index::text,n),played_at=s.played_at||jsonb_build_object(p_index::text,clock_timestamp()) where work_id=w.id;
  end if;
- return jsonb_build_object('ok',true,'used',n,'limit',lim,'startedAt',s.started_at,'nextPlayAt',case when n>0 then (coalesce((s.played_at->>p_index::text)::timestamptz,clock_timestamp())+interval '5 seconds') end);
+ return jsonb_build_object('ok',true,'used',n,'limit',lim,'startedAt',s.started_at,'nextPlayAt',case when n>0 then (coalesce((s.played_at->>p_index::text)::timestamptz,clock_timestamp())+interval '5 seconds') end,
+  'question',case when p_action='state' then jsonb_build_object('type',q->>'type','tocflType',q->>'tocflType','prompt',q->>'prompt',
+   'stimulus',case when q->>'type'<>'listening' and q->>'tocflType' is distinct from 'a-speak-video' then q->>'stimulus' end,
+   'options',case when q->>'type'<>'speaking' then q->'options' end,
+   'hasStoredAudio',q->>'type'='listening' and (q?'voiceId' or huayu_launch.audio(q->>'audio')),
+   'hasStoredMedia',q?'imageId' or q?'voiceId' or q?'choiceImageIds',
+   'hasStoredVideo',q->>'tocflType'='a-speak-video' and q?'videoId') end);
 end $$;
 revoke all on function public.huayu_launch_exam_play(text,text,uuid,int) from public,anon,authenticated;
 grant execute on function public.huayu_launch_exam_play(text,text,uuid,int) to authenticated;

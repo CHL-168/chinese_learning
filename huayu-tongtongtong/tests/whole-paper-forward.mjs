@@ -141,7 +141,10 @@ await who(l2);await assert.rejects(g('preview',0),/unavailable/);
 await who(l1);
 for(let i=3;i<9;i++)await forward('commit',et,work,i,1);
 const play=async(act,i)=>(await q('select public.huayu_launch_exam_play($1,$2,$3,$4) r',[act,et,work,i]))[0].r;
-assert.equal((await play('state',9)).limit,1);
+const readAudio=(await q("select public.huayu_launch_activity_media_asset('read_exam',null,null,null,$1,$2,9,null) r",[et,work]))[0].r;assert.equal(readAudio.media.legacyAudio,clip);
+const openPaper=(await q("select public.huayu_launch_open($1) r",[et]))[0].r;assert.ok(openPaper.items.every(x=>Object.keys(x).length===1));
+const readState=await play('state',9);assert.equal(readState.limit,1);assert.ok(!readState.question.audio&&!readState.question.stimulus&&!readState.question.answer);
+await assert.rejects(play('review',null),/not submitted/);
 await assert.rejects(forward('commit',et,work,9,1),/Listening not yet played/);
 assert.equal((await play('reserve',9)).used,1);
 await assert.rejects(play('reserve',9),/Playback limit reached/);
@@ -153,17 +156,17 @@ const readVideo=async(idx)=>(await q("select public.huayu_launch_activity_media_
 const canReadVideo=async(path)=>{await db.exec("set test.storage_op='object.get_authenticated'");return (await q("select name from storage.objects where name=$1",[path])).length;};
 if(withVideo){
  const open=(await q("select public.huayu_launch_open($1) r",[et]))[0].r;
- assert.equal(open.items[19].hasStoredVideo,true);assert.ok(!open.items[19].videoId&&!open.items[19].stimulus);
+ assert.deepEqual(open.items[19],{type:'speaking'});assert.ok(open.items.every(x=>Object.keys(x).length===1));
  await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);
  assert.equal(await canReadVideo(videoPath),0);
 }
 for(let i=18;i<20;i++){
- if(withVideo&&i===19){const descriptor=await readVideo(19);assert.equal(descriptor.media.videoId,video1);assert.equal(await canReadVideo(videoPath),1);assert.equal(await canReadVideo(alienPath),0);await who(l2);await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);await who(l1);}
+ if(withVideo&&i===19){const current=await play('state',19);assert.equal(current.question.hasStoredVideo,true);assert.ok(!current.question.stimulus&&!current.question.videoId);const descriptor=await readVideo(19);assert.equal(descriptor.media.videoId,video1);assert.equal(await canReadVideo(videoPath),1);assert.equal(await canReadVideo(alienPath),0);await who(l2);await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);await who(l1);}
  const r=await q('select public.huayu_launch_exam_forward($1,$2,$3,$4,null,$5) r',['commit',et,work,i,clipSentinel]);assert.equal(r[0].r.next_index,i+1);
 }
 if(withVideo){assert.equal(await canReadVideo(videoPath),0);console.log('PASS integrated video: 20-item a-speak-video approval, private owner, no script/ID at open, exact-current access and revocation.');}else console.log('NOTE video companion migration not present on standalone assessment branch; integrated test runs when companion is merged.');
 
-const result=await forward('submit');assert.equal(result.score,18);assert.equal(result.total,18);
+const result=await forward('submit');assert.equal((await play('review',null)).items[9].stimulus,'錄音內容');assert.equal(result.score,18);assert.equal(result.total,18);
 assert.ok(result.notes.slice(-2).every(x=>x.reason==='口語由老師評閱後提供回饋。'));
 const review=async(act,idx=null,feedback=null,score=null,token=null)=>(await q('select public.huayu_launch_item_review($1,$2,$3,$4,null,$5,$6) r',[act,token,work,idx,feedback,score]))[0].r;
 assert.equal((await review('student_clip',18,null,null,et)).voice,clipSentinel);
