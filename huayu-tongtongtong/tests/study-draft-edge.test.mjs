@@ -59,3 +59,28 @@ test('long but valid source remains untruncated; input cannot redefine system in
  assert.equal(prepared.data.source,raw); assert.ok(raw.length>8500);
  assert.ok(!prepared.system.includes(appended));
 });
+
+test('stable OCR source anchor IDs resolve only to actual source; do not excuse a fabricated quote',()=>{
+ const data=prepareStudyRequest(base).data;
+ const id=Object.keys(data.sourceAnchors)[0];
+ assert.ok(data.source.includes(data.sourceAnchors[id]));
+ const anchored={...item,sourceEvidence:'',sourceEvidenceId:id};
+ assert.ok(validateStudyResponse({study:[anchored]},data).draft);
+ for(const x of [{...anchored,sourceEvidenceId:'e9999'},{...anchored,sourceEvidence:'原文沒有的資訊'}])
+  assert.equal(validateStudyResponse({study:[x]},data).reason,'source_evidence');
+});
+test('bounded source-evidence repair replaces only invalid rows and preserves valid rows',async()=>{
+ const data=prepareStudyRequest(base).data;
+ const id=Object.keys(data.sourceAnchors)[0];
+ const invalid={...item,prompt:'要去哪裡？',sourceEvidence:'原文沒有的資訊'};
+ const fixed={...invalid,prompt:'週末你要去哪裡？',sourceEvidence:'',sourceEvidenceId:id};
+ let calls=0;
+ const generated=await generateStudyDraft(base,async(url,init)=>{
+  const request=JSON.parse(JSON.parse(init.body).messages[1].content);
+  calls++;
+  if(calls===2)assert.deepEqual(request.repairRows.map(x=>x.index),[2]);
+  return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:calls===1?[item,invalid]:[fixed]})}}]})};
+ },'mock',{});
+ assert.equal(calls,2);assert.equal(generated.status,200);
+ assert.deepEqual(generated.body.draft.study.map(x=>x.prompt),[item.prompt,fixed.prompt]);
+});
