@@ -36,7 +36,7 @@
     "classAssessment": "課堂評量",
     "notOfficial": "非華語文能力測驗正式模擬卷",
     "oneQuestion": "每次只顯示一題。",
-    "forwardOnly": "確認本題後不能回頭修改；交卷後才能看回饋。已確認的題目會儲存，下次可接續。",
+    "forwardOnly": "確認本題後不能回頭修改；交卷後才能看成績與答案。已確認的題目會儲存，下次可接續。",
     "previewOnly": "這是教師預覽，可返回檢查，不會儲存作答。",
     "startAssessment": "開始評量",
     "resumeAssessment": "開始／接續評量",
@@ -97,7 +97,7 @@
     "classAssessment": "Classroom assessment",
     "notOfficial": "Not an official TOCFL practice paper",
     "oneQuestion": "Only one question is shown at a time.",
-    "forwardOnly": "Once you confirm this answer, you cannot go back and change it. Feedback is available after submission. Confirmed answers are saved so you can resume later.",
+    "forwardOnly": "Once you confirm this answer, you cannot go back and change it. Scores and correct answers are available after submission. Confirmed answers are saved so you can resume later.",
     "previewOnly": "This is a teacher preview. You can go back to review; answers are not saved.",
     "startAssessment": "Start assessment",
     "resumeAssessment": "Start / resume assessment",
@@ -158,7 +158,7 @@
     "classAssessment": "Đánh giá trên lớp",
     "notOfficial": "Không phải đề thi thử TOCFL chính thức",
     "oneQuestion": "Mỗi lần chỉ hiển thị một câu hỏi.",
-    "forwardOnly": "Sau khi xác nhận, bạn không thể quay lại sửa câu trả lời. Bạn xem phản hồi sau khi nộp bài. Câu đã xác nhận được lưu để lần sau làm tiếp.",
+    "forwardOnly": "Sau khi xác nhận, bạn không thể quay lại sửa câu trả lời. Bạn xem điểm và đáp án đúng sau khi nộp bài. Câu đã xác nhận được lưu để lần sau làm tiếp.",
     "previewOnly": "Đây là bản xem trước dành cho giáo viên. Bạn có thể quay lại kiểm tra; câu trả lời không được lưu.",
     "startAssessment": "Bắt đầu đánh giá",
     "resumeAssessment": "Bắt đầu / tiếp tục đánh giá",
@@ -219,7 +219,7 @@
     "classAssessment": "Penilaian kelas",
     "notOfficial": "Bukan soal simulasi resmi TOCFL",
     "oneQuestion": "Hanya satu soal ditampilkan setiap kali.",
-    "forwardOnly": "Setelah mengonfirmasi jawaban, Anda tidak dapat kembali untuk mengubahnya. Umpan balik tersedia setelah pengumpulan. Jawaban yang dikonfirmasi disimpan agar dapat dilanjutkan nanti.",
+    "forwardOnly": "Setelah mengonfirmasi jawaban, Anda tidak dapat kembali untuk mengubahnya. Nilai dan jawaban benar tersedia setelah pengumpulan. Jawaban yang dikonfirmasi disimpan agar dapat dilanjutkan nanti.",
     "previewOnly": "Ini adalah pratinjau guru. Anda dapat kembali untuk memeriksa; jawaban tidak disimpan.",
     "startAssessment": "Mulai penilaian",
     "resumeAssessment": "Mulai / lanjutkan penilaian",
@@ -280,7 +280,7 @@
     "classAssessment": "授業内評価",
     "notOfficial": "TOCFL 公式模擬試験ではありません",
     "oneQuestion": "一度に一問ずつ表示します。",
-    "forwardOnly": "回答を確定すると前に戻って変更できません。提出後にフィードバックを確認できます。確定済みの回答は保存され、次回続けられます。",
+    "forwardOnly": "回答を確定すると前に戻って変更できません。提出後に成績と正解を確認できます。確定済みの回答は保存され、次回続けられます。",
     "previewOnly": "教師用プレビューです。前の問題を確認できます。回答は保存されません。",
     "startAssessment": "評価を始める",
     "resumeAssessment": "評価を開始・再開",
@@ -857,11 +857,11 @@
   ],
   [
     "#q20-load",
-    "查看成績與評語",
-    "View scores and feedback",
-    "Xem điểm và nhận xét",
-    "Lihat nilai dan komentar",
-    "成績と講評を見る"
+    "查看成績與答案",
+    "View scores and answers",
+    "Xem điểm và đáp án",
+    "Lihat nilai dan jawaban",
+    "成績と正解を見る"
   ],
   [
     "#q20-history",
@@ -878,6 +878,22 @@
     "Sao chép liên kết học viên",
     "Salin tautan siswa",
     "学習者リンクをコピー"
+  ],
+  [
+    "#check-feedback",
+    "更新口語評分",
+    "Refresh speaking scores",
+    "Cập nhật điểm nói",
+    "Perbarui nilai berbicara",
+    "口頭試験の成績を更新"
+  ],
+  [
+    ".exam-answer-receipt h2",
+    "正確答案",
+    "Correct answers",
+    "Đáp án đúng",
+    "Jawaban benar",
+    "正解"
   ],
   [
     "#check-feedback",

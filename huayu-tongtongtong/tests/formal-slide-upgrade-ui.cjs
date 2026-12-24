@@ -38,7 +38,7 @@ async function run(browser, viewport){
    body:'教師備課說明',teacherNotes:'先帶讀，再請學生回答。',
    lessonTiming:{method:'溝通型',phase:x.title+'・'+(a.kind===3?'回顧':['呈現','練習','產出'][a.kind]),phaseId:x.id,minutes:a.minutes},
    questions:[{prompt:'你週末想去哪裡？',answer:'我想去公園。'}],
-   lines:[{sp:x.id==='ppp-dialog'?'小美':'A',zh:x.id==='ppp-form'?'天氣好[[的話]]，我想去爬山。':'天氣好的話，我想去爬山。'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}],
+   lines:[{sp:x.id==='ppp-dialog'?'小美':'A',zh:x.id==='ppp-form'?'天氣好[[的話]]，我想去爬山。':'天氣好的話，我想去爬山。',py:'Tiānqì hǎo dehuà, wǒ xiǎng qù páshān.',tr:'If the weather is good, I want to hike.'}],vocab:[{w:'爬山',py:'páshān',tr:'hike'}],
    cx:x.id==='ppp-form'?'[條件] ＋ [[的話]] ， [做法]':''
   })));
   unit={...unit,title:'週末計畫',source:'天氣好的話，我想去陽明山爬山。我們早上九點在捷運站見面。',tbcl:'3',level:'A2',sourceChecked:true,goals,minutes:100,goal:goals[0],method:'溝通型',slides,study:[],exam:[]};
@@ -122,6 +122,19 @@ async function run(browser, viewport){
  assert.equal(formLines.join('').includes('[條件]'),false);
  assert.match(formLines.join(''),/天氣好\s*的話/);
  assert.equal(await page.locator('#slide-live-preview').innerText().then(t=>t.includes('A：')),false);
+ const stage=page.locator('#slide-stage'),boxes=()=>stage.locator('.slide-line-flow .classroom-aid-word').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),p=e.closest('.slide-line-flow').getBoundingClientRect();return [r.x-p.x,r.y-p.y,r.width,r.height,e.textContent]}));
+ const original=await boxes();
+ await page.locator('.slide-guide summary').click();
+ await page.locator('[data-slide-guide-mode="py"]').selectOption('full');
+ assert.ok(await stage.locator('.slide-line-flow .classroom-aid-top:visible').count()>0);
+ const fixed=await stage.locator('.slide-line-flow .cx-fixed').evaluate(el=>{const top=el.parentElement.querySelector('.classroom-aid-top[data-aid-mode=full]');return {py:top?.textContent,above:top?.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+2}});
+ assert.equal(fixed.py,'dehuà');assert.ok(fixed.above);
+ assert.deepEqual(await boxes(),original);
+ await page.locator('[data-slide-guide-mode="tr"]').selectOption('full');
+ assert.ok(await stage.locator('.slide-line-flow .classroom-aid-full-tr:visible').count()>0);
+ await page.locator('[data-slide-guide-mode="py"]').selectOption('none');
+ await page.locator('[data-slide-guide-mode="tr"]').selectOption('none');
+ await page.locator('.slide-guide summary').click();
  if(viewport.width>=1280){
   const railTitle=await page.locator('.staff-rail .navjump a b').first().evaluate(el=>{const s=getComputedStyle(el);return {text:el.textContent,wrap:s.whiteSpace,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};});
   assert.equal(railTitle.text,'教師備課');
