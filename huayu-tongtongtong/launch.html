@@ -9562,6 +9562,14 @@ function paperStageRows(u,stage){
  }
  return explicit;
 }
+// Keep the existing stage keys and target counts: prior verified drafts remain
+// in their original stages. Band B text comprehension is requested one question
+// per click so a malformed evidence/option response cannot discard a whole batch.
+// Shared-passage groups are always requested intact; other existing types are unchanged.
+function paperStageRequestCount(stage,existing){
+ const remaining=Math.max(0,stage.count-existing);
+ return !stage.group&&['b-read-comprehension','b-list-dialogue','b-list-monologue'].includes(stage.subtype)?Math.min(1,remaining):remaining;
+}
 function paperDifficultyContract(u,band){
  const level=bandChosenLevel(u,band);
  const tbcl=String(u?.tbcl??'').trim();
@@ -10222,7 +10230,7 @@ return (area,paper,u)=>{
     const source=tbclDraftSource(sourceForAI(),A(u.tbclExtras));
     if(!source.trim())throw Error('已核對教材沒有可用文字。');
     let readingRecovery=null;
-    const batches=[{...stage,count:target-existing}],items=[...A(u.exam)],keys=new Set(items.map(q=>paperRowKey(q.type,q.stimulus,q.prompt,q.options)));const originalCount=items.length;
+    const batches=[{...stage,count:paperStageRequestCount(stage,existing)}],items=[...A(u.exam)],keys=new Set(items.map(q=>paperRowKey(q.type,q.stimulus,q.prompt,q.options)));const originalCount=items.length;
     const stillCurrent=()=>unit===u&&examPaperPlan(u)===paper&&bandSelected(u)===plan.band&&u.level===level&&String(u.tbcl)===tbcl&&ctl.isConnected;
     for(const {type,subtype,count,optionCount,group} of batches){
      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
@@ -10336,7 +10344,7 @@ return (area,paper,u)=>{
    const rows=paperStageRows(u,stage);
    const reviewed=rows.filter(q=>!assessmentPendingChoice.has(q)&&!pendingAssessmentAudio(q)&&!draftAssessmentIssue(q)&&(q.type!=='listening'||teacherActivityAudioKey(q))).length;
    const wrap=document.createElement('div');wrap.className='flexrow';
-   const summary=document.createElement('span');summary.textContent=BAND_SKILLS[stage.type]+'｜'+stageTitle(stage)+'：'+rows.length+'／'+stage.count+' 題 · '+reviewed+' 題已具核對條件';
+   const summary=document.createElement('span');summary.textContent=BAND_SKILLS[stage.type]+'｜'+stageTitle(stage)+'：'+rows.length+'／'+stage.count+' 題 · '+reviewed+' 題已具核對條件'+(paperStageRequestCount(stage,0)<stage.count?' · 每次生成 1 題':'');
    const generate=examDraftButton(rows.length?'補做未完成':'生成本題型',()=>makeStage(stage));generate.disabled=rows.length>=stage.count;
    generate.setAttribute('aria-label',(rows.length?'補做未完成':'生成本題型')+'：'+stageTitle(stage));
    const review=examDraftButton('檢視本批',()=>{
