@@ -3556,6 +3556,398 @@
     "Chưa có phản hồi viết.",
     "Belum ada umpan balik tertulis.",
     "記述フィードバックはまだありません。"
+  ],
+  [
+    "#exam-edits label",
+    "參照 Band",
+    "Reference Band",
+    "Band tham chiếu",
+    "Band acuan",
+    "参照Band"
+  ],
+  [
+    "#exam-edits label",
+    "卷型",
+    "Paper type",
+    "Loại đề",
+    "Jenis lembar",
+    "試験形式"
+  ],
+  [
+    "#exam-edits button",
+    "新增評量題",
+    "Add assessment question",
+    "Thêm câu đánh giá",
+    "Tambah soal penilaian",
+    "評価問題を追加"
+  ],
+  [
+    "#exam-edits button",
+    "儲存評量草稿",
+    "Save assessment draft",
+    "Lưu bản nháp đánh giá",
+    "Simpan draf penilaian",
+    "評価下書きを保存"
+  ],
+  [
+    "#exam-edits button",
+    "讀回評量草稿",
+    "Open assessment draft",
+    "Mở bản nháp đánh giá",
+    "Buka draf penilaian",
+    "評価下書きを開く"
+  ],
+  [
+    "[data-exam-next=\"prev\"]",
+    "上一題",
+    "Previous question",
+    "Câu trước",
+    "Soal sebelumnya",
+    "前の問題"
+  ],
+  [
+    "[data-exam-next=\"next\"]",
+    "下一題",
+    "Next question",
+    "Câu tiếp theo",
+    "Soal berikutnya",
+    "次の問題"
+  ],
+  [
+    "#exam-edits button",
+    "將本題往前移",
+    "Move question earlier",
+    "Chuyển câu lên",
+    "Pindahkan soal ke atas",
+    "問題を前へ移動"
+  ],
+  [
+    "#exam-edits button",
+    "將本題往後移",
+    "Move question later",
+    "Chuyển câu xuống",
+    "Pindahkan soal ke bawah",
+    "問題を後へ移動"
+  ],
+  [
+    "#exam-edits button",
+    "從草稿刪除本題",
+    "Remove question from draft",
+    "Xóa câu khỏi bản nháp",
+    "Hapus soal dari draf",
+    "下書きから問題を削除"
+  ],
+  [
+    ".exam-next-edit-btn",
+    "編輯題幹",
+    "Edit question stem",
+    "Sửa câu dẫn",
+    "Edit pokok soal",
+    "問題文を編集"
+  ],
+  [
+    ".exam-next-edit-btn",
+    "編輯題材或情境",
+    "Edit material or situation",
+    "Sửa tài liệu hoặc tình huống",
+    "Edit materi atau situasi",
+    "題材・場面を編集"
+  ],
+  [
+    ".exam-next-edit-btn",
+    "新增選項",
+    "Add option",
+    "Thêm lựa chọn",
+    "Tambah pilihan",
+    "選択肢を追加"
+  ],
+  [
+    ".exam-next-student legend",
+    "請選一個答案",
+    "Choose one answer",
+    "Chọn một đáp án",
+    "Pilih satu jawaban",
+    "答えを一つ選ぶ"
+  ],
+  [
+    ".exam-next-staff>summary",
+    "教師設定：答案、解析、題型與音檔",
+    "Teacher settings: answer, explanation, type and audio",
+    "Cài đặt giáo viên: đáp án, giải thích, dạng câu, audio",
+    "Pengaturan guru: jawaban, penjelasan, tipe dan audio",
+    "教師設定：答え・解説・形式・音声"
+  ],
+  [
+    ".exam-next-staff label",
+    "解析或口語參考說法",
+    "Explanation or speaking reference",
+    "Giải thích hoặc câu nói mẫu",
+    "Penjelasan atau acuan lisan",
+    "解説または発話参考回答"
+  ],
+  [
+    ".exam-next-staff label",
+    "正確選項（從 1 起算）",
+    "Correct option (starting at 1)",
+    "Đáp án đúng (bắt đầu từ 1)",
+    "Pilihan benar (mulai dari 1)",
+    "正答番号（1から）"
+  ],
+  [
+    ".exam-next-staff label",
+    "參照題型",
+    "Reference item type",
+    "Dạng câu tham chiếu",
+    "Tipe soal acuan",
+    "参照出題形式"
+  ],
+  [
+    ".exam-next-staff label",
+    "對應教學目標",
+    "Linked learning goal",
+    "Mục tiêu học tương ứng",
+    "Tujuan belajar terkait",
+    "対応学習目標"
+  ],
+  [
+    ".exam-next-staff button",
+    "已試聽，確認音檔符合本題",
+    "Audio checked and matches question",
+    "Đã nghe, xác nhận audio đúng câu",
+    "Audio diperiksa dan sesuai soal",
+    "試聴し問題に合うことを確認"
+  ],
+  [
+    ".exam-next-staff button",
+    "查看並核對正確選項",
+    "Review correct option",
+    "Xem và kiểm tra đáp án đúng",
+    "Tinjau pilihan benar",
+    "正答を確認"
+  ],
+  [
+    ".exam-next-staff button",
+    "確認本題正確選項",
+    "Confirm correct option",
+    "Xác nhận đáp án đúng",
+    "Konfirmasi pilihan benar",
+    "正答を確定"
+  ],
+  [
+    ".exam-next-staff button",
+    "確認講稿、正確選項與解析一致",
+    "Confirm transcript, answer and explanation match",
+    "Xác nhận lời thoại, đáp án và giải thích nhất quán",
+    "Konfirmasi transkrip, jawaban, dan penjelasan cocok",
+    "原稿・正答・解説の一致を確認"
+  ],
+  [
+    "#exam-edits summary",
+    "題目或選項圖片",
+    "Question or option images",
+    "Hình câu hỏi hoặc lựa chọn",
+    "Gambar soal atau pilihan",
+    "問題・選択肢画像"
+  ],
+  [
+    "#exam-edits legend",
+    "題目圖片",
+    "Question image",
+    "Hình câu hỏi",
+    "Gambar soal",
+    "問題画像"
+  ],
+  [
+    "#exam-edits label",
+    "替代文字（描述圖面，不透露答案）",
+    "Alt text (describe, do not reveal answers)",
+    "Văn bản thay thế (không lộ đáp án)",
+    "Teks alternatif (tanpa jawaban)",
+    "代替テキスト（答えは含めない）"
+  ],
+  [
+    "#exam-edits label",
+    "出圖描述（教師可先調整）",
+    "Image prompt (editable by teacher)",
+    "Mô tả tạo ảnh (sửa được)",
+    "Deskripsi gambar (dapat diedit guru)",
+    "画像生成指示（編集可）"
+  ],
+  [
+    "#exam-edits button",
+    "生成情境圖",
+    "Generate scene image",
+    "Tạo hình tình huống",
+    "Buat gambar situasi",
+    "場面画像を生成"
+  ],
+  [
+    "#independent-release-exam",
+    "準備發放短評量",
+    "Prepare unit assessment release",
+    "Chuẩn bị giao đánh giá ngắn",
+    "Siapkan rilis penilaian unit",
+    "短い単元評価公開を準備"
+  ],
+  [
+    "#exam-edits button",
+    "生成本題型",
+    "Generate this item type",
+    "Tạo dạng câu này",
+    "Buat tipe soal ini",
+    "この形式を出題"
+  ],
+  [
+    "#exam-edits button",
+    "補做未完成",
+    "Complete missing questions",
+    "Bổ sung câu chưa xong",
+    "Lengkapi soal belum selesai",
+    "不足問題を補充"
+  ],
+  [
+    "#exam-edits button",
+    "檢視本批",
+    "Review this batch",
+    "Xem lô này",
+    "Tinjau kelompok ini",
+    "今回のグループを確認"
+  ],
+  [
+    "[data-exam-inspect]",
+    "整卷檢視",
+    "Review full paper",
+    "Xem toàn bộ đề",
+    "Tinjau seluruh lembar",
+    "全試験を確認"
+  ],
+  [
+    "#exam-edits button",
+    "整卷試答（學生視角）",
+    "Trial full paper (learner view)",
+    "Làm thử toàn đề (góc học viên)",
+    "Uji seluruh lembar (tampilan siswa)",
+    "全試験を試答（学習者画面）"
+  ],
+  [
+    "#exam-edits button",
+    "查看既有單元 50 題草稿",
+    "View existing 50-question draft",
+    "Xem bản nháp 50 câu có sẵn",
+    "Lihat draf 50 soal yang ada",
+    "既存50問下書きを見る"
+  ],
+  [
+    "#exam-edits p",
+    "尚無評量題。可在本單元生成或讀回已儲存的評量。",
+    "No questions yet. Generate or open saved assessment.",
+    "Chưa có câu hỏi. Tạo hoặc mở bài đã lưu.",
+    "Belum ada soal. Buat atau buka penilaian tersimpan.",
+    "問題がありません。生成するか保存済み評価を開いてください。"
+  ],
+  [
+    ".exam-next-student p.small",
+    "口語短答。正式作答時可錄音與回放；預覽不使用麥克風。",
+    "Short speaking response. Recording and playback in real assessment; preview does not use microphone.",
+    "Trả lời nói ngắn. Bài thật cho ghi và nghe lại; xem trước không dùng mic.",
+    "Jawaban lisan singkat. Ujian nyata dapat merekam dan memutar; pratinjau tanpa mikrofon.",
+    "短い発話回答。本番は録音・再生できます。プレビューではマイクを使用しません。"
+  ],
+  [
+    ".exam-next-student button",
+    "開始錄音",
+    "Start recording",
+    "Bắt đầu ghi âm",
+    "Mulai rekaman",
+    "録音開始"
+  ],
+  [
+    ".exam-theatre>button",
+    "結束試答",
+    "End trial",
+    "Kết thúc làm thử",
+    "Akhiri uji coba",
+    "試答終了"
+  ],
+  [
+    ".exam-theatre>button",
+    "關閉整卷檢視",
+    "Close paper review",
+    "Đóng xem toàn đề",
+    "Tutup tinjau lembar",
+    "試験確認を閉じる"
+  ],
+  [
+    ".exam-theatre>strong",
+    "TOCFL 類型整卷試答 · 僅供教師核對（不發放、不登記成績）",
+    "TOCFL-style trial · teacher review only (not released or scored)",
+    "Làm thử dạng TOCFL · giáo viên kiểm tra (không giao, không tính điểm)",
+    "Uji gaya TOCFL · tinjau guru saja (tanpa rilis/nilai)",
+    "TOCFL形式の試答・教師確認専用（公開・成績登録なし）"
+  ],
+  [
+    ".exam-theatre article h3",
+    "整卷試做",
+    "Full-paper trial",
+    "Làm thử toàn đề",
+    "Uji seluruh lembar",
+    "全試験試答"
+  ],
+  [
+    "#q20-start",
+    "開始作答",
+    "Start answering",
+    "Bắt đầu làm bài",
+    "Mulai menjawab",
+    "回答開始"
+  ],
+  [
+    ".exam-theatre article h2",
+    "這題尚不能試答",
+    "This question is not ready",
+    "Câu này chưa sẵn sàng",
+    "Soal ini belum siap",
+    "この問題は試答できません"
+  ],
+  [
+    ".exam-theatre article h3",
+    "閱讀",
+    "Reading",
+    "Đọc",
+    "Membaca",
+    "読解"
+  ],
+  [
+    ".exam-theatre article h3",
+    "聽力",
+    "Listening",
+    "Nghe",
+    "Menyimak",
+    "聴解"
+  ],
+  [
+    ".exam-theatre article h3",
+    "口語",
+    "Speaking",
+    "Nói",
+    "Berbicara",
+    "発話"
+  ],
+  [
+    ".exam-theatre p",
+    "採計首次，試做不評分。這是課堂評量，不是正式華語文能力測驗。",
+    "First attempt counted; trial unscored. Classroom assessment, not an official TOCFL test.",
+    "Tính lần đầu; làm thử không tính điểm. Đây là đánh giá lớp, không phải TOCFL chính thức.",
+    "Hitung percobaan pertama; uji coba tanpa nilai. Penilaian kelas, bukan TOCFL resmi.",
+    "初回を採計し、試答は採点しません。授業内評価でありTOCFL公式試験ではありません。"
+  ],
+  [
+    ".exam-theatre p",
+    "沿用各題型播放次數；作答時間為本次試答提醒，不是官方規定。",
+    "Playback limits follow item type; timing is a trial reminder, not official rules.",
+    "Số lần phát theo dạng câu; thời gian chỉ là nhắc làm thử, không phải quy định chính thức.",
+    "Batas pemutaran sesuai tipe; waktu hanya pengingat uji coba, bukan aturan resmi.",
+    "再生回数は問題形式に従います。時間は試答の目安で公式規定ではありません。"
   ]
 ];
 
@@ -3898,6 +4290,62 @@
     "Phản hồi tổng thể trước: $1",
     "Umpan balik keseluruhan sebelumnya: $1",
     "前回の全体講評：$1"
+  ],
+  [
+    "#exam-edits summary",
+    "^編輯閱讀、聽力與口語評量（(\\d+)）$",
+    "Edit reading, listening and speaking ($1)",
+    "Sửa đánh giá đọc, nghe, nói ($1)",
+    "Edit membaca, menyimak, dan lisan ($1)",
+    "読解・聴解・発話評価を編集（$1）"
+  ],
+  [
+    ".exam-next-edit-btn",
+    "^編輯選項 (\\d+)$",
+    "Edit option $1",
+    "Sửa lựa chọn $1",
+    "Edit pilihan $1",
+    "選択肢$1を編集"
+  ],
+  [
+    ".exam-theatre article .step",
+    "^第 (\\d+)／(\\d+) 題$",
+    "Question $1/$2",
+    "Câu $1/$2",
+    "Soal $1/$2",
+    "第$1/$2問"
+  ],
+  [
+    ".exam-theatre>h2",
+    "^共 (\\d+) 題 · 教師編輯$",
+    "$1 questions · teacher edit",
+    "$1 câu · giáo viên sửa",
+    "$1 soal · edit guru",
+    "$1問・教師編集"
+  ],
+  [
+    "[data-exam-paper-progress]",
+    "^閱讀 (\\d+)／(\\d+) · 聽力 (\\d+)／(\\d+) · 口語 (\\d+)／(\\d+)。請先補足題數。$",
+    "Reading $1/$2 · Listening $3/$4 · Speaking $5/$6. Complete the question count first.",
+    "Đọc $1/$2 · Nghe $3/$4 · Nói $5/$6. Bổ sung đủ số câu.",
+    "Membaca $1/$2 · Menyimak $3/$4 · Berbicara $5/$6. Lengkapi jumlah soal dahulu.",
+    "読解$1/$2・聴解$3/$4・発話$5/$6。先に問題数を補充してください。"
+  ],
+  [
+    "[data-exam-paper-progress]",
+    "^閱讀 (\\d+)／(\\d+) · 聽力 (\\d+)／(\\d+) · 口語 (\\d+)／(\\d+)。試答時會標示尚未就緒的題目。$",
+    "Reading $1/$2 · Listening $3/$4 · Speaking $5/$6. Unready questions are marked during trial.",
+    "Đọc $1/$2 · Nghe $3/$4 · Nói $5/$6. Câu chưa sẵn sàng được đánh dấu khi thử.",
+    "Membaca $1/$2 · Menyimak $3/$4 · Berbicara $5/$6. Soal belum siap ditandai saat uji coba.",
+    "読解$1/$2・聴解$3/$4・発話$5/$6。試答時に未準備問題を示します。"
+  ],
+  [
+    "#note,.work-feedback,[data-exam-paper-progress]",
+    "^本批 (\\d+)／(\\d+) 題完成，整卷 (\\d+)／(\\d+) 題。已存為私人草稿。 請逐題核對。$",
+    "Batch $1/$2 complete; paper $3/$4. Private draft saved. Review every question.",
+    "Lô $1/$2 hoàn thành; đề $3/$4. Đã lưu bản nháp riêng. Kiểm tra từng câu.",
+    "Kelompok $1/$2 selesai; lembar $3/$4. Draf pribadi tersimpan. Periksa setiap soal.",
+    "グループ$1/$2完了、全体$3/$4問。非公開下書き保存済み。各問題を確認してください。"
   ]
 ].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
   // Native confirm/alert are intentionally limited to exact, audited messages.
@@ -4242,6 +4690,184 @@
       window[key]=fn;
     }
   }
+  const attributeRows=[
+  [
+    "#operation-toast",
+    "aria-label",
+    "操作訊息",
+    "Operation status",
+    "Thông báo thao tác",
+    "Status operasi",
+    "操作状況"
+  ],
+  [
+    "#operation-toast-close",
+    "aria-label",
+    "關閉操作訊息",
+    "Close operation status",
+    "Đóng thông báo",
+    "Tutup status operasi",
+    "操作状況を閉じる"
+  ],
+  [
+    ".staff-main-tabs",
+    "aria-label",
+    "主分頁",
+    "Main pages",
+    "Trang chính",
+    "Halaman utama",
+    "主要ページ"
+  ],
+  [
+    ".navjump",
+    "aria-label",
+    "教師工作流程",
+    "Teacher workflow",
+    "Quy trình giáo viên",
+    "Alur kerja guru",
+    "教師の作業手順"
+  ],
+  [
+    "#prep-steps",
+    "aria-label",
+    "教師備課步驟",
+    "Lesson preparation steps",
+    "Các bước soạn bài",
+    "Langkah persiapan",
+    "授業準備手順"
+  ],
+  [
+    "#course-search",
+    "placeholder",
+    "輸入課程名稱",
+    "Enter course name",
+    "Nhập tên khóa học",
+    "Masukkan nama kursus",
+    "コース名を入力"
+  ],
+  [
+    "#student-course-home .course-home-pager",
+    "aria-label",
+    "單元導覽",
+    "Unit navigation",
+    "Điều hướng bài",
+    "Navigasi unit",
+    "単元ナビゲーション"
+  ],
+  [
+    "#student-course-home .course-home-pager select",
+    "aria-label",
+    "選擇單元",
+    "Select unit",
+    "Chọn bài",
+    "Pilih unit",
+    "単元を選択"
+  ],
+  [
+    "#student-course-home progress",
+    "aria-label",
+    "活動完成進度",
+    "Activity completion",
+    "Tiến độ hoàn thành",
+    "Progres aktivitas",
+    "活動完了進捗"
+  ],
+  [
+    "#study-practice-outline",
+    "aria-label",
+    "練習導覽",
+    "Practice navigation",
+    "Điều hướng luyện tập",
+    "Navigasi latihan",
+    "練習ナビゲーション"
+  ],
+  [
+    ".student-study .study-jump-widget progress",
+    "aria-label",
+    "已開啟的練習題數",
+    "Opened practice questions",
+    "Số câu luyện đã mở",
+    "Soal latihan dibuka",
+    "開いた練習問題数"
+  ],
+  [
+    ".student-study .study-question-list",
+    "aria-label",
+    "選擇要練習的題號",
+    "Select practice question",
+    "Chọn câu luyện tập",
+    "Pilih soal latihan",
+    "練習問題を選択"
+  ],
+  [
+    ".student-study .study-practice input",
+    "placeholder",
+    "依課文填空",
+    "Complete from the text",
+    "Điền theo văn bản",
+    "Isi berdasarkan teks",
+    "本文に沿って入力"
+  ],
+  [
+    ".student-study .study-practice input",
+    "aria-label",
+    "依課文填空",
+    "Complete from the text",
+    "Điền theo văn bản",
+    "Isi berdasarkan teks",
+    "本文に沿って入力"
+  ],
+  [
+    ".exam-theatre",
+    "aria-label",
+    "整卷試答",
+    "Full-paper trial",
+    "Làm thử toàn đề",
+    "Uji seluruh lembar",
+    "全試験試答"
+  ],
+  [
+    ".exam-theatre",
+    "aria-label",
+    "整卷檢視",
+    "Full-paper review",
+    "Xem toàn bộ đề",
+    "Tinjau seluruh lembar",
+    "全試験確認"
+  ],
+  [
+    "#study-replay",
+    "aria-label",
+    "我的練習錄音",
+    "My practice recording",
+    "Bản ghi luyện tập của tôi",
+    "Rekaman latihan saya",
+    "私の練習録音"
+  ]
+];
+  const attrMemo=new WeakMap();
+  const attrSelectors=[...new Set(attributeRows.map(x=>x[0]))].join(',');
+  function applyAttributes(root) {
+    const elements=Array.from(root.querySelectorAll(attrSelectors));
+    if(root.matches&&root.matches(attrSelectors))elements.unshift(root);
+    for(const el of elements) {
+      if(!el.getAttribute||!el.setAttribute)continue;
+      const records=attrMemo.get(el)||{};
+      const grouped=new Set();
+      for(const row of attributeRows) {
+        const [selector,attr,...values]=row;
+        if(!el.matches(selector)||grouped.has(attr))continue;
+        const current=el.getAttribute(attr),prev=records[attr];
+        const source=prev&&prev.rendered===current?prev.source:current;
+        if(source!==values[0])continue;
+        grouped.add(attr);
+        const rendered=values[supported.indexOf(locale)];
+        records[attr]={source,rendered};
+        if(current!==rendered)el.setAttribute(attr,rendered);
+      }
+      attrMemo.set(el,records);
+    }
+  }
   const localized = new WeakMap();
   const selectors = [...new Set([...interfaceRows.map(row=>row[0]),...patternRows.map(row=>row.selector)])].join(',');
   function applyInterface(root) {
@@ -4281,6 +4907,7 @@
   }
   function apply(root = document) {
     applyInterface(root);
+    applyAttributes(root);
     const nodes = Array.from(root.querySelectorAll('[data-ui-key]'));
     if (root.matches && root.matches('[data-ui-key]')) nodes.unshift(root);
     for (const node of nodes) {
@@ -4314,6 +4941,7 @@
             const element=record.target.nodeType===3?record.target.parentElement:record.target;
             // A changing status or button may update its own text in place.
             if (element && element.matches && element.matches(selectors)) applyInterface(element);
+            if (element && element.matches && element.matches(attrSelectors)) applyAttributes(element);
           }
           for (const node of record.addedNodes || []) if (node.nodeType === 1) apply(node);
         }
