@@ -4464,8 +4464,13 @@ function pppCheck(phase,slides){
  const practice=slides.filter((_,i)=>phase.slots[i].kind===1);
  if(phase.id!=='ppp-dialog'&&!practice.every(q))return '練習缺具體提問與參考答案';
  if(phase.id==='ppp-lex'){
-  const assigned=A(phase.targets),expected=assigned.length||3,actual=new Set(words(p));
-  if(actual.size<Math.min(3,expected)||assigned.some(w=>!actual.has(w)||![...lines(p).map(l=>l.zh),...A(p.questions).map(q=>T(q.prompt,260)+' '+T(q.answer,440))].some(t=>t.includes(w)))||!lines(p).some(l=>words(p).filter(w=>l.zh.includes(w)).length>=Math.min(2,expected))||!q(p)||!q(prod))return '詞彙未形成可用情境群、遺漏本組指定詞，或缺詞組／句子回應示例';
+  const key=w=>String(w||'').normalize('NFKC').replace(/\s+/gu,'');
+  const assigned=A(phase.targets).map(key).filter(Boolean),expected=assigned.length||3,actual=new Set(words(p).map(key));
+  const targetAnswer=s=>A(s?.questions).some(q=>T(q.prompt,260)&&T(q.answer,440)&&assigned.some(w=>key(q.answer).includes(w)));
+  // A generic question/answer must not pass an explicitly assigned vocabulary cycle.
+  // Remaining individual target gaps still get the bounded recurrence repair and teacher review.
+  if(assigned.length&&(!practice.every(targetAnswer)||!targetAnswer(prod)))return '練習與運用須各有本組指定詞的參考回應';
+  if(actual.size<Math.min(3,expected)||assigned.some(w=>!actual.has(w)||![...lines(p).map(l=>l.zh),...A(p.questions).map(q=>T(q.prompt,260)+' '+T(q.answer,440))].some(t=>key(t).includes(w)))||!lines(p).some(l=>words(p).filter(w=>key(l.zh).includes(key(w))).length>=Math.min(2,expected))||!q(p)||!q(prod))return '詞彙未形成可用情境群、遺漏本組指定詞，或缺詞組／句子回應示例';
  }
  if(phase.id==='ppp-lex'&&!practice.every(x=>completeQuestions(x)>=2))return '詞彙操練缺兩組情境問答';
  if(phase.id==='ppp-form'&&(uniqueLines(p)<2||completeQuestions(prod)<2))return '缺單一構式示範，或缺能反覆運用同一構式的兩組描述提問';
@@ -4483,6 +4488,18 @@ function pppCheck(phase,slides){
  return '';
 }
 
+// A quotation must be traceable to the actual source reader, not merely somewhere
+// in the full material (which includes vocab examples, exercises and teacher notes).
+function classroomSourceQuoteIssue(phase,slides,survey){
+ const canonical=zh=>String(zh||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
+ const originalDialog=A(survey?.dialog),originalText=canonical(A(survey?.text).map(l=>l.zh).join(''));
+ const quoted=slides.filter((_,j)=>phase.slots[j]?.kind===0||phase.slots[j]?.kind===1).flatMap(v=>A(v.lines));
+ if(phase.id==='ppp-dialog'&&new Set(originalDialog.map(l=>canonical(l.sp)).filter(Boolean)).size>=2&&quoted.some(l=>{
+  const line=canonical(l.zh);return !line||!originalDialog.some(r=>canonical(r.sp)===canonical(l.sp)&&canonical(r.zh).includes(line));
+ }))return '對話呈現與跟讀須使用原教材的角色及原句，不可改寫';
+ if(phase.id==='ppp-text'&&originalText&&quoted.some(l=>{const line=canonical(l.zh);return !line||!originalText.includes(line)}))return '篇章呈現與練習引文須來自原課文段落，不可引用詞表例句或課後練習冒充原文';
+ return '';
+}
 // Build the plan from the approved source inventory, not from a fixed number of modules.
 // If material classification is uncertain, preserve the existing plan and warn; do not
 // invent an original dialogue or discourse. Explicitly classified dialogue-only/text-only
@@ -5259,16 +5276,15 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if(n.length!==b.length||b.some((v,j)=>!T(v?.title,120)||(phase.slots[j]?.kind===2&&!T(v?.studentTask,400))||!(T(v?.teacherNotes,2000)||T(v?.body,2000))))return '活動內容缺漏';
     if(new Set(b.map((x,j)=>T(x.title,120)+'\0'+T(n[j]?.studentTitle,120)+'\0'+A(x.lines).map(l=>l.zh).join('|'))).size!==b.length)return '活動重複';
     const problem=pppCheck(phase,n);if(problem)return problem;
-    const canonical=zh=>String(zh||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
-    if(phase.id==='ppp-dialog'){
-     const original=lessonSurvey(u).dialog;
-     if(new Set(original.map(l=>canonical(l.sp)).filter(Boolean)).size>=2&&A(n.find((_,j)=>phase.slots[j].kind===0)?.lines).some(l=>{
-      const line=canonical(l.zh);return !line||!original.some(r=>canonical(r.sp)===canonical(l.sp)&&canonical(r.zh).includes(line));
-     }))return '對話呈現須使用原教材的角色及原句，不可改寫';
-    }
-    if(phase.id==='ppp-text'){
-     const original=canonical(raw.startsWith('【教師已核准的補充詞彙與語法】')?raw.slice(raw.indexOf('\n\n【原教材】\n')+'\n\n【原教材】\n'.length):raw);
-     if(n.some((v,j)=>phase.slots[j].kind===1&&A(v.lines).some(l=>{const line=canonical(l.zh);return !line||!original.includes(line)})))return '篇章練習引文不在教材原文，請保留原段語句';
+    if(['ppp-dialog','ppp-text'].includes(phase.id)){
+     const survey=lessonSurvey(u),quoteIssue=classroomSourceQuoteIssue(phase,n,survey);if(quoteIssue)return quoteIssue;
+     // Unclassified legacy material lacks a verifiable original-reader boundary.
+     // Retain the previous broad P2 check only for this warning-bearing fallback.
+     if(phase.id==='ppp-text'&&!survey.text.length){
+      const canonical=zh=>String(zh||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
+      const original=canonical(raw.startsWith('【教師已核准的補充詞彙與語法】')?raw.slice(raw.indexOf('\n\n【原教材】\n')+'\n\n【原教材】\n'.length):raw);
+      if(n.some((v,j)=>phase.slots[j].kind===1&&A(v.lines).some(l=>{const line=canonical(l.zh);return !line||!original.includes(line)})))return '篇章練習引文不在教材原文，請保留原段語句';
+     }
     }
     return '';
    };
