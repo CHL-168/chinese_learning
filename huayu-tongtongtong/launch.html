@@ -5547,7 +5547,7 @@ function renderExamGroupChoices(rows,options,unique,namePrefix,answers={}){
  const rule='每一題選一個答案'+(unique?'，每個選項只限使用一次':'');
  return '<div class="exam-group-choices"><p class="exam-group-instructions">'+Q(rule)+'</p>'+rows.map(r=>{
   const n=r.n;
-  return '<fieldset class="exam-group-question" data-question-index="'+n+'"><legend><span class="exam-group-number">第 '+(n+1)+' 題</span><span class="exam-group-prompt">'+Q(r.prompt)+'</span></legend><div class="exam-group-options">'+options.map((v,k)=>'<label class="option"><input type="radio" name="'+namePrefix+n+'" value="'+k+'" '+(answers[n]===k?'checked':'')+'><span class="exam-group-letter">'+String.fromCharCode(65+k)+'．</span><span class="exam-group-option-text">'+Q(v)+'</span></label>').join('')+'</div></fieldset>';
+  return '<fieldset class="exam-group-question" data-question-index="'+n+'"><legend><span class="exam-group-number">第 '+(n+1)+' 題</span><span class="exam-group-prompt">'+Q(r.prompt)+'</span></legend><div class="exam-group-options">'+(unique?options:A(r.options).length?A(r.options):options).map((v,k)=>'<label class="option"><input type="radio" name="'+namePrefix+n+'" value="'+k+'" '+(answers[n]===k?'checked':'')+'><span class="exam-group-letter">'+String.fromCharCode(65+k)+'．</span><span class="exam-group-option-text">'+Q(v)+'</span></label>').join('')+'</div></fieldset>';
  }).join('')+'</div>';
 }
 
@@ -9122,9 +9122,10 @@ function testPaperCall(p){
    const shared=q.group&&q.type==='reading'&&['a-read-complete','b-read-cloze'].includes(q.tocflType);
    const group=shared?items.flatMap((x,i)=>x.group===q.group?[{q:x,i}]:[]):[];
    const first=group[0]?.i,options=A(q.options);
-   const eligible=group.length>=2&&options.length>=3&&group.every(({q:x,i},j)=>i===first+j&&x.type==='reading'&&x.tocflType===q.tocflType&&x.source===q.source&&x.stimulus===q.stimulus&&JSON.stringify(x.options)===JSON.stringify(options));
+   const unique=q.tocflType==='a-read-complete';
+   const eligible=(unique?group.length===5&&options.length===6:group.length>=2&&options.length===4)&&group.every(({q:x,i},j)=>i===first+j&&x.type==='reading'&&x.tocflType===q.tocflType&&x.source===q.source&&x.stimulus===q.stimulus&&(unique?JSON.stringify(x.options)===JSON.stringify(options):A(x.options).length===4));
    if(!eligible){if(action==='group-preview')return {available:false};throw Error('非完整共用題組');}
-   const rows=group.map(({q:x,i})=>({n:i,prompt:x.prompt}));
+   const rows=group.map(({q:x,i})=>({n:i,prompt:x.prompt,...(unique?{}:{options:A(x.options)})}));
    if(action==='group-preview')return {available:true,first,last:group.at(-1).i,type:q.tocflType,stimulus:q.stimulus,options,rows,unique:q.tocflType==='a-read-complete'};
    if(n!==first)throw Error('請從完整題組開始');
    if(action==='group-answer'){
@@ -9417,7 +9418,7 @@ async function quick20Student(call,trial){
   });
  }
  async function matrix(group){
-  if(!Number.isInteger(group.first)||!Number.isInteger(group.last)||group.first<0||group.last>=nread||group.last<group.first||!Array.isArray(group.rows)||group.rows.length!==group.last-group.first+1||group.rows.some((r,j)=>r.n!==group.first+j)||!Array.isArray(group.options)||group.options.length<3)throw Error();
+  if(!Number.isInteger(group.first)||!Number.isInteger(group.last)||group.first<0||group.last>=nread||group.last<group.first||!Array.isArray(group.rows)||group.rows.length!==group.last-group.first+1||group.rows.some((r,j)=>r.n!==group.first+j)||!Array.isArray(group.options)||group.options.length<3||(!group.unique&&group.rows.some(r=>A(r.options).length!==4)))throw Error();
   const first=group.first,last=group.last,cols=group.rows,options=group.options;n=first;
   const problems=cols.flatMap(r=>A(trial.issues.get(r.n)));
   const choicesMarkup=renderExamGroupChoices(cols,options,group.unique,'q20-matrix-',attempt.answers);
@@ -13154,7 +13155,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
 
    if(!group?.available){page();clock();return;}
    const rows=A(group.rows),opts=A(group.options);
-   if(group.first!==index||!Number.isInteger(group.last)||group.last!==index+rows.length-1||rows.length<2||opts.length<3||rows.some((r,j)=>r.n!==index+j||'answer' in r||'reason' in r))throw Error('無法確認整組題目。');
+   if(group.first!==index||!Number.isInteger(group.last)||group.last!==index+rows.length-1||rows.length<2||opts.length<3||rows.some((r,j)=>r.n!==index+j||'answer' in r||'reason' in r||(!group.unique&&A(r.options).length!==4)))throw Error('無法確認整組題目。');
    const choicesMarkup=renderExamGroupChoices(rows,opts,group.unique,'learner-matrix-');
    view('閱讀 · 共用篇章題組','<p class="step">第 '+(index+1)+'–'+(group.last+1)+'／'+items.length+' 題</p><p class="source exam-group-passage">'+Q(group.stimulus)+'</p>'+choicesMarkup+button('learner-matrix-next','確認整組，繼續')+'<p class="small" data-ui-key="cannotChange">確認後不能更改本題作答。</p>','exam');
    clock();

@@ -53,8 +53,9 @@ returns boolean language sql immutable set search_path='' as $$
  select coalesce((select q->>'type'='reading' and q->>'tocflType' in ('a-read-complete','b-read-cloze')
  and coalesce(q->>'group','')<>'' and case when jsonb_typeof(q->'options')='array' then jsonb_array_length(q->'options')>=3 else false end
  and (select count(*)>=2 and count(*)=max(o)-min(o)+1 from siblings)
+ and (q->>'tocflType'<>'a-read-complete' or ((select count(*)=5 and count(distinct x->>'answer')=5 from siblings) and jsonb_array_length(q->'options')=6))
  and not exists(select 1 from siblings where x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType'
- or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options'
+ or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or (q->>'tocflType'='a-read-complete' and x->'options' is distinct from q->'options') or (q->>'tocflType'='b-read-cloze' and case when jsonb_typeof(x->'options')='array' then jsonb_array_length(x->'options')<>4 else true end)
  or x?'imageId' or x?'choiceImageIds') from target),false)
 $$;
 revoke all on function huayu_launch.whole_group_valid(jsonb,int) from public,anon,authenticated;
@@ -194,11 +195,11 @@ begin
  if p_index<0 or p_index>=jsonb_array_length(bank) or q->>'type' is distinct from 'reading' or q->>'tocflType' not in ('a-read-complete','b-read-cloze') or coalesce(q->>'group','')='' then
   if p_action='preview' and s.next_index=p_index then return jsonb_build_object('available',false);end if;
   raise exception 'Invalid group' using errcode='22023';end if;
- select min(o::int-1),max(o::int-1),count(*),jsonb_agg(jsonb_build_object('n',o::int-1,'prompt',x->>'prompt') order by o)
+ select min(o::int-1),max(o::int-1),count(*),jsonb_agg(jsonb_build_object('n',o::int-1,'prompt',x->>'prompt') || case when q->>'tocflType'='b-read-cloze' then jsonb_build_object('options',x->'options') else '{}'::jsonb end order by o)
  into first_i,last_i,num,rows from jsonb_array_elements(bank) with ordinality e(x,o) where x->>'group'=q->>'group';
- if first_i is distinct from p_index or num<2 or num<>last_i-first_i+1 or jsonb_typeof(q->'options') is distinct from 'array' or jsonb_array_length(q->'options')<3
+ if first_i is distinct from p_index or not huayu_launch.whole_group_valid(bank,p_index) or num<2 or num<>last_i-first_i+1 or jsonb_typeof(q->'options') is distinct from 'array' or jsonb_array_length(q->'options')<3
  or exists(select 1 from jsonb_array_elements(bank) e(x) where x->>'group'=q->>'group' and
-  (x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType' or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or x->'options' is distinct from q->'options' or x?'imageId' or x?'choiceImageIds'))
+  (x->>'type' is distinct from q->>'type' or x->>'tocflType' is distinct from q->>'tocflType' or x->'source' is distinct from q->'source' or x->'sourceLevel' is distinct from q->'sourceLevel' or x->'sourceTbcl' is distinct from q->'sourceTbcl' or x->'stimulus' is distinct from q->'stimulus' or (q->>'tocflType'='a-read-complete' and x->'options' is distinct from q->'options') or (q->>'tocflType'='b-read-cloze' and case when jsonb_typeof(x->'options')='array' then jsonb_array_length(x->'options')<>4 else true end) or x?'imageId' or x?'choiceImageIds'))
  then
   if p_action='preview' and s.next_index=p_index then return jsonb_build_object('available',false);end if;
   raise exception 'Invalid group' using errcode='22023';end if;

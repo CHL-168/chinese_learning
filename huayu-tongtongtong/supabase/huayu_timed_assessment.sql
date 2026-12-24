@@ -98,7 +98,13 @@ begin
  if position('examTimeMinutes' in s)=0 then
   t:=replace(s,$a$if coalesce(enforced,true) or exists$a$,$b$if coalesce(enforced,true) or exists(select 1 from huayu_launch.units u where u.id=l.unit and u.owner=l.owner and u.data?'examTimeMinutes') or exists$b$);if t=s then raise exception 'Timing legacy anchor missing';end if;execute t;
  end if;
- s:=pg_get_functiondef('huayu_launch.activity_media_readable(text)'::regprocedure);
+ -- Slide aliases delegate both bucket policies to the shared grant reader. Patch that reader,
+ -- not its wrapper, when the alias migration is installed (verified production definition).
+ if to_regprocedure('huayu_launch.activity_media_grant_readable(text,text)') is not null then
+  s:=pg_get_functiondef('huayu_launch.activity_media_grant_readable(text,text)'::regprocedure);
+ else
+  s:=pg_get_functiondef('huayu_launch.activity_media_readable(text)'::regprocedure);
+ end if;
  if position('deadline_at' in s)=0 then
   t:=replace(s,'and x.next_index=g.q_index','and x.next_index=g.q_index and (x.deadline_at is null or x.deadline_at>clock_timestamp())');if t=s then raise exception 'Timing media policy anchor missing';end if;execute t;
  end if;
