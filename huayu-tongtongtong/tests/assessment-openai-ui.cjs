@@ -60,7 +60,12 @@ const course={title,source:source.repeat(4),sourceChecked:true,slides:[],study:[
  reject=true;await generate.click();await p.getByText(/本帳號已達 24 小時評量語音上限/).first().waitFor();
  assert.equal(await final.getAttribute('src'),approved);assert.equal(calls.length,2);
  await p.goto(app+'/launch.html#a='+invite);await p.fill('#who','h000000000000001');await p.fill('#pass','fake-learner');await p.getByRole('button',{name:'登入',exact:true}).click();
- await p.click('#begin');await p.click('#play-listen');
+ await p.click('#begin');
+ const levels=['zh-Hant','en','vi','id','ja'];
+ const plays=['▶ 播放聽力','▶ Play audio','▶ Phát audio','▶ Putar audio','▶ 音声再生'];
+ const opts=await p.locator('label.option').allTextContents();const stem=await p.locator('.exam h2').first().textContent();
+ for(let i=0;i<levels.length;i++){await p.locator('#aom-interface-language').selectOption(levels[i]);assert.equal(await p.locator('#play-listen').textContent(),plays[i]);assert.deepEqual(await p.locator('label.option').allTextContents(),opts);assert.equal(await p.locator('.exam h2').first().textContent(),stem);}
+ await p.locator('#aom-interface-language').selectOption('zh-Hant');await p.click('#play-listen');
  await p.waitForFunction(()=>document.querySelector('#listen')?.ended);
  assert.equal(await p.getAttribute('#listen','src'),approved);
  assert.equal(calls.length,2);assert.deepEqual(errors,[]);console.log('PASS teacher synthesis, review, quota failure, fixed student playback');
