@@ -51,6 +51,8 @@ const result=await p.evaluate(source=>{
  const grammar=tbclPatternTraces('如果……就……',[{slot:0,text:'如果下雨，我們就搭車。',role:'input'},{slot:1,text:'如果下雨。下一句就去。',role:'input'},{slot:2,text:'如果不下雨，我就去公園。',role:'expected'}]);
  return {supplementWords:supplementPlan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[]),supplementForms:supplementPlan.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets||[]),supplementLabel:supplementPlan.some(x=>x.targets?.includes('見面')&&x.instruction.includes('不冒稱教材原文')),ids:plan.map(x=>x.id),goals:plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets||[]),grammar:plan.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets||[]),sum:plan.reduce((n,x)=>n+x.minutes,0),testIDs:testPlan.map(x=>x.id),confirmed,changed,gaps,wordCount:words.count,wordTasks:words.tasks.size,wordExpected:words.expected.size,grammarStrong:grammar.strong.length,grammarExpected:grammar.expected.length};
 },synthetic);
+const titles=await p.evaluate(()=>['呈現「對……有幫助」的句型','教師提問，學生用課文內容回答','認識週末活動相關詞彙：父母、爬山、運動'].map(title=>pppStudentTitle({title,questions:[{prompt:'你週末想去哪裡？'}]})));
+A.deepEqual(titles,['你週末想去哪裡？','你週末想去哪裡？','你週末想去哪裡？'],'professional headings are replaced by a learner-facing question');
 const modifiedHelp=await p.evaluate(()=>{const t=tbclPatternTraces('對……有幫助',[{text:'爬山對健康有很大的幫助。',role:'input'},{text:'看書對學習有一些幫助。',role:'expected'},{text:'運動對健康有幫助。',role:'input'},{text:'他對我說。這件事有幫助。',role:'input'}]);return [t.strong.length,t.expected.length];});
 A.deepEqual(modifiedHelp,[2,1],'degree-modified 有幫助 is grammatical in the same clause; cross-sentence anchors do not count');
 A.equal(result.sum,100);A.ok(result.ids.includes('ppp-dialog')&&!result.ids.includes('ppp-text'));A.ok(result.testIDs.includes('ppp-text')&&!result.testIDs.includes('ppp-dialog'));

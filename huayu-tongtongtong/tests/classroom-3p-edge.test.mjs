@@ -59,3 +59,14 @@ test('edge rejects generic practice/production answers when explicit source voca
  body.phase.targets=['教材沒有的詞'];assert.equal(readInput(body),null);
  body.phase.targets=['205 大樓','205大樓'];assert.equal(readInput(body),null);
 });
+
+test('teacher-approved original lines are passed to model as source evidence and cannot be fabricated',()=>{
+ const body=request('ppp-text',[slot(1),slot(2),slot(3)]);
+ body.phase.originalLines=[{sp:'',zh:source}];
+ const input=readInput(body);
+ assert.deepEqual(input.phase.originalLines,body.phase.originalLines);
+ assert.match(makePrompt(input).prompt,/P2 every reference answer must quote a contiguous original phrase/);
+ assert.match(makePrompt(input).prompt,/禁止用「呈現／練習／運用/);
+ body.phase.originalLines[0].zh='教材沒有的原文。';
+ assert.equal(readInput(body),null);
+});
