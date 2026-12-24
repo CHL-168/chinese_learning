@@ -64,7 +64,10 @@ function readInput(b){
    ids.add(s.id);normalized.push({id:s.id,minutes:s.minutes,action:bodyAction,goalIndex:s.goalIndex??null,...(step?{step}:{})});
   }
   if(normalized.reduce((n,s)=>n+s.minutes,0)!==p.minutes||p.minutes>minutes)return null;
-  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),anchor:Str(p.anchor,1500),slots:normalized};
+  const key=w=>String(w||'').normalize('NFKC').replace(/\s+/gu,'');
+  const targets=p.id==="ppp-lex"?arr(p.targets):[];
+  if(p.id==="ppp-lex"&&p.targets!==undefined&&(!Array.isArray(p.targets)||targets.length>4||targets.some(t=>typeof t!=="string"||!Str(t,40)||t.length>40||!/\p{Script=Han}/u.test(t)||!key(source).includes(key(t)))||new Set(targets.map(key)).size!==targets.length))return null;
+  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),anchor:Str(p.anchor,1500),slots:normalized,...(targets.length?{targets:targets.map(t=>Str(t,40))}:{})};
   if(!phase.label||!phase.instruction)return null;
   return {action:"slides",level,tbcl,minutes,method,goals,source,phase,language,previousTitles:arr(b.previousTitles).slice(-20).map(x=>Str(x,140)).filter(Boolean)};
  }
@@ -102,7 +105,7 @@ function makePrompt(req){
  };
  if(req.action==="slides"){
   const rules=Object.hasOwn(CLASSROOM_STEPS,req.phase.id)?CLASSROOM_STEPS[req.phase.id]:null;
-  const classroom=rules?"\n這是課堂教學；教學方法決定活動設計而非替代下列步驟。3P 指呈現、練習、運用，不是教學法，Can-do 回顧在 3P 之外。下列規則優先於一般方法及傳入資料的要求。phase.anchor 若有內容，是前一批 P1 已生成的情境、詞組或構式例句；承接同一組詞、同一構式或原對話，不以該片段取代教材原文。\n"+req.phase.slots.map(slot=>slot.id+"："+rules[slot.step-1]).join("\n")+"\n":"";
+  const classroom=rules?"\n這是課堂教學；教學方法決定活動設計而非替代下列步驟。3P 指呈現、練習、運用，不是教學法，Can-do 回顧在 3P 之外。下列規則優先於一般方法及傳入資料的要求。phase.anchor 若有內容，是前一批 P1 已生成的情境、詞組或構式例句；承接同一組詞、同一構式或原對話，不以該片段取代教材原文。若 phase.targets 有值，是本循環已確認的指定詞；P1 完整帶出，P2 與 P3 的參考回應各須至少實際運用其中一詞；不要為湊詞硬寫句子。\n"+req.phase.slots.map(slot=>slot.id+"："+rules[slot.step-1]).join("\n")+"\n":"";
   return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+classroom+"\n"+
  "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Fill a direct student-facing title and a practical teacher-only body with constrained questions, expected answers and interaction script. studentTask is required only for 產出/production slots; for 呈現 and 練習 leave studentTask as an empty string and do not write 任務 or 共同行動. Presentation and practice are teacher-led, not open student tasks. Use an image where it advances the activity; P2 dialogue is shadowing and role exchange, with no compulsory comprehension questions. Ground examples in the supplied source. Dialogue should use the textbook dialogue when present. Discourse should present the textbook passage first, then a parallel scenario. For constructions, put the formula with slots only on the construction frame; in example sentences mark only the real fixed words that naturally appear, such as [[不論]] and [[都]] or [[的話]]; never insert ellipsis patterns or slot labels into example sentences. Teach one construction per cycle; never place two unrelated patterns on one slide for comparison. Review the actual target words and grammar introduced within this cycle, including approved TBCL supplements appropriate to this phase. Weave 再用一次/換個情境 into practice and production: ensure each deliberately introduced target receives a meaningful learner-response opportunity, with a short sample answer using that target, not just repetition in titles or word lists. Do not force unrelated terms or compromise source fidelity, level constraints or the specific P2/P3 sequence. Never claim a learner has mastered a term solely from its appearance. Non-dialogue lines must leave sp empty. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
  }
@@ -138,6 +141,10 @@ function shapeOutput(raw,req){
   if(Object.hasOwn(CLASSROOM_STEPS,req.phase.id)){
    if(slides.some((x,i)=>slots[i].step===3&&!x.studentTask))return null;
    slides.forEach((x,i)=>{if(slots[i].step!==3)x.studentTask="";});
+   // Optional explicit targets are sent by the source-aware planner. Reject otherwise
+   // structurally complete generic answers that never use a target in practice or production.
+   const targets=arr(req.phase.targets).map(t=>t.normalize("NFKC").replace(/\s+/gu,""));
+   if(req.phase.id==="ppp-lex"&&targets.length&&slides.some((x,i)=>slots[i].step>1&&!x.questions.some(q=>q.prompt&&q.answer&&targets.some(t=>q.answer.normalize("NFKC").replace(/\s+/gu,"").includes(t)))))return null;
   }
   return {slides};
  }

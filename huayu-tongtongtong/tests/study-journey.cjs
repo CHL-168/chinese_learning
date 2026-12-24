@@ -20,7 +20,7 @@ const studyKey='a'.repeat(64),articleKey='b'.repeat(64),headers={'access-control
 const errors=[],ai=[],writes=[];let draft={ok:true,work_id:attempt,rev:0,cursor:0,answers:{},done:false};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
 async function make(width){const p=await b.newPage({viewport:{width,height:820}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
- await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+ await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.origin===new URL(main).origin&&['site-ui-language.js','course-home.js','course-home.css'].includes(u.pathname.split('/').at(-1)))return r.fulfill({body:fs.readFileSync(require('node:path').join(__dirname,'..',u.pathname.split('/').at(-1))),contentType:u.pathname.endsWith('.js')?'application/javascript':'text/css'});if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
   if(u.hostname!=='gwfgsooznfdhouzvyjnl.supabase.co')return r.fulfill({status:404,body:''});
   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
   const f=q.postDataJSON()||{},op=u.pathname.split('/').pop(),keys=f.p_token===articleKey?article:weekend;let j;
@@ -41,9 +41,11 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  });return p;}
  async function sign(p,k){await p.locator('#who').fill(k?'h000000000000001':'teacher@fixture.test');await p.locator('#pass').fill('fixture-password');await p.getByRole('button',{name:'登入',exact:true}).click();}
  async function login(p,k){await p.goto(main+(k?'#a='+k:''));await sign(p,k);}
+ async function localeCheck(p,locator,labels,pinned){const locales=['zh-Hant','en','vi','id','ja'];for(let i=0;i<locales.length;i++){await p.locator('#aom-interface-language').selectOption(locales[i]);assert.equal((await locator.textContent()).trim(),labels[i]);if(pinned)assert.equal(await pinned.locator.textContent(),pinned.text);}await p.locator('#aom-interface-language').selectOption('zh-Hant');}
  const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
  async function revealMenu(p){const toggle=panel(p).locator('[data-journey-curriculum-toggle]');await toggle.waitFor({state:'attached'});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
  let p=await make(390);await login(p,studyKey);await panel(p).waitFor({state:'visible'});
+ await localeCheck(p,panel(p).locator('.j-hero h2'),['這一課，你可以…','In this unit you can…','Trong bài này, bạn có thể…','Dalam unit ini, Anda dapat…','この単元でできること…']);
  await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
@@ -52,6 +54,8 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  assert.equal(imported.reader.lines.length,2);
  await panel(p).locator('[data-journey-module="vocabulary"]').click();
  await panel(p).getByText('本段生詞',{exact:true}).waitFor();
+ await localeCheck(p,panel(p).locator('#study-card-flip'),['翻面','Flip card','Lật thẻ','Balik kartu','カードを裏返す']);
+ assert.equal(await panel(p).locator('.study-practice h3').textContent(),'爬山');
  await panel(p).getByRole('heading',{name:'02 · 馬上練習',exact:true}).waitFor();
  assert.equal(await panel(p).locator('.j-immediate .study-reader').count(),1);
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
@@ -74,6 +78,7 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
  await p.locator('[data-study-mode=practice]').click();
  await p.getByRole('heading',{name:items[0].prompt,exact:true}).waitFor();
+ await localeCheck(p,p.locator('#study-submit-voice'),['確認並上傳給老師','Confirm and upload to teacher','Xác nhận và gửi giáo viên','Konfirmasi dan unggah ke guru','確定して教師に送信'],{locator:p.locator('#study-inline-question'),text:items[0].prompt});
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我想從學校搭車去。');
  await p.locator('[data-study-mode=learn]').click();
  await p.locator('[data-study-mode=practice]').click();await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
