@@ -11,6 +11,7 @@ const classes=[{id:'class-a',label:'甲班'},{id:'class-b',label:'乙班'}];
  await page.route('**/*',async r=>{
   const req=r.request(),url=req.url(),path=new URL(url).pathname;
   if(url===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
   if(req.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
   if(req.method()!=='POST')return r.fulfill({status:404,body:''});
   const x=req.postDataJSON()||{};let json={},status=200;
@@ -65,6 +66,13 @@ const classes=[{id:'class-a',label:'甲班'},{id:'class-b',label:'乙班'}];
   await page.getByRole('button',{name:'本班已安排這份教材',exact:true}).waitFor();
  }
  A.equal(courses.size,3);
+ const langs=['en','vi','id','ja','zh-Hant'], names=['View class releases and learning records','Xem bài đã phát và hồ sơ học của lớp','Lihat pembagian dan riwayat belajar kelas','クラスの配布・学習記録を確認','查看本班發放與學習紀錄'];
+ for(let k=0;k<langs.length;k++){await page.locator('#aom-interface-language').selectOption(langs[k]);
+  const card=page.locator('#course-assignment-results article').filter({hasText:'甲班｜週末甲'});
+  A.equal(await card.count(),1);await card.locator('..').getByRole('button',{name:names[k],exact:true}).waitFor();
+  A.equal(courses.size,3);A.equal(materials.size,2);
+ }
+
  await page.locator('#course-assignment-results article').filter({hasText:'甲班｜週末甲'}).getByRole('button',{name:'移除這項安排'}).click();
  await page.waitForFunction(()=>document.querySelectorAll('#course-assignment-results article').length===2);
  A.deepEqual([...courses.keys()].sort(),['mock-mat-0:class-b','mock-mat-1:class-a']);

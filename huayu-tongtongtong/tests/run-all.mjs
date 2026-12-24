@@ -31,15 +31,15 @@ const assessment = [
   'ops/assessment-recovery-dec20.test.mjs'
 ];
 const dec23 = [
-  'dec23-source-acceptance.cjs', 'dec23-pacing-confirmation.cjs',
+  'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs',
   'pedagogy-recurrence.test.cjs', 'study-full-course-batch.cjs',
-  'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs',
+  'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
   'study-learning-browser.cjs', 'study-journey.cjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
   'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
   'formal-slide-upgrade-ui.cjs', 'guest-demo-upgrade-ui.cjs', 'classroom-slide-layout.test.mjs',
   'classroom-choice-reports.cjs', 'classroom-projection-question.cjs', 'ai-generation-errors.cjs', 'assessment-openai-ui.cjs', 'assessment-trial-review.test.mjs', 'quick-paper-ui.cjs', 'tbcl4-pdf-flow.cjs', 'source-lesson.cjs', 'practice-lesson.cjs', 'slide-resume.test.cjs',
-  'whole-paper-forward.mjs', 'whole-paper-learner-ui.cjs', 'whole-review-release-ui.cjs', 'study-draft-edge.test.mjs', 'learner-course-home.mjs', 'learner-course-home-ui.test.cjs'
+  'whole-paper-forward.mjs', 'whole-paper-learner-ui.cjs', 'timed-assessment-ui.cjs', 'timed-review-release-ui.cjs', 'whole-review-release-ui.cjs', 'study-draft-edge.test.mjs', 'learner-course-home.mjs', 'learner-course-home-ui.test.cjs'
 ];
 const files = [...(process.argv.includes('--dec23') ? dec23.map(name => 'tests/' + name) : [...assessment, ...tests.map(name => 'tests/' + name)]), 'site-ui-language.test.cjs'];
 const failed = [];

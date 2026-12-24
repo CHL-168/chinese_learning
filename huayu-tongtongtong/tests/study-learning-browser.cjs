@@ -21,6 +21,7 @@ const errors=[],ai=[],writes=[];const studyRoutes=new Map(),studyEvents=[],class
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
 async function make(width){const p=await b.newPage({viewport:{width,height:820}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  if(u.origin===new URL(main).origin&&/\/(?:site-ui-language\.js|course-home\.js|course-home\.css)$/.test(u.pathname))return r.fulfill({body:fs.readFileSync(require('node:path').join(__dirname,'..',u.pathname.split('/').pop())),contentType:u.pathname.endsWith('.css')?'text/css':'application/javascript'});
   if(u.hostname!=='gwfgsooznfdhouzvyjnl.supabase.co')return r.fulfill({status:404,body:''});
   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
   const f=q.postDataJSON()||{},op=u.pathname.split('/').pop(),keys=f.p_token===articleKey?article:weekend;let j;
@@ -118,6 +119,16 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  assert.equal(await hist.locator('[data-study-term-detail]').count(),1);
  assert.equal(await hist.locator('[data-study-term-detail]').getAttribute('open'),'');
  await hist.getByText(/教材線索：hike/).waitFor();await hist.getByText(/座號 1｜/).first().waitFor();
+ const locs=['en','vi','id','ja','zh-Hant'], historyTitles=['Class learning history','Lịch sử học tập của lớp','Riwayat belajar kelas','クラスの学習履歴','班級學習歷程'], progressTitles=['Class progress overview','Tổng quan tiến độ lớp','Ringkasan kemajuan kelas','クラス進捗一覧','班級進度一覽'], filterLabels=['Clear word/sentence filter','Xóa lọc từ/câu','Hapus filter kata/kalimat','語句フィルターを解除','清除詞句篩選'];
+ for(let n=0;n<locs.length;n++){
+  await p.locator('#aom-interface-language').selectOption(locs[n]);
+  await p.getByRole('heading',{name:historyTitles[n],exact:true}).waitFor();
+  await p.getByRole('heading',{name:progressTitles[n],exact:true}).waitFor();
+  await hist.getByRole('button',{name:filterLabels[n],exact:true}).waitFor();
+  assert.equal(await hist.locator('[data-study-term-detail]').count(),1);
+  assert.match(await hist.locator('[data-study-term-detail]').innerText(),/爬山/);
+  assert.match(await hist.locator('[data-study-term-detail]').innerText(),/hike/);
+ }
  await hist.getByRole('button',{name:'清除詞句篩選'}).click();assert.equal(await hist.locator('[data-study-term-detail]').count(),2);
 
  // Regression from live acceptance: old approved packages must never show an empty

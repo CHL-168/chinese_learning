@@ -4,7 +4,8 @@ const path = require('node:path');
 const types = new Map([
   ['/site-ui-language.js', 'application/javascript'],
   ['/course-home.js', 'application/javascript'],
-  ['/course-home.css', 'text/css']
+  ['/course-home.css', 'text/css'],
+  ['/assets/listening-cue.mp3', 'audio/mpeg']
 ]);
 exports.serveSiteAssets = async (route, appUrl) => {
   const request = route.request();
