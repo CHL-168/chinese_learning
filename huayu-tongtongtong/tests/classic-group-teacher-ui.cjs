@@ -3,7 +3,7 @@ const site='https://classic-teacher.test/launch.html',html=fs.readFileSync(path.
 const opts=['甲','乙','丙','丁','戊','己'],source='小王和朋友安排週末，一起討論時間和交通，最後決定搭車去公園。';
 const exam=Array.from({length:20},(_,j)=>{
  const type=j<9?'reading':j<18?'listening':'speaking';
- return {itemId:'synthetic-'+j,type,tocflType:j<3?'a-read-complete':({reading:'a-read-comprehension',listening:'a-list-dialogue-text',speaking:'a-speak-answer'})[type],prompt:'合成題幹 '+(j+1),source:'unit-fixture',stimulus:j<3?'共同篇章：'+source:source,reason:'教師解析不得顯示',options:type==='speaking'?[]:j<3?opts:['甲','乙','丙','丁'],answer:type==='speaking'?null:j<3?j:0,...(j<3?{group:'fixed-group'}:{})};
+ return {itemId:'synthetic-'+j,type,tocflType:j<5?'a-read-complete':({reading:'a-read-comprehension',listening:'a-list-dialogue-text',speaking:'a-speak-answer'})[type],prompt:'合成題幹 '+(j+1),source:'unit-fixture',stimulus:j<5?'共同篇章：'+source+'〔1〕〔2〕〔3〕〔4〕〔5〕':source,reason:'教師解析不得顯示',options:type==='speaking'?[]:j<5?opts:['甲','乙','丙','丁'],answer:type==='speaking'?null:j<5?j:0,...(j<5?{group:'fixed-group'}:{})};
 });
 const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
@@ -26,14 +26,14 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
  await p.getByRole('button',{name:'整卷試答（學生視角）',exact:true}).click();
  const trial=p.locator('dialog[open]').last();await trial.locator('#q20-start').click();
  await trial.locator('.exam-group-choices').waitFor();
- assert.equal(await trial.locator('.exam-group-passage').textContent(),'共同篇章：'+source);
- assert.equal(await trial.locator('fieldset.exam-group-question').count(),3);
- assert.equal(await trial.locator('.exam-group-options label.option').count(),18);
+ assert.equal(await trial.locator('.exam-group-passage').textContent(),'共同篇章：'+source+'〔1〕〔2〕〔3〕〔4〕〔5〕');
+ assert.equal(await trial.locator('fieldset.exam-group-question').count(),5);
+ assert.equal(await trial.locator('.exam-group-options label.option').count(),30);
  assert.equal(await trial.locator('.exam-group-choices table').count(),0);
  assert.equal((await trial.textContent()).includes('教師解析不得顯示'),false);
  for(const group of await trial.locator('.exam-group-question').all())assert.deepEqual(await group.locator('.exam-group-option-text').allTextContents(),opts);
- for(let i=0;i<3;i++)await trial.locator('[name=q20-matrix-'+i+'][value="'+i+'"]').check();
- await trial.locator('#q20-matrix-next').click();await trial.getByRole('heading',{name:'合成題幹 4',exact:true}).waitFor();
+ for(let i=0;i<5;i++)await trial.locator('[name=q20-matrix-'+i+'][value="'+i+'"]').check();
+ await trial.locator('#q20-matrix-next').click();await trial.getByRole('heading',{name:'合成題幹 6',exact:true}).waitFor();
  assert.deepEqual(errors,[]);
- console.log('PASS teacher trial: original common passage with three conventional stacked question cards, atomic group confirmation, no answer leakage');
+ console.log('PASS teacher trial: original common passage with five conventional stacked question cards, atomic group confirmation, no answer leakage');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
