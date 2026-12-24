@@ -19,8 +19,9 @@ const jwt='eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({sub:who})).toStrin
 const studyKey='a'.repeat(64),articleKey='b'.repeat(64),headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST,OPTIONS','access-control-allow-headers':'*'};
 const errors=[],ai=[],writes=[];const studyRoutes=new Map(),studyEvents=[],classId='11111111-1111-4111-8111-111111111111',linkId='22222222-2222-4222-8222-222222222222',releaseId='33333333-3333-4333-8333-333333333333';let draft={ok:true,work_id:attempt,rev:0,cursor:0,answers:{},done:false};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
-async function make(width){const p=await b.newPage({viewport:{width,height:820}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
+async function make(width,{offlineProgress=false}={}){const p=await b.newPage({viewport:{width,height:820}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  if(u.origin===new URL(main).origin&&/\/(?:site-ui-language\.js|course-home\.js|course-home\.css)$/.test(u.pathname))return r.fulfill({body:fs.readFileSync(require('node:path').join(__dirname,'..',u.pathname.split('/').pop())),contentType:u.pathname.endsWith('.css')?'text/css':'application/javascript'});
   if(u.hostname!=='gwfgsooznfdhouzvyjnl.supabase.co')return r.fulfill({status:404,body:''});
   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
   const f=q.postDataJSON()||{},op=u.pathname.split('/').pop(),keys=f.p_token===articleKey?article:weekend;let j;
@@ -31,6 +32,7 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
   else if(op.endsWith('_snapshot_list'))j=[];
   else if(op==='huayu_launch_open')j=keys;
   else if(op==='huayu_launch_study_learning'){
+   if(offlineProgress)return r.fulfill({status:503,headers,json:{error:'isolated offline fixture'}});
    let state=studyRoutes.get(f.p_token)||{ok:true,unit:releaseId,rev:0,route:null,results:[]};
    if(f.p_action==='route'){assert.equal(f.p_release,releaseId);assert.equal(f.p_rev,state.rev);state={...state,rev:state.rev+1,route:f.p_payload};studyRoutes.set(f.p_token,state);}
    if(f.p_action==='event'){assert.equal(f.p_release,releaseId);const q=f.p_payload;studyEvents.push(q);const rows=state.results.slice(),key=rows.findIndex(x=>x.mode===q.mode&&q.target===x.target&&q.line===x.line),prior=rows[key],latest=q.mode==='card'?q.response:q.mode==='matching'&&q.response===String(q.target)?'correct':'wrong';const rec={mode:q.mode,target:q.target,line:q.line,term:'爬山',latest,attempted:(prior?.attempted||0)+(q.mode==='card'?0:1),wrong:(prior?.wrong||0)+(latest==='wrong'?1:0)};if(key<0)rows.push(rec);else rows[key]=rec;state={...state,results:rows};studyRoutes.set(f.p_token,state);j={...state,event:q.id};}
@@ -50,6 +52,15 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
  async function revealMenu(p){const toggle=panel(p).locator('[data-journey-curriculum-toggle]');await toggle.waitFor({state:'attached'});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
  let p=await make(390);await login(p,studyKey);await panel(p).waitFor({state:'visible'});
+ const reviewCard=p=>panel(p).locator('[data-journey-review-card]'),reviewCounts=async p=>await reviewCard(p).locator('[data-journey-review-counts] strong').allTextContents();
+ assert.deepEqual(await reviewCounts(p),['0','0','0']);
+ await reviewCard(p).getByText('目前已同步的紀錄沒有待複習項目；仍可自由練習。',{exact:true}).waitFor();
+ assert.ok(await p.evaluate(()=>{const review=document.querySelector('[data-journey-review-card]'),module=document.querySelector('[data-journey-module]');return !!(review.compareDocumentPosition(module)&Node.DOCUMENT_POSITION_FOLLOWING)}),'review entrance is before the curriculum cards');
+ const summary=await p.evaluate(()=>studyPracticeReviewSummary([['字卡',[{idx:0,w:'爬山'}],'card'],['配對',[{idx:0,w:'爬山'}],'matching'],['語法對話填空',[{idx:0,help:'不但……而且……',line:2}],'structure']],[
+ {mode:'card',target:0,line:-1,latest:'unfamiliar'},{mode:'matching',target:0,line:-1,latest:'wrong'},
+ {mode:'structure',target:0,line:2,latest:'wrong'},{mode:'structure',target:0,line:5,latest:'wrong'},
+ {mode:'card',target:9,line:-1,latest:'unfamiliar'}]));
+ assert.deepEqual(summary,{words:['爬山'],grammar:['不但……而且……'],count:3},'counts use current canonical practice targets, not orphaned or duplicate rows');
  await panel(p).locator('[data-journey-route="5"]').click();
  await panel(p).getByText(/約 [1-5] 分鐘 · [1-5] 段/).waitFor();
  await panel(p).locator('[data-journey-route-start]').click();await panel(p).locator('[data-journey-complete]').click();
@@ -64,8 +75,23 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await exercise.getByRole('button',{name:'配對',exact:true}).click();
  await exercise.getByRole('button',{name:'take pictures',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.study-reader [role=status]')?.textContent==='再看看課文，試試別的意思。');
  await p.waitForFunction(()=>[...document.querySelectorAll('.study-reader [role=status]')].some(x=>x.textContent==='已儲存這次練習紀錄。'));assert.equal(studyEvents.length,2);
+ assert.deepEqual(await reviewCounts(p),['1','0','2'],'distinct words separate from practice instances');
+ assert.ok(await reviewCard(p).getByRole('button',{name:'不熟／常錯詞句複習',exact:true}).evaluate(x=>x.classList.contains('j-primary')));
+ await p.locator('#aom-interface-language').selectOption('en');
+ await reviewCard(p).getByText('Start by reviewing items last answered incorrectly or marked unfamiliar.',{exact:true}).waitFor();
+ await reviewCard(p).getByText('爬山',{exact:true}).waitFor();
+ await p.locator('#aom-interface-language').selectOption('zh-Hant');
  await panel(p).getByRole('button',{name:'不熟／常錯詞句複習',exact:true}).click();
  await panel(p).getByText('不熟與常錯詞句複習',{exact:true}).waitFor();
+ await exercise.getByRole('button',{name:'我記得',exact:true}).click();
+ await p.waitForFunction(()=>[...document.querySelectorAll('[data-journey-review-counts] strong')].map(x=>x.textContent).join(',')==='1,0,1');
+ await exercise.getByRole('button',{name:'再練一次',exact:true}).click();
+ assert.equal(await exercise.getByRole('button',{name:'字卡',exact:true}).count(),0,'resolved card drops from active targeted queue');
+ await exercise.getByRole('button',{name:'go hiking',exact:true}).click();
+ await p.waitForFunction(()=>[...document.querySelectorAll('[data-journey-review-counts] strong')].map(x=>x.textContent).join(',')==='0,0,0');
+ await exercise.getByRole('button',{name:'再練一次',exact:true}).click();
+ await panel(p).getByText('目前可供複習的紀錄沒有待加強項目。先試試一般詞句練習。',{exact:true}).waitFor();
+ await reviewCard(p).getByRole('button',{name:'開始詞句練習',exact:true}).waitFor();
  await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
@@ -118,6 +144,16 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  assert.equal(await hist.locator('[data-study-term-detail]').count(),1);
  assert.equal(await hist.locator('[data-study-term-detail]').getAttribute('open'),'');
  await hist.getByText(/教材線索：hike/).waitFor();await hist.getByText(/座號 1｜/).first().waitFor();
+ const locs=['en','vi','id','ja','zh-Hant'], historyTitles=['Class learning history','Lịch sử học tập của lớp','Riwayat belajar kelas','クラスの学習履歴','班級學習歷程'], progressTitles=['Class progress overview','Tổng quan tiến độ lớp','Ringkasan kemajuan kelas','クラス進捗一覧','班級進度一覽'], filterLabels=['Clear word/sentence filter','Xóa lọc từ/câu','Hapus filter kata/kalimat','語句フィルターを解除','清除詞句篩選'];
+ for(let n=0;n<locs.length;n++){
+  await p.locator('#aom-interface-language').selectOption(locs[n]);
+  await p.getByRole('heading',{name:historyTitles[n],exact:true}).waitFor();
+  await p.getByRole('heading',{name:progressTitles[n],exact:true}).waitFor();
+  await hist.getByRole('button',{name:filterLabels[n],exact:true}).waitFor();
+  assert.equal(await hist.locator('[data-study-term-detail]').count(),1);
+  assert.match(await hist.locator('[data-study-term-detail]').innerText(),/爬山/);
+  assert.match(await hist.locator('[data-study-term-detail]').innerText(),/hike/);
+ }
  await hist.getByRole('button',{name:'清除詞句篩選'}).click();assert.equal(await hist.locator('[data-study-term-detail]').count(),2);
 
  // Regression from live acceptance: old approved packages must never show an empty
@@ -143,6 +179,11 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await p.locator('#units').selectOption('44444444-4444-4444-8444-444444444444');
  await p.getByRole('button',{name:'開啟已核准內容，確認自學後發放',exact:true}).waitFor({state:'visible'});
  await p.getByText(/需先獨立核准自學教材/).waitFor();
+ const offline=await make(390,{offlineProgress:true});await login(offline,studyKey);
+ await reviewCard(offline).getByText('目前未取得練習紀錄，不能判定待加強項目。',{exact:true}).waitFor();
+ assert.equal(await reviewCard(offline).locator('[data-journey-review-counts]').isVisible(),false);
+ await reviewCard(offline).getByRole('button',{name:'開始詞句練習',exact:true}).click();
+ await reviewCard(offline).getByRole('button',{name:'翻面',exact:true}).waitFor();
  assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);
  console.log('PASS: learner suggested route, real card/matching evidence not browsing, targeted review, server resume without local data, class/individual teacher stats, full dialogue and article-only route, practice draft preserved, teacher preview and no learner AI calls.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

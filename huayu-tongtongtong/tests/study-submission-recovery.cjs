@@ -13,6 +13,7 @@ const question=i=>'認識臺灣測試題 '+(i+1);
   p.on('pageerror',err=>errors.push(err.message));
   await p.route('**/*',async route=>{
    const req=route.request(),url=new URL(req.url()), op=url.pathname.split('/').pop();
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(route,base))return;
    if(url.hostname==='fixture.test')return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
    if(!url.hostname.endsWith('.supabase.co'))return route.abort();
    if(req.method()==='OPTIONS')return route.fulfill({headers,status:204});

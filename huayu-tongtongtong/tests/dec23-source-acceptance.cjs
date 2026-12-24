@@ -28,7 +28,23 @@ const unfamiliar = {
 unfamiliar.source=['【篇章】',...unfamiliar.text.map(x=>x.zh),'---','【詞彙】','詞語 | 拼音 | 釋義',...[
  ['閒置','xiánzhì','idle'],['工匠','gōngjiàng','craftsperson'],['分配','fēnpèi','allocate'],['蒐集','sōují','collect'],['整修','zhěngxiū','renovate'],['調整','tiáozhěng','adjust']
 ].map(r=>r.join(' | ')),'---','【語法點】','(一) 為了……','(二) 只要……就……'].join('\n');
-const fixtures = [unfamiliar];
+// OCR-shaped synthetic control: spaces in numbered grammar headings, metadata,
+// example continuations and a numeric place name must not alter the teaching inventory.
+const ocrControl={
+ title:'社區便利設施｜OCR 分區測試',level:'B2',tbcl:'5',
+ vocab:['公園','商場','205 大樓'],grammar:['……，此外，……','由於……'],
+ dialog:[],text:[{sp:'',zh:'附近有公園和商場。'},{sp:'',zh:'此外，205 大樓也在附近。'}],
+ origins:{core:2,supplement:1},provenance:'Synthetic OCR-shaped test; no private material or official TBCL claim.'
+};
+ocrControl.source=[
+ '【課文：生活環境】',...ocrControl.text.map(x=>x.zh),'---',
+ '【生詞表與例句】','No.   生詞   漢語拼音   詞性   英文翻譯','1   公園   gōngyuán   N   park','2   商場   shāngchǎng   N   mall','---',
+ '【補充詞彙：地名與景點】','No.   生詞   漢語拼音   英文翻譯','1   205   大樓   èr líng wǔ dàlóu   building 205','---',
+ '【語法點：此外的用法與例句】','( 一 )   ……，此外，……','漢語拼音 ： cǐwài','英文翻譯：besides','用法或語境：補充前面的資訊。','例 句 ：','1.   這裡有公園，此外還有圖書館。','---',
+ '【語法點：由於的用法與例句】','( 二 )   由 於……','漢語拼音 ： yóuyú','英文翻譯：due to','例 句 ：','1.   由於天氣不好，活動取消了。','---',
+ '【語法點：課後練習】','作答說明：請回答問題。','參考答案：不是新語法點。'
+].join('\n');
+const fixtures = [unfamiliar,ocrControl];
 if (process.env.HUAYU_SOURCE_FIXTURE) fixtures.push(JSON.parse(fs.readFileSync(process.env.HUAYU_SOURCE_FIXTURE, 'utf8')));
 const normalize=o=>String(o).normalize('NFKC').replace(/\s+/gu,'').replace(/[⋯…]+/gu,'…');
 const key=l=>normalize((l.sp||'')+':'+l.zh);
@@ -42,6 +58,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
   page.on('dialog',d=>d.dismiss());
   await page.route('**/*', async r=>{
    const q=r.request(),u=new URL(q.url());
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(u.pathname.endsWith('pinyin-pro-3.29.5.js'))return r.fulfill({body:vendor,contentType:'text/javascript'});
    if(u.pathname.endsWith('tbcl-2026-index.json'))return r.fulfill({json:index,headers:cors});
@@ -72,10 +89,11 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
      return {method,minutes:phases.reduce((n,x)=>n+x.minutes,0),slotMinutes:phases.flatMap(x=>x.slots).reduce((n,x)=>n+x.minutes,0),
       phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
     });
-    return {vocab:survey.vocab.map(x=>x.w),grammar:survey.grammar,dialog:survey.dialog.map(x=>({sp:x.sp,zh:x.zh})),text:survey.text.map(x=>({sp:x.sp,zh:x.zh})),groups:survey.groups.flatMap(g=>g.words.map(w=>w.w)),warning:survey.warn,scope,plans};
+    return {vocab:survey.vocab.map(x=>x.w),origins:survey.vocab.reduce((a,w)=>(a[w.origin]=(a[w.origin]||0)+1,a),{}),grammar:survey.grammar,dialog:survey.dialog.map(x=>({sp:x.sp,zh:x.zh})),text:survey.text.map(x=>({sp:x.sp,zh:x.zh})),groups:survey.groups.flatMap(g=>g.words.map(w=>w.w)),warning:survey.warn,scope,plans};
    },f);
    console.log('Source gate:', JSON.stringify({fixture:f.title,provenance:f.provenance,wordCount:report.vocab.length,grammarCount:report.grammar.length,dialogCount:report.dialog.length,textCount:report.text.length,warnings:report.warning,plans:report.plans.map(p=>({method:p.method,minutes:p.minutes,modules:[...new Set(p.phases.map(x=>x.id))],cycles:p.phases.length}))}));
    assert.deepEqual(report.vocab.map(normalize).sort(),f.vocab.map(normalize).sort(),'complete verified vocabulary inventory');
+   if(f.origins)assert.deepEqual(report.origins,f.origins,'core and supplementary place-name inventory remain distinct');
    assert.deepEqual(report.grammar.map(normalize).sort(),f.grammar.map(normalize).sort(),'complete verified grammar inventory');
    assert.deepEqual(report.dialog.map(key),f.dialog.map(key),'all original dialogue turns, in order');
    assert.deepEqual(report.text.map(x=>normalize(x.zh)).join(''),f.text.map(x=>normalize(x.zh)).join(''),'all original prose content in order');
@@ -92,6 +110,31 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    }
    assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
   }
+
+  const lists=await page.evaluate(()=>{
+   const scope=source=>materialTeachingScope({sourceChecked:true,source});
+   const plan=x=>scopedPppBlueprint('溝通型',20,['能在新情境運用教材內容'],scope(x)).map(z=>z.id);
+   const onlyWords='【生詞】\n詞語 | 拼音 | 釋義\n公園 | gōngyuán | park\n圖書館 | túshūguǎn | library';
+   const onlyGrammar='【語法點】\n(一) 如果……就……';
+   let fail='';try{plan(onlyWords+'\n---\n【對話】\n');}catch(e){fail=e.message;}
+   const numeric=cycleRecurrenceGaps({id:'ppp-lex',targets:['205 大樓','公園'],slots:[{kind:0},{kind:1},{kind:2}]},[{vocab:[{w:'205 大樓'},{w:'公園'}]},{questions:[{prompt:'想去哪裡？',answer:'我要去公園。'}]},{questions:[{prompt:'跟朋友說地點。',answer:'公園入口。'}]}]);
+   return {lex:plan(onlyWords),form:plan(onlyGrammar),fail,numeric};
+  });
+  assert.deepEqual(lists.lex,['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
+  assert.deepEqual(lists.form,['ppp-form','ppp-cando'],'no invented source module for construction-only material');
+  assert.match(lists.fail,/未能辨識原文/,'explicit dialogue that cannot be read must stop with a source correction');
+  assert.deepEqual(lists.numeric.words,['205 大樓'],'numbered place-name targets also get recurrence repair');
+
+  const learner=await page.evaluate(()=>{
+   const source='【篇章】\n這家店不僅方便。附近很安靜。這個地方不僅方便，也很安全。此外，還有圖書館。\n---\n【生詞】\n詞語 | 拼音 | 釋義\n方便 | fāngbiàn | convenient\n---\n【補充詞彙：地名】\nNo.   生詞   漢語拼音   英文翻譯\n1   205   大樓   èr líng wǔ dàlóu   building 205\n---\n【語法點】\n( 一 ) 不僅……也……\n( 二 ) ……，此外，……';
+   const {reader}=readApprovedStudy({sourceChecked:true,source});
+   const model=buildHuayuJourney({reader,title:'合成自學檢查',level:'B2',goals:['能補充資訊'],items:[],tbclConfirmed:true,tbclExtras:[{kind:'w',id:'official-mock',name:'附近',use:true}]});
+   return {grammar:model.sections.find(s=>s.id==='structure').blocks[0].lines.map(l=>l.zh),additional:model.sections.find(s=>s.id==='structure').blocks[1].lines.map(l=>l.zh),vocabulary:model.vocabulary.map(w=>({word:w.word,source:w.source,sourceKey:w.sourceKey})),sections:model.sections.map(s=>s.id)};
+  });
+  assert.deepEqual(learner.grammar,['這個地方不僅方便，也很安全。'],'multi-anchor learner example must include both fixed forms, same sentence');
+  assert.deepEqual(learner.additional,['此外，還有圖書館。'],'single marker with punctuation must trace to its original sentence');
+  assert.deepEqual(learner.vocabulary,[{word:'方便',source:'教材詞彙',sourceKey:'journeySourceBook'},{word:'205 大樓',source:'教材補充詞彙',sourceKey:'journeySourceBookSupplement'},{word:'附近',source:'TBCL 補充',sourceKey:'journeySourceTbclSupplement'}]);
+  assert.deepEqual(learner.sections,['vocabulary','structure','text'],'no invented dialogue in learner journey');
   assert.deepEqual(errors,[]);
   console.log('PASS: isolated actual application source inventory, applicable module selection, time, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
  }finally{await browser.close();}

@@ -18,6 +18,7 @@ let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,heig
 page.setDefaultTimeout(5000);page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});page.on('dialog',d=>d.accept());
 await page.route('**/*',async r=>{
  const a=r.request().url();if(a===url)return r.fulfill({body:file,contentType:'text/html; charset=utf-8'});
+ if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,url))return;
  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
  let json={ok:true};
 

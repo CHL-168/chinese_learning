@@ -20,6 +20,7 @@ async function run(browser,viewport){
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
   if(url.href===app)return route.fulfill({body:html,contentType:'text/html; charset=UTF-8'});
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(route,app))return;
   if(url.origin===new URL(app).origin)return route.fulfill({body:'',contentType:'application/javascript'});
   if(!url.hostname.endsWith('.supabase.co'))return route.abort();
   if(request.method()==='OPTIONS')return route.fulfill({headers:cors,status:204});
@@ -59,6 +60,14 @@ async function run(browser,viewport){
   release();
   await waitState(page,'error');
   assert.match(await page.locator('#note').innerText(),/未完成：測試連線暫時失效/);
+  const locs=['en','vi','id','ja','zh-Hant'];
+  const prefixes=['Not completed:','Chưa hoàn thành:','Belum selesai:','未完了：','未完成：'];
+  for(let n=0;n<locs.length;n++){
+   await page.locator('#aom-interface-language').selectOption(locs[n]);
+   assert.ok((await page.locator('#note').innerText()).startsWith(prefixes[n]));
+   assert.match(await page.locator('#note').innerText(),/測試連線暫時失效/);
+   assert.equal(await page.locator('#history-classes input[type=text]').first().inputValue(),'測試班');
+  }
   await page.waitForFunction(()=>!document.querySelector('button[aria-busy=true]'));
   assert.equal(await create.getAttribute('aria-busy'),null);
   assert.equal(await name.inputValue(),'測試班');

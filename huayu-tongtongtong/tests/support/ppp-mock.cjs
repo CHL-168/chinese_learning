@@ -31,13 +31,13 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
    questions=terms.map((w,i)=>q(['你想做什麼？','你想去哪裡？','朋友怎麼說？','他還想做什麼？'][i%4]+(i>3?' 再說一次。':''),example(w)));
    if(questions.length===1)questions.push(q('你也想這麼做嗎？',example(terms[0])));
    title=step===1?'看看這個情境':step===2?'跟著圖片說一說':'跟朋友分享你的想法';
-   if(step===3)studentTask='看圖說出一個想法。';
+   if(step===3){studentTask='看圖說出一個想法。';questions=terms.map((w,i)=>q('換一位朋友，跟他說你的想法（'+w+'）：',example(w).replace(/[\p{P}\s]/gu,'')===w?'我對朋友說「'+w+'」。':example(w)));}
   }else if(kind==='form'){
    const pattern=targets.join('、'),sentences=patterns[pattern]||['如果今天下雨，我們就改天去。','如果有空，我們就去公園。'];
    lines=sentences.map(zh=>({sp:'',zh}));
    questions=[q('天氣變了，你怎麼安排？',sentences[0]),q('換成另一個情況，你會怎麼說？',sentences[1])];
    title=step===1?'看看這兩句怎麼說':step===2?'現在換個情境':'你會怎麼說';
-   if(step===3)studentTask='看兩個情境，把你的想法說出來。';
+   if(step===3){studentTask='看兩個情境，把你的想法說出來。';questions=[q('星期天要跟朋友改約，你怎麼說？',sentences[0]),q('另一位朋友來問你的計畫，你怎麼答？',sentences[1])];}
   }else if(kind==='dialog'){
    lines=actualTurns.length?actualTurns.slice(0,7):[{sp:'小青',zh:'你想去公園嗎？'},{sp:'和光',zh:'我想和朋友去。'},{sp:'小青',zh:'我們早上去吧！'}];
    questions=[q('他想做什麼？',lines[0].zh),q('另一個人怎麼回答？',lines[1].zh)];

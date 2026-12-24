@@ -20,7 +20,7 @@ const studyKey='a'.repeat(64),articleKey='b'.repeat(64),headers={'access-control
 const errors=[],ai=[],writes=[];let draft={ok:true,work_id:attempt,rev:0,cursor:0,answers:{},done:false};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
 async function make(width){const p=await b.newPage({viewport:{width,height:820}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
- await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+ await p.route('**/*',async r=>{const q=r.request(),u=new URL(q.url());if(u.origin===new URL(main).origin&&['site-ui-language.js','course-home.js','course-home.css'].includes(u.pathname.split('/').at(-1)))return r.fulfill({body:fs.readFileSync(require('node:path').join(__dirname,'..',u.pathname.split('/').at(-1))),contentType:u.pathname.endsWith('.js')?'application/javascript':'text/css'});if(u.href===main)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
   if(u.hostname!=='gwfgsooznfdhouzvyjnl.supabase.co')return r.fulfill({status:404,body:''});
   if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
   const f=q.postDataJSON()||{},op=u.pathname.split('/').pop(),keys=f.p_token===articleKey?article:weekend;let j;
@@ -41,12 +41,24 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  });return p;}
  async function sign(p,k){await p.locator('#who').fill(k?'h000000000000001':'teacher@fixture.test');await p.locator('#pass').fill('fixture-password');await p.getByRole('button',{name:'登入',exact:true}).click();}
  async function login(p,k){await p.goto(main+(k?'#a='+k:''));await sign(p,k);}
+ async function localeCheck(p,locator,labels,pinned){const locales=['zh-Hant','en','vi','id','ja'];for(let i=0;i<locales.length;i++){await p.locator('#aom-interface-language').selectOption(locales[i]);assert.equal((await locator.textContent()).trim(),labels[i]);if(pinned)assert.equal(await pinned.locator.textContent(),pinned.text);}await p.locator('#aom-interface-language').selectOption('zh-Hant');}
  const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
  async function revealMenu(p){const toggle=panel(p).locator('[data-journey-curriculum-toggle]');await toggle.waitFor({state:'attached'});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
  let p=await make(390);await login(p,studyKey);await panel(p).waitFor({state:'visible'});
+ await localeCheck(p,panel(p).locator('.j-hero h2'),['這一課，你可以…','In this unit you can…','Trong bài này, bạn có thể…','Dalam unit ini, Anda dapat…','この単元でできること…']);
  await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
+ const imported=await p.evaluate(()=>{const book={sourceChecked:true,source:'【語法點】\nV 起來：說明感覺。\n不但……而且……：兩個好處。\n對……有幫助：說明助益。\n或者／還是：兩種做法。\n改編示例：「你去爬山嗎？」\n---\n【對話】\n小青：你去哪裡？\n阿禾：我去爬山。'};return readApprovedStudy(book);});
+ assert.deepEqual(imported.reader.grammar,['V 起來','不但……而且……','對……有幫助','或者／還是']);
+ assert.equal(imported.reader.lines.length,2);
+ await panel(p).locator('[data-journey-module="vocabulary"]').click();
+ await panel(p).getByText('本段生詞',{exact:true}).waitFor();
+ await localeCheck(p,panel(p).locator('#study-card-flip'),['翻面','Flip card','Lật thẻ','Balik kartu','カードを裏返す']);
+ assert.equal(await panel(p).locator('.study-practice h3').textContent(),'爬山');
+ await panel(p).getByRole('heading',{name:'02 · 馬上練習',exact:true}).waitFor();
+ assert.equal(await panel(p).locator('.j-immediate .study-reader').count(),1);
+ await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
  const structured=complete.sections.find(s=>s.id==='structure').blocks[0].check;assert.ok(structured);
  await entry(p,'structure').click();await panel(p).locator('[data-journey-option="'+structured.correct+'"]').click();
  await panel(p).getByText(/教材線索/).waitFor();await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
@@ -66,6 +78,7 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
  await p.locator('[data-study-mode=practice]').click();
  await p.getByRole('heading',{name:items[0].prompt,exact:true}).waitFor();
+ await localeCheck(p,p.locator('#study-submit-voice'),['確認並上傳給老師','Confirm and upload to teacher','Xác nhận và gửi giáo viên','Konfirmasi dan unggah ke guru','確定して教師に送信'],{locator:p.locator('#study-inline-question'),text:items[0].prompt});
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我想從學校搭車去。');
  await p.locator('[data-study-mode=learn]').click();
  await p.locator('[data-study-mode=practice]').click();await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
@@ -79,6 +92,23 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await p.evaluate(f=>{unit={...unit,title:f.title,level:f.level,tbcl:'3',goals:f.goals,goal:f.goals[0],study:f.items.map((v,i)=>({...v,media:{enabled:false},...(i?{}:{reader:f.reader})}))};syncHeader(true);renderItems();showStage('study');},weekend);
  const before=writes.length;await p.locator('#study-learner-preview').click();await panel(p).getByText('約同伴並選擇交通方式',{exact:true}).waitFor();
  await p.getByRole('button',{name:'回教師工作台'}).click();await p.locator('#study-learner-preview').waitFor({state:'visible'});
+ const scoped=await p.evaluate(async()=>{
+  const host=document.createElement('div');document.body.append(host);
+  const reader={vocab:[{w:'爬山',tr:'hike'},{w:'拍照',tr:'take pictures'}],grammar:['或者／還是','不但……而且……'],lines:[{sp:'甲',zh:'今天要拍照。'},{sp:'甲',zh:'你想去哪裡？'},{sp:'乙',zh:'不但要爬山，而且要拍照。'}].map((x,index)=>({...x,index}))};
+  let events=[];const tick=()=>new Promise(r=>setTimeout(r,0));
+  const record=async v=>{events.push(v);return {saved:true};};
+  function click(label){const b=[...host.querySelectorAll('button')].find(x=>x.textContent===label);if(!b)throw Error('missing scoped button '+label);b.click();}
+  studyReaderPractice(host,reader,reader.lines,{record,scope:{id:'vocabulary',words:['拍照'],lines:[0]}});
+  click('翻面');const browsing=events.length;click('我還不熟');await tick();
+  click('配對');click('take pictures');await tick();
+  click('課文填空');host.querySelector('input').value='拍照';click('核對');await tick();
+  host.replaceChildren();
+  studyReaderPractice(host,reader,reader.lines,{record,scope:{id:'structure',pattern:'不但……而且……',lines:[2]}});
+  host.querySelector('input').value='而且';click('核對');await tick();
+  host.remove();return {browsing,events:events.map(({mode,target,line,response})=>({mode,target,line,response}))};
+ });
+ assert.equal(scoped.browsing,0);
+ assert.deepEqual(scoped.events,[{mode:'card',target:1,line:-1,response:'unfamiliar'},{mode:'matching',target:1,line:-1,response:'1'},{mode:'cloze',target:1,line:0,response:'拍照'},{mode:'structure',target:1,line:2,response:'而且'}]);
  assert.equal(writes.length,before);assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);
  console.log('PASS: fixed learner and teacher preview, full dialogue and article-only route, grounded feedback, source recheck, same-tab reading resume, practice draft preserved on return, no learner AI calls.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

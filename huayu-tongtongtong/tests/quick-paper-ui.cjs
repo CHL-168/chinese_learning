@@ -12,6 +12,7 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   p.on('dialog',d=>d.accept());p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(25000);
   await ctx.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url());
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.origin===app)return r.fulfill({body:u.pathname.includes('/vendor/')?'':html,contentType:u.pathname.includes('/vendor/')?'application/javascript':'text/html;charset=UTF-8'});
    if(!u.hostname.endsWith('.supabase.co'))return r.abort();
    if(q.method()==='OPTIONS')return r.fulfill({status:204,headers});
@@ -53,6 +54,12 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   const original=await p.evaluate(()=>JSON.stringify(unit.exam));A.equal(saved.items.length,2);
   await stage('看圖理解').click();await progress.getByText(/24 小時用量已達上限/).waitFor();
   A.equal(await p.evaluate(()=>JSON.stringify(unit.exam)),original);A.equal(saved.items.length,2);
+  const langs=['en','vi','id','ja','zh-Hant'],errorMsgs=['Not completed: this teacher account reached its 24-hour quota. Original assessment draft unchanged.','Chưa hoàn thành: tài khoản giáo viên đạt giới hạn 24 giờ. Bản nháp đánh giá gốc không đổi.','Belum selesai: akun guru mencapai batas 24 jam. Draf penilaian asli tidak berubah.','未完了：教師アカウントの24時間使用上限に達しました。元の評価下書きは変更されません。',null];
+  for(let k=0;k<langs.length;k++){
+   await p.locator('#aom-interface-language').selectOption(langs[k]);
+   if(errorMsgs[k])A.equal(await progress.innerText(),errorMsgs[k]);else A.match(await progress.innerText(),/24 小時用量已達上限/);
+   A.equal(await p.evaluate(()=>JSON.stringify(unit.exam)),original);A.equal(saved.items.length,2);
+  }
   await inspect.click();await dlg.getByText(/單句理解|第1題/).first().waitFor();await dlg.getByRole('button',{name:'關閉整卷檢視'}).click();
   const stages=[['看圖理解',4],['閱讀理解',9],['看圖回答',11],['問答理解',13],['對話理解・圖片',15],['對話理解・文字',18],['回答問題',19],['經驗描述',20]];
   for(const [name,n] of stages){

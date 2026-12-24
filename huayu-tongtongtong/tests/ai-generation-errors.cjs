@@ -28,6 +28,7 @@ const scenarios=[
   p.on('dialog',d=>d.accept());
   await c.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url());
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.origin===app)return r.fulfill({body:u.pathname.includes('/vendor/')?vendor:html,contentType:u.pathname.includes('/vendor/')?'application/javascript':'text/html; charset=UTF-8'});
    if(!u.hostname.endsWith('.supabase.co'))return r.abort();
    if(q.method()==='OPTIONS')return r.fulfill({headers:cors,status:204});

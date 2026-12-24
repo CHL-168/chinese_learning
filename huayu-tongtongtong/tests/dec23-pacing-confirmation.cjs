@@ -16,6 +16,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss();});
   await page.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url()),op=u.pathname.split('/').at(-1);
+   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,app))return;
    if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(op==='pinyin-pro-3.29.5.js')return r.fulfill({body:vendor,contentType:'text/javascript'});
    if(op==='tbcl-2026-index.json')return r.fulfill({json:index,headers:cors});

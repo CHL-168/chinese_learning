@@ -43,3 +43,30 @@ test('legacy steps infer stage and ordinary task generation still returns its in
  assert.equal(readInput(request('ppp-dialog',[slot(4)])),null);
 });
 
+
+test('edge rejects generic practice/production answers when explicit source vocabulary targets supplied',()=>{
+ const body=request('ppp-lex',[slot(2),slot(3)]);
+ body.source='公園旁邊有 205 大樓，附近還有商場。今天學生討論在公園集合。';
+ body.phase.targets=['205 大樓','公園'];
+ const req=readInput(body);
+ assert.deepEqual(req.phase.targets,['205 大樓','公園']);
+ const q=(prompt,answer)=>({prompt,answer});
+ const good={...example,questions:[q('你想去哪裡？','我想去公園。')]};
+ const bad={...example,questions:[q('你覺得怎麼樣？','很好。')]};
+ assert.equal(shapeOutput({slidesBySlot:{s2:bad,s3:good}},req),null);
+ assert.equal(shapeOutput({slidesBySlot:{s2:good,s3:bad}},req),null);
+ assert.ok(shapeOutput({slidesBySlot:{s2:good,s3:{...good,questions:[q('約在哪裡？','205大樓。')]} }},req));
+ body.phase.targets=['教材沒有的詞'];assert.equal(readInput(body),null);
+ body.phase.targets=['205 大樓','205大樓'];assert.equal(readInput(body),null);
+});
+
+test('teacher-approved original lines are passed to model as source evidence and cannot be fabricated',()=>{
+ const body=request('ppp-text',[slot(1),slot(2),slot(3)]);
+ body.phase.originalLines=[{sp:'',zh:source}];
+ const input=readInput(body);
+ assert.deepEqual(input.phase.originalLines,body.phase.originalLines);
+ assert.match(makePrompt(input).prompt,/P2 every reference answer must quote a contiguous original phrase/);
+ assert.match(makePrompt(input).prompt,/禁止用「呈現／練習／運用/);
+ body.phase.originalLines[0].zh='教材沒有的原文。';
+ assert.equal(readInput(body),null);
+});
