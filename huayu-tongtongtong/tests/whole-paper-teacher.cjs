@@ -24,6 +24,8 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
   else{unexpected.push(path+':'+JSON.stringify(q.postDataJSON()));j={ok:true,items:[]};}
   return r.fulfill({headers,json:j});
  });
+ // Safari-like missing ended notification plus a wedged first play promise.
+ await p.addInitScript(()=>{const add=HTMLMediaElement.prototype.addEventListener,play=HTMLMediaElement.prototype.play;let calls=0;HTMLMediaElement.prototype.addEventListener=function(name,fn,...opts){if(this.id==='q20-audio'&&name==='ended')return;return add.call(this,name,fn,...opts)};HTMLMediaElement.prototype.play=function(){if(this.id==='q20-audio'&&++calls===1)return new Promise(()=>{});return play.call(this)};});
  await p.goto(site);await p.locator('#who').fill('teacher@fixture.test');await p.locator('#pass').fill('teacher-fixture');await p.getByRole('button',{name:'登入',exact:true}).click();await p.locator('#exam-edits').waitFor({state:'attached'});
  await p.evaluate(({exam,source})=>{unit={...unit,title:'週末計畫｜隔離驗收',source:source.join('\n'),sourceChecked:true,level:'A2',tbcl:'3',goals:['安排週末行程'],goal:'安排週末行程',examPaper:'half',exam};syncHeader(true);showStage('exam');renderItems();},{exam,source});
  a.equal(await p.getByText('查看華測會正式規格、縮編目標與支援範圍').count(),0);
@@ -53,7 +55,8 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
  for(let i=1;i<=9;i++){await step(i).waitFor();a.equal((await trial.textContent()).includes('只在核對和交卷後看得到的解析'),false);await answer(i===1?2:0);}
  await step(10).waitFor();a.equal((await trial.textContent()).includes('測試講稿不可外露'),false);
  await trial.getByRole('heading',{name:exam[9].prompt,exact:true}).waitFor();
- await trial.locator('#q20-play').click();await p.waitForFunction(()=>document.querySelector('#q20-audio')?.currentTime>0);await p.waitForFunction(()=>document.querySelector('#q20-next')?.disabled===false);await answer();
+ await p.evaluate(()=>{const original=watchAssessmentAudio;window.watchAssessmentAudio=(...args)=>original(...args,{stallMs:800,intervalMs:50});});
+ await trial.locator('#q20-play').click();await trial.getByText(/音檔未完整播放/).waitFor();a.equal(await trial.locator('#q20-next').isDisabled(),true);a.equal(await trial.locator('#q20-play').isEnabled(),true);await trial.locator('#q20-play').click();await p.waitForFunction(()=>document.querySelector('#q20-audio')?.currentTime>0);await p.waitForFunction(()=>document.querySelector('#q20-next')?.disabled===false);await trial.getByText('播放完畢，請選擇答案。',{exact:true}).waitFor();await answer();
  for(let i=11;i<=18;i++){await step(i).waitFor();a.equal((await trial.textContent()).includes('測試講稿不可外露'),false);await trial.locator('#q20-skip').click();}
  for(let i=19;i<=20;i++){await step(i).waitFor();await trial.locator('#q20-skip').click();}
  await trial.locator('#q20-submit').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
