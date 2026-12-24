@@ -3948,6 +3948,214 @@
     "Số lần phát theo dạng câu; thời gian chỉ là nhắc làm thử, không phải quy định chính thức.",
     "Batas pemutaran sesuai tipe; waktu hanya pengingat uji coba, bukan aturan resmi.",
     "再生回数は問題形式に従います。時間は試答の目安で公式規定ではありません。"
+  ],
+  [
+    "#exam-edits button",
+    "核准並發放 20 題合卷",
+    "Approve and release 20-question paper",
+    "Duyệt và giao đề 20 câu",
+    "Setujui dan rilis lembar 20 soal",
+    "20問試験を承認・公開"
+  ],
+  [
+    "[data-review-paper] button",
+    "核准並發放 50 題總複習",
+    "Approve and release 50-question review",
+    "Duyệt và giao đề ôn tập 50 câu",
+    "Setujui dan rilis ulasan 50 soal",
+    "50問総復習を承認・公開"
+  ],
+  [
+    "[data-review-paper] label",
+    "發放班級",
+    "Release class",
+    "Lớp nhận bài",
+    "Kelas penerima",
+    "公開先クラス"
+  ],
+  [
+    "[data-review-paper] option[value=\"\"]",
+    "請選班級",
+    "Select class",
+    "Chọn lớp",
+    "Pilih kelas",
+    "クラスを選択"
+  ],
+  [
+    "[data-review-paper] h2",
+    "跨教材總複習 · 50 題",
+    "Multi-material review · 50 questions",
+    "Ôn tập nhiều tài liệu · 50 câu",
+    "Ulasan lintas materi · 50 soal",
+    "教材横断復習・50問"
+  ],
+  [
+    "[data-review-paper] p",
+    "勾選教材及核准題庫版本。只選用既有試題，不重出、不改題、不拆題組。請先另存及教師預覽，再選擇班級核准發放。",
+    "Select materials and approved banks. Existing questions only: no regeneration, edits or splitting groups. Save separately and preview before selecting the class for approval and release.",
+    "Chọn tài liệu và ngân hàng đã duyệt. Chỉ dùng câu có sẵn; không tạo lại, sửa hay tách nhóm. Lưu riêng, xem trước rồi chọn lớp để duyệt và giao.",
+    "Pilih materi dan bank disetujui. Hanya soal yang ada; tidak membuat ulang, mengedit atau memecah kelompok. Simpan terpisah dan pratinjau sebelum memilih kelas.",
+    "教材と承認済み問題バンクを選びます。既存問題のみ使用し、再生成・編集・分割はしません。別保存・教師確認後にクラスを選び承認公開します。"
+  ],
+  [
+    "[data-review-paper] p[role=\"status\"]",
+    "已核准；此班需先建立座號，尚未發放。",
+    "Approved; create seat accounts for this class before release.",
+    "Đã duyệt; tạo tài khoản số chỗ trước khi giao.",
+    "Disetujui; buat akun nomor siswa sebelum rilis.",
+    "承認済みです。公開前にこのクラスの座席アカウントを作成してください。"
+  ],
+  [
+    "[data-review-paper] p[role=\"status\"]",
+    "已發給指定班級，學生可從固定帳密的我的課程開啟。",
+    "Released to selected class. Students can open it from My Courses with their fixed accounts.",
+    "Đã giao lớp đã chọn. Học viên mở từ Khóa học của tôi bằng tài khoản cố định.",
+    "Dirilis ke kelas terpilih. Siswa dapat membuka dari Kursus Saya dengan akun tetap.",
+    "選択クラスに公開しました。学習者は固定アカウントでマイコースから開けます。"
+  ],
+  [
+    "#exam-edits p",
+    "20 題課堂合卷。編輯、試答後，所有必需圖音及正解均核對才能發放，學生作答不可返回。",
+    "20-question classroom paper. Release only after editing, trial and review of required media and answers. Students cannot return to confirmed questions.",
+    "Đề 20 câu trên lớp. Chỉ giao sau sửa, làm thử và kiểm tra media, đáp án. Học viên không quay lại câu đã xác nhận.",
+    "Lembar kelas 20 soal. Rilis setelah edit, uji coba, verifikasi media dan jawaban. Siswa tidak dapat kembali ke soal terkonfirmasi.",
+    "授業内20問試験。編集・試答・必要メディアと正答の確認後のみ公開できます。学習者は確定済み問題へ戻れません。"
+  ],
+  [
+    ".exam #h",
+    "閱讀 · 共用篇章題組",
+    "Reading · shared passage group",
+    "Đọc · nhóm câu cùng văn bản",
+    "Membaca · kelompok dengan bacaan bersama",
+    "読解・共通本文問題グループ"
+  ],
+  [
+    ".exam .exam-matrix caption",
+    "每一題選一個答案",
+    "Choose one answer for each question",
+    "Chọn một đáp án cho mỗi câu",
+    "Pilih satu jawaban setiap soal",
+    "各問題で答えを一つ選ぶ"
+  ],
+  [
+    ".exam .exam-matrix caption",
+    "每一題選一個答案，每個選項只限使用一次",
+    "Choose one answer per question; use each option only once",
+    "Mỗi câu chọn một đáp án; mỗi lựa chọn dùng một lần",
+    "Pilih satu jawaban per soal; setiap pilihan hanya sekali",
+    "各問題で答えを一つ選び、各選択肢は一度のみ使用"
+  ],
+  [
+    ".exam .exam-matrix thead th:first-child",
+    "選項",
+    "Options",
+    "Lựa chọn",
+    "Pilihan",
+    "選択肢"
+  ],
+  [
+    "#learner-matrix-next",
+    "確認整組，繼續",
+    "Confirm group and continue",
+    "Xác nhận nhóm và tiếp tục",
+    "Konfirmasi kelompok dan lanjut",
+    "問題グループを確定して次へ"
+  ],
+  [
+    ".exam #h",
+    "題目讀取未完成",
+    "Question loading incomplete",
+    "Chưa tải xong câu hỏi",
+    "Pemuatan soal belum selesai",
+    "問題の読込未完了"
+  ],
+  [
+    ".exam .card>p[role=\"status\"]",
+    "本題組未能讀取，不會改動任何答案。",
+    "Group could not load; existing answers are unchanged.",
+    "Không tải được nhóm; đáp án đã có không đổi.",
+    "Kelompok tidak dapat dimuat; jawaban tetap.",
+    "問題グループを読み込めません。回答は変更していません。"
+  ],
+  [
+    "#learner-matrix-retry",
+    "重讀目前題目",
+    "Reload current question",
+    "Tải lại câu hiện tại",
+    "Muat ulang soal saat ini",
+    "現在の問題を再読込"
+  ],
+  [
+    "#play-count",
+    "播放完畢，請作答。",
+    "Playback finished. Answer now.",
+    "Đã phát xong. Hãy trả lời.",
+    "Pemutaran selesai. Silakan jawab.",
+    "再生完了。回答してください。"
+  ],
+  [
+    "#play-count",
+    "尚未成功播放。再按播放可接續已保留的本遍。",
+    "Playback did not succeed. Play again to resume the reserved playback.",
+    "Phát chưa thành công. Bấm phát lại để tiếp tục lượt đã giữ.",
+    "Pemutaran belum berhasil. Putar lagi untuk melanjutkan jatah tersimpan.",
+    "再生できませんでした。再生ボタンで確保済みの回を再開できます。"
+  ],
+  [
+    "#play-count",
+    "未能確認播放，請重讀目前題目。",
+    "Playback not confirmed; reload current question.",
+    "Chưa xác nhận phát; tải lại câu hiện tại.",
+    "Pemutaran belum terkonfirmasi; muat ulang soal.",
+    "再生を確認できません。現在の問題を再読込してください。"
+  ],
+  [
+    "#play-count",
+    "音檔讀取失敗；請重讀圖音。",
+    "Audio could not load; reload media.",
+    "Không tải được audio; tải lại dữ liệu.",
+    "Audio gagal dimuat; muat ulang media.",
+    "音声を読み込めません。メディアを再読込してください。"
+  ],
+  [
+    "#play-count",
+    "本題已達播放次數，可繼續作答。",
+    "Playback limit reached; continue answering.",
+    "Đã hết lượt nghe; tiếp tục trả lời.",
+    "Batas pemutaran tercapai; lanjut menjawab.",
+    "再生上限に達しました。回答を続けてください。"
+  ],
+  [
+    "#note,.work-feedback",
+    "確認整組作答…",
+    "Confirming group answers…",
+    "Đang xác nhận đáp án nhóm…",
+    "Mengonfirmasi jawaban kelompok…",
+    "問題グループ回答を確定中…"
+  ],
+  [
+    "#note,.work-feedback",
+    "讀取目前題目…",
+    "Loading current question…",
+    "Đang tải câu hiện tại…",
+    "Memuat soal saat ini…",
+    "現在の問題を読み込み中…"
+  ],
+  [
+    "#note,.work-feedback",
+    "音檔未能播放或次數已用完；若已保留播放次數，請聯絡老師。",
+    "Audio failed or playback exhausted. If a play was reserved, contact your teacher.",
+    "Không phát được hoặc hết lượt. Nếu đã giữ lượt, hãy liên hệ giáo viên.",
+    "Audio gagal atau jatah habis. Jika putaran dicadangkan, hubungi guru.",
+    "音声再生不可または上限到達。回数を確保済みの場合は教師へ連絡してください。"
+  ],
+  [
+    "#note,.work-feedback",
+    "音檔未能播放，本次不計入播放次數。",
+    "Audio failed; this play is not counted.",
+    "Không phát được, lượt này không tính.",
+    "Audio gagal; putaran ini tidak dihitung.",
+    "再生できませんでした。この回は数えません。"
   ]
 ];
 
@@ -4346,6 +4554,102 @@
     "Lô $1/$2 hoàn thành; đề $3/$4. Đã lưu bản nháp riêng. Kiểm tra từng câu.",
     "Kelompok $1/$2 selesai; lembar $3/$4. Draf pribadi tersimpan. Periksa setiap soal.",
     "グループ$1/$2完了、全体$3/$4問。非公開下書き保存済み。各問題を確認してください。"
+  ],
+  [
+    "[role=\"timer\"].small",
+    "^本次作答經過時間（非正式華測倒數） (\\d+:\\d+)$",
+    "Elapsed time (not official TOCFL countdown) $1",
+    "Thời gian đã làm (không phải đếm ngược TOCFL chính thức) $1",
+    "Waktu berlalu (bukan hitung mundur TOCFL resmi) $1",
+    "経過時間（TOCFL公式カウントダウンではありません） $1"
+  ],
+  [
+    "#play-count",
+    "^準備再聽一次 · (\\d+) 秒$",
+    "Listen again in $1 s",
+    "Nghe lại sau $1 giây",
+    "Dengarkan lagi dalam $1 dtk",
+    "再聴取まで $1秒"
+  ],
+  [
+    "#play-count",
+    "^準備作答 · (\\d+) 秒$",
+    "Answer in $1 s",
+    "Trả lời sau $1 giây",
+    "Jawab dalam $1 dtk",
+    "回答まで $1秒"
+  ],
+  [
+    "#play-count",
+    "^準備播放 · (\\d+) 秒$",
+    "Play in $1 s",
+    "Phát sau $1 giây",
+    "Putar dalam $1 dtk",
+    "再生まで $1秒"
+  ],
+  [
+    "#play-count",
+    "^正在播放第 (\\d+)／(\\d+) 遍。$",
+    "Playing $1/$2.",
+    "Đang phát $1/$2.",
+    "Memutar $1/$2.",
+    "再生中 $1/$2回。"
+  ],
+  [
+    "#play-count",
+    "^本題可聽 (\\d+) 遍。$",
+    "You may listen $1 time(s).",
+    "Có thể nghe $1 lần.",
+    "Dapat mendengarkan $1 kali.",
+    "$1回聞くことができます。"
+  ],
+  [
+    "#play-count",
+    "^本題可聽 (\\d+) 遍。兩遍會依序播放，中間停 5 秒。$",
+    "You may listen $1 times. Plays run in order with a 5-second pause.",
+    "Có thể nghe $1 lần, cách nhau 5 giây.",
+    "Dapat mendengarkan $1 kali dengan jeda 5 detik.",
+    "$1回聞けます。順に再生し、間に5秒休止します。"
+  ],
+  [
+    "#play-count",
+    "^可再播放 (\\d+) 次$",
+    "$1 playback(s) remaining",
+    "Còn $1 lượt phát",
+    "Sisa $1 pemutaran",
+    "残り $1回"
+  ],
+  [
+    ".exam .exam-matrix thead th",
+    "^第 (\\d+) 題$",
+    "Question $1",
+    "Câu $1",
+    "Soal $1",
+    "第$1問"
+  ],
+  [
+    ".exam .card>p.step",
+    "^第 (\\d+)–(\\d+)／(\\d+) 題$",
+    "Questions $1–$2 of $3",
+    "Câu $1–$2/$3",
+    "Soal $1–$2/$3",
+    "第$1–$2/$3問"
+  ],
+  [
+    "[data-review-paper] p[role=\"status\"]",
+    "^已另存「(.*)」50 題。原題庫不受影響。$",
+    "Saved “$1” (50 questions). Original bank unchanged.",
+    "Đã lưu “$1” 50 câu. Ngân hàng gốc không đổi.",
+    "Disimpan “$1” (50 soal). Bank asli tetap.",
+    "「$1」50問を別保存しました。元の問題バンクは変更しません。"
+  ],
+  [
+    "[data-review-paper] p[role=\"status\"]",
+    "^已讀回「(.*)」50 題。$",
+    "Opened “$1” (50 questions).",
+    "Đã mở “$1” 50 câu.",
+    "Dibuka “$1” (50 soal).",
+    "「$1」50問を読み込みました。"
   ]
 ].map(([selector,pattern,...values])=>({selector,pattern:new RegExp(pattern,'u'),values}));
   // Native confirm/alert are intentionally limited to exact, audited messages.
@@ -4546,6 +4850,13 @@
     "Đăng xuất? Câu trả lời chưa lưu sẽ mất.",
     "Keluar? Jawaban belum tersimpan akan hilang.",
     "ログアウトしますか？未保存の回答は失われます。"
+  ],
+  [
+    "確定發給所選班級？原有教材及題庫不會被改動。",
+    "Release to selected class? Original materials and question banks remain unchanged.",
+    "Giao cho lớp đã chọn? Tài liệu và ngân hàng gốc không đổi.",
+    "Rilis ke kelas terpilih? Materi dan bank soal asli tidak berubah.",
+    "選択したクラスへ公開しますか？元の教材・問題バンクは変更しません。"
   ]
 ];
   const errorRows = [
@@ -4846,7 +5157,7 @@
   ]
 ];
   const attrMemo=new WeakMap();
-  const attrSelectors=[...new Set(attributeRows.map(x=>x[0]))].join(',');
+  const attrSelectors=[...new Set([...attributeRows.map(x=>x[0]),'.exam .exam-matrix input[name^="learner-matrix-"]'])].join(',');
   function applyAttributes(root) {
     const elements=Array.from(root.querySelectorAll(attrSelectors));
     if(root.matches&&root.matches(attrSelectors))elements.unshift(root);
@@ -4864,6 +5175,13 @@
         const rendered=values[supported.indexOf(locale)];
         records[attr]={source,rendered};
         if(current!==rendered)el.setAttribute(attr,rendered);
+      }
+      if(el.matches('.exam .exam-matrix input[name^="learner-matrix-"]')){
+        const attr='aria-label',current=el.getAttribute(attr),prev=records[attr];
+        const source=prev&&prev.rendered===current?prev.source:current;
+        const formats=['第 $1 題，選項 $2','Question $1, option $2','Câu $1, lựa chọn $2','Soal $1, pilihan $2','第$1問、選択肢$2'];
+        const re=/^第 (\d+) 題，選項 ([A-F])$/u;
+        if(re.test(source||'')){const rendered=source.replace(re,formats[supported.indexOf(locale)]);records[attr]={source,rendered};if(current!==rendered)el.setAttribute(attr,rendered);}
       }
       attrMemo.set(el,records);
     }
