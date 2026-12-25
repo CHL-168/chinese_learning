@@ -122,13 +122,25 @@ function localFile(urlPath){
 const scope=materialTeachingScope(d), plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
 d.slides=plan.flatMap(p=>p.slots.map((s,i)=>{if(s.sourceOnly)return s.sourcePractice?classroomSourcePracticeSlide(d,p,s,d.goals):classroomSourceExampleSlide(d,p,s,d.goals);return {title:p.label||p.id,stage:['呈現','練習','產出','回顧'][s.kind],lessonTiming:{phaseId:p.id,phase:['呈現','練習','產出','回顧'][s.kind],coverageRevision:1,coverageTargets:p.targets},lines:A(p.originalLines),questions:s.kind===1||s.kind===2?[{prompt:p.id+'-'+p.cycle+'-'+s.kind+' '+(A(p.targets).join('、')||A(p.originalLines).map(x=>x.zh).join('')).slice(0,60)+'？',answer:'Fixture response'}]:[],studentTask:'Fixture extension'};}));
 const reader=studyAlignedReader(d), groups=studyAlignedPlan(d,reader);
+const solo=studyAlignedPlan(d,reader,{useSlides:false});
+if(JSON.stringify(groups.map(g=>g.id))!==JSON.stringify(solo.map(g=>g.id))||solo.some(g=>g.slidePages.length))throw Error('Switching approved slide reference must not change source group identity');
+if(groups.some(g=>g.kind==='vocabulary'&&g.title===g.words.join('、')))throw Error('Vocabulary titles must not concatenate word lists');
 const rows=groups.map(g=>studyAlignedFromSlides(g)||studyAlignedRow({prompt:'測試練習 '+g.id,hint:'回到原文',example:'測試參考',stimulus:g.source,material:{focus:'先讀原文',practice:'自行回答',transfer:'換個場景'}},g));
+if(!rows.every(r=>r?.media.enabled&&r.media.read.prompt&&r.media.read.stimulus))throw Error('Generated rows must be eligible for the teacher Azure audio batch');
 reader.learningPlan=studyAlignedPublic(groups,rows);d.study=rows;attachStudyReader(rows,reader);
 const journey=buildHuayuJourney({title:d.title,level:'B1',reader,items:rows});
 return {counts:{words:reader.vocab.length,grammar:reader.grammar.length,lines:reader.lines.length},planned:groups.map(g=>({kind:g.kind,title:g.title,words:g.words.length,examples:g.examples.length,practice:g.sourcePractice.length,indices:g.lineIndices,pages:g.slidePages.length,ref:g.reference.length})),sections:journey.sections.map(s=>({id:s.id,blocks:s.blocks.length,practice:s.blocks.filter(b=>Number.isInteger(b.practiceIndex)).length})),complete:alignedStudyCoverageIssue(d)};
  },await page.evaluate(()=>({source:materialResult.text})));
  assert.deepEqual(o.counts,{words:30,grammar:7,lines:12});assert.equal(o.planned.filter(x=>x.kind==='structure').length,7);assert.equal(o.planned.filter(x=>x.kind==='text').length,4);assert.equal(o.planned.filter(x=>x.kind==='dialogue').length,0);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.words,0),30);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.practice,0),21);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.examples,0),28);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.examples,0),30);assert.equal(o.complete,'');assert(o.sections.every(s=>s.practice===s.blocks));
  console.log("B1 full self-study source gate",JSON.stringify(o.sections));
+const combined=await page.evaluate(()=>{
+ const src='【詞彙】\n詞語 | 拼音 | 釋義\n咖啡 | kāfēi | coffee\n早上 | zǎoshang | morning\n【句型】\n先……再……\n例：我先吃早餐，再去上課。\n【對話】\n小明：你早上想喝什麼？\n小美：我想先喝咖啡，再去上課。\n【篇章】\n今天早上小明去買咖啡。他買好咖啡以後去了學校。\n【綜合任務】\n說明你早上的安排。';
+ const d={title:'早上的安排',source:src,sourceChecked:true,level:'A2',tbcl:'3',goals:['能說明自己的早上安排'],slides:[],study:[]};
+ const reader=studyAlignedReader(d),groups=studyAlignedPlan(d,reader,{useSlides:false});
+ return {kinds:[...new Set(groups.map(g=>g.kind))],dialogue:reader.lines.filter(l=>l.sp).map(l=>l.zh),text:reader.lines.filter(l=>!l.sp).map(l=>l.zh),linked:groups.every(g=>!g.slidePages.length)};
+});
+assert.ok(combined.kinds.includes('dialogue')&&combined.kinds.includes('text'),JSON.stringify(combined));
+assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=>l.includes('學校'))&&combined.linked,JSON.stringify(combined));
 
 
 

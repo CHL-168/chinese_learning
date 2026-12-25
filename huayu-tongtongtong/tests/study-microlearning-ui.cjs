@@ -48,6 +48,50 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
  assert(paged.total>20);assert.deepEqual(paged.bad,[]);assert.equal(paged.worksheetPreserved,true);assert.equal(paged.note,true);
  if(process.env.HUAYU_B1_MICRO_FIXTURE&&size.width===820){const u=JSON.parse(fs.readFileSync(process.env.HUAYU_B1_MICRO_FIXTURE,'utf8')).unit,teacher={kind:'study',title:u.title,level:u.level,goals:u.goals,reader:u.study[0].reader,items:u.study};const real=await p.evaluate(d=>{const m=buildHuayuJourney(d);return {groups:m.sections.map(s=>[s.id,s.blocks.length]),linked:m.sections.flatMap(s=>s.blocks).filter(b=>Number.isInteger(b.practiceIndex)).length,full:m.original.length,terms:m.vocabulary.length,grammarChecks:m.sections.find(s=>s.id==='structure').blocks.filter(b=>b.check).length,textChecks:m.sections.find(s=>s.id==='text').blocks.filter(b=>b.check).length,textEvidence:m.sections.find(s=>s.id==='text').blocks.filter(b=>b.evidencePick.length).length,transfer:m.sections.flatMap(s=>s.blocks).filter(b=>b.transferPrompt).length,sourcePractice:m.sections.flatMap(s=>s.blocks).reduce((n,b)=>n+b.sourcePractice.length,0),vocabFocusMax:Math.max(...m.sections.find(s=>s.id==='vocabulary').blocks.map(b=>b.lines.length))}},teacher);
  assert.deepEqual(real.groups,[['vocabulary',9],['structure',8],['text',4],['task',11]]);assert.equal(real.linked,32);assert.equal(real.full,12);assert.equal(real.terms,31);assert.equal(real.grammarChecks,8);assert.equal(real.textChecks+real.textEvidence,4);assert.equal(real.transfer,32);assert(real.vocabFocusMax<=2);console.log('Private B1 counts:',JSON.stringify(real));}
+ // Direct practice entry uses same categories and skips learning pages; a stored
+ // group ID still resolves to the original formal exercise index.
+ await p.goto(app);await p.evaluate(d=>student(d,{preview:true,onClose:()=>{}}),sample);
+ await p.locator('[data-study-mode=practice]').click();
+ const actual=p.locator('#study-journey');assert.equal(await actual.getByText('今天想學多久？',{exact:true}).count(),0);
+ assert.equal(await actual.locator('[data-journey-module=dialogue]').count(),1);
+ await actual.locator('[data-journey-module=vocabulary]').click();
+ assert.equal(await actual.locator('.j-screen:not([hidden])').getAttribute('data-journey-screen'),'practice');
+ assert.equal(await actual.locator('.j-step-top [data-journey-pinyin]').isVisible(),false);
+ assert.match(await actual.locator('[data-journey-screen-next]').textContent(),/下一題|下一項練習|回單元選段/);
+ const drill=actual.locator('.j-screen:not([hidden]) .study-practice');
+ if(await drill.count()){
+  assert.match(await actual.locator('[data-journey-screen-next]').textContent(),/下一項練習/);
+  assert.equal(await drill.getByRole('button',{name:'上一題',exact:true}).isDisabled(),true);
+  const card=await drill.locator('h3').textContent();
+  await drill.getByRole('button',{name:'下一題',exact:true}).click();
+  assert.notEqual(await drill.locator('h3').textContent(),card);
+  await drill.getByRole('button',{name:'上一題',exact:true}).click();
+  assert.equal(await drill.locator('h3').textContent(),card);
+ }
+ await advanceTo(actual,actual.locator('[data-journey-practice="0"]'));await actual.locator('[data-journey-practice="0"]').first().click();
+ await p.locator('#study-inline-question').waitFor();assert.equal(await p.locator('#study-inline-question').textContent(),sample.items[0].prompt);
+ assert.equal(await p.locator('.study-category-links button').count(),4);
+ assert.equal(await p.locator('.study-question-list button').count(),1);
+ assert.match(await p.locator('[data-study-practice-content] .step').textContent(),/詞彙.*1／1/);
+ assert.equal(await p.locator('[data-study-question-phase=context]').isVisible(),false);
+ await p.getByRole('button',{name:'情境與示範',exact:true}).click();assert.equal(await p.locator('[data-study-question-phase=context]').isVisible(),true);assert.equal(await p.locator('[data-study-question-phase=answer]').isVisible(),false);
+ await p.getByRole('button',{name:'作答',exact:true}).click();await p.getByRole('button',{name:'打字作答',exact:true}).click();await p.locator('#study-written').fill('我的測試作答');
+ await p.getByRole('button',{name:'全螢幕專注',exact:true}).click();assert.equal(await p.locator('.card[data-focus-active]').count(),1);
+ const focused=await p.evaluate(()=>{const c=document.querySelector('[data-study-practice-content]'),footer=c.querySelector('.study-question-footer').getBoundingClientRect();return{overflow:c.scrollHeight-c.clientHeight,footer:footer.bottom,viewport:innerHeight};});assert(focused.footer<=focused.viewport+1);assert(focused.overflow<=2,JSON.stringify(focused));assert.equal(await p.locator('#study-written').inputValue(),'我的測試作答');
+ await p.getByRole('button',{name:'退出全螢幕',exact:true}).click();assert.equal(await p.locator('#study-written').inputValue(),'我的測試作答');
+
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+ assert.deepEqual(errors,[]);assert.deepEqual(ai,[]);
+ if(process.env.HUAYU_B1_SCREEN_DIR&&process.env.HUAYU_B1_MICRO_FIXTURE&&[390,1440].includes(size.width)){
+ const u=JSON.parse(fs.readFileSync(process.env.HUAYU_B1_MICRO_FIXTURE,'utf8')).unit,teacher={kind:'study',title:u.title,level:u.level,goals:u.goals,reader:u.study[0].reader,items:u.study};
+ await p.evaluate(d=>student(d,{preview:true,onClose:()=>{}}),teacher);await p.locator('[data-study-mode=practice]').click();await p.screenshot({path:process.env.HUAYU_B1_SCREEN_DIR+'/b1-'+size.width+'-category.png'});
+ const h=p.locator('#study-journey');await h.locator('[data-journey-module=vocabulary]').click();assert.equal(await h.locator('.j-screen:not([hidden])').getAttribute('data-journey-screen'),'practice');
+ assert.equal(await h.locator('.j-step-top [data-journey-pinyin]').isVisible(),false);await p.screenshot({path:process.env.HUAYU_B1_SCREEN_DIR+'/b1-'+size.width+'-practice.png'});
+ await advanceTo(h,h.locator('[data-journey-practice="0"]'));await h.locator('[data-journey-practice="0"]').first().click();await p.locator('#study-inline-question').waitFor();
+ await p.getByRole('button',{name:'全螢幕專注',exact:true}).click();await p.screenshot({path:process.env.HUAYU_B1_SCREEN_DIR+'/b1-'+size.width+'-formal-focus.png'});
+ const b1Focus=await p.evaluate(()=>{const c=document.querySelector('[data-study-practice-content]'),f=c.querySelector('.study-question-footer').getBoundingClientRect();return{overflow:c.scrollHeight-c.clientHeight,footer:f.bottom,viewport:innerHeight}});assert(b1Focus.footer<=b1Focus.viewport+1);assert(b1Focus.overflow<=2,JSON.stringify(b1Focus));console.log('B1 formal focus '+size.width+': '+JSON.stringify(b1Focus));
+
+ }
  await p.close();
  }
  console.log('PASS microlearning: exact identity, two-line focus with complete source, four languages and keyword pinyin, source-backed functional checks, dialogue information reveal, passage evidence, transfer and no learner AI calls.');

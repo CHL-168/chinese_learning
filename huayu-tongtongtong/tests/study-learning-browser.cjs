@@ -62,9 +62,8 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  {mode:'structure',target:0,line:2,latest:'wrong'},{mode:'structure',target:0,line:5,latest:'wrong'},
  {mode:'card',target:9,line:-1,latest:'unfamiliar'}]));
  assert.deepEqual(summary,{words:['爬山'],grammar:['不但……而且……'],count:3},'counts use current canonical practice targets, not orphaned or duplicate rows');
- await panel(p).locator('[data-journey-route="5"]').click();
- await panel(p).getByText(/約 [1-5] 分鐘 · [1-5] 段/).waitFor();
- await panel(p).locator('[data-journey-route-start]').click();await advanceTo(panel(p),panel(p).locator('[data-journey-complete]'));await panel(p).locator('[data-journey-complete]').click();
+ assert.equal(await panel(p).getByText('今天想學多久？',{exact:true}).count(),0);
+ await panel(p).locator('[data-journey-start]').click();await advanceTo(panel(p),panel(p).locator('[data-journey-complete]'));await panel(p).locator('[data-journey-complete]').click();
  await p.waitForFunction(()=>document.querySelector('[data-study-route-status]')?.textContent==='學習位置已同步。');
  assert.equal(studyRoutes.get(studyKey).route.completed.length,1);
  await panel(p).locator('[data-journey-home]').first().click();

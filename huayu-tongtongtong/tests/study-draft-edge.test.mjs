@@ -97,3 +97,20 @@ test('provider schema restricts sourceEvidenceId to actual anchors, preventing f
  },'mock',{});
  assert.equal(r.status,200);
 });
+
+
+test('aligned generation is one activity per verified category; source and approval remain enforced',()=>{
+ const reference='核准簡報：如何選交通方式？';
+ for(const studyKind of ['vocabulary','structure','dialogue','text','task']){
+  const prepared=prepareStudyRequest({...base,studyKind,studyReference:reference});
+  assert.equal(prepared.data.kind,studyKind);
+  assert.equal(prepared.data.reference,reference);
+  assert.ok(prepared.system.includes('一項'));
+  assert.ok(prepared.system.includes('指定 TBCL'));
+  assert.ok(prepared.system.includes('不得引用教師專用說明'));
+  assert.ok(!prepared.system.includes(reference));
+  assert.ok(validateStudyResponse({study:[item]},prepared.data).draft);
+  assert.equal(validateStudyResponse({study:[item,{...item,prompt:'你喜歡什麼？'}]},prepared.data).reason,'activity_count');
+ }
+ assert.equal(prepareStudyRequest({...base,studyKind:'source invented'}).error,'bad_study_kind');
+});
