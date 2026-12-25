@@ -108,6 +108,11 @@ for(const why of [reasons,[reasons[0],reasons[2],reasons[3]],{A:reasons[0],B:'',
  const checked=await b1Repair({...b1Row,slot:'1',distractorWhy:why});assert.equal(checked.status,200);
  const out=(await checked.json()).draft.exam[0];assert.equal(out.level,'B1');assert.equal(out.answer,1);assert.equal(out.stimulus,frozen);assert.deepEqual(out.authorNotes.distractorRationales,reasons);assert.deepEqual(out.authorNotes.evidence,[lines[0]]);assert.match(out.reason,/【明示資訊】/);
 }
+const repairFormat=calls.at(-1).body.response_format;
+assert.equal(repairFormat.type,'json_schema');assert.equal(repairFormat.json_schema.strict,true);
+const repairFields=repairFormat.json_schema.schema.properties.exam.items;
+assert.ok(repairFields.required.includes('reason'));assert.equal(repairFields.additionalProperties,false);
+assert.deepEqual(repairFields.properties.distractorWhy.required,['A','B','C','D']);
 const questionRepair=JSON.parse(calls.at(-1).body.messages[1].content);assert.equal(questionRepair.revision,b1.examBatch.revision);assert.equal(questionRepair.slots[0].forceInference,false);assert.match(calls.at(-1).body.messages[0].content,/A、B、C、D/);
 {
  const alias={...b1Row};delete alias.distractorWhy;alias.authorNotes={distractorRationales:[reasons[0],reasons[2],reasons[3]]};
@@ -121,6 +126,10 @@ for(const why of [[reasons[0],reasons[2]],['',reasons[2],reasons[3]],[reasons[0]
  const wrongEvidence=await b1Repair({...b1Row,distractorWhy:reasons,evidenceIds:[9]});assert.equal(wrongEvidence.status,422);assert.match((await wrongEvidence.json()).error,/原句編號不存在/);
  const copied={...make(),slot:1,distractorWhy:['','停駛未提','未提售票','未提返校'],evidenceIds:[1,2],options:[e2,'其他','更多','不同']};
  const bad=await b1Repair(copied);assert.equal(bad.status,422);assert.match((await bad.json()).error,/直接從原文/);
+}
+for(const reason of ['', undefined, ' ']){
+ const bad=await b1Repair({...b1Row,reason,distractorWhy:reasons});assert.equal(bad.status,422);
+ assert.match((await bad.json()).error,/缺少正解理由/);
 }
 console.log('PASS B1 single-item rationale shapes, exact reasons and source/level preserved, malformed/incomplete reasons rejected, slot and retry diagnostic, evidence and inference gates unchanged.');
 
