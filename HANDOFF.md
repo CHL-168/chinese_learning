@@ -311,3 +311,14 @@ git diff e6184ce86c7e...HEAD
 - 四個代表性 3P 階段的真實模型輸出（A2 詞彙、構式、對話；B2 篇章，各 3 個步驟）帶回候選 HTML 實際瀏覽器，均通過應用的 3P 與原文引用門檻；原文全量另在完整教材讀者中保留。這是代表性階段與兩份自學生成驗證，不等於兩份教案逐頁人工審核或正式班級實際提交完成。仍需最新全套 CI、真實評量/媒體並完整師生發放與讀回。
 
 - 真實短評量：A2/B2 各 3 題（閱讀／聽力／口語），兩份均回傳 0 項來源或完整性問題。Azure 自學雙聲樣本回傳 MP3 69,120 bytes、5.76 秒；OpenAI 評量雙聲樣本 29,808 bytes、4.968 秒；兩者 macOS 音訊資訊解析成功，臺灣華語發音的人工聽辨仍須以實際教學驗收為準。
+
+## 2026-12-25 evening — self-study pedagogical scene cycle (candidate)
+Goal: preserve complete teacher-provided teaching content and approved versions while replacing passive excerpt browsing with source-linked visual study and independent practice by category.
+
+- Implemented structured same-situation Q&A (at least two distinct prompts), a new parallel context, target-word/form recurrence checks, role and paragraph learning order, and readable examples.
+- Reused immutable classroom images only when the actual matching Q&A scene matches; a distinct parallel image and teacher-side missing-image generation have separate references. Existing approval versions and student submissions are not overwritten.
+- Added Azure batch entries for exact question/reference speech; existing media storage and identity-scoped read grants support new image and audio references. New releases have a completeness guard; private unfinished drafts and legacy releases remain usable.
+- Rejected loosening image/storage access or treating a successful layout test as proof of learning quality. A missing/invalid scene or voice must remain unfinished.
+- Candidate specs: `huayu-tongtongtong/docs/study-pedagogy-scenes-dec25.md`. New isolated fixtures: `study-pedagogy-cycle.cjs`, `study-pedagogy-media.mjs`; generation contract in `study-draft-edge.test.mjs`.
+- Local verified: provider contract 12 tests, private media/approval migration fixture, five real-browser module screens (51 each at 390, 820, 1440 widths), existing source completeness (B1 32 groups, 31 words, 8 forms, 12 lines). Browser images/audio callbacks are synthetic test fixtures, not a formal teacher-generated B1 update.
+- Remaining release gates: complete regression and CI, compare actual production SQL definitions to narrow anchors before migration; inspect newly generated B1 draft content and actual image/audio media. Never describe the previous 32 groups as newly generated or replace the existing approved version until all new gates pass.

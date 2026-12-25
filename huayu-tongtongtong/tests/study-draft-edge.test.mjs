@@ -114,3 +114,16 @@ test('aligned generation is one activity per verified category; source and appro
  }
  assert.equal(prepareStudyRequest({...base,studyKind:'source invented'}).error,'bad_study_kind');
 });
+
+test('new study cycle requires distinct repeated question/answer and a new context for each module',()=>{
+ const guidance={focus:'留意同一構式的功能。',practice:'【情境問答】\n問：你今天搭公車還是騎車？\n答：我今天搭公車。\n問：你的朋友搭公車還是騎車？\n答：她想騎車。',transfer:'【平行情境】\n情境：明天你們要一起去圖書館。\n問：你要走路還是搭捷運？\n答：我要搭捷運。'};
+ for(const kind of ['vocabulary','structure','dialogue','text','task']){
+  const req=prepareStudyRequest({...base,studyKind:kind,studyPedagogy:true});
+  assert.equal(req.data.pedagogy,true);
+  assert.match(req.system,/同一情境.*平行情境/u);
+  assert.ok(validateStudyResponse({study:[{...item,material:guidance}]},req.data).draft);
+  for(const bad of [{...guidance,practice:material.practice},{...guidance,practice:guidance.practice.split('\n').slice(0,3).join('\n')},{...guidance,transfer:'【平行情境】\n問：你今天搭公車還是騎車？\n答：我想搭公車。'}]){
+   assert.equal(validateStudyResponse({study:[{...item,material:bad}]},req.data).reason,'pedagogy_cycle');
+  }
+ }
+});
