@@ -87,6 +87,11 @@ test('actual launch login, teacher controls and learner course home preserve beh
     await control.click();await page.waitForFunction(()=>!document.querySelector('#study').hidden);
     await page.locator('#brand-home').click();await page.waitForFunction(()=>!document.querySelector('#prepare').hidden&&!document.querySelector('#prep-step-1').hidden);
     assert.equal(await page.locator('#source').inputValue(),'下一題');assert(await page.evaluate(()=>Boolean(jwt)));
+    await page.locator('.staff-banner [data-guide-help]').click();await page.locator('#guide-page').waitFor();
+    assert.equal(await page.locator('[data-guide-view="idea"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-staff-tab="study"]').click();await page.locator('#study [data-guide-help]').click();
+    assert.equal(await page.locator('[data-guide-view="howto"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#brand-home').click();await page.locator('#prepare').waitFor({state:'visible'});
    }else{
     await page.locator('#brand-home').click();assert(await page.locator('#student-course-home').isVisible());assert(await page.evaluate(()=>Boolean(jwt)));
     await page.evaluate(()=>{view('閱讀文本','<p>學習內容</p>','student-study');courseHomeBack()});
@@ -100,6 +105,11 @@ test('actual launch login, teacher controls and learner course home preserve beh
     await page.locator('#aom-interface-language').selectOption(locales[i]);
     assert.equal(await control.textContent(),mode==='teacher'?expectedTeacher[i]:expectedLearner[i]);
     assert.equal(await page.evaluate(()=>localStorage.getItem('aom-interface-language-v1')),locales[i]);
+    if(mode==='teacher'){
+     assert.equal(await page.locator('.staff-banner [data-guide-help]').textContent(),dict[locales[i]].guideDesignHelp);
+     assert.equal(await page.locator('#study [data-guide-help]').textContent(),dict[locales[i]].guideHelp);
+     assert(await page.locator('.staff-banner [data-guide-help]').evaluate(e=>{const a=e.getBoundingClientRect(),b=e.closest('.staff-banner').getBoundingClientRect();return a.right<=b.right&&a.left>=b.left&&a.top>=b.top&&a.bottom<=b.bottom}));
+    }
     if(mode==='learner'){
      assert.equal(await page.locator('.course-home-unit h3').textContent(),['第 1／1 單元：下一題','Unit 1/1: 下一題','Bài 1/1: 下一題','Unit 1/1: 下一題','単元 1/1：下一題'][i]);
      assert.equal(await control.getAttribute('data-course-link'),row.link);
@@ -107,6 +117,17 @@ test('actual launch login, teacher controls and learner course home preserve beh
     await page.evaluate(()=>typeof window.status==='function'?window.status('未完成：下一題','error'):document.querySelector('#note').textContent='未完成：下一題');
     await page.waitForFunction(v=>document.querySelector('#note').textContent===v,expectedStatus[i]);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+   }
+   if(mode==='teacher'){
+    await page.setViewportSize({width:390,height:844});
+    for(const locale of locales){
+     await page.locator('#aom-interface-language').selectOption(locale);
+     assert.equal(await page.locator('.staff-banner [data-guide-help]').textContent(),dict[locale].guideDesignHelp);
+     assert(await page.locator('.staff-banner [data-guide-help]').evaluate(e=>{
+      const a=e.getBoundingClientRect(),b=e.closest('.staff-banner').getBoundingClientRect(),k=e.closest('.staff-banner').querySelector('.kicker').getBoundingClientRect();
+      return a.right<=b.right+1&&a.left>=b.left&&a.top>=b.top&&a.bottom<=b.bottom&&k.right<=a.left+1;
+     }));
+    }
    }
    await page.reload();assert.equal(await page.locator('#aom-interface-language').inputValue(),'ja');
    assert.deepEqual(errors,[]);

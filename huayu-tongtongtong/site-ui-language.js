@@ -3,6 +3,8 @@
   'use strict';
   const messages = {
   "zh-Hant": {
+    "guideDesignHelp": "設計理念與使用說明",
+    "guideHelp": "使用說明",
     "teacherPreviewNotice": "教師預覽 · 不儲存進度或上傳任何資料。",
     "returnTeacherPreview": "回教師工作台",
     "examQuickPreviewNote": "可跳題檢視，不記錄作答、不模擬計時。",
@@ -94,6 +96,8 @@
     "journeySourceTbclSupplement": "TBCL 補充"
   },
   "en": {
+    "guideDesignHelp": "Design & user guide",
+    "guideHelp": "Instructions",
     "teacherPreviewNotice": "Teacher preview · no progress is saved or data uploaded.",
     "returnTeacherPreview": "Return to teacher workspace",
     "examQuickPreviewNote": "Jump to any question. No answers are saved and no exam timer runs.",
@@ -185,6 +189,8 @@
     "journeySourceTbclSupplement": "TBCL supplement"
   },
   "vi": {
+    "guideDesignHelp": "Thiết kế và hướng dẫn",
+    "guideHelp": "Hướng dẫn sử dụng",
     "teacherPreviewNotice": "Giáo viên xem trước · không lưu tiến độ hay tải dữ liệu lên.",
     "returnTeacherPreview": "Về không gian giáo viên",
     "examQuickPreviewNote": "Có thể chuyển đến bất kỳ câu nào. Không lưu câu trả lời và không tính giờ thi.",
@@ -276,6 +282,8 @@
     "journeySourceTbclSupplement": "Bổ sung TBCL"
   },
   "id": {
+    "guideDesignHelp": "Desain dan panduan",
+    "guideHelp": "Petunjuk penggunaan",
     "teacherPreviewNotice": "Pratinjau guru · tidak menyimpan progres atau mengunggah data.",
     "returnTeacherPreview": "Kembali ke ruang kerja guru",
     "examQuickPreviewNote": "Lompat ke soal mana pun. Jawaban tidak disimpan dan waktu ujian tidak berjalan.",
@@ -367,6 +375,8 @@
     "journeySourceTbclSupplement": "Tambahan TBCL"
   },
   "ja": {
+    "guideDesignHelp": "設計・利用ガイド",
+    "guideHelp": "使用説明",
     "teacherPreviewNotice": "教師プレビュー・進捗の保存やデータのアップロードは行いません。",
     "returnTeacherPreview": "教師ワークスペースに戻る",
     "examQuickPreviewNote": "任意の問題を確認できます。解答は保存されず、試験時間の計測も行いません。",
