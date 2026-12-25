@@ -730,6 +730,18 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 @media(max-width:1199px) and (orientation:portrait),(max-width:759px){.huayu-journey .j-curriculum-menu:not([data-open]){display:none!important}}
 @media(min-width:760px) and (orientation:landscape),(min-width:1200px){.student-study .study-layout,.huayu-journey .j-learning-layout{grid-template-columns:minmax(12rem,24%) minmax(0,1fr);gap:1rem}.huayu-journey .j-curriculum-heading{display:none!important}.student-study .study-side,.huayu-journey .j-learning-side{position:sticky;top:4.7rem;max-height:calc(100vh - 5.5rem);overflow:auto}.student-study .study-question-list{justify-content:flex-start}}
 
+
+/* Self-study is a bounded teaching canvas, not a long scrolling lesson. */
+.huayu-journey .j-step-dialog{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:#fcfaf3;color:#183f31;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-sizing:border-box;z-index:1000}
+.huayu-journey .j-step-dialog:not([open]){display:none}.huayu-journey .j-step-dialog::backdrop{background:#fcfaf3}
+.huayu-journey .j-step-top,.huayu-journey .j-step-footer{background:#fffdf7;border-block-end:1px solid #d8e5dc;padding:.55rem clamp(.65rem,3vw,2.5rem);width:100%;max-width:none;box-sizing:border-box}
+.huayu-journey .j-step-titlebar{display:flex;align-items:center;gap:.45rem;justify-content:space-between}.huayu-journey .j-step-titlebar .j-kicker{font-size:.82rem;text-align:center;flex:1}
+.huayu-journey .j-step-top h2{margin:.12rem 0;font-size:clamp(1.25rem,3.4vw,1.85rem);line-height:1.35}.huayu-journey .j-phase{font-weight:700;color:#34614f;display:block;font-size:.9rem}.huayu-journey .j-step-top .j-bar{margin:.28rem 0;gap:.4rem}.huayu-journey .j-step-top .j-bar label{min-height:36px}.huayu-journey .j-step-meter{display:flex;gap:.35rem;margin:.25rem 0 0}.huayu-journey .j-phase-chip{flex:1;text-align:center;color:#496d5c;background:#eef4ed;padding:.25rem;min-height:40px;border:1px solid #dfe9df;border-radius:.35rem;font-size:.86rem}.huayu-journey .j-step-dialog button.j-phase-chip[aria-current=step],.huayu-journey .j-step-dialog button.j-phase-chip[aria-current=step]:hover{background:#286047;color:#fff;border-color:#286047;font-weight:700}
+.huayu-journey .j-step-main{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.55rem,2vw,1.25rem) clamp(.65rem,4vw,3rem)}.huayu-journey .j-step-deck{max-width:920px;margin-inline:auto;min-width:0}.huayu-journey .j-screen{min-width:0;overflow-wrap:anywhere}.huayu-journey .j-screen[hidden]{display:none!important}.huayu-journey .j-screen h3{font-size:clamp(1.15rem,3vw,1.65rem)}.huayu-journey .j-screen .j-chunk,.huayu-journey .j-screen .j-exercise{margin:.2rem 0;padding:clamp(.65rem,2vw,1.15rem);border-radius:1rem}.huayu-journey .j-screen .j-micro-scene img{max-height:clamp(95px,20dvh,200px)}.huayu-journey .j-screen .j-reading li{padding:.4rem 0}.huayu-journey .j-screen .j-reading p{font-size:clamp(1.08rem,2.3vw,1.42rem);line-height:1.65}.huayu-journey .j-step-reading .j-reading li{padding:.75rem 0}.huayu-journey .j-step-reading .j-reading p{font-size:clamp(1.12rem,2.9vw,1.65rem)}
+.huayu-journey .j-step-footer{border-block-start:1px solid #d8e5dc;border-block-end:0;display:flex;align-items:center;justify-content:space-between;gap:.55rem;padding-bottom:max(.55rem,env(safe-area-inset-bottom));min-height:60px}.huayu-journey .j-step-footer button{min-width:clamp(80px,18vw,165px);text-align:center}.huayu-journey .j-screen-count{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:#38634f}
+.huayu-journey .j-step-dialog .study-reader{max-width:100%;padding:.5rem}.huayu-journey .j-step-dialog .j-immediate{margin:0;border:0;padding:0}.huayu-journey .j-step-dialog .j-screen h4{font-size:clamp(1.1rem,2.5vw,1.35rem)}.huayu-journey .j-step-dialog details{margin:.3rem 0}.huayu-journey .j-step-dialog .j-keyword-card{padding:.42rem}.huayu-journey .j-step-dialog .j-term-grid{margin:.35rem 0}.huayu-journey .j-step-dialog .j-answers button{font-size:1rem}.huayu-journey .j-step-dialog .j-step-review .j-bar{display:flex;flex-wrap:wrap}.huayu-journey .j-step-dialog .j-step-review progress{max-width:100%}
+@media(min-width:600px){.huayu-journey .j-step-deck{min-height:100%;display:flex;flex-direction:column;justify-content:safe center}.huayu-journey .j-screen{flex:0 0 auto;width:100%}}
+@media(max-width:480px){.huayu-journey .j-step-top{padding:.35rem .55rem}.huayu-journey .j-step-top .j-step-titlebar button{padding:.35rem .45rem;font-size:.82rem}.huayu-journey .j-step-top .j-kicker{font-size:.73rem}.huayu-journey .j-step-top .j-bar{margin:.2rem 0}.huayu-journey .j-step-top h2{font-size:1.2rem}.huayu-journey .j-step-main{padding:.5rem}.huayu-journey .j-step-footer{padding-inline:.55rem}.huayu-journey .j-step-dialog .j-term-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style id="huayu-classroom-layout-css">
 /* All-in-One Mandarin original classroom visual system. Scope to lesson deck only. */
@@ -13815,20 +13827,20 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
  let routeMinutes=[5,10,15].includes(initialState?.routeMinutes)?initialState.routeMinutes:0;
  let route=list(initialState?.route).filter(x=>x&&ids.has(x.sectionId)&&Number.isInteger(x.blockIndex)&&sections.find(s=>s.id===x.sectionId)?.blocks[x.blockIndex]).slice(0,15).map(x=>({sectionId:x.sectionId,blockIndex:x.blockIndex}));
 
- let content,curriculumOpen=false,glossLang='en';const glossClients=[];
+ let content,curriculumOpen=false,screenIndex=Number.isInteger(initialState?.screen)?Math.max(0,initialState.screen):0,activeDialog=null,glossLang='en';const glossClients=[];
  let bookmark=sectionId?{sectionId,blockIndex}:null,showHome=!(startAtBookmark&&sectionId&&initialState?.showHome===false),py=false,tr=false,slow=false,audio=null;
  const names={vocabulary:'學詞彙',structure:'練句型',dialogue:'聽對話',text:'讀篇章',task:'做任務'};
  const entries=list(model?.vocabulary).filter(x=>str(x?.word));
  const aidTerms=zh=>entries.filter(x=>zh.includes(x.word)&&(x.py||x.tr||x.gloss?.context===zh)).slice(0,24).map(x=>({zh:x.word,py:x.py,tr:x.tr}));
  const paintAids=()=>paintInlineGuides(host,{py:py?'terms':'off',tr:tr?'full':'off',lang:'en'});
- const ping=()=>onState?.({sectionId,blockIndex,showHome,seen:[...seen],checked:[...checked],completed:[...completed],routeMinutes,route:route.map(x=>({sectionId:x.sectionId,blockIndex:x.blockIndex}))});
+ const ping=()=>onState?.({sectionId,blockIndex,screen:screenIndex,showHome,seen:[...seen],checked:[...checked],completed:[...completed],routeMinutes,route:route.map(x=>({sectionId:x.sectionId,blockIndex:x.blockIndex}))});
  function el(tag,text='',cls=''){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
  function attr(e,k,v=''){e.setAttribute(k,v);return e;}
  function btn(text,go,key,value='',cls=''){const b=el('button',text,cls);b.type='button';if(key)attr(b,'data-journey-'+key,value);b.onclick=go;return b;}
  function region(name){return attr(el('section'),'aria-label',name);}
  function stop(){if(!audio)return;try{onStop?.(audio);audio.pause();}catch{}audio=null;}
  function practice(task){stop();ping();onPractice?.(Number.isInteger(task?.practiceIndex)?task.practiceIndex:undefined,task);}
- function go(id,at=0){const s=sections.find(x=>x.id===id);if(!s)return;sectionId=id;blockIndex=Math.max(0,Math.min(at,s.blocks.length-1));showHome=false;bookmark={sectionId,blockIndex};seen.add(id+'/'+blockIndex);ping();render(true);}
+ function go(id,at=0,resume=false){const s=sections.find(x=>x.id===id);if(!s)return;const same=id===sectionId&&at===blockIndex;sectionId=id;blockIndex=Math.max(0,Math.min(at,s.blocks.length-1));if(!resume||!same)screenIndex=0;showHome=false;bookmark={sectionId,blockIndex};seen.add(id+'/'+blockIndex);ping();render(true);}
  function home(){showHome=true;ping();render(true);}
  const hasAudio=x=>x&&(typeof x.voice==='string'&&/^data:audio\//i.test(x.voice)||typeof onPlay==='function'&&(list(x.playlist).length>0||list(x.playlistIds).length>0));
  function reading(rows,blind=false){
@@ -13894,13 +13906,13 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
 }
  function unitHome(){const hero=el('header','','j-hero');hero.append(el('h2','這一課，你可以…'),el('p',str(model?.canDo)||'練習用華語完成這一課的生活任務。'));
   const actions=el('div','','j-bar'),first=list(model?.recommended).map(x=>typeof x==='string'?x:x?.id).find(x=>ids.has(x))||sections[0]?.id;
-  if(first)actions.append(btn(bookmark?'繼續學習':'開始學習',()=>go(bookmark?.sectionId||first,bookmark?.blockIndex||0),'start','','j-primary'));
+  if(first)actions.append(btn(bookmark?'繼續學習':'開始學習',()=>go(bookmark?.sectionId||first,bookmark?.blockIndex||0,true),'start','','j-primary'));
   const total=sections.reduce((n,s)=>n+s.blocks.length,0), meter=el('progress');meter.max=total||1;meter.value=completed.size;attr(meter,'aria-label','自己標記已完成的段落');hero.append(el('p','你已標記完成 '+completed.size+'／'+total+' 段（非測驗成績）','j-muted'),meter,actions);
   content.append(hero);
   if(practiceTools)practiceTools(content);
   const select=region('自由選擇學習內容');select.className='j-chunk';select.append(el('h3','自由選擇學習內容'),el('p','先學一小段，完成相應練習；也可以從任一項開始。','j-muted'));
   const grid=el('div','','j-card-grid');
-  for(const section of sections){const finished=section.blocks.filter((_,n)=>completed.has(section.id+'/'+n)).length;const firstOpen=section.blocks.findIndex((_,n)=>!completed.has(section.id+'/'+n));const b=btn('',()=>{route=[];routeMinutes=0;go(section.id,Math.max(0,firstOpen));},'module',section.id,'j-card');b.append(el('strong',names[section.id]||section.title),el('span',section.subtitle),el('small',finished+'／'+section.blocks.length+' 段自評完成'));grid.append(b);}
+  for(const section of sections){const finished=section.blocks.filter((_,n)=>completed.has(section.id+'/'+n)).length;const firstOpen=section.blocks.findIndex((_,n)=>!completed.has(section.id+'/'+n));const b=btn('',()=>{route=[];routeMinutes=0;go(section.id,Math.max(0,firstOpen));},'module',section.id,'j-card');const viewed=section.blocks.filter((_,n)=>seen.has(section.id+'/'+n)).length,tested=section.blocks.filter((_,n)=>checked.has(section.id+'/'+n)).length;b.append(el('strong',names[section.id]||section.title),el('span',section.subtitle),el('small','看過 '+viewed+' · 理解核對 '+tested+' · 自評完成 '+finished+'／'+section.blocks.length+' 段'));grid.append(b);}
   select.append(grid);content.append(select);
   const plan=region('今天想學多久');plan.className='j-chunk';plan.append(el('h3','今天想學多久？'),el('p','依建議順序安排未完成段落；也可以直接選擇想學的模組。時間僅供規劃，不會強迫跳題。','j-muted'));
   const durations=el('div','','j-bar'),routePreview=el('div');plan.append(durations,routePreview);
@@ -13959,13 +13971,83 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
   const done=btn(completed.has(key)?'已標記完成':'完成這段',()=>{completed.add(key);done.disabled=true;done.textContent='已標記完成';meter.value=s.blocks.filter((_,n)=>completed.has(s.id+'/'+n)).length;ping();},'complete');done.disabled=completed.has(key);steps.append(done);
   if(now>=0){const next=route[now+1];if(now>0)steps.append(btn('上一段',()=>go(route[now-1].sectionId,route[now-1].blockIndex),'prev'));if(next)steps.append(btn('下一段',()=>go(next.sectionId,next.blockIndex),'next','','j-primary'));else steps.append(btn('回單元選段',()=>{route=[];routeMinutes=0;home()},'home','','j-primary'));}
   else{if(blockIndex>0)steps.append(btn('上一段',()=>go(s.id,blockIndex-1),'prev'));if(!last)steps.append(btn('下一段',()=>go(s.id,blockIndex+1),'next','','j-primary'));else steps.append(btn('回單元選段',home,'home','','j-primary'));}content.append(steps);
+  return {nav,body,immediate,bar,steps,title:str(block.title)||'學這一段',lines,terms,block,s};
  }
- function render(focus){stop();glossClients.length=0;host.replaceChildren();host.classList.add('huayu-journey');host.dataset.pinyin=String(py);host.dataset.translation=String(tr);
+
+ function mountStepScreens({nav,body,immediate,bar,steps,title,lines,terms,block,s},glossBar){
+  // A modal viewport is independent from the long course-selection page. Keep each
+  // practice DOM alive across step switches so answers, hints and controls survive.
+  const extras=[...content.children].filter(n=>n!==nav&&n!==body&&n!==immediate&&n!==bar&&n!==steps&&n.tagName!=='H2');
+  const dialog=el('dialog','','j-step-dialog');attr(dialog,'aria-label','自學分頁');activeDialog=dialog;dialog.addEventListener('cancel',e=>{e.preventDefault();home()});
+  const top=el('header','','j-step-top'),head=el('div','','j-step-titlebar'),main=el('div','','j-step-main'),foot=el('footer','','j-step-footer');
+  const heading=el('h2',title),phase=el('span','','j-phase'),count=el('small','','j-screen-count'),marker=el('div','','j-step-meter');
+  const back=btn('回單元選段',home,'home','','j-step-back'),ref=btn('回查教材',()=>openReference(),'reference-open');
+  head.append(back,el('span',(str(s.title)||names[s.id])+' · '+(blockIndex+1)+'／'+s.blocks.length+' 段','j-kicker'),ref);
+  top.append(head,heading,phase,glossBar,marker);dialog.append(top,main,foot);host.append(dialog);
+  // The block index remains accessible for existing bookmarks, including on practice pages.
+  const deck=el('div','','j-step-deck');attr(deck,'data-journey-active-block',String(blockIndex));main.append(deck);
+  const pages=[];function page(kind,label,node){const card=el('section');card.dataset.screenTitle=label;card.className='j-screen';card.dataset.journeyScreen=kind;card.dataset.journeyScreenIndex=String(pages.length);card.append(node);deck.append(card);pages.push({kind,label,card});return card;}
+  // Keep the primary visual and target words together; separate actual text/extra example
+  // pages instead of asking the learner to expand an increasingly tall webpage.
+  const orig=[...body.children].find(n=>n.querySelector?.(':scope > .j-reading'));
+  const extra=[...body.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('summary')?.textContent.startsWith('查看本組其餘教材原句'));
+  const examples=[...body.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('summary')?.textContent.startsWith('原教材例句'));
+  if(orig)orig.remove();if(extra)extra.remove();if(examples)examples.remove();for(const n of [...body.children])if(n.classList.contains('j-bar')||n.textContent?.startsWith('對應課堂簡報 '))n.remove();
+  for(const tag of body.querySelectorAll('.j-step-tag'))tag.remove();
+  // Keep the vocabulary list readable on a phone. The scene remains one coherent
+  // page with context and the target labels; the term cards have their own focus.
+  const context=[...body.children].find(n=>n.tagName==='DETAILS'&&n.querySelector('summary')?.textContent==='情境示範'),figure=body.querySelector('.j-micro-scene'),target=body.querySelector('.j-targets');
+  let situation=null;if(s.id==='vocabulary'&&(figure||context)&&terms.length){situation=el('div','','j-chunk j-step-situation');situation.append(el('h3','看情境，想用詞'));if(target)situation.append(target.cloneNode(true));if(figure)situation.append(figure);if(context){context.open=true;situation.append(context);}if(target){target.remove();const label=el('h3','本段生詞');body.prepend(label);}}
+  body.classList.add('j-step-lesson');page('learn','學習重點',body);if(situation)page('learn','情境與用詞',situation);
+  if(lines.length){const chunks=[];for(let at=0;at<lines.length;){const take=s.id==='text'||s.id==='vocabulary'?1:2;chunks.push(lines.slice(at,at+take));at+=take;}for(const [idx,rows] of chunks.entries()){const section=el('div','','j-chunk j-step-reading');section.append(el('h3',s.id==='dialogue'?'聽讀原對話':'原教材句段'),aids(rows,terms),reading(rows,s.id==='dialogue'));if(idx===0&&s.id!=='vocabulary'&&!block.scene&&!terms.length){for(const n of [...section.children])if(n.tagName!=='H3')body.append(n);}else page('learn',chunks.length>1?'原文 '+(idx+1)+'／'+chunks.length:'原文',section);}}
+  const rest=list(block.allLines).filter(x=>!lines.some(l=>l.index===x.index));for(let at=0;at<rest.length;at++){const box=el('div','','j-chunk j-step-reading');box.append(el('h3','本組其餘教材原句'),reading(rest.slice(at,at+1)));page('learn','補充原文 '+(at+1),box);}
+  const originalKeys=new Set(list(block.allLines).concat(lines).map(l=>str(l.zh).trim()));const exampleList=list(block.examples).filter(x=>!originalKeys.has(str(x).trim()));for(let at=0;at<exampleList.length;at+=3){const box=el('div','','j-chunk'),ol=el('ol');ol.start=at+1;box.append(el('h3','原教材例句（'+exampleList.length+'句）'));for(const x of exampleList.slice(at,at+3))ol.append(el('li',x));box.append(ol);page('learn','例句 '+(Math.floor(at/3)+1),box);}
+  // Each independent learning check, scoped exercise, role practice and expression
+  // gets its own screen. Preserve the original task IDs and actual record callbacks.
+  for(const node of [...immediate.children]){
+   if(node.tagName==='H3'||node.classList.contains('j-muted'))continue;
+   if(node.tagName==='DETAILS'&&node.querySelector('summary')?.textContent.startsWith('原教材練習')){
+    const rows=[...node.children].filter(x=>x.tagName==='DETAILS');for(const [idx,row] of rows.entries()){row.open=true;const raw=row.querySelector('p'),field=row.querySelector('textarea'),txt=str(raw?.textContent);const base='原教材練習 '+(idx+1);
+     // Long worksheets keep all text in reading order. Break at explicit line or
+     // punctuation boundaries into small screens and keep the original answer field.
+     const chunks=[];let cur='';const tokens=txt.match(/[^。！？；\n]+[。！？；\n]*|[。！？；\n]+/gu)||[txt];for(const t of tokens){if(cur&&cur.length+t.length>145){chunks.push(cur);cur='';}cur+=t;}if(cur)chunks.push(cur);
+     if(chunks.length>1&&field){for(const [j,x] of chunks.entries()){const box=el('div','','j-immediate j-chunk');const text=el('p',x);text.style.whiteSpace='pre-wrap';box.append(el('h3',base+' · '+(j+1)+'／'+chunks.length),text);if(j===chunks.length-1)box.append(field,el('small','可回上一畫面查題幹。本題筆記供自我練習；正式紀錄由對應練習提交。','j-muted'));page('practice',base+' '+(j+1)+'／'+chunks.length,box);}}
+     else{const box=el('div','','j-immediate j-chunk');box.append(el('h3',base+'／'+rows.length),row,el('small','本題筆記供自我練習；正式紀錄由老師設計的對應練習提交。','j-muted'));page('practice',base,box);}}
+    continue;
+   }
+   const wrapper=el('div','','j-immediate');if(node.tagName==='DETAILS')node.open=true;wrapper.append(node);page('practice',node.getAttribute('aria-label')||node.querySelector('h4,summary')?.textContent||'詞句練習',wrapper);
+  }
+  for(const node of extras)page('practice','換情境運用',node);
+  const summary=el('div','','j-chunk j-step-review'),status=el('p','','j-muted');summary.append(el('h3','這一段，學會了什麼？'),status);
+  if(str(block.reference)){const d=el('details');d.append(el('summary','回看參考說法'),el('p',block.reference,'j-micro-reference'));summary.append(d);}
+  if(list(block.selfCheck).length)summary.append(checklist(block.selfCheck,'自我核對'));
+  summary.append(el('p','理解核對、老師設計的對應練習與自評完成是不同紀錄。自評不等於正式成績。','j-muted'),bar,steps.querySelector('[data-journey-complete]'));
+  page('feedback','回顧與自評',summary);
+  // Prior/next real block actions are retained at the boundary. Inside the block
+  // a single fixed footer is the only next-page action.
+  const prevBlock=steps.querySelector('[data-journey-prev]'),nextBlock=steps.querySelector('[data-journey-next]'),homeBlock=steps.querySelector('[data-journey-home]');
+  const prev=btn('上一畫面',()=>show(screenIndex-1),'screen-prev'),next=btn('下一畫面',()=>show(screenIndex+1),'screen-next','','j-primary');
+  foot.append(prev,count,next);let refPage=null,refAt=0;
+  function setProgress(){marker.replaceChildren();for(const [kind,label] of [['learn','學習'],['practice','練習'],['feedback','回顧']]){if(!pages.some(p=>p.kind===kind))continue;const step=btn(label,()=>show(pages.findIndex(p=>p.kind===kind)),'phase',kind,'j-phase-chip');step.dataset.phase=kind;if(pages[screenIndex]?.kind===kind)attr(step,'aria-current','step');marker.append(step);}}
+  function show(at,save=true){stop();if(refPage){refPage.remove();refPage=null;}screenIndex=Math.max(0,Math.min(Number(at)||0,pages.length-1));for(const [idx,p] of pages.entries())p.card.hidden=idx!==screenIndex;const p=pages[screenIndex];phase.textContent=({'learn':'學習','practice':'練習','feedback':'回顧'})[p.kind]+' · '+p.label;count.textContent=(screenIndex+1)+'／'+pages.length;setProgress();
+   prev.disabled=screenIndex===0&&!prevBlock;prev.textContent=screenIndex===0?'上一小段':'上一畫面';prev.onclick=()=>screenIndex===0?prevBlock?.click():show(screenIndex-1);
+   next.textContent=screenIndex===pages.length-1?(nextBlock?'下一小段':'回單元選段'):'下一畫面';next.onclick=()=>screenIndex===pages.length-1?(nextBlock||homeBlock)?.click():show(screenIndex+1);
+   if(p.kind==='feedback'){const k=s.id+'/'+blockIndex;status.textContent=checked.has(k)?'本段理解題已答對，可回到練習重做。':block.check?'本段尚無答對的理解核對紀錄，可返回重練。':'本段以詞句練習或開放表達為主。可回到練習頁重練、核對參考說法。';}
+   main.scrollTop=0;paintAids();if(save){ping();phase.tabIndex=-1;phase.focus({preventScroll:true});}
+  }
+  function openReference(){if(!list(model?.original).length)return;stop();for(const p of pages)p.card.hidden=true;if(refPage)refPage.remove();refPage=el('section','','j-screen j-reference-screen');refPage.dataset.journeySourceScreen='';deck.append(refPage);refAt=0;drawReference();}
+  function drawReference(){stop();refPage.replaceChildren();const rows=model.original,limit=innerHeight<950?1:2;const idx=refAt;refPage.append(el('h3','完整教材 · 原文 '+(idx+1)+'–'+Math.min(idx+limit,rows.length)+'／'+rows.length),reading(rows.slice(idx,idx+limit),s.id==='dialogue'));phase.textContent='教材回查 · 不影響目前學習進度';count.textContent='原文 '+(Math.floor(idx/limit)+1)+'／'+Math.ceil(rows.length/limit);prev.disabled=idx===0;prev.textContent='上一段原文';prev.onclick=()=>{refAt=Math.max(0,refAt-limit);drawReference()};next.textContent=idx+limit<rows.length?'下一段原文':'返回學習';next.onclick=()=>{if(idx+limit<rows.length){refAt+=limit;drawReference()}else show(screenIndex,false)};const b=btn('返回目前畫面',()=>show(screenIndex,false),'reference-back');refPage.append(b);main.scrollTop=0;paintAids();}
+  if(!list(model?.original).length)ref.hidden=true;
+  // Move the original modal host out of the content grid, leaving one real visible screen.
+  content.closest(".j-learning-layout").remove();dialog.showModal();show(screenIndex,false);heading.tabIndex=-1;heading.focus({preventScroll:true});
+ }
+ function render(focus){stop();if(activeDialog?.open)activeDialog.close();activeDialog=null;glossClients.length=0;host.replaceChildren();host.classList.add('huayu-journey');host.dataset.pinyin=String(py);host.dataset.translation=String(tr);
   const layout=el('div','','j-learning-layout');content=el('div','','j-learning-content');layout.append(curriculum(),content);const glossBar=el('div','','j-bar');
   if(entries.length){const pyButton=btn('關鍵詞拼音',()=>{py=!py;host.dataset.pinyin=String(py);attr(pyButton,'aria-pressed',String(py));paintAids();},'pinyin');attr(pyButton,'aria-pressed',String(py));glossBar.append(pyButton,studyGlossPicker(glossLang,lang=>{glossLang=lang;for(const fn of glossClients)fn();},entries.some(x=>x.gloss?.values?.ko)));}
   host.append(glossBar,layout);
-  const s=sections.find(x=>x.id===sectionId);if(showHome||!s)unitHome();else unitBlock(s,s.blocks[blockIndex]);const o=source();if(o)content.append(o);paintAids();
-  if(focus){const h=host.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}
+  const s=sections.find(x=>x.id===sectionId);if(showHome||!s){unitHome();const o=source();if(o)content.append(o);paintAids();if(focus){const h=host.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}}else{
+   const meta=unitBlock(s,s.blocks[blockIndex]);mountStepScreens(meta,glossBar);paintAids();
+  }
  }
  render(false);
 }
@@ -14017,7 +14099,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
  const journeyNotes=new Map();
  let studyModeFocus=null,practiceListOpen=null,studyResult=null;
  let journeyState=null,journeyKey='',journeyModel=null,journeyAvailable=false,journeyPlayback=0,practiceOpen=false;
- let practiceResults=[],journeyRelease='',journeyRev=0,journeyReady=false,journeyQueue=Promise.resolve(),journeyLoaded=false,journeyStatus='';
+ let practiceResults=[],journeyRelease='',journeyRev=0,journeyReady=false,journeyQueue=Promise.resolve(),journeyLoaded=false,journeyStatus='',journeyRouteSignature='';
  if(isStudy&&typeof buildHuayuJourney==='function'&&typeof mountHuayuJourney==='function'){
   try{
    journeyModel=buildHuayuJourney(data);
@@ -14049,7 +14131,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
    if(!currentJourney())return;
    if(!r?.ok||!Number.isInteger(r.rev)||!Array.isArray(r.results)||!r.unit)throw Error();
    journeyRelease=r.unit;journeyRev=r.rev;practiceResults=r.results;journeyReady=true;
-   if(r.route&&r.rev>0)journeyState=r.route;else if(journeyState?.release!==journeyRelease)journeyState=null;
+   if(r.route&&r.rev>0){const local=journeyState;journeyState={...r.route,...(local?.release===journeyRelease&&local.sectionId===r.route.sectionId&&local.blockIndex===r.route.blockIndex?{screen:local.screen}:{})};}else if(journeyState?.release!==journeyRelease)journeyState=null;
    setJourneyStatus('可跨裝置接續；教師只看到已同步的練習紀錄。');
   }catch{setJourneyStatus('本次僅能保留本分頁的學習位置；詞句統計未連線。');}
  }
@@ -14058,10 +14140,11 @@ function student(data,{preview=false,onClose=null,resumeSeat=false}={}){
   let local=false;if(journeyKey)try{sessionStorage.setItem(journeyKey,JSON.stringify({...s,release:journeyRelease}));local=true;}catch{}
   if(preview)return;
   if(!journeyReady){setJourneyStatus(local?'學習位置已保留在本分頁，尚未同步。':'學習位置尚未儲存。');return;}
+  const {screen,...serverRoute}=s;const signature=JSON.stringify(serverRoute);if(signature===journeyRouteSignature)return;journeyRouteSignature=signature;
   setJourneyStatus('同步學習位置中…');
   journeyQueue=journeyQueue.then(async()=>{
    if(!journeyReady||!currentJourney())return;
-   try{const r=await api('study_learning',{p_action:'route',p_token:journeyInvite,p_payload:s,p_rev:journeyRev,p_release:journeyRelease});if(!r?.ok||r.unit!==journeyRelease||r.rev!==journeyRev+1)throw Error();journeyRev=r.rev;setJourneyStatus('學習位置已同步。');}
+   try{const r=await api('study_learning',{p_action:'route',p_token:journeyInvite,p_payload:serverRoute,p_rev:journeyRev,p_release:journeyRelease});if(!r?.ok||r.unit!==journeyRelease||r.rev!==journeyRev+1)throw Error();journeyRev=r.rev;setJourneyStatus('學習位置已同步。');}
    catch{journeyReady=false;setJourneyStatus(local?'未同步；本分頁位置保留。請重新登入以核對跨裝置進度。':'未同步，請不要關閉頁面。');}
   });
  }
