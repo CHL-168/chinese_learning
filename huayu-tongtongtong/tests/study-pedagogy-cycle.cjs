@@ -41,11 +41,11 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
   assert.equal(await visible.locator('.j-cycle-question').textContent(),groups[i][5]);
   assert.equal(await visible.locator('.j-cycle-answer').isVisible(),true);await visible.getByRole('button',{name:'聽提問'}).click();assert.equal(await visible.locator('audio').isVisible(),true);
   const guided=host.locator('[data-cycle-step=guided]');
-  await advanceTo(host,guided.locator('img'));
+  await advanceTo(host,guided.locator('img'));assert.equal(await host.locator('[data-cycle-step=model] audio').evaluate(a=>a._cycleRun),2,'leaving the model cancels pending audio');
   assert.equal(await visible.locator('.j-cycle-answer').isVisible(),false);
   await visible.getByRole('textbox',{name:'這一題的回答'}).fill('我的作答');
   assert.equal(await visible.getByRole('button',{name:'聽示範'}).isVisible(),false);await visible.getByRole('button',{name:'看參考說法'}).click();assert.equal(await visible.locator('.j-cycle-answer').isVisible(),true);await visible.getByRole('button',{name:'聽示範'}).click();
-  await visible.getByRole('button',{name:'返回自己的回答'}).click();assert.equal(await visible.getByRole('textbox',{name:'這一題的回答'}).inputValue(),'我的作答');
+  await visible.getByRole('button',{name:'返回自己的回答'}).click();assert.equal(await visible.locator('audio').isVisible(),false);assert.equal(await visible.locator('audio').evaluate(a=>a._cycleRun),2);assert.equal(await visible.getByRole('textbox',{name:'這一題的回答'}).inputValue(),'我的作答');
   await host.locator('[data-journey-screen-next]').click();assert.equal(await visible.locator('.j-cycle-question').textContent(),'你的朋友怎麼去？');assert.equal(await visible.locator('img').getAttribute('src'),pictures[0]);
   const parallel=host.locator('[data-cycle-step=parallel]');await advanceTo(host,parallel.locator('img'));
   assert.equal(await visible.locator('img').getAttribute('src'),pictures[1]);assert.equal(await visible.locator('.j-cycle-answer').isVisible(),false);
