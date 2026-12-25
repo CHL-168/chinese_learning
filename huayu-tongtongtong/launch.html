@@ -7225,7 +7225,7 @@ function mountFixedClassroomScreens(modal,shell,slide,changed=()=>{}){
  const mo=new MutationObserver(records=>{if(records.some(r=>!(r.target===spacer||r.target===slide&&r.type==='attributes'&&r.attributeName==='style'||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length>0&&[...r.addedNodes,...r.removedNodes].every(e=>e===spacer))))schedule();});mo.observe(slide,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','style']});
  slide.addEventListener('load',()=>schedule(),true);const block=e=>e.preventDefault();slide.addEventListener('wheel',block,{passive:false});slide.addEventListener('touchmove',block,{passive:false});
  slide.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect(),top=slide.getBoundingClientRect().top;if(r.top<top||r.bottom>top+slide.clientHeight){const y=r.top-top+slide.scrollTop;select(offsets.reduce((best,v,i)=>v<=y?i:best,0));}});
- schedule(true);return {reset:()=>{offsets=[0];endsAt=[];index=0;slide.style.clipPath='none';slide.scrollTop=0;schedule(true)},step(dir){const to=index+dir;if(to<0||to>=offsets.length)return false;select(to);return true;},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();mo.disconnect();}};
+ schedule(true);return {reset:()=>{offsets=[0];endsAt=[];index=0;slide.style.clipPath='none';slide.scrollTop=0;schedule(true)},step(dir){cancelAnimationFrame(raf);const reset=Boolean(pending);pending=0;calc(reset);const to=index+dir;if(to<0||to>=offsets.length)return false;select(to);return true;},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();mo.disconnect();}};
 }
 function openClassroom(preview=false){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
