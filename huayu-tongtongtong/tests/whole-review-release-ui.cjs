@@ -58,6 +58,6 @@ const rowFor=r=>{const b=banks.find(x=>x.bank===r.bank),row=b.rows.find(x=>x.ind
  const student=await browser.newPage({viewport:{width:390,height:844}}),se=await setup(student,false);
  await student.goto(app+'/launch.html#a='+token);await student.fill('#who','h000000000000001');await student.fill('#pass','fixture-password');await student.getByRole('button',{name:'登入',exact:true}).click();await student.locator('#begin').click();
  for(let i=0;i<50;i++){await student.getByRole('heading',{name:snapshot.exam[i].prompt,exact:true}).waitFor();assert.equal(await student.locator('#back').count(),0);await student.locator('[name=choice][value="0"]').check();await student.locator('#go').click();}
- await student.locator('#exam-submit').click();await student.getByRole('heading',{name:'已交卷',exact:true}).waitFor();assert.equal(done,true);assert.deepEqual(se,[]);
+ await student.locator('#exam-submit').click();await student.getByRole('heading',{name:'結束考試，請查看評量結果',exact:true}).waitFor();await student.locator('#exam-view-result').click();await student.getByRole('heading',{name:'已交卷',exact:true}).waitFor();assert.equal(done,true);assert.deepEqual(se,[]);
  console.log('PASS: actual HTML teacher selects three approved banks, saves 50 unchanged questions, selects class, publishes; student fixed login answers 50 in order and submits (mock network).');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

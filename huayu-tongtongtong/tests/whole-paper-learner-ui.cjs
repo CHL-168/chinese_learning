@@ -43,7 +43,7 @@ async function run(band){const browser=await chromium.launch({executablePath:pro
  if(unique){for(let j=0;j<count;j++)await page.locator('[name=learner-matrix-'+j+'][value="5"]').check();await page.locator('#learner-matrix-next').click();await page.getByText(/每個選項只限使用一次。/).first().waitFor();assert.equal(groupCalls,0);}
  for(let j=0;j<count;j++)await page.locator('[name=learner-matrix-'+j+'][value="'+picks[j]+'"]').check();await page.locator('#learner-matrix-next').click();
  for(let i=count;i<20;i++){await page.getByRole('heading',{name:items[i].prompt,exact:true}).waitFor();await page.locator('[name=choice][value="1"]').check();await page.locator('#go').click();}
- await page.locator('#exam-submit').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
+ await page.locator('#exam-submit').click();await page.getByRole('heading',{name:'結束考試，請查看評量結果',exact:true}).waitFor();await page.locator('#exam-view-result').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
  assert.equal(await page.locator('.exam-answer-receipt li').count(),20);assert.match(await page.locator('.exam-answer-receipt').textContent(),/我的答案：.*正確答案：/);assert.equal(await page.getByText('不要顯示逐題解析').count(),0);assert.equal(groupCalls,1);assert.equal(singleCalls,20-count);assert.equal(done,true);assert.deepEqual(errors,[]);
  console.log('PASS student Band '+band+': independent per-question vertical choices, atomic submission, elapsed display, five languages and forward-only final submission (mock requests).');
  }finally{await browser.close()}}

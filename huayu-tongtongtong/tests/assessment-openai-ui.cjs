@@ -63,11 +63,11 @@ const course={title,source:source.repeat(4),sourceChecked:true,slides:[],study:[
  await p.click('#begin');
  const levels=['zh-Hant','en','vi','id','ja'];
  const plays=['▶ 播放聽力','▶ Play audio','▶ Phát audio','▶ Putar audio','▶ 音声再生'];
- await p.locator('label.option').first().waitFor({state:'visible'});
+ await p.locator('#play-listen').waitFor({state:'visible'});assert.equal(await p.locator('#assessment-answer-phase').isHidden(),true);
  const opts=await p.locator('label.option').allTextContents();assert(opts.length>0);const stem=await p.locator('.exam h2').first().textContent();
  for(let i=0;i<levels.length;i++){await p.locator('#aom-interface-language').selectOption(levels[i]);assert.equal(await p.locator('#play-listen').textContent(),plays[i]);assert.deepEqual(await p.locator('label.option').allTextContents(),opts);assert.equal(await p.locator('.exam h2').first().textContent(),stem);}
  await p.locator('#aom-interface-language').selectOption('zh-Hant');await p.click('#play-listen');
- await p.waitForFunction(()=>document.querySelector('#listen')?.ended);
+ await p.waitForFunction(()=>document.querySelector('#listen')?.ended);await p.locator('#assessment-answer-phase').waitFor({state:'visible',timeout:20000});
  assert.equal(await p.getAttribute('#listen','src'),approved);
  assert.equal(calls.length,2);assert.deepEqual(errors,[]);console.log('PASS teacher synthesis, review, quota failure, fixed student playback');
  }finally{await browser.close()}

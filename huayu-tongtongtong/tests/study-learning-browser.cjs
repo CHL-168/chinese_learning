@@ -120,7 +120,7 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  await p.locator('[data-study-mode=practice]').click();await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
  await p.getByRole('button',{name:'暫存並離開'}).click();await p.getByRole('heading',{name:'自學已暫存'}).waitFor();
  assert.equal(draft.answers[0].text,'我想從學校搭車去。');
- p=await make(1100);await login(p,articleKey);await entry(p,'text').waitFor();assert.equal(await entry(p,'dialogue').count(),0);
+ p=await make(1100);await login(p,articleKey);await entry(p,'text').waitFor();assert.equal(await entry(p,'dialogue').count(),1);assert.equal(await entry(p,'dialogue').isDisabled(),true);
  const art=await p.evaluate(d=>buildHuayuJourney(d),article);assert.equal(art.original.length,3);assert.equal(art.band,'B');
  await entry(p,'text').click();await advanceTo(panel(p),panel(p).getByText('看表達提綱',{exact:true}));await panel(p).getByText('看表達提綱',{exact:true}).click();await panel(p).getByRole('textbox',{name:'讀者要做什麼？',exact:true}).fill('帶證件到櫃台');
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);await entry(p,'text').click();await advanceTo(panel(p),panel(p).getByText('看表達提綱',{exact:true}));await panel(p).getByText('看表達提綱',{exact:true}).click();assert.equal(await panel(p).getByRole('textbox',{name:'讀者要做什麼？',exact:true}).inputValue(),'帶證件到櫃台');

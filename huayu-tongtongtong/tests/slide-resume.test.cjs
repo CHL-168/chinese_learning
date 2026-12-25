@@ -102,7 +102,7 @@ function slides(parameter){
  A.deepEqual(await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title)),before.reverse());
  await p.evaluate(()=>moveSlide(0));
  await p.locator('#start-classroom').click();
- const modal=p.getByRole('dialog',{name:'上課簡報'});
+ const modal=p.getByRole('dialog',{name:'課堂簡報'});
  await modal.waitFor();A.equal(await modal.locator('h2').innerText(),before[0]);
  // Right arrow advances fixed continuation screens before the next original page.
  await p.waitForFunction(()=>Number(document.querySelector('.classroom-screen-nav')?.dataset.screenCount)>0);

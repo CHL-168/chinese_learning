@@ -54,12 +54,12 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
  const answer=async(choice=0)=>{await trial.locator('[name=q20-choice][value="'+choice+'"]').check();await trial.locator('#q20-next').click();};
  for(let i=1;i<=9;i++){await step(i).waitFor();a.equal((await trial.textContent()).includes('只在核對和交卷後看得到的解析'),false);await answer(i===1?2:0);}
  await step(10).waitFor();a.equal((await trial.textContent()).includes('測試講稿不可外露'),false);
- await trial.getByRole('heading',{name:exam[9].prompt,exact:true}).waitFor();
+ a.equal(await trial.locator('#q20-answer-phase').isHidden(),true);
  await p.evaluate(()=>{const original=watchAssessmentAudio;window.watchAssessmentAudio=(...args)=>original(...args,{stallMs:800,intervalMs:50});});
  await trial.locator('#q20-play').click();await trial.getByText(/音檔未完整播放/).waitFor();a.equal(await trial.locator('#q20-next').isDisabled(),true);a.equal(await trial.locator('#q20-play').isEnabled(),true);await trial.locator('#q20-play').click();await p.waitForFunction(()=>document.querySelector('#q20-audio')?.currentTime>0);await p.waitForFunction(()=>document.querySelector('#q20-next')?.disabled===false);await trial.getByText('播放完畢，請選擇答案。',{exact:true}).waitFor();await answer();
  for(let i=11;i<=18;i++){await step(i).waitFor();a.equal((await trial.textContent()).includes('測試講稿不可外露'),false);await trial.locator('#q20-skip').click();}
  for(let i=19;i<=20;i++){await step(i).waitFor();await trial.locator('#q20-skip').click();}
- await trial.locator('#q20-submit').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
+ await trial.locator('#q20-submit').click();await trial.locator('#q20-load').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
  await trial.getByText('閱讀 9／9 · 聽力 1／9',{exact:true}).waitFor();
  await trial.getByText(/略過 10 題/).waitFor();
  await trial.getByText('正確答案',{exact:true}).click();await trial.getByText(/我的答案：/).first().waitFor();a.equal((await trial.textContent()).includes('只在核對和交卷後看得到的解析'),false);

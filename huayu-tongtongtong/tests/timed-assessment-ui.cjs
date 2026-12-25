@@ -39,7 +39,7 @@ const headers={'access-control-allow-origin':'*','access-control-allow-headers':
  await page.getByText(/課堂評量剩餘時間/).waitFor();
  await page.locator('[name=learner-matrix-0][value="5"]').check();await page.locator('[name=learner-matrix-1][value="1"]').check();await page.locator('[name=learner-matrix-2][value="2"]').check();await page.locator('#learner-matrix-next').click();
  await page.getByRole('heading',{name:items[3].prompt,exact:true}).waitFor();
- await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor({timeout:10000});
+ await page.getByRole('heading',{name:'結束考試，請查看評量結果',exact:true}).waitFor({timeout:10000});await page.locator('#exam-view-result').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
  await page.getByText('時間已到，已確認作答自動交卷。',{exact:true}).waitFor();
  assert.equal(groupCalls,1);assert.equal(singleCalls,0);assert.equal(done,true);assert.deepEqual(errors,[]);
  console.log('PASS timed browser: server-clock countdown, atomic group, automatic expiry state receipt, no extra commits.');

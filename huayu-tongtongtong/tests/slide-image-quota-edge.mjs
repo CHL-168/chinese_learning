@@ -35,5 +35,7 @@ await run(good,()=>response(503,{error:{code:'server_is_overloaded'}},{'retry-af
 await run(good,()=>{throw new DOMException('PRIVATE','TimeoutError');},'provider_timeout',504,undefined,2);
 const successful=await run(good,()=>response(200,{data:[{b64_json:'UklGRk3q'}]}),undefined,200,undefined,2);
 assert.equal(successful.image,'data:image/webp;base64,UklGRk3q');
+const stylePrompt=network[1].body.prompt;for(const word of ['black outlines','pure white','negative space','visual clutter','hatching','textures','three comparison panels','line thickness consistent','classroom projection size'])assert(stylePrompt.includes(word),'missing visual-style contract: '+word);
+assert.equal(network[1].body.n,1);assert.equal(network[1].body.output_format,'webp');
 assert.equal((await send({Origin:'https://wrong.invalid'})).status,403);
 console.log('PASS mocked Edge: app gate vs OpenAI quota/credit/key limits vs rate, Retry-After, no provider calls after local rejection/no automatic retries, no upstream error leakage');

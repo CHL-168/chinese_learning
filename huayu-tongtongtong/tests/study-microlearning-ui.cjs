@@ -57,10 +57,10 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
  await actual.locator('[data-journey-module=vocabulary]').click();
  assert.equal(await actual.locator('.j-screen:not([hidden])').getAttribute('data-journey-screen'),'practice');
  assert.equal(await actual.locator('.j-step-top [data-journey-pinyin]').isVisible(),false);
- assert.match(await actual.locator('[data-journey-screen-next]').textContent(),/下一題|下一項練習|回單元選段/);
+ assert.equal(await actual.locator('[data-journey-screen-next]').textContent(),'下頁');
  const drill=actual.locator('.j-screen:not([hidden]) .study-practice');
  if(await drill.count()){
-  assert.match(await actual.locator('[data-journey-screen-next]').textContent(),/下一項練習/);
+  assert.equal(await actual.locator('[data-journey-screen-next]').textContent(),'下頁');
   assert.equal(await drill.getByRole('button',{name:'上一題',exact:true}).isDisabled(),true);
   const card=await drill.locator('h3').textContent();
   await drill.getByRole('button',{name:'下一題',exact:true}).click();
@@ -70,7 +70,7 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
  }
  await advanceTo(actual,actual.locator('[data-journey-practice="0"]'));await actual.locator('[data-journey-practice="0"]').first().click();
  await p.locator('#study-inline-question').waitFor();assert.equal(await p.locator('#study-inline-question').textContent(),sample.items[0].prompt);
- assert.equal(await p.locator('.study-category-links button').count(),4);
+ assert.equal(await p.locator('.study-category-links button').count(),5);
  assert.equal(await p.locator('.study-question-list button').count(),1);
  assert.match(await p.locator('[data-study-practice-content] .step').textContent(),/詞彙.*1／1/);
  assert.equal(await p.locator('[data-study-question-phase=context]').isVisible(),false);
