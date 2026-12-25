@@ -34,9 +34,10 @@ test('P0-1 (2): login page offers the demo entry and the student guide, without 
   assert.match(html, /id="demo-enter-btn"[^>]*>免登入體驗：評審／訪客示範模式</);
   assert.match(html, /id="student-guide"/);
   assert.match(html, /學生由此進/);
-  assert.match(html, /個人學習連結，或用手機掃描課堂上的 QR Code/);
+  assert.match(html, /班級 QR Code 或連結只提供活動入口，不取代學生登入/);
+  assert.match(html, /請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口/);
   // Demo entry is only rendered and wired for the ordinary teacher login, never for student entries.
-  assert.ok(html.includes("'</p>'+(liveStudentEntry()?'':loginEntrySplit())+'<form id=\"form\">'"));
+  assert.ok(html.includes("+(liveStudentEntry()?'':loginEntrySplit())+'<form id=\"form\">'"));
   assert.ok(html.includes("if(!liveStudentEntry())on('demo-enter-btn',demoEnter);"));
   // Existing routing and the anonymous poll guest RPC are untouched.
   assert.ok(html.includes("if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();"));
