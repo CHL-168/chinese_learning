@@ -103,6 +103,48 @@ body.staff{background:#f3f5ef}
 @media(max-width:620px){.staff .hub-course,.staff .hub-steps,.staff .hub-settings{grid-template-columns:1fr}.staff .hub-tabs button{font-size:.78rem}.staff .hub-course-actions{width:100%}}
 
  .staff .material-structure-toolbar{display:flex;gap:9px 13px;align-items:center;flex-wrap:wrap;border:1px solid #c7ded4;background:#f0f8f4;border-radius:9px;padding:8px 10px;margin:9px 0;}.staff .material-structure-toolbar p{margin:0;flex:1;min-width:150px}.staff .material-structure-controls{margin:9px 0;border-top:1px solid #e4eee9;padding-top:8px}.staff .material-structure-form{margin:10px 0;padding:9px;border:1px solid #c7ded4;border-radius:9px;background:#f8fbf9}.staff .material-structure-form textarea{font:inherit;width:100%;min-height:90px} 
+
+/* Learning history dashboard: verified denominators and existing drill-downs. */
+.history-dashboard{--history-green:#28745b;--history-cream:#fcf9f2;--history-amber:#9c6b34;--history-gray:#e6eae3;min-width:0}
+.history-dashboard .hist-intro{background:#183e34;border-radius:18px;padding:clamp(18px,3vw,28px)}
+.history-dashboard .history-section-nav{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.6rem;background:#f0f5ef;border:1px solid #dce7db;border-radius:12px}
+.history-dashboard .history-section-nav button{min-height:40px;color:#254e3e;background:#fff;border:1px solid #c5d7c9;border-radius:8px;font-weight:650;flex:1 1 8rem}
+.history-dashboard .history-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.history-dashboard .history-layout>*,.history-dashboard .hist-panel{min-width:0;overflow-wrap:anywhere}
+.history-dashboard .history-layout>section:focus{outline:2px solid #537e66;outline-offset:3px}
+.history-dashboard .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2rem),1fr));gap:9px}
+.history-dashboard .stats .stat{position:relative;text-align:start;color:var(--ink);padding:12px 14px;background:var(--history-cream);border:1px solid #e0dfd0;min-width:0;min-height:88px}
+.history-dashboard .stats .stat[aria-pressed=true]{outline:2px solid var(--history-green);outline-offset:1px;background:#e7f3ea}
+.history-dashboard .stats .stat b{font-size:clamp(1.25rem,2.2vw,1.8rem);font-variant-numeric:tabular-nums;color:#22563f}
+.history-dashboard .stats .stat small{display:block;color:var(--muted);font-size:.72rem;margin-top:.2rem}
+.history-dashboard .history-class-grid,.history-dashboard .history-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem}
+.history-dashboard .history-class-grid .history-class-meter,.history-dashboard .history-skill-card{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;padding:.8rem;border:1px solid #dbe6d8;border-radius:11px;background:#f7faf6;min-width:0}
+.history-dashboard .history-class-grid .history-class-meter meter{grid-column:auto;width:100%}
+.history-dashboard .history-class-meter .history-big,.history-dashboard .history-skill-card .history-big{font-size:clamp(1.2rem,2vw,1.7rem);font-weight:760;font-variant-numeric:tabular-nums;color:#1e5841}
+.history-dashboard .history-visual-track{display:flex;height:14px;overflow:hidden;border-radius:6px;background:#e1e8df}
+.history-dashboard .history-visual-track i{height:100%;display:block;background:var(--history-green)}
+.history-dashboard .history-visual-track i[data-part=ongoing],.history-dashboard .history-visual-track i[data-part=pending]{background:#c18a45}
+.history-dashboard .history-visual-track i[data-part=not_started]{background:#b9c4b9}
+.history-dashboard .history-visual-track i[data-part=wrong]{background:#c18a45}
+.history-dashboard .history-roster-chart{display:grid;gap:.5rem;padding:14px;background:#f5f8f2;border-radius:10px}
+.history-dashboard .history-roster-chart .history-big{font-size:1.45rem;line-height:1.25;color:#22563f;font-weight:760}
+.history-dashboard .history-roster-chart .history-visual-track{height:21px}
+.history-dashboard .history-roster-chart .history-visual-track button{min-width:0;padding:0;border:0;border-radius:0;min-height:21px;height:21px;flex-shrink:0}
+.history-dashboard .history-roster-chart .history-visual-track button[data-part=done]{background:var(--history-green)}
+.history-dashboard .history-roster-chart .history-visual-track button[data-part=ongoing]{background:#c18a45}
+.history-dashboard .history-roster-chart .history-visual-track button[data-part=not_started]{background:#b9c4b9}
+.history-dashboard .history-roster-chart .history-visual-track button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #20382d}
+.history-dashboard .history-roster-chart .sub{line-height:1.4}
+.history-dashboard .history-skill-card{appearance:none;text-align:start;color:inherit;width:100%;min-height:44px}
+.history-dashboard .history-skill-card[aria-pressed=true]{outline:2px solid var(--history-green);outline-offset:2px;background:#e7f3ea}
+.history-dashboard .history-skill-card .sub{white-space:normal;overflow-wrap:anywhere}
+.history-dashboard .history-practice-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem;list-style:none;padding:0;margin:.2rem 0}
+.history-dashboard .history-practice-counts li{border:1px solid #dce7db;background:#f7faf6;border-radius:10px;padding:.75rem;display:grid;gap:.3rem}
+.history-dashboard .history-practice-counts b{font-size:1.3rem;font-variant-numeric:tabular-nums;color:#22563f}
+.history-dashboard .history-detail-zone .record{background:#fcfdfb}
+.history-dashboard .hh-remedy progress,.history-dashboard .history-question-results meter{width:100%}
+@media(min-width:1100px){.history-dashboard .history-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.history-dashboard .history-full{grid-column:1/-1}}
+@media(max-width:560px){.history-dashboard .history-section-nav button{flex:1 1 8rem}.history-dashboard .stats .stat{min-height:72px;padding:9px}.history-dashboard .bar{grid-template-columns:minmax(0,1fr) auto;gap:.35rem}.history-dashboard .bar .track{grid-row:2;grid-column:1/-1}}
 .history-class-meter{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,2fr);gap:.3em .8em;padding:.65em 0;border-top:1px solid #d6e6db;align-items:center}.history-class-meter meter,.history-question-results meter{width:100%;height:1.25em;accent-color:#26644d}.history-class-meter meter{grid-column:1/-1}.history-insight-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.7em}.history-insight-controls [aria-pressed=true]{background:#d9eee2;color:#154535;border-color:#28654e}.history-question-results{margin-top:12px}.history-question-results details{margin-top:8px}.history-class-overview{margin-bottom:12px}
 
 .staff .staff-main>section[hidden],.staff #panel-distribution[hidden],.staff #edits[hidden],.staff .hub-actions button[hidden]{display:none!important}
@@ -291,6 +333,29 @@ body.exam .slide-guide,body.exam .study-language-settings,body.exam #demo-guide{
 .huayu-journey [hidden],#study-legacy-reader[hidden]{display:none!important}.huayu-journey *{box-sizing:border-box}.huayu-journey h2,.huayu-journey h3,.huayu-journey h4{color:var(--j-ink);line-height:1.35;margin:.35em 0}.huayu-journey h2{font-size:clamp(1.35rem,5vw,2.1rem)}.huayu-journey h3{font-size:clamp(1.15rem,4vw,1.55rem)}.huayu-journey p{margin:.5rem 0;line-height:1.65}.huayu-journey .j-kicker{font-size:.88rem;font-weight:700;letter-spacing:.03em;color:var(--j-muted)}.huayu-journey .j-hero{background:#e9f4ec;border-radius:.95rem;padding:clamp(.75rem,3vw,1.4rem);margin-block-end:1rem}.huayu-journey .j-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.huayu-journey button{text-align:start;padding:.6rem .82rem;min-height:44px;background:#fff;color:var(--j-ink);border:1px solid var(--j-line);border-radius:.68rem;line-height:1.35;white-space:normal}.huayu-journey button:hover:not(:disabled){background:#eef6f2}.huayu-journey :is(button,summary):focus-visible{outline:3px solid #9a5624;outline-offset:2px}.huayu-journey .j-primary{background:var(--j-accent);color:#fff;border-color:var(--j-accent);font-weight:700}.huayu-journey .j-primary:hover:not(:disabled){background:#194a37}.huayu-journey .j-card{display:grid;align-content:start;gap:.32rem;min-height:6rem}.huayu-journey .j-card small,.huayu-journey .j-muted{color:var(--j-muted);font-size:.87rem}.huayu-journey .j-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.48rem;margin:.7rem 0}.huayu-journey .j-bar label{display:inline-flex;gap:.35rem;align-items:center;min-height:44px;margin:0;color:var(--j-muted)}.huayu-journey .j-chunk,.huayu-journey .j-exercise{border:1px solid var(--j-line);border-radius:.85rem;padding:clamp(.65rem,2vw,1rem);margin:.65rem 0;background:#fff}.huayu-journey .j-reading{margin:.4rem 0;padding:0;list-style:none}.huayu-journey .j-reading li{padding:.55rem 0;border-bottom:1px solid #edf2ee}.huayu-journey .j-reading p{margin:.25rem 0;white-space:pre-wrap}.huayu-journey .j-reading strong{font-size:.86rem;color:var(--j-accent)}.huayu-journey .j-exercise{background:#fcf3e3;border-color:#e6d3ad}.huayu-journey .j-answers{display:grid;gap:.45rem}.huayu-journey .j-answers button[aria-pressed=true]{background:#dceee3;border-color:#42735c}.huayu-journey .j-feedback:not(:empty){padding:.5rem .65rem;border-left:3px solid #528269;background:#fff}.huayu-journey details{margin-block:.65rem;padding:.42rem .55rem}.huayu-journey summary{cursor:pointer;font-weight:650;min-height:40px;align-content:center}.huayu-journey audio{max-width:100%}.huayu-journey img{display:block;max-width:100%;max-height:24rem;object-fit:contain;border-radius:.75rem;margin:.55rem auto}.huayu-journey .j-term-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.45rem;padding:0;list-style:none}.huayu-journey .j-term-grid li{padding:.55rem;border-radius:.62rem;border:1px solid var(--j-line);background:#eff7f2}.huayu-journey .j-steps{justify-content:space-between}.huayu-journey .j-source{border-top:1px solid var(--j-line);margin-top:1rem}.huayu-journey .j-py,.huayu-journey .j-tr{display:block;color:var(--j-muted);font-size:.9em}.huayu-journey[data-pinyin=false] .j-py,.huayu-journey[data-translation=false] .j-tr{display:none!important}
 @media(max-width:500px){.huayu-journey .j-card-grid{grid-template-columns:1fr}.huayu-journey .j-card{min-height:4.9rem}.huayu-journey .j-steps button{flex:1}}
 .huayu-journey .j-exercise input[type=text]{display:block;width:100%;min-height:44px;margin:.3rem 0 .6rem;}
+
+/* TBCL dashboard: source-backed, color plus numbers, progressive detail. */
+.tbcl-analysis.exam-theatre{width:min(1180px,calc(100% - 1.5rem));max-width:1180px;background:#f6f5ee;color:#193a30;padding:clamp(12px,2vw,25px);border-radius:18px}
+.tbcl-analysis>.tbcl-dashboard-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;align-items:start;background:#1d4136;color:#fff8e6;border-radius:14px;padding:clamp(12px,1.8vw,18px);margin-bottom:.5rem}
+.tbcl-dashboard-head h2{margin:.22em 0;font-size:clamp(1.2rem,2.3vw,1.65rem);overflow-wrap:anywhere}.tbcl-dashboard-head p{margin:.4em 0;color:#e1e9db}.tbcl-dashboard-head .tbcl-kicker{color:#e0c889}.tbcl-dashboard-head button{background:#fff8e6;color:#1d4136;min-height:44px}
+.tbcl-dashboard{display:grid;gap:12px;min-width:0}.tbcl-dashboard [hidden]{display:none!important}
+.tbcl-dashboard-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:.35rem;background:#e9eee7;border-radius:11px}
+.tbcl-dashboard-tabs button{min-height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:#31564a;font-weight:750;flex:1 1 9rem}
+.tbcl-dashboard-tabs button[aria-selected="true"]{background:#1f5748;color:#fff;border-color:#1f5748}.tbcl-dashboard-tabs button:focus-visible,.tbcl-dashboard button:focus-visible{outline:3px solid #a86a2d;outline-offset:2px}
+.tbcl-dashboard-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0}.tbcl-dashboard-body:has(.tbcl-evidence:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(260px,32%)}
+.tbcl-dashboard-panels,.tbcl-panel{min-width:0}.tbcl-panel{padding:clamp(12px,2vw,22px);border-radius:13px;background:#fff;border:1px solid #d7e2da}.tbcl-overview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:.8rem}.tbcl-overview-layout .tbcl-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.tbcl-overview-layout .tbcl-chart-card{margin:0}.tbcl-panel h3{margin:.12rem 0 .7rem;font-size:1.17rem}.tbcl-panel h4{margin:.15rem 0 .55rem}.tbcl-panel p{line-height:1.5}
+.tbcl-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:.6rem 0 1.1rem}.tbcl-kpi{background:#f0f6f2;border:1px solid #d2e3d7;border-radius:12px;padding:.85rem;min-width:0;text-align:left;color:#214c3f}.tbcl-kpi strong{display:block;font-size:clamp(1.35rem,3vw,2.15rem);font-variant-numeric:tabular-nums;margin:.3rem 0}.tbcl-kpi small{display:block;color:#435e54;font-size:.79rem;line-height:1.45}.tbcl-kpi .tbcl-kpi-track{height:7px;border-radius:8px;background:#dce9df;overflow:hidden;margin:.65rem 0}.tbcl-kpi-track b{display:block;height:100%;background:#357d62;border-radius:inherit}
+.tbcl-phase-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.55rem 0 1rem}.tbcl-phase-strip>div{padding:.6rem .7rem;background:#f6f8f4;border-radius:9px;border:1px solid #d9e5d9}.tbcl-phase-strip b{display:block}.tbcl-phase-strip small{color:#456457;overflow-wrap:anywhere}.tbcl-phase-strip [data-ready="false"]{background:#f4f2ed;border-color:#e6ddcf}
+.tbcl-chart-card{background:#fafbf8;border:1px solid #d6e2d8;border-radius:12px;padding:1rem;margin-bottom:.8rem}.tbcl-chart-card h4{font-size:1rem}
+.tbcl-level-legend{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.84rem;margin:.4rem 0 .8rem;color:#38574b}.tbcl-level-legend i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.3rem}.tbcl-core{background:#2c8066}.tbcl-extra{background:#d5a84b}
+.tbcl-level-row{width:100%;display:grid;grid-template-columns:minmax(4.3rem,auto) minmax(0,1fr) minmax(4.4rem,auto);align-items:center;gap:.6rem;border:0;background:transparent;text-align:left;padding:.4rem;color:#193a30;min-height:44px}.tbcl-level-row:hover{background:#edf5ef}.tbcl-level-row[aria-pressed="true"]{background:#e6f2ea;box-shadow:inset 3px 0 #2c8066}
+.tbcl-level-track{display:flex;height:16px;gap:1px;background:#e5ebe3;border-radius:4px;overflow:hidden}.tbcl-level-track b{height:100%;display:block;min-width:0}.tbcl-level-row strong{font-variant-numeric:tabular-nums;text-align:right}.tbcl-legend-scale{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.5rem 0;color:#486357;font-size:.82rem}.tbcl-legend-scale i{width:1.2rem;height:.85rem;border-radius:3px;display:inline-block}.tbcl-legend-scale [data-heat="1"]{background:#e4f3ed}.tbcl-legend-scale [data-heat="2"]{background:#bfe6d6}.tbcl-legend-scale [data-heat="3"]{background:#7ac4ae}.tbcl-legend-scale [data-heat="4"]{background:#226d5c}
+.tbcl-heat-scroll{border:1px solid #dce7df;border-radius:9px}.tbcl-dashboard .tbcl-heat{border-collapse:separate;border-spacing:4px;margin:0;width:100%;font-variant-numeric:tabular-nums}.tbcl-dashboard .tbcl-heat th,.tbcl-dashboard .tbcl-heat td{border-bottom:0;padding:.44rem .3rem}.tbcl-dashboard .tbcl-heat thead th{background:#eaf1eb;color:#315548;text-align:center}.tbcl-dashboard .tbcl-heat tbody th{background:#f5f7f2;border-radius:6px;font-weight:750}.tbcl-dashboard .tbcl-heat td{text-align:center;background:#f6f8f5;border-radius:6px}.tbcl-dashboard .tbcl-heat td button{width:100%;border:0;border-radius:6px;padding:.4rem .28rem;min-height:44px}.tbcl-dashboard .tbcl-heat td button[data-heat="1"]{background:#e4f3ed;color:#153b30}.tbcl-dashboard .tbcl-heat td button[data-heat="2"]{background:#bfe6d6;color:#143b31}.tbcl-dashboard .tbcl-heat td button[data-heat="3"]{background:#7ac4ae;color:#0c3128}.tbcl-dashboard .tbcl-heat td button[data-heat="4"]{background:#226d5c;color:white}.tbcl-dashboard .tbcl-heat td [data-possible]{background:#f8ead0;color:#71500e;border:1px solid #dcc38e}
+.tbcl-dashboard .tbcl-evidence{position:sticky;top:0;min-width:0;max-height:72vh;overflow:auto;border:1px solid #d1e5d7;border-left:4px solid #32745c;border-radius:12px;margin:0;padding:1rem;background:#f0f7f2}.tbcl-dashboard .tbcl-evidence h4{margin:0;overflow-wrap:anywhere}.tbcl-dashboard .tbcl-evidence p{overflow-wrap:anywhere}
+.tbcl-dashboard-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.7rem 0}.tbcl-dashboard-filters select,.tbcl-dashboard-filters input{font:inherit;min-width:0;width:100%;min-height:42px;padding:.4rem .5rem;border:1px solid #bacdbd;border-radius:7px;background:#fff;color:#25493b}.tbcl-goal-card{background:#f8faf6;border:1px solid #dce7dc;border-radius:10px;padding:.85rem;margin:.65rem 0}.tbcl-goal-card>strong{display:block;margin-bottom:.55rem}.tbcl-goal-link{width:100%;display:grid;grid-template-columns:minmax(3rem,auto) minmax(0,1fr) minmax(6.3rem,auto);gap:.5rem;align-items:center;background:transparent;border:0;text-align:left;font-size:.87rem;min-height:42px;padding:.25rem .3rem;color:#274d40}.tbcl-goal-link:not(:disabled):hover{background:#e4f0e8}.tbcl-goal-meter{height:10px;background:#e0e9e0;border-radius:4px;overflow:hidden}.tbcl-goal-meter b{display:block;height:100%;background:#347d62}.tbcl-goal-link b:last-child{text-align:right}
+.tbcl-method{color:#426157;margin:.65rem 0;font-size:.86rem}.tbcl-method summary{cursor:pointer;font-weight:700}.tbcl-chart-summary{display:flex;gap:.5rem;flex-wrap:wrap}.tbcl-chart-summary span{padding:.42rem .62rem;border:1px solid #d2dfd5;border-radius:8px;background:#edf5ef;color:#315646}
+@media(max-width:950px){.tbcl-overview-layout{grid-template-columns:minmax(0,1fr)}.tbcl-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tbcl-dashboard-body:has(.tbcl-evidence:not([hidden])){grid-template-columns:minmax(0,1fr)}.tbcl-dashboard .tbcl-evidence{position:static;max-height:48vh}.tbcl-dashboard-head{grid-template-columns:minmax(0,1fr)}.tbcl-dashboard-head button{justify-self:end;grid-row:1}}
+@media(max-width:500px){.tbcl-dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tbcl-panel{padding:.65rem}.tbcl-kpi-grid{gap:.4rem}.tbcl-kpi{padding:.6rem}.tbcl-dashboard-tabs button{flex:1 1 42%}.tbcl-phase-strip{grid-template-columns:1fr}.tbcl-level-row{grid-template-columns:minmax(3.25rem,auto) minmax(0,1fr) minmax(3.4rem,auto);gap:.3rem}.tbcl-goal-link{grid-template-columns:minmax(3rem,auto) minmax(0,1fr) minmax(5.5rem,auto)}.tbcl-chart-card{padding:.6rem}}
 .tbcl-analysis .tbcl-count{font-size:clamp(1.4rem,4vw,2.1rem);color:#154d44}.tbcl-heat{width:100%;border-collapse:collapse;margin:.75rem 0}.tbcl-heat :is(th,td){padding:.42rem .30rem;border-bottom:1px solid #d7e5de;text-align:left;overflow-wrap:anywhere}.tbcl-heat small{display:block;font-weight:400}.tbcl-heat button{min-height:44px;font-weight:700}.tbcl-heat [data-heat="1"]{background:#e4f3ed;color:#153b30}.tbcl-heat [data-heat="2"]{background:#bfe6d6;color:#143b31}.tbcl-heat [data-heat="3"]{background:#7ac4ae;color:#0c3128}.tbcl-heat [data-heat="4"]{background:#226d5c;color:white}.tbcl-analysis section.tile{margin:.45rem 0}.tbcl-evidence:not(:empty){background:#eef7f2;border-left:4px solid #32745c;padding:.6rem 1rem;margin:.7rem 0}.tbcl-evidence p{white-space:pre-wrap}.tbcl-heat-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}.tbcl-heat-scroll .tbcl-heat{min-width:580px}.tbcl-evidence ol{padding-inline-start:1.45rem}.tbcl-evidence li{border-bottom:1px solid #d7e5de;padding:.6rem 0}.tbcl-evidence li p{margin:.3rem 0}.tbcl-evidence li small{display:block;color:#405e53}.tbcl-evidence[hidden]{display:none}
 /* P0-1 login entry split and reviewer/guest read-only demo sandbox */
 .entry-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
@@ -2231,7 +2296,7 @@ function demoAnalysisHTML(s){
  const m=demoAnalysisModel(s),level=Number(s.tbclLevel)||0,picked=m.buckets.find(x=>x.lv===level);
  return '<section class="demo-card tbcl-demo" id="demo-tbcl"><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h3>TBCL 學習分析</h3>'
  +'<p>'+(m.live?'已依目前自學進度與評量作答更新。':'目前顯示本課示範分析；完成自學或作答後會即時更新。')+'</p>'
- +'<section><h4>本課 TBCL 詞彙分級分布</h4><div class="tbcl-demo-bars">'
+ +'<div class="tbcl-kpi-grid"><div class="tbcl-kpi"><span>本課生詞</span><strong>'+m.buckets.reduce((n,b)=>n+b.count,0)+'</strong><small>示範教材詞彙</small></div><div class="tbcl-kpi"><span>語法點</span><strong>'+DEMO_LESSON.grammar.length+'</strong><small>示範教材語法</small></div><div class="tbcl-kpi"><span>自學完成</span><strong>'+m.studyDone+'</strong><small>本次示範紀錄</small></div><div class="tbcl-kpi"><span>評量答對／已答</span><strong>'+m.examRight+'／'+m.examDone+'</strong><small>本次示範紀錄</small></div></div><section class="tbcl-chart-card"><h4>本課 TBCL 詞彙分級分布</h4><div class="tbcl-demo-bars">'
  +m.buckets.map(b=>'<button type="button" data-act="tbcl-level" data-i="'+b.lv+'" data-key="tbcl-level-'+b.lv+'" aria-pressed="'+(level===b.lv)+'"><span>第 '+b.lv+' 級</span><i aria-hidden="true"><b style="width:'+b.pct+'%"></b></i><span>'+b.count+' 詞 · '+b.pct+'%</span></button>').join('')
  +'</div>'+(picked?'<p id="demo-tbcl-words">第 '+picked.lv+' 級：'+(picked.words.map(w=>w.w).join('、')||'本課暫無此級詞')+'</p>':'<p id="demo-tbcl-words">點選級別可查看本課詞彙。</p>')+'</section>'+demoRecurrenceHTML(s)
  +'<section><h4>四大能力與 Can-do 達標分析</h4><div class="tbcl-cando">'
@@ -6109,6 +6174,8 @@ function teacher(d,authenticatedTeacher){
     +'<div class="tbcl-demo-bars">'+buckets.filter(b=>b.words.length).map(b=>'<button type="button" data-staff-tbcl-lv="'+b.lv+'"><span>第 '+b.lv+' 級</span><i aria-hidden="true"><b style="width:'+Math.round(b.words.length*100/Math.max(found.length,1))+'%"></b></i><span>'+b.words.length+' 詞</span></button>').join('')+'</div>'
     +'<p id="staff-tbcl-words">'+buckets.filter(b=>b.words.length).map(b=>'第 '+b.lv+' 級：'+b.words.map(w=>w.w).join('、')).join('　')+'</p>'
     +(over.length?'<p>高於本課設定的詞：'+over.map(w=>w.w+'（第 '+w.lv+' 級）').join('、')+'。請教師核對是否保留。</p>':'<p>目前沒有高於本課設定的詞表詞。</p>');
+   let chosen=0;const list=$('staff-tbcl-words');const all=list?.textContent||'';
+   for(const button of host.querySelectorAll('[data-staff-tbcl-lv]')){button.setAttribute('aria-pressed','false');button.onclick=()=>{const lv=Number(button.dataset.staffTbclLv);chosen=chosen===lv?0:lv;for(const b of host.querySelectorAll('[data-staff-tbcl-lv]'))b.setAttribute('aria-pressed',String(Number(b.dataset.staffTbclLv)===chosen));if(list)list.textContent=chosen?'第 '+chosen+' 級：'+(buckets.find(b=>b.lv===chosen)?.words||[]).map(w=>w.w).join('、'):all;};}
    if(note)note.textContent='這是依目前教材原文做的本機分級核對，不代表學生已習得。';
   }catch(e){if(note)note.textContent=e.message||'TBCL 索引暫時無法載入。';}
  }
@@ -6584,7 +6651,7 @@ async function openTbclMaterialAnalysis(title,choice){
  const make=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
  const box=make('dialog');box.className='exam-theatre tbcl-analysis';box.dataset.tbclAnalysis='';box.setAttribute('aria-label','TBCL 學習分析');
  const content=make('div'),notice=make('p','正在讀取本卡所選的核准版本…');notice.setAttribute('role','status');
- box.append(examDraftButton('關閉分析',()=>box.close()),make('h2','TBCL 學習分析｜'+title),make('p','教材與活動分析。只分析所選核准版本，不代表個別學生已習得。'),notice,content);
+ const hero=make('header');hero.className='tbcl-dashboard-head';const desc=make('div');const kicker=make('p','TBCL · 教材與活動分析');kicker.className='tbcl-kicker';desc.append(kicker,make('h2','TBCL 學習分析｜'+title),make('p','只分析所選核准版本，不代表個別學生已習得。'));hero.append(desc,examDraftButton('關閉分析',()=>box.close()));box.append(hero,notice,content);
  document.body.append(box);box.showModal();box.addEventListener('close',()=>box.remove(),{once:true});
  const user=prepUserKey,keys=Object.keys(TBCL_ANALYSIS_PHASES),data={},unread=new Set();
  const selected=keys.filter(k=>choice[k]);
@@ -6596,24 +6663,52 @@ async function openTbclMaterialAnalysis(title,choice){
   selected.forEach((k,i)=>{const d=loaded[i+1];if(!d||!A(d[k]).length)unread.add(k);else data[k]={doc:d,version:choice[k]};});
  }catch(e){notice.textContent='目前無法讀取 TBCL 詞表與核准成果：'+T(e?.message,100);return;}
  const m=makeTbclAnalysis(data,catalog),covered=w=>keys.some(k=>m.counts[k]?.get(w.word)?.count>0);
- const termCount=source=>{const list=m.words.filter(w=>w.source===source);return list.length?list.filter(covered).length+'／'+list.length:'無可辨識資料';};
  const formCounts=m.grammar.map(g=>({g,views:Object.fromEntries(Object.entries(m.records).map(([k,r])=>[k,tbclPatternTraces(g.pattern,r)]))}));
  const withForm=formCounts.filter(x=>Object.values(x.views).some(v=>v.strong.length)).length;
  const usedInTwo=m.words.filter(w=>keys.filter(k=>m.counts[k]?.get(w.word)?.count>0).length>=2).length;
  notice.textContent=Object.keys(data).length+'／3 個核准成果納入；'+usedInTwo+' 個詞跨至少兩個環節出現。';
- const versions=make('ul');keys.forEach(k=>versions.append(make('li',TBCL_ANALYSIS_PHASES[k]+'：'+(data[k]?(data[k].version.level||'')+' · '+savedAt(data[k].version.changed):unread.has(k)?'目前無法讀取':'尚未核准'))));
- const metrics=make('div');metrics.className='material-outcome-grid';content.append(metrics,versions);
- for(const [title,num,description] of [['教材生詞覆蓋',termCount('教材生詞'),'出現詞數／已辨識的教材生詞'],['TBCL 補充詞覆蓋',termCount('TBCL 補充詞'),'出現詞數／所選版本的 TBCL 補充詞'],['語法點形式線索',m.grammar.length?withForm+'／'+m.grammar.length:'無可辨識資料','找到多段形式線索／語法點數，非語意判定']]){
-  const c=make('section');c.className='tile';let n=make('strong',num);n.className='tbcl-count';c.append(make('h3',title),n,make('p',description));metrics.append(c);
+ content.className='tbcl-dashboard';
+ const overview=make('section'),tabBar=make('nav'),panels=make('div'),shell=make('div'),panelMap=new Map(),tabs=new Map();
+ tabBar.className='tbcl-dashboard-tabs';tabBar.setAttribute('role','tablist');tabBar.setAttribute('aria-label','TBCL 分析檢視');
+ panels.className='tbcl-dashboard-panels';shell.className='tbcl-dashboard-body';shell.append(panels);content.append(tabBar,shell);
+ function activate(id,focus=false){
+  if(!panelMap.has(id))return;for(const [k,p] of panelMap){p.hidden=k!==id;const b=tabs.get(k);b.setAttribute('aria-selected',String(k===id));b.tabIndex=k===id?0:-1;}
+  if(!evidence.hidden)evidence.hidden=true;if(focus)tabs.get(id).focus({preventScroll:true});
  }
- const words=make('section'),filter=make('select'),sort=make('select'),rows=make('div'),evidence=make('section');
+ function tab(id,label,panel){
+  panel.id='tbcl-panel-'+id;panel.classList.add('tbcl-panel');panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tbcl-tab-'+id);
+  const b=examDraftButton(label,()=>activate(id,true));b.id='tbcl-tab-'+id;b.dataset.tbclTab=id;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);
+  b.onkeydown=e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const order=[...tabs.keys()],i=order.indexOf(id);activate(order[e.key==='Home'?0:e.key==='End'?order.length-1:(i+(e.key==='ArrowRight'?1:-1)+order.length)%order.length],true);};
+  tabBar.append(b);panels.append(panel);tabs.set(id,b);panelMap.set(id,panel);
+ }
+ const versions=make('div');versions.className='tbcl-phase-strip';keys.forEach(k=>{const p=make('div');p.dataset.ready=String(!!data[k]);p.append(make('b',TBCL_ANALYSIS_PHASES[k]),make('small',data[k]?'已核准 · '+(data[k].version.level||'')+' · '+savedAt(data[k].version.changed):unread.has(k)?'目前無法讀取':'尚未核准'));versions.append(p);});
+ const metrics=make('div'),overviewLayout=make('div');metrics.className='tbcl-kpi-grid';overviewLayout.className='tbcl-overview-layout';overviewLayout.append(metrics);overview.append(make('h3','本課 TBCL 概覽'),versions,overviewLayout);
+ const core=m.words.filter(w=>w.source==='教材生詞'),extras=m.words.filter(w=>w.source==='TBCL 補充詞');
+ for(const [label,n,total,description,target,source] of [['教材生詞覆蓋',core.filter(covered).length,core.length,'有出現的教材生詞','words','教材生詞'],['TBCL 補充詞覆蓋',extras.filter(covered).length,extras.length,'有出現的 TBCL 補充詞','words','TBCL 補充詞'],['跨環節複現',usedInTwo,m.words.length,'至少在兩個環節出現','words','全部詞彙'],['語法點形式線索',withForm,m.grammar.length,'多段固定標記，不是語意判定','forms','']]){
+  const c=examDraftButton('',()=>{activate(target,true);if(target==='words'){filter.value=source;levelFilter.value='all';renderWords();}});c.className='tbcl-kpi';const track=make('div');track.className='tbcl-kpi-track';track.setAttribute('aria-hidden','true');const bar=make('b');bar.style.width=(total?100*n/total:0)+'%';track.append(bar);
+  c.append(make('span',label),make('strong',total?n+'／'+total:'—'),track,make('small',description));metrics.append(c);
+ }
+ const chart=make('section');chart.className='tbcl-chart-card';chart.append(make('h4','詞彙分級分布'),make('p','以教材生詞與 TBCL 補充詞分組。點選級別查看明細。'));
+ const legend=make('div');legend.className='tbcl-level-legend';for(const [cls,label] of [['tbcl-core','教材生詞'],['tbcl-extra','TBCL 補充詞']]){const l=make('span'),i=make('i');i.className=cls;l.append(i,document.createTextNode(label));legend.append(l);}chart.append(legend);
+ const wordLevel=w=>/^[1-5]$/u.test(String(w.level).trim())?String(w.level).trim():'unknown';
+ const levels=['1','2','3','4','5','unknown'],groups=levels.map(l=>({l,core:core.filter(w=>wordLevel(w)===l).length,extra:extras.filter(w=>wordLevel(w)===l).length}));
+ const max=Math.max(1,...groups.map(g=>g.core+g.extra));
+ for(const g of groups){const total=g.core+g.extra;if(g.l==='unknown'&&!total)continue;const label=g.l==='unknown'?'級別待核對':'TBCL '+g.l+' 級';
+  const b=examDraftButton('',()=>{activate('words',true);filter.value='全部詞彙';levelFilter.value=g.l;renderWords();});b.className='tbcl-level-row';b.dataset.tbclLevel=g.l;b.setAttribute('aria-label',label+'，教材生詞 '+g.core+'，TBCL 補充詞 '+g.extra+'，共 '+total+' 詞');
+  const track=make('span');track.className='tbcl-level-track';track.setAttribute('aria-hidden','true');for(const [cls,n] of [['tbcl-core',g.core],['tbcl-extra',g.extra]]){const seg=make('b');seg.className=cls;seg.style.width=100*n/max+'%';track.append(seg);}
+  b.append(make('span',label),track,make('strong',total+' 詞'));chart.append(b);
+ }
+ overviewLayout.append(chart);
+ const overviewNote=make('div');overviewNote.className='tbcl-chart-summary';for(const [k,label] of Object.entries(TBCL_ANALYSIS_PHASES)){const n=m.words.filter(w=>m.counts[k]?.get(w.word)?.count>0).length;overviewNote.append(make('span',label+'｜'+(data[k]?n+' 個詞有出現':unread.has(k)?'無法讀取':'尚未核准')));}overview.append(make('h4','各環節詞彙覆蓋'),overviewNote);
+ const words=make('section'),filter=make('select'),levelFilter=make('select'),sort=make('select'),rows=make('div'),evidence=make('section');
  rows.className='tbcl-heat-scroll';
  filter.setAttribute('aria-label','篩選詞彙來源');['全部詞彙','教材生詞','TBCL 補充詞'].forEach(k=>filter.append(new Option(k,k)));
+ levelFilter.setAttribute('aria-label','篩選詞彙級別');levelFilter.append(new Option('所有級別','all'),...levels.map(l=>new Option(l==='unknown'?'級別待核對':'TBCL '+l+' 級',l)));
  sort.setAttribute('aria-label','詞彙顯示順序');['跨環節優先','缺表達機會優先','未出現優先'].forEach(k=>sort.append(new Option(k,k)));
  const search=make('input');search.type='search';search.placeholder='輸入詞語';search.setAttribute('aria-label','查找詞語');
- const helpers=make('div');helpers.className='flexrow';helpers.append(filter,sort,search);
+ const helpers=make('div');helpers.className='tbcl-dashboard-filters';helpers.append(filter,levelFilter,sort,search);
  evidence.tabIndex=-1;evidence.setAttribute('aria-live','polite');evidence.className='tbcl-evidence';evidence.hidden=true;
- content.append(make('p','下方是核准教材中的接觸與練習機會，不是學生的作答成績或達標率。點選有色數字，即可查到來源位置。'),evidence);
+ shell.append(evidence);
  function showEvidence(title,rs){
   const unique=[...new Set(rs)],heading=make('h4',title),summary=make('p','共 '+unique.length+' 個文字片段；同一片段可能含多次詞語。');
   const list=make('ol'),controls=make('div');controls.className='flexrow';
@@ -6635,9 +6730,10 @@ async function openTbclMaterialAnalysis(title,choice){
   if(!unique.length)evidence.append(make('p','沒有可定位的原句。'));
   render();evidence.hidden=false;evidence.focus();evidence.scrollIntoView({block:'nearest'});
  }
+ const heatBand=n=>n>=30?4:n>=10?3:n>=4?2:1;
  function renderWords(){
   const spread=w=>keys.filter(k=>m.counts[k]?.get(w.word)?.count>0).length,tasks=w=>keys.reduce((n,k)=>n+(m.counts[k]?.get(w.word)?.tasks.size||0),0);
-  const list=m.words.filter(w=>(filter.selectedIndex===0||w.source===filter.value)&&(!search.value||w.word.includes(normalizeWord(search.value))));
+  const list=m.words.filter(w=>(filter.selectedIndex===0||w.source===filter.value)&&(levelFilter.value==='all'||wordLevel(w)===levelFilter.value)&&(!search.value||w.word.includes(normalizeWord(search.value))));
   list.sort((a,b)=>sort.selectedIndex===1?tasks(a)-tasks(b)||spread(b)-spread(a):sort.selectedIndex===2?spread(a)-spread(b):spread(b)-spread(a)||tasks(b)-tasks(a));
   const table=make('table');table.className='tbcl-heat';const head=make('tr');for(const z of ['詞語／來源',...keys.map(k=>TBCL_ANALYSIS_PHASES[k]),'明確表達任務','教師參考回應']){let th=make('th',z);th.scope='col';head.append(th);}const thead=make('thead');thead.append(head);table.append(thead);
   const tbody=make('tbody');table.append(tbody);
@@ -6646,7 +6742,7 @@ async function openTbclMaterialAnalysis(title,choice){
    for(const k of keys){
     const rec=m.counts[k]?.get(w.word),cell=make('td');
     if(rec?.count){const b=examDraftButton(rec.count+' 次',()=>showEvidence(w.word+'｜'+TBCL_ANALYSIS_PHASES[k],rec.evidence));
-      b.dataset.heat=String(Math.min(4,rec.count));b.setAttribute('aria-label',w.word+' 在'+TBCL_ANALYSIS_PHASES[k]+'出現 '+rec.count+' 次');cell.append(b);
+      b.dataset.heat=String(heatBand(rec.count));b.setAttribute('aria-label',w.word+' 在'+TBCL_ANALYSIS_PHASES[k]+'出現 '+rec.count+' 次');cell.append(b);
     }else cell.textContent=rec?'0 次':unread.has(k)?'無法讀取':'尚未核准';
     row.append(cell);
    }
@@ -6657,9 +6753,11 @@ async function openTbclMaterialAnalysis(title,choice){
   }
   rows.replaceChildren(...(list.length?[table]:[make('p','沒有符合的詞語。若未辨識出教材詞表，請先核對教材分區。')]));
  }
- filter.onchange=sort.onchange=search.oninput=renderWords;
- words.append(make('h3','詞彙覆現熱圖'),make('p','同一頁或同一活動中，重複的逐字內容只計一次；共用題材只計一次。教材展開區亦列為可接觸素材，不代表已授課。不另計音檔、拼音、翻譯或教師解析。「明確表達任務」只計指令明確要求用該詞的活動；教師參考回應另列，不計學生可見的複現次數。'),helpers,rows);content.append(words);renderWords();
- const forms=make('section');forms.append(make('h3','語法點複現熱圖'),make('p','以同一句中依序出現的固定標記提供可點查的形式線索；不能單靠字串判定構式義。只有單一標記的用法保留待核對。教師參考答案另列，並不計為學生已看到或已說出的內容。'));
+ filter.onchange=levelFilter.onchange=sort.onchange=search.oninput=renderWords;
+ const heatLegend=()=>{const l=make('div');l.className='tbcl-legend-scale';l.append(make('span','複現強度：'));for(const [n,t] of [[1,'1–3'],[2,'4–9'],[3,'10–29'],[4,'30 以上']]){const i=make('i');i.dataset.heat=String(n);l.append(i,make('span',t));}return l;};
+ const method=(text)=>{const d=make('details');d.className='tbcl-method';d.append(make('summary','計算與核對方式'),make('p',text));return d;};
+ words.append(make('h3','詞彙覆現熱圖'),make('p','點選有色數字，可查看教材、簡報、自學及評量中的實際原句。'),heatLegend(),helpers,rows,method('同一頁或同一活動中，重複的逐字內容只計一次；共用題材只計一次。教材展開區亦列為可接觸素材，不代表已授課。不另計音檔、拼音、翻譯或教師解析。「明確表達任務」只計指令明確要求用該詞的活動；教師參考回應另列，不計學生可見的複現次數。'));renderWords();
+ const forms=make('section');forms.append(make('h3','語法點複現熱圖'),make('p','綠色表示多段固定形式線索；琥珀色表示待人工核對。點選數字查看原句。'),heatLegend(),method('以同一句中依序出現的固定標記提供可點查的形式線索；不能單靠字串判定構式義。只有單一標記的用法保留待核對。教師參考答案另列，並不計為學生已看到或已說出的內容。'));
  const grammarTable=make('table');grammarTable.className='tbcl-heat';
  const grammarHead=make('tr');for(const label of ['語法點／來源',...keys.map(k=>TBCL_ANALYSIS_PHASES[k]),'明確表達指令','教師參考回應']){
   const th=make('th',label);th.scope='col';grammarHead.append(th);
@@ -6670,8 +6768,8 @@ async function openTbclMaterialAnalysis(title,choice){
   const tr=make('tr'),name=make('th',g.pattern);name.scope='row';name.append(make('small',g.source+' · '+(g.level?'TBCL '+g.level+' 級':'級別待核對')));tr.append(name);
   for(const k of keys){const td=make('td'),v=views[k];
    if(!v)td.textContent=unread.has(k)?'無法讀取':'尚未核准';
-   else if(v.strong.length){const b=examDraftButton(v.strong.length+' 處線索',()=>showEvidence(g.pattern+'｜'+TBCL_ANALYSIS_PHASES[k],v.strong));b.dataset.heat=String(Math.min(4,v.strong.length));td.append(b);}
-   else if(v.possible.length)td.append(examDraftButton('待核對 '+v.possible.length+' 處',()=>showEvidence(g.pattern+'｜待核對 '+TBCL_ANALYSIS_PHASES[k],v.possible)));
+   else if(v.strong.length){const b=examDraftButton(v.strong.length+' 處線索',()=>showEvidence(g.pattern+'｜'+TBCL_ANALYSIS_PHASES[k],v.strong));b.dataset.heat=String(heatBand(v.strong.length));td.append(b);}
+   else if(v.possible.length){const b=examDraftButton('待核對 '+v.possible.length+' 處',()=>showEvidence(g.pattern+'｜待核對 '+TBCL_ANALYSIS_PHASES[k],v.possible));b.dataset.possible='';td.append(b);}
    else td.textContent=v.manual?'需人工核對':'0 處';
    tr.append(td);
   }
@@ -6680,8 +6778,8 @@ async function openTbclMaterialAnalysis(title,choice){
  }
  if(formCounts.length){const scroller=make('div');scroller.className='tbcl-heat-scroll';scroller.append(grammarTable);forms.append(scroller);}
  for(const {g,views} of formCounts){
-   const row=make('div');row.className='tile';
-   row.append(make('strong',g.pattern),make('p',g.source+' · '+(g.level?'TBCL '+g.level+' 級':'級別待核對')));
+   const row=make('details');row.className='tbcl-goal-card';
+   row.append(make('summary',g.pattern+'｜依形式線索檢視教學用途'),make('p',g.source+' · '+(g.level?'TBCL '+g.level+' 級':'級別待核對')));
    const chart=make('div');chart.className='material-outcome-grid';row.append(chart);
    const evidenceRows=Object.values(views).flatMap(v=>v.strong);
    for(const [name,role] of [['示範／輸入','input'],['理解題幹','understand'],['表達指令','practice']]){
@@ -6701,17 +6799,17 @@ async function openTbclMaterialAnalysis(title,choice){
  if(!formCounts.length)forms.append(make('p','所選核准版本未提供可辨識的教材語法點或 TBCL 補充語法點。'));
  const goal=make('section');goal.append(make('h3','教學目標對照'),make('p','只顯示儲存時明確標記的目標連結，不用相似度猜測。未標記不代表沒有教。'));
  for(const text of m.goals){
-  const row=make('div');row.className='tile';row.append(make('strong',text));
+  const row=make('div');row.className='tbcl-goal-card';row.append(make('strong',text));
+  const maxLinks=Math.max(1,...keys.map(k=>{const i=A(data[k]?.doc?.goals).findIndex(g=>T(g,300)===text);return i<0?0:new Set(A(m.records[k]).filter(r=>r.goal===i).map(r=>r.slot)).size;}));
   for(const k of keys){
    const d=data[k]?.doc,idx=A(d?.goals).findIndex(g=>T(g,300)===text),matches=idx<0?[]:A(m.records[k]).filter(r=>r.goal===idx);
    const count=new Set(matches.map(r=>r.slot)).size;
-   if(count)row.append(examDraftButton(TBCL_ANALYSIS_PHASES[k]+'｜'+count+' 項明確連結',()=>showEvidence(text+'｜'+TBCL_ANALYSIS_PHASES[k],matches)));
-   else row.append(make('p',TBCL_ANALYSIS_PHASES[k]+'｜'+(!d?(unread.has(k)?'無法讀取':'尚未核准'):'未明確標記')));
+   const b=examDraftButton('',()=>showEvidence(text+'｜'+TBCL_ANALYSIS_PHASES[k],matches));b.className='tbcl-goal-link';b.disabled=!count;const track=make('span');track.className='tbcl-goal-meter';track.setAttribute('aria-hidden','true');const bar=make('b');bar.style.width=(100*count/maxLinks)+'%';track.append(bar);b.append(make('span',TBCL_ANALYSIS_PHASES[k]),track,make('b',count?count+' 項明確連結':(!d?(unread.has(k)?'無法讀取':'尚未核准'):'未明確標記')));row.append(b);
   }
   goal.append(row);
  }
  if(!m.goals.length)goal.append(make('p','未讀到可對照的教學目標。'));
- content.append(forms,goal);
+ tab('overview','分析總覽',overview);tab('words','詞彙複現',words);tab('forms','語法點複現',forms);tab('goals','Can-do 目標對照',goal);activate('overview');
 }
 
 function drawMaterialReadiness(host,materials,readiness,auth){
@@ -13093,13 +13191,14 @@ function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
  const distinct=xs=>new Set(xs.map(w=>w.learner_id).filter(id=>typeof id==='string'&&id)).size;
  const group=(label,scope,complete)=>{
   const attempted=distinct(scope),done=distinct(complete),row=el('div',null,'history-class-meter');
-  row.append(el('strong',label),el('span',done+'／'+attempted+' 位 · '+complete.length+'／'+scope.length+' 筆活動紀錄','sub'));
+  row.append(el('strong',label),el('span',done+'／'+attempted+' 位','history-big'),el('span',complete.length+'／'+scope.length+' 筆活動紀錄','sub'));
   const meter=el('meter',null);meter.min=0;meter.max=Math.max(1,attempted);meter.value=done;
   meter.setAttribute('aria-label',label+'（按學生計）');row.append(meter);return row;
  };
  const study=rows.filter(w=>w.kind==='study'),exams=rows.filter(w=>w.kind==='exam'),submitted=exams.filter(w=>w.done),clips=rows.filter(w=>(w.kind==='study'||(w.kind==='exam'&&w.done))&&voice(w));
- host.replaceChildren(el('h3','班級進度一覽'),el('p','目前篩選範圍：'+distinct(rows)+' 位有活動紀錄的學生、'+rows.length+' 筆活動紀錄。同一位學生跨活動只計一次；不等於全班應繳人數。','sub'),
-  group('自學已完成全部',study,study.filter(w=>historyCompletion(w,itemCounts.get(w.id))==='done')),group('評量已交卷',exams,submitted));
+ const cards=el('div',null,'history-class-grid');
+ cards.append(group('自學已完成全部',study,study.filter(w=>historyCompletion(w,itemCounts.get(w.id))==='done')),group('評量已交卷',exams,submitted));
+ host.replaceChildren(el('h3','班級進度一覽'),el('p','目前篩選範圍：'+distinct(rows)+' 位有活動紀錄的學生、'+rows.length+' 筆活動紀錄。同一位學生跨活動只計一次；不等於全班應繳人數。','sub'),cards);
  if(known){
   const measured=study.map(w=>itemCounts.get(w.id)).filter(r=>Number.isInteger(r?.answered_count)&&Number.isInteger(r.study_total)&&r.study_total>0);
   if(measured.length){
@@ -13111,7 +13210,8 @@ function historyClassOverview(host,rows,{known,voice,isPending,el,itemCounts}){
   const n=k=>clips.reduce((a,w)=>a+itemCounts.get(w.id)[k],0);
   if(!clips.length)host.append(el('p','目前範圍沒有已上傳的自學錄音或已交卷的口語錄音。','sub'));
   else if(countable){
-   host.append(group('口語待回饋',clips,clips.filter(w=>pendingVoice(w)>0)),el('p','待回饋錄音 '+clips.reduce((sum,w)=>sum+pendingVoice(w),0)+'／'+n('clip_count')+' 段。包含已上傳的自學錄音與已交卷的評量錄音，同一學生只計一人。','sub'));
+   cards.append(group('口語待回饋',clips,clips.filter(w=>pendingVoice(w)>0)));
+   host.append(el('p','待回饋錄音 '+clips.reduce((sum,w)=>sum+pendingVoice(w),0)+'／'+n('clip_count')+' 段。包含已上傳的自學錄音與已交卷的評量錄音，同一學生只計一人。','sub'));
   }else host.append(el('p','部分錄音尚缺逐題資料，暫不顯示比例。待回饋清單僅列可確認的紀錄。','sub'));
  }
  else host.append(el('p','口語待回饋：逐題回饋狀態目前未能確認，不以有無總分推算。','sub'));
@@ -13169,7 +13269,7 @@ function historyItemOverview(host,data,{el,btn,previous={},onFilter=()=>{}}){
  const list=v=>Array.isArray(v)?v:[], num=x=>Number.isInteger(x)&&x>=0?x:0;
  const remedyDrafts=new WeakMap();
  const items=list(data.items).filter(i=>Number.isInteger(i.index)&&i.index>=0&&['reading','listening','speaking'].includes(i.type));
- host.replaceChildren(el('h3','按能力與題目看結果'),el('p',num(data.submitted_participants)+' 位學生｜'+num(data.submitted_attempts)+' 筆已交卷紀錄。逐題統計只使用有可驗證作答的紀錄。','sub'));
+ host.replaceChildren(el('h3','依題目檢視評量'),el('p',num(data.submitted_participants)+' 位學生｜'+num(data.submitted_attempts)+' 筆已交卷紀錄。逐題統計只使用有可驗證作答的紀錄。','sub'));
  if(!items.length){host.append(el('p','此版評量沒有可分析的題型資料。','notice'));return;}
  if(!num(data.submitted_attempts))host.append(el('p','這個範圍尚無交卷，本頁只顯示題目。','notice'));
  const skills={reading:'閱讀',listening:'聽力',speaking:'口語'};
@@ -13177,7 +13277,31 @@ function historyItemOverview(host,data,{el,btn,previous={},onFilter=()=>{}}){
  const goals=new Map(items.filter(i=>Number.isInteger(i.goal_index)&&i.goal).map(i=>[String(i.goal_index),'目標 '+(i.goal_index+1)+'：'+i.goal]));
  if(!goals.has(goal))goal='';
  const nav=el('div',null,'history-insight-controls'),filters=el('div',null,'flexrow'),results=el('div',null,'history-question-results');host.append(nav,results);
- const buttons=[];
+ const buttons=[],skillCards=el('div',null,'history-skill-grid');
+ host.insertBefore(skillCards,nav);
+ function renderSkillCards(){
+  skillCards.replaceChildren();
+  const scope=items.filter(x=>!goal||String(x.goal_index)===goal);
+  for(const [key,label] of Object.entries(skills)){
+   const all=scope.filter(q=>q.type===key),card=btn('',()=>{type=type===key?'':key;draw();onFilter({type,goal});skillCards.querySelector('[data-history-skill="'+key+'"]')?.focus();});
+   card.className='history-skill-card';card.dataset.historySkill=key;card.setAttribute('aria-pressed',String(type===key));
+   card.append(el('strong',label));
+   if(key==='speaking'){
+    const valid=all.filter(q=>Number.isSafeInteger(q.attempted)&&q.attempted>0&&Number.isSafeInteger(q.oral_pending)&&q.oral_pending>=0&&Number.isSafeInteger(q.oral_published)&&q.oral_published>=0&&q.oral_pending+q.oral_published===q.attempted);
+    const n=valid.reduce((a,q)=>a+q.attempted,0),pending=valid.reduce((a,q)=>a+q.oral_pending,0);
+    card.append(el('span',n?pending+'／'+n+' 次':'—','history-big'),el('span',n?'待教師回饋錄音（'+valid.length+'／'+all.length+' 題有可核對資料）':'未取得可核對的口語回饋統計','sub'));
+    if(n){const track=el('span',null,'history-visual-track'),published=el('i',null),waiting=el('i',null);track.setAttribute('aria-hidden','true');published.style.width=(100*(n-pending)/n)+'%';waiting.dataset.part='pending';waiting.style.width=(100*pending/n)+'%';track.append(published,waiting);card.append(track);}
+   }else{
+    // Respect the existing five-participant threshold for every included question.
+    // A question excluded for insufficient or missing observations is not a zero.
+    const valid=all.filter(q=>num(data.submitted_participants)>=5&&Number.isSafeInteger(q.participants)&&q.participants>=5&&Number.isSafeInteger(q.attempted)&&q.attempted>=q.participants&&Number.isSafeInteger(q.correct)&&q.correct>=0&&q.correct<=q.attempted);
+    const n=valid.reduce((a,q)=>a+q.attempted,0),correct=valid.reduce((a,q)=>a+q.correct,0);
+    card.append(el('span',n?Math.round(100*correct/n)+'%':'—','history-big'),el('span',n?'答對 '+correct+'／'+n+' 次（'+valid.length+'／'+all.length+' 題可統計）':'資料不足或少於 5 位作答者，暫不判讀','sub'));
+    if(n){const track=el('span',null,'history-visual-track'),good=el('i',null),wrong=el('i',null);track.setAttribute('aria-hidden','true');good.style.width=(100*correct/n)+'%';wrong.style.width=(100*(n-correct)/n)+'%';wrong.dataset.part='wrong';track.append(good,wrong);card.append(track);}
+   }
+   card.append(el('small','查看此能力題目','sub'));skillCards.append(card);
+  }
+ }
  for(const [key,text] of [['','全部能力'],...Object.entries(skills)]){
   const b=btn(text,()=>{type=key;draw();onFilter({type,goal});});buttons.push([key,b]);filters.append(b);
  }
@@ -13188,6 +13312,7 @@ function historyItemOverview(host,data,{el,btn,previous={},onFilter=()=>{}}){
   select.value=goal;select.onchange=()=>{goal=select.value;draw();onFilter({type,goal})};l.append(select);nav.append(l);
  }else nav.append(el('p','此版題目沒有綁定已確認目標，無法按目標篩選。','sub'));
  function draw(){
+  renderSkillCards();
   for(const[k,b] of buttons)b.setAttribute('aria-pressed',String(k===type));
   const scoped=items.filter(x=>(!type||x.type===type)&&(!goal||String(x.goal_index)===goal));
   results.replaceChildren(el('p','顯示 '+scoped.length+' 題；少於 5 位有可驗證作答的學生時，不顯示答對率或常見干擾選項。','sub'));
@@ -13242,7 +13367,19 @@ function learningHistory(root,data,services){
  sel('kind','活動類型',[['','自學及評量'],['study','學生自學'],['exam','學習評量']]);
  sel('student','學生',[['','全部學生']]);
  sel('examAttempt','評量分析範圍',[['first','首次交卷'],['review','複習練習']]);
- root.historyFilters=filtersBy; root.replaceChildren(head,filters,rosterOverview,studyReview,overview,stats,plot,itemsPanel,detail,live);
+ root.historyFilters=filtersBy;root.classList.add('history-dashboard');
+ const navigation=el('nav',null,'history-section-nav'),layout=el('div',null,'history-layout');
+ navigation.setAttribute('aria-label','學習歷程區塊');
+ const sections=[['班級進度一覽',overview],['班級名單與發放進度',rosterOverview],['學習狀態',plot],['依題目檢視評量',itemsPanel],['詞句練習與常錯統計',studyReview],['學生紀錄',detail]];
+ const sectionButtons=new Map();
+ for(const [title,panel] of sections){
+  panel.tabIndex=-1;const b=btn(title,()=>{if(panel.hidden)return;panel.scrollIntoView({block:'start'});panel.focus({preventScroll:true});});
+  b.className='history-jump';sectionButtons.set(panel,b);navigation.append(b);
+ }
+ for(const panel of [overview,itemsPanel,studyReview,detail])panel.classList.add('history-full');
+ detail.classList.add('history-detail-zone');
+ layout.append(overview,rosterOverview,plot,itemsPanel,studyReview,detail);
+ root.replaceChildren(head,filters,navigation,stats,layout,live);
  if(!classes.size)filters.after(el('p','既有紀錄尚未綁定班級，先列為「未分班」；不依學生代號或單元名稱猜測班級。','notice'));
  if(data.historyLimited)filters.after(el('p','目前圖表顯示最近 200 筆紀錄。','notice'));
  if(services.demo)head.append(el('p','介面預覽：所有班級、紀錄與錄音都是示範資料。'));
@@ -13267,10 +13404,10 @@ function learningHistory(root,data,services){
   const chosen=A(studyReviewData.rows).filter(r=>!studyReviewSeat||r.seat===studyReviewSeat),g=new Map(),labels={card:'字卡自評',matching:'配對',cloze:'課文填空',structure:'語法對話填空'};
   for(const r of chosen){const k=r.mode+'|'+r.target+'|'+r.line;let a=g.get(k);if(!a){a={...r,attempted:0,wrong:0,unfamiliar:0,familiar:0,people:new Set(),seats:[]};g.set(k,a);}a.attempted+=r.attempted;a.wrong+=r.wrong;a.familiar+=r.latest==='familiar'?1:0;a.unfamiliar+=r.latest==='unfamiliar'?1:0;a.people.add(r.seat);a.seats.push(r);}
   const values=[...g.values()].sort((a,b)=>(b.wrong+b.unfamiliar)-(a.wrong+a.unfamiliar));
-  const progress=el('ul',null);progress.setAttribute('aria-label','各類詞句送出狀況');
+  const progress=el('ul',null,'history-practice-counts');progress.setAttribute('aria-label','各類詞句送出狀況');
   for(const [mode,caption] of Object.entries(labels)){
    const records=chosen.filter(r=>r.mode===mode),items=new Set(records.map(r=>r.target+'|'+r.line)),people=new Set(records.map(r=>r.seat)),unique=new Set(records.map(r=>r.seat+'|'+r.target+'|'+r.line));
-   progress.append(el('li',caption+'：'+(mode==='card'?'已自評':'已作答')+' '+items.size+' 種項目／'+unique.size+' 筆學生×項目紀錄／'+people.size+' 位學生'));
+   const card=el('li',null);card.append(el('strong',caption+'：'),el('b',(mode==='card'?'已自評':'已作答')+' '+items.size+' 種項目／'),el('span',unique.size+' 筆學生×項目紀錄／'+people.size+' 位學生','sub'));progress.append(card);
   }
   studyReview.append(el('h4','各類詞句練習送出狀況'),el('p','同一學生同一項目的重練只計一筆；總可練習項目數未核對，不顯示完成百分比。字卡為自評，不等同答對。','sub'),progress);
   if(!values.length){studyReview.append(el('p','此範圍尚無已同步的詞句作答。','sub'));return;}
@@ -13342,7 +13479,17 @@ function learningHistory(root,data,services){
    const n=rosterResults.filter(f).length,b=btn(labels[id]+' '+n+' 位',()=>{rosterTab=id;drawRosterRows();rosterContent.querySelector('[data-roster-state="'+id+'"]')?.focus();});
    b.dataset.rosterState=id;b.setAttribute('aria-pressed',String(rosterTab===id));barset.append(b);
   }
-  rosterContent.append(barset,el('p','「待教師回饋」可和「進行中」或「已完成」重疊；此處包含所有練習次數。','sub'));
+  const rosterChart=el('div',null,'history-roster-chart'),total=rosterResults.length;
+ const complete=rosterResults.filter(fn.done).length;
+ rosterChart.append(el('strong','已完成 '+complete+'／'+total+' 位（'+Math.round(100*complete/total)+'%）','history-big'));
+ const segmented=el('div',null,'history-visual-track');
+ for(const id of ['done','ongoing','not_started']){
+  const count=rosterResults.filter(fn[id]).length;if(!count)continue;
+  const segment=btn('',()=>{rosterTab=id;drawRosterRows();rosterContent.querySelector('[data-roster-state="'+id+'"]')?.focus();});
+  segment.dataset.part=id;segment.style.width=(100*count/total)+'%';segment.setAttribute('aria-label',labels[id]+' '+count+' 位');segment.title=labels[id]+' '+count+' 位';segment.setAttribute('aria-pressed',String(rosterTab===id));segmented.append(segment);
+ }
+ rosterChart.append(segmented,el('span','已完成／進行中／未開始均以此活動的可核對班級名單為分母；點選色塊篩選。','sub'));
+ rosterContent.append(rosterChart,barset,el('p','「待教師回饋」可和「進行中」或「已完成」重疊；此處包含所有練習次數。','sub'));
   const visible=rosterResults.filter(fn[rosterTab]||fn.all),ls=el('ul',null,'learner-attempt-list');
   for(const rec of visible){
    const li=el('li',null);li.append(el('span','座號 '+rec.seat+'｜'+labels[rec.progress]+(rec.pending?'｜待教師回饋':'')));
@@ -13425,7 +13572,7 @@ function learningHistory(root,data,services){
      const counts=itemCounts.get(w.id);if(counts)counts.pending_count=Math.max(0,counts.pending_count-entries.length);
      const pending=plot.querySelector('[data-state=pending]');
      if(pending){const n=activeCounts.matching.filter(isPending).length;pending.querySelector('strong').textContent=n+' 筆';pending.querySelector('.fill').style.width=(activeCounts.matching.length?100*n/activeCounts.matching.length:0)+'%';}
-     feedback.add(w.id);historyClassOverview(overview,activeCounts.matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});
+     feedback.add(w.id);refreshPendingKpi();historyClassOverview(overview,activeCounts.matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});
      insightCache.clear();lastInsight='';
      if(rosterLoaded)loadRoster();
      batchMsg.textContent='已發佈 '+entries.length+' 則回饋，學生現在可以查看。';
@@ -13470,7 +13617,7 @@ function learningHistory(root,data,services){
      batch.disabled=true;for(const x of drafts.values())x.lock(true);
      try{const point=score?.value?Number(score.value):null;const result=await itemsRPC(publish?'teacher_publish':'teacher_draft',{p_work:w.id,p_index:q.index,p_feedback:value,p_score:point});
       if(!result?.ok||Boolean(result.published)!==publish)throw Error('未確認');entry.saved={idx:q.index,feedback:value,score:point};
-      if(publish){if(state==='pending'&&(q.has_clip||T(q.written_response))&&!q.published&&itemCounts.get(w.id)?.pending_count===1){const block=row.closest('.records > *');if(block){block.remove();const n=detail.querySelector('.records').children.length;detail.querySelector('h3').textContent='待回饋 · '+n+' 筆';live.textContent='已發佈回饋，尚有 '+n+' 筆待回饋。'}}feedback.add(w.id);if(!q.published&&(q.has_clip||T(q.written_response))){const c=itemCounts.get(w.id);if(c)c.pending_count=Math.max(0,c.pending_count-1);const pending=plot.querySelector('[data-state=pending]');if(pending){const n=activeCounts.matching.filter(isPending).length;pending.querySelector('strong').textContent=n+' 筆';pending.querySelector('.fill').style.width=(activeCounts.matching.length?100*n/activeCounts.matching.length:0)+'%';}}q.published=true;historyClassOverview(overview,activeCounts.matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});insightCache.clear();lastInsight='';const f=filtersBy;drawInsights(rows.filter(w=>(!f.class.value||w.cls===f.class.value)&&(!f.unit.value||(w.unit_id||w.title)===f.unit.value)&&(!f.kind.value||w.kind===f.kind.value)),f.unit.value,f.kind.value);oldPublished.textContent='學生目前看到：'+value+(point!==null?'（'+point+'／3）':'');}
+      if(publish){if(state==='pending'&&(q.has_clip||T(q.written_response))&&!q.published&&itemCounts.get(w.id)?.pending_count===1){const block=row.closest('.records > *');if(block){block.remove();const n=detail.querySelector('.records').children.length;detail.querySelector('h3').textContent='待回饋 · '+n+' 筆';live.textContent='已發佈回饋，尚有 '+n+' 筆待回饋。'}}feedback.add(w.id);if(!q.published&&(q.has_clip||T(q.written_response))){const c=itemCounts.get(w.id);if(c)c.pending_count=Math.max(0,c.pending_count-1);const pending=plot.querySelector('[data-state=pending]');if(pending){const n=activeCounts.matching.filter(isPending).length;pending.querySelector('strong').textContent=n+' 筆';pending.querySelector('.fill').style.width=(activeCounts.matching.length?100*n/activeCounts.matching.length:0)+'%';}}q.published=true;refreshPendingKpi();historyClassOverview(overview,activeCounts.matching,{known:itemReviewsReady,voice,isPending,el,itemCounts});insightCache.clear();lastInsight='';const f=filtersBy;drawInsights(rows.filter(w=>(!f.class.value||w.cls===f.class.value)&&(!f.unit.value||(w.unit_id||w.title)===f.unit.value)&&(!f.kind.value||w.kind===f.kind.value)),f.unit.value,f.kind.value);oldPublished.textContent='學生目前看到：'+value+(point!==null?'（'+point+'／3）':'');}
       row.querySelector('summary').textContent='第 '+(q.index+1)+' 題｜'+(key(q.prompt)||'題目')+'｜'+(q.published?(oralExam?'已評分':'已有已發佈回饋'):(oralExam?'只有評分草稿':'只有草稿'));
       msg.textContent=publish?(oralExam?'已發佈口語分數，學生現在可以查看。':'已發佈此題回饋，學生現在可以查看。'):'已儲存草稿；學生端沒有變更。';
      }catch{msg.textContent='未完成，編輯內容已保留。'}finally{for(const x of drafts.values())x.lock(false);syncBatch();if(q.published&&rosterLoaded)loadRoster();}
@@ -13508,6 +13655,10 @@ function learningHistory(root,data,services){
    itemsPanel.replaceChildren(heading(),el('p','逐題統計目前無法讀取；不能從總分推算各題表現。個人紀錄仍可在下方查看。','notice'));
   });
  }
+ function refreshPendingKpi(){
+  const card=stats.querySelector('[data-history-kpi="pending"] b');
+  if(card)card.textContent=activeCounts.matching.filter(isPending).length+' 筆';
+ }
  function draw(focus){
   const {class:c,unit:u,kind:k,student:p}=filtersBy;showRoster();drawStudyReview();
   const selection=p.value||old.student||''; old.student='';
@@ -13523,8 +13674,10 @@ function learningHistory(root,data,services){
   activeCounts.matching=matching;
   const completion=w=>historyCompletion(w,itemCounts.get(w.id));
   const historyStates=Object.entries(historyStatusLabels).filter(([k])=>k==='done'||k==='ongoing'||matching.some(w=>completion(w)===k));
-  const counts=historyStates.map(([key,label])=>[label,matching.filter(w=>completion(w)===key).length]).concat([['有錄音',matching.filter(voice).length]]);
-  stats.replaceChildren(...counts.map(([t,n])=>{const a=el('div',null,'stat');a.append(el('b',n+' 筆'),el('span',t));return a}));
+  const counts=historyStates.map(([key,label])=>[key,label,matching.filter(w=>completion(w)===key).length]).concat([['voice','有錄音',matching.filter(voice).length]]);
+  if(itemReviewsReady||matching.some(w=>w.has_feedback===false||w.has_feedback===true))counts.push(['pending','待回饋',matching.filter(isPending).length]);
+  stats.replaceChildren(...counts.map(([id,t,n])=>{const a=btn('',()=>{state=state===id?'all':id;draw();stats.querySelector('[data-history-kpi="'+id+'"]')?.focus();});a.className='stat';a.dataset.historyKpi=id;a.setAttribute('aria-pressed',String(state===id));a.append(el('b',n+' 筆'),el('span',t));return a}));
+  for(const [panel,b] of sectionButtons)b.hidden=panel.hidden;
   const categories=[['all','全部紀錄',()=>true],...historyStates.map(([k,label])=>[k,label,w=>completion(w)===k]),['voice','有錄音',voice]];
   if(itemReviewsReady||matching.some(w=>w.has_feedback===false||w.has_feedback===true))categories.push(['pending','待回饋',isPending]);
   const total=matching.length;
@@ -13573,7 +13726,7 @@ function learningHistory(root,data,services){
      for(const a of Object.values(result.voice||{})){if(!services.okAudio(a))continue;const au=el('audio',null);au.controls=true;au.preload='metadata';au.src=a;au.setAttribute('aria-label','作答錄音 '+(++i));review.append(au);}
      if(!i)review.append(el('p','目前沒有可播放的錄音。','sub'));
      const f=el('textarea',null);f.setAttribute('aria-label','教師回饋');f.rows=3;f.maxLength=500;f.value=key(result.feedback);const lab=el('label','教師回饋');lab.append(f);const msg=el('p','','sub');msg.setAttribute('role','status');
-     const save=btn('儲存教師回饋',async()=>{const value=f.value.trim();if(!value){msg.textContent='請先輸入回饋。';return}save.disabled=true;try{const saved=await services.review(w.id,value);if(saved?.feedback!==value)throw Error('未確認儲存');feedback.add(w.id);const tally=plot.querySelector('[data-state=pending] strong');if(tally){const count=matching.filter(isPending).length;tally.textContent=count+' 筆';const meter=tally.parentElement.querySelector('.fill');meter.style.width=(total?100*count/total:0)+'%';}msg.textContent=services.demo?'回饋已儲存在此預覽頁。':'已儲存教師回饋。';}catch{msg.textContent='回饋未儲存，內容已保留，請再按一次。'}finally{save.disabled=false;}});
+     const save=btn('儲存教師回饋',async()=>{const value=f.value.trim();if(!value){msg.textContent='請先輸入回饋。';return}save.disabled=true;try{const saved=await services.review(w.id,value);if(saved?.feedback!==value)throw Error('未確認儲存');feedback.add(w.id);refreshPendingKpi();const tally=plot.querySelector('[data-state=pending] strong');if(tally){const count=matching.filter(isPending).length;tally.textContent=count+' 筆';const meter=tally.parentElement.querySelector('.fill');meter.style.width=(total?100*count/total:0)+'%';}msg.textContent=services.demo?'回饋已儲存在此預覽頁。':'已儲存教師回饋。';}catch{msg.textContent='回饋未儲存，內容已保留，請再按一次。'}finally{save.disabled=false;}});
      review.append(lab,save,msg);b.replaceWith(review);f.focus();
     }catch{b.disabled=false;live.classList.remove('sr');live.textContent='這筆錄音目前無法讀取，請重試。'}
    }));

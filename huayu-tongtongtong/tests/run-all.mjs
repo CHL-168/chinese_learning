@@ -32,7 +32,7 @@ const assessment = [
 ];
 const dec23 = [
   'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs',
-  'pedagogy-recurrence.test.cjs', 'study-full-course-batch.cjs',
+  'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
   'study-learning-browser.cjs', 'study-journey.cjs', 'study-microlearning-ui.cjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
