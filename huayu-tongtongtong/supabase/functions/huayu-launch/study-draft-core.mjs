@@ -34,6 +34,22 @@ function guidance(x) {
  for(const k of ['practice','transfer'])if(out[k]?.startsWith('【情境問答】')||out[k]?.startsWith('【平行情境】'))out[k]=out[k].split(/\r?\n/u).map(l=>l.trim().replace(/^(問|答|情境)\s*[:：]\s*/u,'$1：')).filter(Boolean).join('\n');
  return out;
 }
+// Legacy providers sometimes repeat the separate transfer section at the end
+// of the generated practice string. When the explicit transfer field exists,
+ // take its canonical section only; this edits AI draft formatting, never source.
+function normalizeGeneratedCycle(material){
+ if(!material.practice.startsWith('【情境問答】')||!material.transfer.startsWith('【平行情境】'))return material;
+ const extra=material.practice.indexOf('\n【平行情境】');
+ return extra<0?material:{...material,practice:material.practice.slice(0,extra).trim()};
+}
+function cycleTextKey(v){return norm(v).replace(/[\p{P}\p{S}]/gu,'');}
+function cycleSimilarity(a,b){
+ a=cycleTextKey(a);b=cycleTextKey(b);if(a===b)return 1;
+ if(Math.min(a.length,b.length)<7)return 0;
+ const pair=x=>new Set([...x].slice(0,-1).map((c,i)=>c+[...x][i+1])),aa=pair(a),bb=pair(b);
+ return 2*[...aa].filter(x=>bb.has(x)).length/(aa.size+bb.size||1);
+}
+function cycleDuplicate(a,b){return a.q===b.q||cycleSimilarity(a.q,b.q)>=.76&&cycleSimilarity(a.a,b.a)>=.8;}
 function validCycle(material,data) {
  const read=(raw,marker,context)=>{
   const lines=clean(raw).split(/\r?\n/u).map(v=>v.trim()).filter(Boolean);if(lines.shift()!==marker)return [];
@@ -41,10 +57,10 @@ function validCycle(material,data) {
   if(lines.length%2||lines.length>6)return [];
   const qs=[];
   for(let i=0;i<lines.length;i+=2){if(!/^問：.{2,160}$/u.test(lines[i])||!/^答：.{1,200}$/u.test(lines[i+1]))return [];qs.push({q:norm(lines[i].slice(2)),a:norm(lines[i+1].slice(2))});}
-  return new Set(qs.map(x=>x.q)).size===qs.length?qs:[];
+  return qs.every((q,i)=>!qs.slice(0,i).some(x=>cycleDuplicate(x,q)))?qs:[];
  };
  const main=read(material.practice,'【情境問答】',false),parallel=read(material.transfer,'【平行情境】',true);
- if(!(main.length>=2&&parallel.length>=1&&parallel.length<=2&&parallel.every(q=>!main.some(x=>x.q===q.q))))return false;
+ if(!(main.length>=2&&parallel.length>=1&&parallel.length<=2&&parallel.every(q=>!main.some(x=>cycleDuplicate(x,q)))))return false;
  const targets=Array.isArray(data?.targets)?data.targets:[];
  if(data.kind==='vocabulary'&&targets.length){const text=[...main,...parallel].map(x=>x.q+x.a).join('');return targets.every(w=>text.includes(norm(w)))&&parallel.some(x=>targets.some(w=>x.a.includes(norm(w))));}
  if(data.kind==='structure'&&targets[0]){
@@ -91,7 +107,7 @@ export function prepareStudyRequest(b) {
  if(kind){
   system+=' 本次只轉化教材中的一組已定位內容，僅輸出一項可立即練習的活動，不重生教材。'+STUDY_KIND[kind]+' 已核准簡報 reference 若存在，優先延續其情境、問題與示範；不得引用教師專用說明為學生教材。學習段落會另保留完整原教材與已核對詞句，本活動應增加學習者可獨立操作的鷹架、提示、參考說法與平行情境，不可只列幾個生詞或重複問題；不提前顯示答案。Band A 以具體情境、短句與可撤除提示支持；Band B 逐步整合資訊與觀點，保持教師指定 TBCL 級別。禁止要求學生觀看不存在的影片或音檔。';
  }
- if(pedagogy)system+=' 必須將已有核准簡報的同一情境中的不同提問與示範答案轉化為至少兩組連續互動，再換一個平行情境。material.practice 僅以以下明確格式輸出：第一行【情境問答】，後續每兩行「問：具體提問」「答：具體完整示範」，共2至3組；material.transfer 第一行【平行情境】，第二行「情境：新的具體生活情境」，後續每兩行「問：新提問」「答：參考說法」，共1至2組。所有問答要能實際運用同一目標語言或語篇功能、不重複問題；每個問句不超過160字，回答不超過200字。詞彙要用目標詞，構式要反覆運用同一構式；對話需連續交際與角色回應；篇章需先理解原段落和關係再轉用結構，綜合任務需回扣Can-do。必須確實使用 targets 目標詞句：詞彙在整組問答覆蓋所有目標詞且平行情境的示範回應使用至少一個；構式在至少兩個同情境示範回應與一個平行情境中反覆出現（問句型構式則可在實際問句中使用）。不要只寫「回想原文」等空泛提示。';
+ if(pedagogy)system+=' 必須將已有核准簡報的同一情境中的不同提問與示範答案轉化為至少兩組連續互動，再換一個平行情境。material.practice 僅以以下明確格式輸出：第一行【情境問答】，後續每兩行「問：具體提問」「答：具體完整示範」，共2至3組；material.transfer 第一行【平行情境】，第二行「情境：新的具體生活情境」，後續每兩行「問：新提問」「答：參考說法」，共1至2組。主情境的問答必須依同一個具體的可圖示場景提問不同資訊，禁止跳到不相干的人物地點或用同義句重問；平行情境只能寫在 material.transfer，不可重複附在 practice；所有問答要能實際運用同一目標語言或語篇功能、不重複問題；每個問句不超過160字，回答不超過200字。詞彙要用目標詞，構式要反覆運用同一構式；對話需連續交際與角色回應；篇章需先理解原段落和關係再轉用結構，綜合任務需回扣Can-do。必須確實使用 targets 目標詞句：詞彙在整組問答覆蓋所有目標詞且平行情境的示範回應使用至少一個；構式在至少兩個同情境示範回應與一個平行情境中反覆出現（問句型構式則可在實際問句中使用）。不要只寫「回想原文」等空泛提示。';
  if(data.fixedMain)system+=' 若 fixedMain 已提供，這些是教師已核准的同一場景問答，完整逐字保留在 material.practice 的情境問答中，僅補寫真正不同的新場景與延伸問答；若原有問答未涵蓋全部目標詞，務必在新場景補齊。mainScene 僅供理解原圖，不能直接照抄成學生指令。';
  return {system,data};
 }
@@ -111,7 +127,7 @@ export function validateStudyResponse(parsed,data){
  const study=[],seen=new Set();
  for(const [i,x] of rows.entries()){
   if(!anchored(x))return bad('source_evidence',i+1);
-  const row=activity(x), material=guidance(x.material),key=norm(row.prompt);
+  const row=activity(x), material=data.pedagogy?normalizeGeneratedCycle(guidance(x.material)):guidance(x.material),key=norm(row.prompt);
   if(!key||!row.hint||!row.example||!row.stimulus||!validGuide(material)||row.options.some(v=>!v)||new Set(row.options.map(norm)).size!==row.options.length||seen.has(key))
    return bad('activity_fields',i+1);
   if(data.pedagogy&&!validCycle(material,data))return bad('pedagogy_cycle',i+1);

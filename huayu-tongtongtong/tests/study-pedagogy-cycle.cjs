@@ -3,7 +3,7 @@ const app='https://pedagogy-cycle.test/launch.html',html=fs.readFileSync(path.jo
 const {advanceTo}=require('./fixture-study-screens.cjs');
 const img=(color,label)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="'+color+'"/><rect x="90" y="100" width="270" height="130" rx="18" fill="white"/><circle cx="150" cy="250" r="30" fill="#244a36"/><circle cx="310" cy="250" r="30" fill="#244a36"/><text x="380" y="180" font-size="40">'+label+'</text></svg>');
 const pictures=[img('#dceee1','A'),img('#f2e6c7','B')],ids=['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'];
-const lines=[{zh:'我今天搭公車去圖書館。'},{sp:'小美',zh:'你想搭公車還是走路？'},{sp:'小明',zh:'我想搭公車。'},{zh:'首先，圖書館離車站很近。'},{zh:'其次，交通很方便。'},{zh:'因此，我們可以搭公車去圖書館。'}];
+const lines=[{zh:'我今天搭公車去圖書館。'},{sp:'小美',zh:'你想搭公車還是走路？'},{sp:'小明',zh:'我想搭公車。'},{zh:'首先，圖書館離車站很近，從車站出來後沿著大路往前走，不必換車，也不用走很遠。',playlistIds:[ids[0]],tr:'First, the library is near the bus station, so you can walk along the main road without changing buses.'},{zh:'其次，交通很方便，假日也有公車，大家可以先查時間，再一起在車站集合。',playlistIds:[ids[0]],tr:'Second, transport is convenient even on holidays, and everyone can meet at the station.'},{zh:'因此，我們可以搭公車去圖書館，這樣既能節省時間又能和同學一起出發。',playlistIds:[ids[0]],tr:'Therefore, we can save time and travel together by bus.'}];
 const groups=[
  ['vocabulary','交通情境',['公車','圖書館'],'',[0],'你今天怎麼去圖書館？','我搭公車去圖書館。'],
  ['structure','還是／或者',[],'或者／還是',[1,2],'你想搭公車還是走路？','我想搭公車。'],
@@ -30,7 +30,7 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
   return {duplicate:!!duplicate,primary:!!primary,distinct:!!distinct,rawWorksheet:studyPedagogyCycleRequired({kind:'task',title:'原教材閱讀理解 1–4'})};
  },{ids});
  assert.deepEqual(matching,{duplicate:false,primary:true,distinct:true,rawWorksheet:false});
- await p.evaluate(({d,pics})=>{const host=document.createElement('div');host.id='test';document.body.replaceChildren(host);window.calls=[];window.voiceCalls=[];mountHuayuJourney(host,buildHuayuJourney(d),{onScene:async(i,parallel)=>{calls.push([i,parallel]);return pics[parallel?1:0]},onCyclePlay:async(i,slot,text,player)=>{voiceCalls.push([i,slot,text]);player.hidden=false;},onState:()=>{}})},{d:sample,pics:pictures});
+ await p.evaluate(({d,pics})=>{const host=document.createElement('div');host.id='test';document.body.replaceChildren(host);window.calls=[];window.voiceCalls=[];mountHuayuJourney(host,buildHuayuJourney(d),{onScene:async(i,parallel)=>{calls.push([i,parallel]);return pics[parallel?1:0]},onCyclePlay:async(i,slot,text,player)=>{voiceCalls.push([i,slot,text]);player.hidden=false;},onPlay:async()=>{},onState:()=>{}})},{d:sample,pics:pictures});
  const host=p.locator('#test');
  let count=0;
  for(const [i,g] of plan.entries()){
@@ -52,7 +52,7 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
   for(const step of ['model','guided','parallel']){assert.equal(await host.locator('[data-cycle-step='+step+']').count(),step==='guided'?2:1);}
   // Rewind to measure every screen including original material and both scenes.
   await host.locator('[data-journey-phase=learn]').click();
-  while(true){const over=await p.evaluate(()=>{const m=document.querySelector('.j-step-main'),f=document.querySelector('.j-step-footer').getBoundingClientRect();return{over:m.scrollHeight-m.clientHeight,foot:f.bottom,viewport:innerHeight,title:document.querySelector('.j-phase').textContent}});if(over.over>2)console.log('OVER DETAIL',await p.evaluate(()=>[...document.querySelector('.j-screen:not([hidden]) .j-cycle-card').children].map(x=>[x.tagName,x.className,x.getBoundingClientRect().height,getComputedStyle(x).marginBlockStart,getComputedStyle(x).marginBlockEnd])));assert(over.over<=2&&over.foot<=over.viewport+1,JSON.stringify(over));count++;
+  while(true){const over=await p.evaluate(()=>{const m=document.querySelector('.j-step-main'),f=document.querySelector('.j-step-footer').getBoundingClientRect();return{over:m.scrollHeight-m.clientHeight,foot:f.bottom,viewport:innerHeight,title:document.querySelector('.j-phase').textContent}});if(over.over>2)console.log('OVER DETAIL',await p.evaluate(()=>[...(document.querySelector('.j-screen:not([hidden]) .j-cycle-card')||document.querySelector('.j-screen:not([hidden])')).children].map(x=>[x.tagName,x.className,x.getBoundingClientRect().height,getComputedStyle(x).marginBlockStart,getComputedStyle(x).marginBlockEnd])));assert(over.over<=2&&over.foot<=over.viewport+1,JSON.stringify(over));count++;
   const next=host.locator('[data-journey-screen-next]');if(await next.textContent()==='回單元選段')break;await next.click();}
   await host.locator('.j-step-dialog [data-journey-home]').click();
  }

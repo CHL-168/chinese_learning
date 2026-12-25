@@ -12362,6 +12362,8 @@ function studyAlignedPublic(plan,items){
 }
 // A versioned, human-editable question cycle in the existing approved material
 // fields. Old snapshots remain readable, and no teacher-authored item is replaced.
+function studyQaSimilarity(a,b){a=studyReaderKey(a);b=studyReaderKey(b);if(a===b)return 1;if(Math.min(a.length,b.length)<7)return 0;const pairs=x=>new Set([...x].slice(0,-1).map((c,i)=>c+[...x][i+1])),aa=pairs(a),bb=pairs(b);return 2*[...aa].filter(x=>bb.has(x)).length/(aa.size+bb.size||1);}
+function studyQaDuplicate(a,b){return studyReaderKey(a.question)===studyReaderKey(b.question)||studyQaSimilarity(a.question,b.question)>=.76&&studyQaSimilarity(a.answer,b.answer)>=.8;}
 function studyCycleRead(material){
  const rows=(text,marker,withContext=false)=>{
   const raw=T(text,1200),at=raw.indexOf(marker+'\n');if(at<0)return {context:'',pairs:[]};
@@ -12373,13 +12375,13 @@ function studyCycleRead(material){
   for(let i=0;i<lines.length;i+=2){
    if(!lines[i].startsWith('問：')||!lines[i+1].startsWith('答：'))return {context:'',pairs:[]};
    const question=lines[i].slice(2).trim(),answer=lines[i+1].slice(2).trim();
-   if(!question||!answer||question.length>160||answer.length>200||pairs.some(q=>studyReaderKey(q.question)===studyReaderKey(question)))return {context:'',pairs:[]};
+   if(!question||!answer||question.length>160||answer.length>200||pairs.some(q=>studyQaDuplicate(q,{question,answer})))return {context:'',pairs:[]};
    pairs.push({question,answer});
   }return {context,pairs};
  };
  const main=rows(material?.practice,'【情境問答】'),parallel=rows(material?.transfer,'【平行情境】',true);
  const mainKeys=new Set(main.pairs.map(q=>studyReaderKey(q.question)));
- const complete=main.pairs.length>=2&&parallel.pairs.length>=1&&parallel.pairs.every(q=>!mainKeys.has(studyReaderKey(q.question)));
+ const complete=main.pairs.length>=2&&parallel.pairs.length>=1&&parallel.pairs.every(q=>!main.pairs.some(x=>studyQaDuplicate(x,q)));
  return {main:main.pairs,parallel:parallel.pairs,context:parallel.context,complete};
 }
 function studyCycleMatchesGroup(cycle,group){
@@ -12418,7 +12420,7 @@ function studySceneSemanticKey(slide){
 }
 function studySlidePrimary(group){
  const slides=A(group.slides),pairs=slide=>A(slide.questions).map(q=>({question:T(q.prompt,800),answer:T(q.answer,1200)})).filter(q=>q.question&&q.answer&&q.question.length<=160&&q.answer.length<=200&&!/教師補上|教師確認|請依本頁線索/u.test(q.question+' '+q.answer)&&!(/詞義|什麼意思是|是什麼意思[？?]?$/u.test(q.question)&&group.kind==='vocabulary'));
- const uniq=rows=>rows.filter((q,i)=>rows.findIndex(v=>studyReaderKey(v.question)===studyReaderKey(q.question))===i);
+ const uniq=rows=>rows.filter((q,i)=>!rows.slice(0,i).some(x=>studyQaDuplicate(x,q)));
  const mainRows=slides.filter(({slide})=>['呈現','練習'].includes(slidePppStage(slide))).sort((a,b)=>Number(!!slideAssetId(b.slide.imageId))-Number(!!slideAssetId(a.slide.imageId)));
  for(const row of mainRows){
   const id=slideAssetId(row.slide.imageId),same=id?mainRows.filter(x=>slideAssetId(x.slide.imageId)===id):[row];
@@ -12437,7 +12439,7 @@ function studySlideCycle(group){
   // same scene. Do not treat it as a different communicative situation.
   if(!mainScene||!parallelKey||mainScene===parallelKey||mainId&&mainId===parallelId)continue;
   const context=T(other.slide.studentTask,350)||A(other.slide.lines).map(l=>T(l.zh,300)).filter(Boolean).join('\n');
-  const parallel=uniq(pairs(other.slide)).filter(q=>!main.some(x=>studyReaderKey(x.question)===studyReaderKey(q.question))).slice(0,2);
+  const parallel=uniq(pairs(other.slide)).filter(q=>!main.some(x=>studyQaDuplicate(x,q))).slice(0,2);
   if(!context||context.length>350||!parallel.length)continue;
   const material={practice:studyCyclePack('【情境問答】',main),transfer:studyCyclePack('【平行情境】',parallel,context)};
   if(material.practice.length<=1200&&material.transfer.length<=1200&&studyCycleMatchesGroup(studyCycleRead(material),group))return {material,main,parallel,context,scene,parallelScene:other.slide};
@@ -14554,7 +14556,7 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
 
   if(lines.length){const chunks=[];for(let at=0;at<lines.length;){
    let take=s.id==='text'||s.id==='vocabulary'?1:2;
-   if(block.cycle&&s.id==='text'){let length=String(lines[at].zh||'').length;while(take<3&&at+take<lines.length&&length+String(lines[at+take].zh||'').length<=115){length+=String(lines[at+take].zh||'').length;take++;}}
+   if(block.cycle&&s.id==='text'&&!(typeof matchMedia==='function'&&matchMedia('(max-width:480px)').matches)){let length=String(lines[at].zh||'').length;while(take<2&&at+take<lines.length&&length+String(lines[at+take].zh||'').length<=95){length+=String(lines[at+take].zh||'').length;take++;}}
    chunks.push(lines.slice(at,at+take));at+=take;
   }for(const [idx,rows] of chunks.entries()){const section=el('div','','j-chunk j-step-reading');section.append(el('h3',s.id==='dialogue'?'聽讀原對話':s.id==='text'?'完整段落 · '+(idx+1)+'／'+chunks.length:'原教材句段'),aids(rows,terms),reading(rows,s.id==='dialogue',!!block.cycle&&s.id==='dialogue'));if(idx===0&&s.id!=='vocabulary'&&!block.scene&&!terms.length&&!block.cycle){for(const n of [...section.children])if(n.tagName!=='H3')body.append(n);}else page('learn',chunks.length>1?'原文 '+(idx+1)+'／'+chunks.length:'原文',section);}}
   const rest=list(block.allLines).filter(x=>!lines.some(l=>l.index===x.index));for(let at=0;at<rest.length;at++){const box=el('div','','j-chunk j-step-reading');box.append(el('h3','本組其餘教材原句'),reading(rest.slice(at,at+1)));page('learn','補充原文 '+(at+1),box);}
