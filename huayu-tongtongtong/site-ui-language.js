@@ -918,7 +918,7 @@
   ],
   [
     "#exam-generate",
-    "生成課堂評量草稿",
+    "生成單元評量",
     "Generate classroom assessment draft",
     "Tạo bản nháp đánh giá lớp",
     "Buat draf penilaian kelas",
@@ -4227,11 +4227,11 @@
   ],
   [
     "#independent-release-exam",
-    "準備發放短評量",
+    "準備發放單元評量",
     "Prepare unit assessment release",
-    "Chuẩn bị giao đánh giá ngắn",
+    "Chuẩn bị giao đánh giá theo bài",
     "Siapkan rilis penilaian unit",
-    "短い単元評価公開を準備"
+    "単元評価公開を準備"
   ],
   [
     "#exam-edits button",
@@ -4395,8 +4395,8 @@
   ],
   [
     "#exam-edits button",
-    "核准並發放 20 題合卷",
-    "Approve and release 20-question paper",
+    "核准並發放單元評量",
+    "Approve and release unit assessment",
     "Duyệt và giao đề 20 câu",
     "Setujui dan rilis lembar 20 soal",
     "20問試験を承認・公開"

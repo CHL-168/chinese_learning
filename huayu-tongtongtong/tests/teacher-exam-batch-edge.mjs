@@ -96,3 +96,53 @@ r=await request({...b2,examBatch:{...b2.examBatch,allowPartial:true,hasInference
 assert.equal(r.status,200);
 assert.match((await r.json()).draft.exam[0].reason,/【明示資訊】.*小船最後一班下午三點開出/);
 console.log('PASS: locked passage and original sentence IDs provided before first question, strict evidence checks, partial preservation and one-question continuation.');
+
+// Band B reading's repair response has a separate validator from ordinary
+// authorNotes (which already supports the wrong-only ordered array). Exercise
+// only explicit, unambiguous shapes; no wrong-option reason may be synthesized.
+const b1={...data,level:'B1',tbcl:'4',examBatch:{...b2.examBatch,tbcl:'4',count:1,allowPartial:true,assessmentPrinciples:1,hasInference:true,revision:'第 1 題：每個干擾選項都要說明可排除的理由'}};
+const b1Row={...detail,slot:1,answer:1,prompt:'最後一班船幾點開出？',options:['下午五點','下午三點','上午九點','下午四點'],reason:'末班船下午三點開出。',skill:'detail',evidenceIds:[1]};
+const reasons=['文中不是下午五點','','學生抵達時間不是上午九點','下午四點是抵達碼頭的時間，不是開船時間'];
+async function b1Repair(row){replies=[{passages:[{sentences:lines}]},{exam:[row]}];return request(b1);}
+for(const why of [reasons,[reasons[0],reasons[2],reasons[3]],{A:reasons[0],B:'',C:reasons[2],D:reasons[3]},{a:reasons[0],c:reasons[2],d:reasons[3]}]){
+ const checked=await b1Repair({...b1Row,slot:'1',distractorWhy:why});assert.equal(checked.status,200);
+ const out=(await checked.json()).draft.exam[0];assert.equal(out.level,'B1');assert.equal(out.answer,1);assert.equal(out.stimulus,frozen);assert.deepEqual(out.authorNotes.distractorRationales,reasons);assert.deepEqual(out.authorNotes.evidence,[lines[0]]);assert.match(out.reason,/【明示資訊】/);
+}
+const repairFormat=calls.at(-1).body.response_format;
+assert.equal(repairFormat.type,'json_schema');assert.equal(repairFormat.json_schema.strict,true);
+const repairFields=repairFormat.json_schema.schema.properties.exam.items;
+assert.ok(repairFields.required.includes('reason'));assert.equal(repairFields.additionalProperties,false);
+assert.deepEqual(repairFields.properties.distractorWhy.required,['A','B','C','D']);
+const questionRepair=JSON.parse(calls.at(-1).body.messages[1].content);assert.equal(questionRepair.revision,b1.examBatch.revision);assert.equal(questionRepair.slots[0].forceInference,false);assert.match(calls.at(-1).body.messages[0].content,/A、B、C、D/);
+{
+ const alias={...b1Row};delete alias.distractorWhy;alias.authorNotes={distractorRationales:[reasons[0],reasons[2],reasons[3]]};
+ const checked=await b1Repair(alias);assert.equal(checked.status,200);assert.deepEqual((await checked.json()).draft.exam[0].authorNotes.distractorRationales,reasons);
+}
+for(const why of [[reasons[0],reasons[2]],['',reasons[2],reasons[3]],[reasons[0],'',reasons[2],''],{A:reasons[0],B:'',C:reasons[2]}, {A:reasons[0],a:reasons[0],C:reasons[2],D:reasons[3]}, {0:reasons[0],2:reasons[2],3:reasons[3]}, {A:reasons[0],C:reasons[2],D:' '}, '只有總解析',null]){
+ const checked=await b1Repair({...b1Row,distractorWhy:why});assert.equal(checked.status,422);assert.match((await checked.json()).error,/每個干擾選項都要說明可排除的理由/);
+}
+{
+ const invalid=await b1Repair({...b1Row,slot:'01',distractorWhy:reasons});assert.equal(invalid.status,422);assert.match((await invalid.json()).error,/未取得對應的題目/);
+ const wrongEvidence=await b1Repair({...b1Row,distractorWhy:reasons,evidenceIds:[9]});assert.equal(wrongEvidence.status,422);assert.match((await wrongEvidence.json()).error,/原句編號不存在/);
+ const copied={...make(),slot:1,distractorWhy:['','停駛未提','未提售票','未提返校'],evidenceIds:[1,2],options:[e2,'其他','更多','不同']};
+ const bad=await b1Repair(copied);assert.equal(bad.status,422);assert.match((await bad.json()).error,/直接從原文/);
+}
+for(const reason of ['', undefined, ' ']){
+ const bad=await b1Repair({...b1Row,reason,distractorWhy:reasons});assert.equal(bad.status,422);
+ assert.match((await bad.json()).error,/缺少正解理由/);
+}
+console.log('PASS B1 single-item rationale shapes, exact reasons and source/level preserved, malformed/incomplete reasons rejected, slot and retry diagnostic, evidence and inference gates unchanged.');
+
+// The same numbered evidence contract now applies to B1 listening dialogue,
+// so original spoken lines are copied by the server, never paraphrased by AI.
+const b1Dialogue={...b1,examBatch:{...b1.examBatch,type:'listening',subtype:'b-list-dialogue',count:1,optionCount:4,group:false,revision:'線索未逐字出現在學生作答材料'}};
+const dialogue={type:'listening',tocflType:'b-list-dialogue',level:'B1',turns:[{speaker:'male',line:'我的手機快沒電了。'},{speaker:'female',line:'我有充電器可以借你。'},{speaker:'male',line:'謝謝你，我先充電再查資料。'}],evidenceTurnIds:[2,3],prompt:'男子接下來要做什麼？',options:['借充電器充電','去商店買手機','馬上回家','把資料印出來'],answer:0,reason:'先借充電器，接著查資料。',authorNotes:{targetSkill:'理解計畫順序',sourceProvenance:'教材主題／新編情境',distractorRationales:['','未提購買手機','未提回家','未提印資料'],evidence:['AI 臆造的線索不可採用']},stimulus:'AI 臆造的替代講稿不可採用'};
+reply={exam:[dialogue]};r=await request(b1Dialogue);assert.equal(r.status,200);let drawn=(await r.json()).draft.exam[0];
+assert.equal(drawn.level,'B1');assert.equal(drawn.stimulus,dialogue.turns.map(t=>(t.speaker==='male'?'男生：':'女生：')+t.line).join('\n'));assert.deepEqual(drawn.authorNotes.evidence,dialogue.turns.slice(1).map(t=>t.line));assert(!JSON.stringify(drawn).includes('臆造'));
+assert.match(calls.at(-1).body.messages[0].content,/B1.*TBCL 第 4 級/);assert.match(calls.at(-1).body.messages[0].content,/系統直接採用所選 line 原文/);assert.equal(JSON.parse(calls.at(-1).body.messages[1].content).revision,b1Dialogue.examBatch.revision);
+for(const bad of [{evidenceTurnIds:[0]},{evidenceTurnIds:[4]},{evidenceTurnIds:[2,2]},{level:'B2'},{turns:[dialogue.turns[0],dialogue.turns[0]]},{turns:[{speaker:'female',line:'女生：我有充電器。'},dialogue.turns[0]]},{authorNotes:{...dialogue.authorNotes,distractorRationales:['','','','']}}]){
+ reply={exam:[{...dialogue,...bad}]};r=await request(b1Dialogue);assert.equal(r.status,200);let failed=await r.json();assert.deepEqual(failed.draft.exam,[]);assert.equal(failed.recovery.issues.length,1);
+}
+const b2Dialogue={...b1Dialogue,level:'B2',tbcl:'5',examBatch:{...b1Dialogue.examBatch,tbcl:'5'}};
+reply={exam:[{...dialogue,level:'B2'}]};r=await request(b2Dialogue);assert.equal(r.status,200);drawn=(await r.json()).draft.exam[0];assert.equal(drawn.level,'B2');assert.deepEqual(drawn.authorNotes.evidence,dialogue.turns.slice(1).map(t=>t.line));assert.match(calls.at(-1).body.messages[0].content,/B2.*TBCL 第 5 級/);
+console.log('PASS B1/B2 dialogue evidence copied solely by numbered spoken line; reject bad IDs/roles/level/rationales; B2 route preserved.');

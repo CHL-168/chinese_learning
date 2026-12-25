@@ -1,7 +1,12 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path');
 const {chromium}=require('playwright');
 const base=path.join(__dirname,'..');
-const html=fs.readFileSync(path.join(base,'launch.html'));
+// Fixture-only hook to exercise the retained legacy closure, never added to
+// production. The real 20-item button remains untouched and is checked below.
+const sourceHtml=fs.readFileSync(path.join(base,'launch.html'),'utf8');
+const hookAnchor="on('exam-generate',()=>{";
+assert.equal(sourceHtml.split(hookAnchor).length,2);
+const html=Buffer.from(sourceHtml.replace(hookAnchor,hookAnchor+"if(window.__fixtureLegacyShort===true)return generateOne('exam');"));
 const vendor=fs.readFileSync(path.join(base,'vendor/pinyin-pro-3.29.5.js'));
 const app='https://teacher-fixture.test';
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
@@ -59,6 +64,8 @@ const scenarios=[
   await p.locator('#who').fill('fixture@example.test');await p.locator('#pass').fill('fixture-only');await p.locator('#form button').click();
   await p.getByRole('button',{name:'開啟課程',exact:true}).click();
   await p.getByRole('link',{name:/學習評量/}).click();
+  await p.evaluate(()=>{window.__fixtureLegacyShort=true});
+  // Legacy generation error coverage; the public button now opens the staged 20-item flow.
   for(const [,,label] of scenarios){
    await p.click('#exam-generate');await p.getByText(label).first().waitFor().catch(async e=>{throw Error('UI: '+await p.locator('#note').innerText()+'; request count '+idx+'; '+e.message)});
    assert.match(await p.locator('#exam').innerText(),/原題保留/);
@@ -70,6 +77,13 @@ const scenarios=[
   await p.click('#exam-generate');await p.getByText(/評量草稿已生成。請逐題核對/).first().waitFor();
   assert.equal(await p.evaluate(()=>unit.exam.length),3);
   assert.equal(await p.evaluate(()=>unit.exam[0].prompt),'新題套用：如果下雨，他們去哪裡？');
+  await p.evaluate(()=>{window.__fixtureLegacyShort=false});
+  const oldDraft=await p.evaluate(()=>JSON.stringify(unit.exam));
+  const requestCount=idx;
+  await p.click('#exam-generate');
+  assert.equal(await p.getByLabel('卷型',{exact:true}).inputValue(),'half');
+  assert.equal(await p.evaluate(()=>JSON.stringify(paperWork(unit).get('lesson').items)),oldDraft);
+  assert.equal(idx,requestCount,'Public button must not generate a legacy short assessment');
   await p.getByRole('link',{name:/學生自學/}).click();
   // Translation is a deliberate one-click operation, not automatic on entry;
   // the earlier confirmation popup was replaced with visible batch progress.

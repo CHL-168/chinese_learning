@@ -6093,7 +6093,7 @@ function teacher(d,authenticatedTeacher){
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study"><button type="button" class="guide-help" data-guide-help="study" data-ui-key="guideHelp">使用說明</button>'+stageHead('02','學生自學','核對教材、程度與教學目標後即可生成，不需先排授課時間或製作簡報。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox">選用已核准的課堂簡報作為參考</label><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
- '<section class="pane publish-hub" id="exam"><button type="button" class="guide-help" data-guide-help="exam" data-ui-key="guideHelp">使用說明</button>'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成課堂評量草稿')+button('exam-course','從課程庫選擇','')+button('exam-learner-preview','用學生畫面預覽','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
+ '<section class="pane publish-hub" id="exam"><button type="button" class="guide-help" data-guide-help="exam" data-ui-key="guideHelp">使用說明</button>'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+'<div class="flexrow">'+button('exam-generate','生成單元評量')+button('exam-course','從課程庫選擇','')+button('exam-learner-preview','用學生畫面預覽','')+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div><div id="exam-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-exam"></div></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
  '<section class="tile release-board" id="panel-distribution" hidden><h3 id="release-title">班級發放</h3><div class="hub-steps"><label class="field">1. 班級<select id="publish-class"></select></label><label class="field">2. 已核准課程<select id="units"></select></label></div><div class="hub-actions"><b>3. 開放學生入口</b><div class="flexrow">'+button('issue-study','開放學生自學')+button('issue-exam','開放學習評量')+'</div></div><div id="release-editor-status" class="release-editor-status" aria-live="polite"></div><p class="hub-note small" id="publish-note" aria-live="polite"></p><div id="qr-result"></div><div class="release-history-handoff"><button type="button" id="release-history" disabled>查看此班級與版本的學習歷程</button><p class="small">可在學習歷程中檢視已留下的自學或評量紀錄。</p></div><h3>本班進行中的活動</h3><div id="links"></div><div id="closed-links"></div></section></div></div>','staff');
@@ -6379,7 +6379,7 @@ function teacher(d,authenticatedTeacher){
   b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='正在生成自學草稿…';studyGenerationNote('正在依已核對的教材生成自學草稿。');
   try{await generateOne('study');const note=$('note')?.textContent;if(note?.startsWith('未完成：'))studyGenerationNote(note);}
   finally{b.disabled=false;b.removeAttribute('aria-busy');b.textContent='依核對教材生成自學草稿';}
- });on('exam-generate',()=>{if(examPaperPlan(unit)!=='lesson'){document.querySelector('[data-exam-batch-stages]')?.scrollIntoView({block:'nearest'});status('請使用下方各題型的「生成本題型」，不會覆寫既有試題。');return;}return generateOne('exam');});
+ });on('exam-generate',()=>{if(examPaperPlan(unit)!=='half'){const switcher=document.querySelector('[data-exam-authors] select');if(switcher){switcher.value='half';switcher.dispatchEvent(new Event('change'));}}document.querySelector('[data-exam-batch-stages]')?.scrollIntoView({block:'nearest'});status('請使用下方各題型的「生成本題型」，不會覆寫既有試題。');});
  on('resume-slide-plan',()=>startSlideGeneration('resume-slide-plan'));
  on('prev-slide',()=>moveSlide(deckIndex-1));on('next-slide',()=>moveSlide(deckIndex+1));
  on('preview-classroom',()=>openClassroom(true));
@@ -9805,8 +9805,13 @@ function markAssessmentAudio(item){
  if(teacherActivityAudioKey(item))assessmentPendingAudio.set(item,teacherActivityAudioKey(item));
 }
 // Private authoring only. Tests and classroom preview cannot create attempts or publish.
-const EXAM_PAPER={lesson:'單元短評量',half:'課堂合卷 · 20 題（草稿）',full:'課堂合卷 · 50 題（草稿）'};
-const examPaperPlan=u=>Object.hasOwn(EXAM_PAPER,u?.examPaper)?u.examPaper:'lesson';
+// Keep the existing 'half' RPC value for the fixed twenty-item unit assessment.
+const EXAM_PAPER={lesson:'既有短評量（舊版）',half:'單元評量 · 20 題',full:'課堂合卷 · 50 題（草稿）'};
+const examPaperPlan=u=>['half','full'].includes(u?.examPaper)?u.examPaper:A(u?.exam).length?'lesson':'half';
+function unitAssessmentCounts(u){
+ const counts={reading:0,listening:0,speaking:0};for(const q of A(u.exam))if(Object.hasOwn(counts,q.type))counts[q.type]++;
+ return counts.reading===9&&counts.listening===9&&counts.speaking===2;
+}
 const examDraftRevision=new WeakMap(),examPaperWorking=new WeakMap();
 function paperWork(u){
  if(!examPaperWorking.has(u))examPaperWorking.set(u,new Map());
@@ -9862,7 +9867,7 @@ const examNewId=()=>globalThis.crypto?.randomUUID?.()||'i-'+Date.now()+'-'+Math.
 function assertExamReleaseReady(u){
  const paper=examPaperPlan(u);
  if(paper==='half'){
-  if(A(u.exam).length!==20)throw Error('課堂合卷需要完整 20 題。');
+  if(A(u.exam).length!==20||!unitAssessmentCounts(u))throw Error('單元評量需要完整 20 題：閱讀 9、聽力 9、口語 2 題。');
   for(const [i,q] of A(u.exam).entries()){
    if(EXAM_PROMPT_IMG.has(q.tocflType)&&!activityMediaId(q.imageId)||EXAM_CHOICE_IMG.has(q.tocflType)&&(!A(q.choiceImageIds).length||A(q.choiceImageIds).length!==A(q.options).length||!A(q.choiceImageIds).every(activityMediaId))||q.tocflType==='a-speak-video'&&!activityMediaId(q.videoId)||q.videoUrl)throw Error('第 '+(i+1)+' 題指定圖音／影片尚未完整儲存，不能發放。');
    if(q.imageMedia&&!activityMediaId(q.imageId)||A(q.choiceMedia).some((m,j)=>m&&!activityMediaId(A(q.choiceImageIds)[j])))throw Error('第 '+(i+1)+' 題請先儲存圖片。');
@@ -10884,7 +10889,10 @@ async function openReviewPaper(){
 function mountExamAuthorTools(host){
  const area=document.createElement('section');area.className='goal-block';area.dataset.examAuthors='';
  const label=document.createElement('label');label.className='field';label.textContent='卷型';
- const pick=document.createElement('select');pick.setAttribute('aria-label','卷型');for(const [v,t] of Object.entries(EXAM_PAPER))if(v!=='full')pick.append(new Option(t,v));if(examPaperPlan(unit)==='full')pick.append(new Option('既有單元 50 題草稿（僅供檢視）','full'));pick.value=examPaperPlan(unit);
+ const pick=document.createElement('select');pick.setAttribute('aria-label','卷型');
+ pick.append(new Option(EXAM_PAPER.half,'half'));
+ if(examPaperPlan(unit)==='lesson'||paperWork(unit).has('lesson'))pick.append(new Option(EXAM_PAPER.lesson,'lesson'));
+ if(examPaperPlan(unit)==='full')pick.append(new Option('既有單元 50 題草稿（僅供檢視）','full'));pick.value=examPaperPlan(unit);
  pick.onchange=()=>{
   if(busy||mic||mediaPromise){pick.value=examPaperPlan(unit);return;}
   const prior=examPaperPlan(unit),next=pick.value;if(prior===next)return;
@@ -10894,15 +10902,26 @@ function mountExamAuthorTools(host){
   $('reviewed').checked=false;renderItems();document.querySelector('[data-exam-authors] select')?.focus();
  };label.append(pick);area.append(label);
  const band=bandSelected(unit),paper=examPaperPlan(unit),b=BAND_BLUEPRINT[band],counts={reading:0,listening:0,speaking:0};A(unit.exam).forEach(x=>{if(Object.hasOwn(counts,x.type))counts[x.type]++;});
- const info=document.createElement('p');info.className='small';if(paper==='lesson')info.textContent='目前可發放的單元評量最多 12 題。可加情境圖；指定圖像題型、影片與正式題組目前僅可儲存草稿。';
- else if(paper==='half'){info.textContent='20 題課堂合卷。編輯、試答後，所有必需圖音及正解均核對才能發放，學生作答不可返回。';}
+ const info=document.createElement('p');info.className='small';if(paper==='lesson')info.textContent='此為過往已建立的短評量，可檢視、編輯與重用。新單元評量固定 20 題；此處切換不會刪除舊卷。';
+ else if(paper==='half'){info.textContent='閱讀 9 題、聽力 9 題、口語 2 題，依教材級別採 TOCFL 題型架構，非官方模擬試卷。分題型生成、核對圖音與正解後才能發放；學生確認作答後不可返回。';}
  else{info.textContent='50 題課堂合卷，可整卷編輯、試答。這不是正式分科模擬卷，不會發放或登記成績。';}
  area.append(info);
  if(paper==='full'){info.textContent='既有 50 題草稿保留。新 50 題請使用跨教材總複習，不再生成單元 50 題。';host.append(area);return;}
  if(paper==='half'){
   mountLocalPaperPreview(area,paper,unit);
-  area.append(examDraftButton('核准並發放 20 題合卷',()=>showIndependentRelease('exam')));
+  area.append(examDraftButton('核准並發放單元評量',()=>showIndependentRelease('exam')));
  }
+ if(draftAuthVersion()&&paper!=='lesson'&&!paperWork(unit).has('lesson'))area.append(examDraftButton('讀回既有短評量草稿',()=>work('讀取既有短評量草稿…',async()=>{
+  const u=unit,id=draftAuthVersion(),prior=examPaperPlan(u);
+  if(!id)return;
+  const old=await paperEndpoint('load',id,'lesson');
+  if(unit!==u||draftAuthVersion()!==id||examPaperPlan(u)!==prior)return;
+  if(!A(old?.data?.items).length){status('這個單元沒有已存舊版短評量草稿。');return;}
+  const cache=paperWork(u);cache.set(prior,{items:u.exam,band:u.examBand,index:assessmentEditorIndex});
+  u.exam=old.data.items.map(({reviewAudio,reviewKey,...v})=>{if(reviewAudio)markAssessmentAudio(v);if(reviewKey)assessmentPendingChoice.add(v);return v;});
+  u.examPaper='lesson';u.examBand=old.data.band;
+  rememberPaperRevision(u,'lesson',id,old.rev||0);assessmentEditorIndex=0;$('reviewed').checked=false;renderItems();status('已讀回既有短評量草稿；20 題單元評量不受影響。');
+ })));
  if(draftAuthVersion())area.append(examDraftButton('查看既有單元 50 題草稿',()=>work('讀取既有 50 題草稿…',async()=>{
   const id=draftAuthVersion();if(!id)return;
   const old=await paperEndpoint('load',id,'full');
@@ -12864,7 +12883,7 @@ function bindIndependentRelease(d){
   const legacy=$(k)?.querySelector('[data-course-save]'),mount=$('issue-host-'+k);
   if(!legacy||!mount)continue;
   const current=$('independent-release-'+k);if(current)continue;
-  const btn=releaseText('button',k==='study'?'準備發放自學':'準備發放短評量');
+  const btn=releaseText('button',k==='study'?'準備發放自學':'準備發放單元評量');
   btn.type='button';btn.id='independent-release-'+k;btn.className='primary';btn.onclick=()=>showIndependentRelease(k);
   legacy.hidden=true;legacy.after(btn);
  }
