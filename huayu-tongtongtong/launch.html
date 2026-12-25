@@ -15483,7 +15483,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false,guestDemo=fal
   if(!oralRows.length)return;
   const title=document.createElement('h2'),ls=document.createElement('ul');title.textContent='口語評分';root.append(title,ls);
   for(const x of oralRows){
-   const li=document.createElement('li');li.textContent='第 '+(x.index+1)+' 題：'+(Number.isInteger(x.score)?'教師評分 '+x.score+'／3':'待教師評分')+(T(x.feedback)?'｜評語：'+x.feedback:'');ls.append(li);
+   const li=document.createElement('li'),oralStatus=document.createElement('span');oralStatus.className='exam-oral-status';oralStatus.textContent='第 '+(x.index+1)+' 題：'+(Number.isInteger(x.score)?'教師評分 '+x.score+'／3':'待教師評分')+(T(x.feedback)?'｜評語：'+x.feedback:'');li.append(oralStatus);ls.append(li);
    if(state?.work_id&&x.has_clip){
     const play=document.createElement('button');play.type='button';play.textContent='回放本次第 '+(x.index+1)+' 題的錄音';li.append(' ',play);
     play.onclick=()=>work('讀取這段錄音…',async()=>{const r=await itemRPC('student_clip',{p_work:state.work_id,p_index:x.index});if(!okAudio(r?.voice))throw Error('沒有可回放的已送出錄音。');const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=r.voice;play.replaceWith(audio);status('已載入這次的錄音。');});

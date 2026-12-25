@@ -30,7 +30,21 @@ const items=[{type:'reading',stimulus:'小明今天到學校。',prompt:'小明�
  await p.waitForTimeout(1200);await p.locator('#stop').click();await p.locator('#playback').waitFor();await p.waitForFunction(()=>!document.querySelector('#voice-confirm').disabled);
  await p.locator('#voice-confirm').check();await p.locator('#go').click();await p.locator('#exam-submit').click();await p.locator('#exam-finished-screen').waitFor();
  assert.equal(await p.locator('.exam-answer-receipt').count(),0);await p.locator('#exam-view-result').click();
- await p.locator('.exam-answer-receipt li').waitFor();assert.equal(await p.locator('.exam-answer-receipt li').count(),1);await p.getByText('第 2 題：待教師評分',{exact:true}).waitFor();
- assert.equal(await p.getByText(/教師評分 0／3/).count(),0);graded=true;await p.locator('#check-feedback').click();await p.getByText(/教師評分 0／3.*已評閱/).waitFor();
+ // Wait for the persisted recording receipt, not merely the synchronous placeholder.
+ // The playback button is appended only after the student_state request returns.
+ const oralStatus=p.locator('#student-item-feedback .exam-oral-status');
+ try{
+  await p.locator('.exam-answer-receipt li').waitFor();assert.equal(await p.locator('.exam-answer-receipt li').count(),1);
+  assert.deepEqual(commits,[0,1]);assert(clip?.startsWith('data:audio/'));
+  await p.getByRole('button',{name:'回放本次第 2 題的錄音',exact:true}).waitFor();
+  assert.equal(await oralStatus.innerText(),'第 2 題：待教師評分');
+  graded=true;await p.locator('#check-feedback').click();
+  await oralStatus.filter({hasText:'第 2 題：教師評分 0／3｜評語：已評閱'}).waitFor();
+  assert.equal(await oralStatus.innerText(),'第 2 題：教師評分 0／3｜評語：已評閱');
+  await p.getByRole('button',{name:'回放本次第 2 題的錄音',exact:true}).waitFor();
+ }catch(error){
+  console.error('Oral receipt diagnostics:',JSON.stringify({cursor,done,graded,commits,hasRecording:!!clip,feedback:await p.locator('#student-item-feedback').allInnerTexts(),receiptCount:await p.locator('.exam-answer-receipt li').count(),errors}));
+  throw error;
+ }
  assert.deepEqual(commits,[0,1]);assert.equal(done,true);assert.deepEqual(errors,[]);console.log('PASS formal learner fixture: two forward-only items, true microphone API with fake input, objective receipt after submit, speaking pending then published score 0 returned; no external writes.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
