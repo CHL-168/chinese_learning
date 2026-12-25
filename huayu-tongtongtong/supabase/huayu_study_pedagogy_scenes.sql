@@ -1,6 +1,8 @@
 -- Add an independent parallel-scene image to self-study only.
 -- Existing author ownership, class-bound grants, exam cursor guards, and
--- immutable approved snapshots remain unchanged. No public bucket or raw IDs
+-- immutable approved snapshots remain unchanged. Append parallel scene to the
+-- reader playlist grant anchor so the existing assessment videoId array remains
+-- untouched on both baseline and current production schemas. No public bucket or raw IDs
 -- are exposed by learner-open; exact anchors make the migration fail closed.
 begin;
 do $migration$
@@ -12,10 +14,7 @@ begin
   $b$'imageId',q->'imageId','parallelImageId',q->'parallelImageId','cycleVoice',q->'cycleVoice','playlistIds'$b$),
  ('public.huayu_launch_activity_media_asset(text,uuid,text,uuid[],text,uuid,integer,integer)',
   $a$coalesce(media->'referencePlaylistIds','[]'::jsonb)||coalesce(media#>'{reader,0,playlistIds}','[]'::jsonb)$a$,
-  $b$coalesce(media->'referencePlaylistIds','[]'::jsonb)||coalesce(media#>'{reader,0,playlistIds}','[]'::jsonb)||coalesce((select jsonb_agg(clip) from jsonb_each(case when jsonb_typeof(media->'cycleVoice')='object' then media->'cycleVoice' else '{}'::jsonb end) as c(slot,entry) cross join lateral jsonb_array_elements(case when jsonb_typeof(c.entry->'playlistIds')='array' then c.entry->'playlistIds' else '[]'::jsonb end) as a(clip)),'[]'::jsonb)$b$),
- ('public.huayu_launch_activity_media_asset(text,uuid,text,uuid[],text,uuid,integer,integer)',
-  $a$jsonb_build_array(media->'imageId',media->'voiceId')$a$,
-  $b$jsonb_build_array(media->'imageId',media->'voiceId',media->'parallelImageId')$b$),
+  $b$coalesce(media->'referencePlaylistIds','[]'::jsonb)||coalesce(media#>'{reader,0,playlistIds}','[]'::jsonb)||jsonb_build_array(media->'parallelImageId')||coalesce((select jsonb_agg(clip) from jsonb_each(case when jsonb_typeof(media->'cycleVoice')='object' then media->'cycleVoice' else '{}'::jsonb end) as c(slot,entry) cross join lateral jsonb_array_elements(case when jsonb_typeof(c.entry->'playlistIds')='array' then c.entry->'playlistIds' else '[]'::jsonb end) as a(clip)),'[]'::jsonb)$b$),
  ('huayu_launch.assert_activity_media(uuid,jsonb)',
   $a$if k='exam' then$a$,
   $b$if x?'parallelImageId' and not coalesce(k='study' and x?'imageId' and x->>'parallelImageId' is distinct from x->>'imageId' and huayu_launch.activity_media_owned(p_owner,jsonb_build_array(x->'parallelImageId'),'image',1),false) then

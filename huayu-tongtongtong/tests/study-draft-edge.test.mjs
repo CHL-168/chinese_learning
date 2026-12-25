@@ -127,3 +127,12 @@ test('new study cycle requires distinct repeated question/answer and a new conte
   }
  }
 });
+
+test('cycle formatting normalization and explicit target-aware repair preserve the exact question content',async()=>{
+ const req={...base,studyKind:'vocabulary',studyPedagogy:true,studyTargets:['公車','圖書館']};
+ const bad={...material,practice:'【情境問答】\n問: 今天要去哪裡？\n答: 我們去圖書館。\n問: 那裡有什麼？\n答: 有很多書。',transfer:'【平行情境】\n情境: 朋友想去學校。\n問: 他想去哪裡？\n答: 他想去學校。'};
+ const good={...bad,practice:'【情境問答】\n問: 今天怎麼去圖書館？\n答: 我搭公車去圖書館。\n問: 為什麼搭公車？\n答: 公車很方便。',transfer:'【平行情境】\n情境: 朋友想去學校。\n問: 他怎麼去學校？\n答: 他搭公車去學校。'};
+ let n=0;
+ const r=await generateStudyDraft(req,async(url,init)=>{n++;const data=JSON.parse(JSON.parse(init.body).messages[1].content);if(n===2)assert.deepEqual(data.missingTargetLiteral,['公車']);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[{...item,material:n===1?bad:good}]})}}]})};},'mock',{});
+ assert.equal(r.status,200);assert.equal(n,2);assert.match(r.body.draft.study[0].material.practice,/問：今天怎麼去圖書館？/u);assert.match(r.body.draft.study[0].material.transfer,/答：他搭公車去學校。/u);
+});

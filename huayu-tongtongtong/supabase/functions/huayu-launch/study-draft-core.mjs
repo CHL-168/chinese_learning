@@ -30,7 +30,9 @@ const learnerText = (value,max) => {
  return /【情境詞彙圖|教師專用|教師備註|system prompt|authorNotes/i.test(s)?'':s;
 };
 function guidance(x) {
- return Object.fromEntries(FIELDS.map(k=>[k,learnerText(x?.[k],1200)]));
+ const out=Object.fromEntries(FIELDS.map(k=>[k,learnerText(x?.[k],1200)]));
+ for(const k of ['practice','transfer'])if(out[k]?.startsWith('【情境問答】')||out[k]?.startsWith('【平行情境】'))out[k]=out[k].split(/\r?\n/u).map(l=>l.trim().replace(/^(問|答|情境)\s*[:：]\s*/u,'$1：')).filter(Boolean).join('\n');
+ return out;
 }
 function validCycle(material,data) {
  const read=(raw,marker,context)=>{
@@ -159,7 +161,9 @@ export async function generateStudyDraft(request, fetchImpl, model, upstream) {
   }
  }
  if(result.reason==='pedagogy_cycle'&&prepared.data.pedagogy&&parsed?.study?.length===1){
-  const fix=await ask(prepared.system+' 上次活動沒有通過循序問答／目標詞句檢查。請針對本組重做，保留真實教材線索；確認每個問答回扣目標、平行情境不是重複原問句。',{...prepared.data,rejectedActivity:activity(parsed.study[0]),rejectedMaterial:guidance(parsed.study[0]?.material)},4800);
+  const rejected=guidance(parsed.study[0]?.material),all=rejected.practice+'\n'+rejected.transfer;
+  const missing=(prepared.data.targets||[]).filter(t=>!norm(all).includes(norm(t)));
+  const fix=await ask(prepared.system+' 上次活動沒有通過循序問答／目標詞句檢查。請針對本組重做，保留真實教材線索；確認每個問答回扣目標、平行情境不是重複原問句。檢查格式：主情境標題後恰有2至3組問答；平行情境標題、情境描述後恰有1至2組問答；每一問每一答各一行，使用全形冒號，不要在標記之外加入說明。詞彙平行情境的回答至少使用一個目標詞；構式的主情境兩個回答和平行情境一個回答都須實際寫出目標構式，不能只放在問題中。',{...prepared.data,missingTargetLiteral:missing,rejectedActivity:activity(parsed.study[0]),rejectedMaterial:rejected},4800);
   if(!fix.upstreamStatus)result=validateStudyResponse(fix.parsed,prepared.data);
  }
  return {status:result.error?422:200,body:result};

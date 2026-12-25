@@ -12417,7 +12417,7 @@ function studySceneSemanticKey(slide){
  return studyReaderKey(T(slide?.imageSceneKey||slide?.sceneDescription,600));
 }
 function studySlidePrimary(group){
- const slides=A(group.slides),pairs=slide=>A(slide.questions).map(q=>({question:T(q.prompt,800),answer:T(q.answer,1200)})).filter(q=>q.question&&q.answer&&q.question.length<=160&&q.answer.length<=200&&!/教師補上|教師確認|請依本頁線索/u.test(q.question+' '+q.answer));
+ const slides=A(group.slides),pairs=slide=>A(slide.questions).map(q=>({question:T(q.prompt,800),answer:T(q.answer,1200)})).filter(q=>q.question&&q.answer&&q.question.length<=160&&q.answer.length<=200&&!/教師補上|教師確認|請依本頁線索/u.test(q.question+' '+q.answer)&&!(/詞義|什麼意思是|是什麼意思[？?]?$/u.test(q.question)&&group.kind==='vocabulary'));
  const uniq=rows=>rows.filter((q,i)=>rows.findIndex(v=>studyReaderKey(v.question)===studyReaderKey(q.question))===i);
  const mainRows=slides.filter(({slide})=>['呈現','練習'].includes(slidePppStage(slide))).sort((a,b)=>Number(!!slideAssetId(b.slide.imageId))-Number(!!slideAssetId(a.slide.imageId)));
  for(const row of mainRows){
@@ -12514,7 +12514,7 @@ async function studyPedagogyFillImage(row,group,d,guard,parallel=false,allowReus
  const sameCycle=approved&&JSON.stringify(parallel?approved.parallel:approved.main)===JSON.stringify(parallel?current.parallel:current.main);
  if(allowReuse&&sameCycle){try{if(await studyAlignedLinkApprovedImage(row,group,d,guard,parallel))return true;}catch(e){guard();throw Error('簡報圖片讀回失敗，原版本保留：'+T(e.message,120));}}
  const cycle=studyCycleRead(row.material),pairs=parallel?cycle.parallel:cycle.main;
- const context=parallel?cycle.context:T(row.stimulus,240);
+ const context=parallel?cycle.context:T(row.studyMainContext||row.stimulus,240);
  if(!context||!pairs.length)return false;
  const brief=T(context,165)+'。'+pairs.slice(0,2).map(q=>T(q.question,75)).join('；');
  guard();await teacherMediaStorageReady();guard();
@@ -12535,7 +12535,7 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
  if(items.length+needed.filter(g=>!valid(g)).length>120)throw Error('完整教材需 '+plan.length+' 組自學，現有草稿 '+items.length+' 項。超過單份核准活動 120 項上限，請保留完整原教材並分堂建立自學。');
  const guard=()=>{if(d!==unit||prepUserKey!==auth)throw Error('教材或登入狀態已變更，停止處理；已完成內容保留。');};
  const sync=async()=>{guard();reader.learningPlan=studyAlignedPublic(plan,items);if(!items.length)items.push(studyNewActivity());if(pedagogy)for(const item of items){const g=plan.find(x=>x.id===item.studyCoverageId);if(g){item.studyPedagogyRequired=studyPedagogyCycleRequired(g);item.studySceneRequired=studyPedagogyCycleRequired(g)&&studyPedagogyImageRequired(g);}}d.study=items;attachStudyReader(items,reader);await checkpoint();};
- let done=plan.length-needed.length,issue='',last=0,imagePending=0,mediaBlocked=false;
+ let done=plan.length-needed.length,issue='',last=0,imagePending=0,mediaBlocked=false;const contentIssues=[];
  // Prepare and persist the group list before the first model request; a later
  // failure leaves a visible checkpoint rather than a seemingly complete draft.
  await sync();if(items.length===1&&blank(items[0]))items.pop();
@@ -12556,13 +12556,13 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
     guard();const candidates=A(response?.draft?.study).map(v=>studyAlignedRow(v,group)).filter(Boolean);
     row=candidates.find(v=>(!structured||studyCycleMatchesGroup(studyCycleRead(v.material),group))&&(existing||!items.some(old=>studyReaderKey(old.prompt)===studyReaderKey(v.prompt))));
     if(!row)throw Error('沒有可核對的本組活動');
-   }catch(e){issue=group.title+'：'+T(e.message,150);break;}
+   }catch(e){issue=group.title+'：'+T(e.message,150);contentIssues.push(issue);if(!structured||/額度|quota|429|rate.limit|登入|token|401|403/i.test(e.message||''))break;report('本組待補，先處理其他組：'+issue);continue;}
   }
   if(structured&&existing){
    if(!studyCycleMatchesGroup(studyCycleRead(existing.material),group)){
     const merged=studyCycleUpgradeMaterial(existing.material,row.material);
-    if(!merged||!studyCycleMatchesGroup(studyCycleRead(merged),group)){issue=group.title+'：既有引導或目標詞句需核對，原內容保留。';break;}
-    existing.material=merged;
+    if(!merged||!studyCycleMatchesGroup(studyCycleRead(merged),group)){issue=group.title+'：既有引導或目標詞句需核對，原內容保留。';contentIssues.push(issue);report('本組待補，先處理其他組：'+issue);continue;}
+    existing.material=merged;existing.studyMainContext=T(row.stimulus,350);
    }
    if(studyPedagogyImageRequired(group))for(const parallel of [false,true]){
     try{if(mediaBlocked){imagePending++;continue;}report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(existing,group,d,guard,parallel,useSlides))imagePending++;await sync();}
@@ -12576,7 +12576,7 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
    row.prompt=T(group.title+'｜'+row.prompt,800);
   }
   if(items.some(x=>x.studyCoverageId===group.id)){
-   issue=group.title+' 有未完成的既有活動；請在該項補齊，不自動覆寫教師內容。';break;
+   issue=group.title+' 有未完成的既有活動；請在該項補齊，不自動覆寫教師內容。';contentIssues.push(issue);if(structured){report('本組待補，先處理其他組：'+issue);continue;}break;
   }
   // Missing or inaccessible media does not erase a completed activity.
   if(!structured&&useSlides){try{await studyAlignedLinkApprovedImage(row,group,d,guard)}catch(e){guard();imagePending++;}}
@@ -12588,6 +12588,7 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
   done++;await sync();
  }
  if(!items.length)items.push(studyNewActivity());await sync();
+ if(contentIssues.length)issue='有 '+contentIssues.length+' 組待補：'+contentIssues.slice(0,3).join('、')+(contentIssues.length>3?' 等':'');
  $('reviewed').checked=false;renderItems();showStage('study');
  report('完整教材自學：'+done+'／'+plan.length+' 組已備妥。'+(durableRun.storageIssue?' '+durableRun.storageIssue:'')+(issue?' '+issue+'；原成果已保留，再按生成可續跑。':' 每組可直接進入對應練習；請使用全課一鍵補齊 Azure 音檔，再進行預覽與核對。')+(imagePending?' 有 '+imagePending+' 張情境圖待補；可續跑缺圖或從活動中選用原圖。':''));
  return {done,total:plan.length,issue};

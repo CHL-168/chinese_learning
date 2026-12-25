@@ -59,8 +59,13 @@ await db.exec(openSrc.slice(openSrc.indexOf('CREATE OR REPLACE FUNCTION public.h
 const openPatch=readFileSync(process.argv[5]||new URL('../supabase/huayu_activity_media_open_readiness.sql',import.meta.url),'utf8');
 await db.exec(openPatch);
 await db.exec(openPatch);
+// Real production has the assessment video extension, so exercise the exact
+// migration ordering in addition to the older baseline fixture.
+const withVideo=process.env.HUAYU_TEST_OLD_MEDIA!=='1';
+if(withVideo)await db.exec(readFileSync(new URL('../supabase/huayu_assessment_video_storage.sql',import.meta.url),'utf8'));
 const pedagogy=readFileSync(new URL('../supabase/huayu_study_pedagogy_scenes.sql',import.meta.url),'utf8');
 await db.exec(pedagogy);await db.exec(pedagogy);
+if(withVideo){const proof=(await db.query("select pg_get_functiondef('public.huayu_launch_activity_media_asset(text,uuid,text,uuid[],text,uuid,integer,integer)'::regprocedure) d")).rows[0].d;assert(proof.includes("jsonb_build_array(media->'imageId',media->'voiceId',media->'videoId')"));assert(proof.includes("jsonb_build_array(media->'parallelImageId')"));}
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
 const admin=()=>db.exec('reset role');
 const who=(actor,role='authenticated')=>db.exec(`reset role;set test.uid='${actor}';set role ${role}`);
