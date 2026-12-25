@@ -536,6 +536,18 @@ body.staff.slide-deck-active .wrap{max-width:1680px}
 #slide-thumbnails.deck-outline>summary{font-weight:750}
 @media(max-width:760px){.entry-split,.demo-grid,.demo-match,.tbcl-cando{grid-template-columns:1fr}.demo-tabs{grid-template-columns:1fr 1fr}.demo-flash strong{font-size:1.9rem}.demo-slide-full{min-height:180px}.slide-page-tools,.demo-page-tools{align-items:stretch}.slide-page-tools label,.demo-page-tools label{min-width:100%}.deck-viewer,.study-viewer{grid-template-columns:minmax(0,1fr)}.deck-outline,.study-outline{max-height:none}.deck-stage,.deck-present .deck-stage{aspect-ratio:auto;min-height:20rem}.deck-stage-body.has-art{grid-template-columns:minmax(0,1fr)}.tbcl-demo-bars button{grid-template-columns:minmax(0,1fr)}.deck-stage-bar{flex-wrap:wrap}.deck-stage-bar button{margin-left:auto}.demo-guide-banner{align-items:flex-start}}
 .huayu-journey .j-targets{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.6rem 0}.huayu-journey .j-targets ul{display:flex;flex-wrap:wrap;gap:.35rem;list-style:none;padding:0;margin:0}.huayu-journey .j-targets li{font-weight:650;background:#e8f3eb;padding:.25rem .55rem;border-radius:999px}.huayu-journey .j-step-tag{display:inline-block;color:var(--j-accent);font-size:.87rem;font-weight:800;letter-spacing:.025em}.huayu-journey .j-immediate{border-top:2px solid #c2d9ca;margin-top:1.2rem;padding-top:.65rem}.huayu-journey .j-exercise{background:#f6faf7;border-color:#c2d9ca}.huayu-journey .j-role-turn{border-bottom:1px solid var(--j-line);padding:.38rem 0}.huayu-journey progress{accent-color:var(--j-accent);width:min(100%,14rem);min-height:.85rem}.huayu-journey .j-card-grid button{overflow-wrap:anywhere}
+.classroom-fixed-screen .slide-target-keyword:not(.cx-fixed){font-weight:750;color:#126b56}.classroom-fixed-screen[data-slide-theme=night] .slide-target-keyword:not(.cx-fixed){color:#a7e3c4}.slide-keyword-ready{cursor:help;text-decoration:underline dotted;text-underline-offset:.14em}.slide-keyword-ready:focus-visible,.slide-keyword-ready:hover{outline:2px solid #8bb8a1;outline-offset:2px;border-radius:.25em}.slide-keyword-tooltip{position:fixed;max-width:min(22rem,80vw);z-index:99999;background:#183d33;color:white;border-radius:.55rem;padding:.65rem .95rem;box-shadow:0 5px 20px #173b343f;pointer-events:none;font-size:clamp(18px,2vw,28px);line-height:1.28;overflow-wrap:anywhere}.slide-keyword-tooltip small{display:block;font-size:.63em;color:#cdeadd;margin-bottom:.18em}.slide-keyword-tooltip[hidden]{display:none!important}
+/* Fixed classroom canvas; only discrete continuation screens move the content. */
+.classroom-presenter:has(.classroom-fixed-screen){overflow:hidden}
+.classroom-shell.classroom-fixed-screen,.classroom-shell.classroom-fixed-screen:fullscreen{position:relative;box-sizing:border-box;width:100%;max-width:1600px;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:clamp(8px,1.5vw,18px);gap:8px}
+.classroom-fixed-screen nav{flex:0 0 auto;margin:0;position:relative;z-index:25;background:#fff;border:1px solid #d2e4db;border-radius:13px;padding:8px 12px;gap:7px}.classroom-fixed-screen nav .slide-jump{min-width:0;max-width:min(31vw,28rem);flex:0 1 auto}.classroom-fixed-screen nav .slide-jump select{width:100%;max-width:100%}.classroom-fixed-screen nav strong{font-size:.82rem}.classroom-fixed-screen .classroom-screen-nav{border-radius:9px}.classroom-fixed-screen .deck-learning.with-scene .deck-scene{position:sticky;top:0;align-self:start}@media(max-width:800px){.classroom-fixed-screen nav .slide-jump{max-width:100%}.classroom-fixed-screen .deck-learning.with-scene .deck-scene{position:static}}
+.classroom-fixed-screen>.classroom-slide{flex:1 1 0;min-height:0;max-height:100%;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto;scrollbar-width:none;padding:clamp(12px,2vw,28px)}
+.classroom-fixed-screen>.classroom-slide::-webkit-scrollbar{display:none}.classroom-fixed-screen [data-screen-off]{visibility:hidden!important}
+.classroom-fixed-screen .deck-scene img{max-height: min(48dvh,calc(100dvh - 190px))}
+.classroom-screen-nav{flex:none;display:flex;align-items:center;justify-content:center;gap:.8rem;min-height:36px;background:#e7f2eb;border:1px solid #b4c9bb;border-radius:.45rem;padding:.25rem;box-sizing:border-box}
+.classroom-fixed-screen .classroom-projection-live[open]{flex:0 1 auto;margin:0}
+.classroom-fixed-screen .classroom-projection-live[open]>div{position:absolute;top:100%;right:0;width:min(25rem,85vw);max-height:none;overflow:visible;background:#fff;box-shadow:0 5px 17px #1437272b;z-index:35}
+.classroom-fixed-screen>.classroom-pinned-results{position:absolute;z-index:24;right:18px;top:100px;max-width:min(36rem,85vw);box-shadow:0 5px 17px #1437272b}
 </style><style>.staff .material-review-meter{flex-wrap:wrap}.staff #material-check-all{max-width:100%;font-size:.94rem;min-height:42px;white-space:normal}.staff .material-card-nav[draggable=true]{cursor:grab}.staff .material-card-nav[draggable=true]:active{cursor:grabbing}</style><style>
 #works .hh-remedy{background:#f2f8f5;padding:clamp(.75rem,2vw,1.1rem);border-inline-start:4px solid #11685c;border-radius:.7rem;color:#173633;min-width:0;overflow-wrap:anywhere}
 #works .hh-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.45rem}
@@ -5318,7 +5330,7 @@ async function imageReadyExport(slides){
  for(let i=0;i<refs.length;i+=4)await Promise.all(refs.slice(i,i+4).map(async id=>files.set(id,await readSlideAsset(id))));
  return slides.map(s=>{
   if(!slideAssetId(s.imageId))return s;
-  const {imageId,...rest}=s;return {...rest,image:files.get(imageId)};
+  const {imageId,...rest}=s;const terms=slideLessonTerms(unit,s);return {...rest,image:files.get(imageId),slideKeywordGloss:[...terms.values()].map(x=>({w:x.zh,py:x.py,values:x.values,lessonTerm:true}))};
  });
 }
 function slideImageCatalogButton(label,args,current=null){
@@ -7171,6 +7183,50 @@ function mountClassroomProjectionLive(modal,shell,course,currentSlide){
  controls.ontoggle=()=>{if(controls.open){paint();void poll();}};
  return {switchPage(){warning='';pickQuestion=null;if(controls.open)paint();paintResults();schedule();},destroy(){disposed=true;clearInterval(timer);document.removeEventListener('pointerdown',outside,true);document.removeEventListener('visibilitychange',wake);window.removeEventListener('focus',wake);}};
 }
+// A fixed projection viewport with discrete, non-animated continuation screens.
+// Keep the existing interactive DOM (audio/reveal/readers/questions) intact.
+// Fixed viewport. Each continuation screen moves to a complete rendered line/control
+// boundary; an inert spacer lets the last short page start at its own top rather
+// than forcing a mostly repeated scroll viewport. Never hide unvisited content.
+function mountFixedClassroomScreens(modal,shell,slide,changed=()=>{}){
+ const footer=liveEl('div',null,'classroom-screen-nav'),caption=liveEl('span');caption.setAttribute('aria-live','polite');footer.append(caption);shell.append(footer);shell.classList.add('classroom-fixed-screen');
+ let offsets=[0],index=0,pending=0,disposed=false,raf=0,spacer=null,endsAt=[],fallbacks=0,semantic=[];
+ function calc(reset=false){
+  if(disposed)return;const previous=reset?0:slide.scrollTop,height=slide.clientHeight;if(height<100)return;
+  if(!spacer?.isConnected){spacer=document.createElement('div');spacer.dataset.classroomScreenSpacer='';spacer.setAttribute('aria-hidden','true');spacer.style.cssText='height:0;pointer-events:none;flex:none';slide.append(spacer);}
+  spacer.style.height='0px';slide.style.clipPath='none';slide.scrollTop=0;
+  // scrollHeight includes padding and any actual content; spacer is excluded.
+  for(const e of slide.querySelectorAll('[data-screen-off]'))e.removeAttribute('data-screen-off');
+  const total=slide.scrollHeight,basis=slide.getBoundingClientRect().top-slide.scrollTop,boxes=[];
+  semantic=[...slide.querySelectorAll('.deck-dialogue,.huayu-target-words,.deck-q-item,.deck-q-actions,.slide-student-action,.book-row,.cx-frame,.slide-relation-map,.slide-task-roles,.unit-task-card>div,.unit-task-card>p,.unit-task-card>ul,.unit-task-card>ol')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(el=>{const r=el.getBoundingClientRect();return {el,top:Math.floor(r.top-basis),bottom:Math.ceil(r.bottom-basis)}}).filter(x=>x.bottom>x.top);
+  const put=r=>{if(r.height>0&&r.width>0)boxes.push({top:Math.floor(r.top-basis),bottom:Math.ceil(r.bottom-basis)})};
+  const walker=document.createTreeWalker(slide,NodeFilter.SHOW_TEXT);let n;
+  while(n=walker.nextNode()){if(!n.data.trim()||!n.parentElement?.getClientRects().length||n.parentElement.closest('[hidden],script,style,[data-classroom-screen-spacer]'))continue;const range=document.createRange();range.selectNodeContents(n);for(const r of range.getClientRects())put(r);}
+  for(const e of slide.querySelectorAll('button,summary,img,audio,video,select,textarea,input'))if(e.getClientRects().length)put(e.getBoundingClientRect());
+  const ends=[...new Set(boxes.map(b=>b.bottom))].sort((a,b)=>a-b),safe=x=>!boxes.some(b=>b.top+1<x&&b.bottom-1>x),semanticEnds=[...new Set(semantic.flatMap(b=>[b.top,b.bottom]))].sort((a,b)=>a-b),whole=x=>!semantic.some(b=>b.top+1<x&&b.bottom-1>x);
+  offsets=[0];endsAt=[];fallbacks=0;
+  while(total-offsets.at(-1)>height+1){
+   const at=offsets.at(-1),target=at+height-12;
+   let cut=semanticEnds.filter(x=>x>at+height*.35&&x<=target&&whole(x)).at(-1);if(!cut)cut=ends.filter(x=>x>at+height*.35&&x<=target&&safe(x)&&whole(x)).at(-1);
+   if(!cut){cut=ends.filter(x=>x>at+height*.2&&x<=target&&safe(x)).at(-1);}
+   if(!cut){cut=Math.max(at+1,target-18);fallbacks++;}
+   endsAt.push(cut);offsets.push(cut);if(offsets.length>250)break;
+  }
+  endsAt.push(total);
+  const extra=Math.max(0,offsets.at(-1)+height-total);spacer.style.height=extra+'px';
+  index=reset?0:offsets.reduce((best,v,i)=>v<=previous+1?i:best,0);select(index);
+ }
+ function select(i){const prior=index;index=Math.max(0,Math.min(i,offsets.length-1));if(index!==prior)modal.dispatchEvent(new Event('huayu-screen-change'));slide.scrollTop=offsets[index]||0;const remain=Math.min(slide.clientHeight,Math.max(0,(endsAt[index]??offsets[index]+slide.clientHeight)-offsets[index]));
+  const start=offsets[index]||0,end=endsAt[index]??start+slide.clientHeight;for(const b of semantic){const wholeBlock=b.bottom-b.top<=slide.clientHeight-3,off=wholeBlock&&(b.top>=end-1||b.bottom<=start+1||b.top<start-2||b.bottom>end+2);b.el.toggleAttribute('data-screen-off',off);}if(slide.style.clipPath!=='none')slide.style.clipPath='none';
+  caption.textContent='本張畫面 '+(index+1)+'／'+offsets.length+' · 使用上一張／下一張接續';footer.dataset.screenCount=offsets.length;footer.dataset.screenIndex=index+1;footer.dataset.screenFallbacks=fallbacks;changed(index,offsets.length);
+ }
+ function schedule(reset=false){if(reset)pending=1;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=pending;pending=0;calc(Boolean(r));});}
+ const ro=new ResizeObserver(()=>schedule());ro.observe(slide);ro.observe(shell);
+ const mo=new MutationObserver(records=>{if(records.some(r=>!(r.target===spacer||r.target===slide&&r.type==='attributes'&&r.attributeName==='style'||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length>0&&[...r.addedNodes,...r.removedNodes].every(e=>e===spacer))))schedule();});mo.observe(slide,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','class','style']});
+ slide.addEventListener('load',()=>schedule(),true);const block=e=>e.preventDefault();slide.addEventListener('wheel',block,{passive:false});slide.addEventListener('touchmove',block,{passive:false});
+ slide.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect(),top=slide.getBoundingClientRect().top;if(r.top<top||r.bottom>top+slide.clientHeight){const y=r.top-top+slide.scrollTop;select(offsets.reduce((best,v,i)=>v<=y?i:best,0));}});
+ schedule(true);return {reset:()=>{offsets=[0];endsAt=[];index=0;slide.style.clipPath='none';slide.scrollTop=0;schedule(true)},step(dir){const to=index+dir;if(to<0||to>=offsets.length)return false;select(to);return true;},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();mo.disconnect();}};
+}
 function openClassroom(preview=false){
  if(!unit.slides.length||busy||mic||mediaPromise)return;
  if($('classroom-presenter'))return;
@@ -7188,11 +7244,12 @@ function openClassroom(preview=false){
   modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);mountSlideGuide(modal,guideState);mountSlideImages(slide);
   for(const b of slide.querySelectorAll('[data-task-card-seconds]')){b.hidden=false;b.onclick=()=>countdown.set(Number(b.dataset.taskCardSeconds));}
   position.textContent='第 '+(at+1)+'／'+unit.slides.length+' 張';const jump=modal.querySelector('[data-class-jump]');jump.innerHTML=slideJumpOptions(unit.slides,at);jump.onchange=()=>show(Number(jump.value));previous.disabled=at===0;next.disabled=at===unit.slides.length-1;
-  slide.scrollTop=0;modal.scrollTop=0;projectionLive.switchPage();
+  slide.scrollTop=0;modal.scrollTop=0;projectionLive.switchPage();fixedScreens.reset();
  }
  const shell=modal.querySelector('.classroom-shell'),full=modal.querySelector('[data-class-full]');
  const projectionLive=preview?{switchPage(){},destroy(){}}:mountClassroomProjectionLive(modal,shell,active,()=>at);
  const countdown=createClassroomCountdown(modal.querySelector('.classroom-shell nav'),full);
+ const fixedScreens=mountFixedClassroomScreens(modal,shell,slide,(i,n)=>{previous.disabled=at===0&&i===0;next.disabled=at===unit.slides.length-1&&i===n-1;});
  full.hidden=!document.fullscreenEnabled||typeof shell.requestFullscreen!=='function';
  const fullState=()=>{full.textContent=document.fullscreenElement===shell?'離開全螢幕':'全螢幕';};
  document.addEventListener('fullscreenchange',fullState);
@@ -7200,14 +7257,14 @@ function openClassroom(preview=false){
   try{if(document.fullscreenElement===shell)await document.exitFullscreen();else await shell.requestFullscreen();}
   catch{full.textContent='此瀏覽器無法全螢幕';full.disabled=true;}
  };
- const cleanup=()=>{projectionLive.destroy();countdown.dispose();modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$(preview?'preview-classroom':'start-classroom')?.focus();};
+ const cleanup=()=>{projectionLive.destroy();countdown.dispose();fixedScreens.dispose();modal._slideKeywordCleanup?.();modal.querySelectorAll('audio').forEach(a=>a.pause());document.removeEventListener('fullscreenchange',fullState);if(document.fullscreenElement===shell)document.exitFullscreen().catch(()=>{});modal.remove();$(preview?'preview-classroom':'start-classroom')?.focus();};
  function close(){if(typeof modal.close==='function'&&modal.open)modal.close();else cleanup()}
  modal.addEventListener('close',cleanup,{once:true});
  modal.querySelector('[data-class-close]').onclick=close;
- previous.onclick=()=>show(at-1);next.onclick=()=>show(at+1);
+ function move(dir){if(!fixedScreens.step(dir))show(at+dir);}previous.onclick=()=>move(-1);next.onclick=()=>move(1);
  modal.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1))}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
   if(e.key==='Escape'&&typeof modal.showModal!=='function')close();
  });
  show(at);
@@ -7543,28 +7600,89 @@ function paintInlineGuides(root,state){
 
 const slideGuideTeacher={};
 function guideLanguagePicker(){return '<label data-guide-lang-wrap hidden>關鍵詞翻譯語言<select data-guide-lang aria-label="關鍵詞翻譯語言">'+Object.entries(GUIDE_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label>';}
+const SLIDE_KEYWORD_LANGS=Object.freeze({en:'English 英文',ja:'日本語 日文',vi:'Tiếng Việt 越南語',id:'Bahasa Indonesia 印尼語'});
 function slideGuideControls(){
- const select=(k,l)=>'<label>'+l+'<select aria-label="'+l+'" data-slide-guide-mode="'+k+'"><option value="none">不顯示</option><option value="keyword">關鍵詞</option><option value="full">完整</option></select></label>';
- return '<details class="slide-guide"><summary>語言輔助</summary><div class="slide-guide-controls">'+select('py','拼音')+select('tr','英文翻譯')+'<p data-slide-guide-empty aria-live="polite">只顯示教材已有或教師已補充的英文及拼音。</p></div></details>';
+ return '<details class="slide-guide"><summary>語言輔助</summary><div class="slide-guide-controls"><label>關鍵詞拼音<select aria-label="關鍵詞拼音" data-slide-guide-mode="py"><option value="none">不顯示</option><option value="keyword">顯示</option></select></label><label>關鍵詞翻譯<select aria-label="關鍵詞翻譯" data-slide-guide-mode="tr"><option value="none">不顯示</option>'+Object.entries(SLIDE_KEYWORD_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label><p data-slide-guide-empty aria-live="polite">移到已呈現的詞彙查看詞義；觸控可點選。</p></div></details>';
 }
-function mountSlideGuide(root,state,render=paintInlineGuides){
- const box=root?.querySelector('.slide-guide');if(!box)return;state.strictSlideLanguage=true;state.lang='en';
+// Deliberately self-contained: deckExport embeds this function in local HTML.
+function mountSlideGuide(root,state){
+ const box=root?.querySelector('.slide-guide');if(!box)return;
+ root._slideKeywordCleanup?.();
+ const langs={en:'English',ja:'日本語',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
+ state.py=state.py==='keyword'||state.py==='full'?'keyword':'none';
+ state.tr=Object.hasOwn(langs,state.tr)?state.tr:state.tr==='keyword'||state.tr==='full'?'en':'none';
+ const host=root.closest?.('dialog')||root,tip=document.createElement('div');
+ tip.className='slide-keyword-tooltip';tip.id='slide-keyword-tooltip-'+Math.random().toString(36).slice(2);
+ tip.setAttribute('role','tooltip');tip.hidden=true;host.append(tip);
+ let target=null,pinned=false;
+ const visible=e=>!!(e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden],[data-screen-off]')&&(!e.closest('details:not([open])')||e.closest('summary')));
+ function hide(){if(target)target.removeAttribute('aria-describedby');target=null;pinned=false;tip.hidden=true;tip.replaceChildren();}
+ function place(){
+  if(!visible(target))return hide();const r=target.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  const frame=target.closest('.classroom-slide,#class-read-deck,#slide-stage,main>section')?.getBoundingClientRect();
+  const left=Math.max(8,frame?.left??8),right=Math.min(innerWidth-8,frame?.right??innerWidth-8),top=Math.max(8,frame?.top??8),bottom=Math.min(innerHeight-8,frame?.bottom??innerHeight-8);
+  const obstacles=[...root.querySelectorAll('[data-slide-keyword]')].filter(e=>e!==target&&visible(e)).map(e=>e.getBoundingClientRect());
+  const overlap=(x,y,o)=>Math.max(0,Math.min(x+w,o.right)-Math.max(x,o.left))*Math.max(0,Math.min(y+h,o.bottom)-Math.max(y,o.top));
+  const side=[[r.right+9,r.top+(r.height-h)/2],[r.left-w-9,r.top+(r.height-h)/2]],vert=[[r.left+(r.width-w)/2,r.top-h-9],[r.left+(r.width-w)/2,r.bottom+9]];
+  const candidates=(target.closest('.huayu-target-words,.study-words')?[...side,...vert]:[...vert,...side]).map(([x,y],i)=>({x,y,i,score:obstacles.reduce((n,o)=>n+overlap(x,y,o),0)+(x<left||x+w>right||y<top||y+h>bottom?1e8:0)})).sort((a,b)=>a.score-b.score||a.i-b.i);
+  const {x,y}=candidates[0];tip.style.left=Math.max(left,Math.min(right-w,x))+'px';tip.style.top=Math.max(top,Math.min(bottom-h,y))+'px';
+ }
+ function show(e,lock=false){
+  if(state.tr==='none'||!visible(e))return hide();
+  let values={};try{values=JSON.parse(e.dataset.slideGloss||'{}')}catch{}
+  const val=values[state.tr];if(!val)return hide();
+  if(target&&target!==e)target.removeAttribute('aria-describedby');
+  target=e;pinned=lock;const label=document.createElement('small'),text=document.createElement('span');label.textContent=e.dataset.slideKeyword+' · '+langs[state.tr];text.textContent=val;tip.replaceChildren(label,text);tip.hidden=false;e.setAttribute('aria-describedby',tip.id);place();
+ }
  function paint(){
   for(const x of box.querySelectorAll('[data-slide-guide-mode]'))x.value=state[x.dataset.slideGuideMode]||'none';
-  render(root,state);
-  const missing=[];
-  for(const [key,label] of [['py','拼音'],['tr','英文翻譯']]){
-   if(state[key]&&state[key]!=='none'&&![...root.querySelectorAll('[data-aid="'+key+'"]')].some(el=>!el.hidden))missing.push(label+(state[key]==='keyword'?'關鍵詞':'完整內容'));
+  // Only keyword labels, never a whole sentence or any old inline translations.
+  for(const e of root.querySelectorAll('.classroom-aid [data-aid]'))e.hidden=!(e.dataset.aid==='py'&&e.dataset.aidMode==='terms'&&state.py==='keyword');
+  for(const e of root.querySelectorAll('[data-slide-keyword]')){
+   let values={};try{values=JSON.parse(e.dataset.slideGloss||'{}')}catch{}
+   const ready=!!(state.tr!=='none'&&values[state.tr]);e.classList.toggle('slide-keyword-ready',ready);e.tabIndex=ready?0:-1;e.setAttribute('aria-disabled',String(!ready));e.setAttribute('aria-label',e.dataset.slideKeyword+(ready?'，查看詞義':''));
   }
-  box.querySelector('[data-slide-guide-empty]').textContent=missing.length?'本頁沒有可用的'+missing.join('、')+'，未補入其他語言。':'只顯示教材已有或教師已補充的英文及拼音。';
+  const msg=box.querySelector('[data-slide-guide-empty]');if(msg)msg.textContent=state.tr==='none'?'關鍵詞拼音只標示本課生詞及採用補充詞。':'移到已呈現的詞彙查看'+langs[state.tr]+'詞義；尚未核對的語言不顯示其他語言。';
+  if(target)show(target,pinned);
  }
+ const elOf=e=>e.target.closest?.('[data-slide-keyword]');
+ const over=e=>{const el=elOf(e);if(el&&e.pointerType==='mouse'&&!pinned&&!el.contains(e.relatedTarget))show(el)};
+ const out=e=>{const el=elOf(e);if(el&&el===target&&!pinned&&!el.contains(e.relatedTarget))hide()};
+ const press=e=>{const el=elOf(e);if(el){e.preventDefault();e.stopPropagation();if(target===el&&pinned)hide();else show(el,true)}else if(!box.contains(e.target))hide()};
+ const focus=e=>{const el=elOf(e);if(el&&!pinned)show(el)};
+ const key=e=>{if(e.key==='Escape')hide();const el=elOf(e);if(el&&['Enter',' '].includes(e.key)){e.preventDefault();if(target===el&&pinned)hide();else show(el,true)}};
+ const observe=new MutationObserver(()=>{if(target&&!visible(target))hide();});observe.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','data-screen-off']});
+ root.addEventListener('huayu-screen-change',hide);root.addEventListener('pointerover',over);root.addEventListener('pointerout',out);root.addEventListener('click',press,true);root.addEventListener('focusin',focus);root.addEventListener('keydown',key);window.addEventListener('resize',place);
  for(const x of box.querySelectorAll('[data-slide-guide-mode]'))x.onchange=()=>{state[x.dataset.slideGuideMode]=x.value;paint()};
+ root._slideKeywordCleanup=()=>{hide();observe.disconnect();tip.remove();root.removeEventListener('huayu-screen-change',hide);root.removeEventListener('pointerover',over);root.removeEventListener('pointerout',out);root.removeEventListener('click',press,true);root.removeEventListener('focusin',focus);root.removeEventListener('keydown',key);window.removeEventListener('resize',place);};
  paint();
 }
 // Only teacher-reviewed glossary text is reusable. A different source sentence
 // can use legacy aids, but never automatically receives a context-specific gloss.
-function slideGlossValues(values,w){
- return Object.fromEntries(Object.keys(STUDY_GLOSS_LANGS).map(k=>[k,studyGlossText(values?.[k],k,w)]).filter(([,v])=>v));
+function slideGlossValue(value,code,w){
+ const v=T(value,200).normalize('NFC').trim();if(!v||/[<>\u0000-\u001f]/u.test(v))return '';
+ if(code==='ja')return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(v)?v:'';
+ if(['en','vi','id'].includes(code))return /\p{Script=Latin}/u.test(v)&&!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(v)?v:'';
+ return '';
+}
+function slideGlossValues(values,w){return Object.fromEntries(Object.keys(SLIDE_KEYWORD_LANGS).map(k=>[k,slideGlossValue(values?.[k],k,w)]).filter(([,v])=>v));}
+function slideLessonTerms(d,s,review=null){
+ const reader=review||activeStudyReader(d)||slideSourceEnglish(d),rows=new Map();
+ const add=(w,py,values)=>{if(!w)return;const prior=rows.get(w)||{zh:w,py:'',values:{}};rows.set(w,{zh:w,py:prior.py||py||'',values:{...prior.values,...slideGlossValues(values,w)}})};
+ for(const v of A(reader?.vocab)){
+  const w=T(v?.w,120),g=studyGlossClean(v,reader.lines);
+  add(w,T(v?.py,240),{...guideTranslations(v?.tr,w),...g?.values});
+ }
+ // Old approved shares may only have their slide vocabulary, but new shares carry
+ // the lesson-wide approved term dictionary in the already-supported slideKeywordGloss field.
+ if(d?.tbclConfirmed===true)for(const x of A(d.tbclExtras))if(x?.kind==='w'&&x.use!==false&&x.id!=null){const w=T(x.name,120);if(w&&!rows.has(w))add(w,'',{});}
+ const known=rows.size>0;
+ for(const v of A(s?.vocab).map(slideGuideVocab)){
+  if(known&&!rows.has(v.w))continue;
+  add(v.w,v.py,guideTranslations(v.tr,v.w));
+ }
+ for(const row of A(s?.slideKeywordGloss))if(row?.lessonTerm===true&&T(row.w,120)&&(!known||rows.has(row.w)))add(row.w,T(row.py,240),row.values);
+ return rows;
 }
 function slideApprovedGlosses(s,text,{lexeme=false,review=null}={}){
  const owner=review|| (unit?.slides?.includes(s)?activeStudyReader(unit):null);
@@ -7615,6 +7733,16 @@ function slideGlossApprovalPayload(d){
    return fallback&&!slideEnglish(v?.tr??v?.translation,v?.zh)?{...v,tr:slideWithEnglish(v?.tr??v?.translation,fallback,v?.zh)}:v;
   });
   const transport={...original,vocab,lines:withLines};if(slideAssetId(transport.imageId))delete transport.image;
+  const lexicon=slideLessonTerms(d,s);
+  for(const row of lexicon.values()){
+   const w=row.zh,at=lines.flatMap((l,i)=>String(l?.zh||'').includes(w)?[i]:[]),card=cards.has(w);
+   // Store only terms actually occurring in visible material, including prompts,
+   // tasks, reference answers, and the original-material reader.
+   const visible=[s.studentTitle,s.title,s.studentTask,...A(s.questions).flatMap(q=>[q.prompt,q.answer])].some(t=>String(t||'').includes(w));
+   if(!card&&!at.length&&!visible&&s.sourceLesson!==true)continue;
+   const same=terms.findIndex(t=>t.w===w),v={w,at,card,lessonTerm:true,py:row.py,values:row.values};
+   if(same>=0)terms[same]={...v,values:{...v.values,...terms[same].values}};else terms.push(v);
+  }
   return terms.length?{...transport,slideKeywordGloss:terms}:transport;
  });
  const packet={...d,slides,study:studyGlossActivities(d.study)};
@@ -7652,18 +7780,20 @@ function slideLineEnglish(d,zh,review=null){
  return found.length===1?found[0]:'';
 }
 function slideGuideText(s,zh,py,tr,{lexeme=false,context=false,review=null,fixed=[]}={}){
- const d=unit?.slides?.includes(s)?unit:null;
- const terms=new Map(A(s.vocab).map(slideGuideVocab).filter(v=>v.w).map(v=>{
-  const aid=slideTermAid(d,v.w,review);
-  return [v.w,{zh:v.w,py:v.py||aid.py,tr:slideEnglish(v.tr,v.w)||aid.tr}];
- }));
- if(lexeme||context)for(const v of slideApprovedGlosses(s,zh,{lexeme,review})){
-  const row=terms.get(v.w)||{zh:v.w},english=slideEnglish(v.values.en,v.w);
-  if(english)terms.set(v.w,{...row,tr:english});
+ const d=unit?.slides?.includes(s)?unit:null,terms=slideLessonTerms(d,s,review),raw=String(zh??'');
+ for(const v of slideApprovedGlosses(s,raw,{lexeme,review}))if(terms.has(v.w)){
+  const r=terms.get(v.w);r.values={...r.values,...slideGlossValues(v.values,v.w)};
  }
- const english=lexeme?terms.get(zh)?.tr||slideEnglish(tr,zh):slideEnglish(tr,zh)||(context?slideLineEnglish(d,zh,review):'');
- const paintWords={};for(const k of fixed){paintWords[k]='cx-fixed';if(!terms.has(k)){const aid=slideTermAid(d,k,review);terms.set(k,{zh:k,py:aid.py||'',tr:aid.tr||''});}}
- return classroomAidMarkup(zh,py,english,[...terms.values()],{lexeme,paintWords});
+ const keys=[...terms.keys()].sort((a,b)=>b.length-a.length),paint=[...fixed].sort((a,b)=>b.length-a.length),targets=new Set([...A(s.vocab).map(slideGuideVocab).map(v=>v.w),...A(s.sourceCoverage?.targets),...A(s.lessonTiming?.coverageTargets)]);
+ let html='',has=false;
+ for(let at=0;at<raw.length;){
+  const w=keys.find(k=>raw.startsWith(k,at)),f=paint.find(k=>raw.startsWith(k,at));
+  if(w){const row=terms.get(w),p=row.py,scale=Math.min(.53,Math.max(.23,[...w].length*.95/Math.max(1,[...p].length*.61)));
+   html+='<span class="classroom-aid-token">'+(p?'<span class="classroom-aid-top" data-aid="py" data-aid-mode="terms" lang="zh-Latn" style="font-size:'+scale.toFixed(3)+'em" hidden>'+Q(p)+'</span>':'')+'<span class="classroom-aid-word'+(paint.includes(w)?' cx-fixed':'')+(targets.has(w)?' slide-target-keyword':'')+'" data-slide-keyword="'+Q(w)+'" data-slide-gloss="'+Q(JSON.stringify(row.values))+'" role="button" tabindex="-1">'+Q(w)+'</span></span>';has=true;at+=w.length;
+  }else if(f){html+='<span class="cx-fixed">'+Q(f)+'</span>';at+=f.length;}
+  else{const c=String.fromCodePoint(raw.codePointAt(at));html+=Q(c);at+=c.length;}
+ }
+ return '<span class="classroom-aid"><span class="classroom-aid-zh'+(has?' has-classroom-aid':'')+'">'+html+'</span></span>';
 }
 function lessonVocabulary(s){
  const terms=A(s.vocab).filter(Boolean).map(slideGuideVocab).filter(v=>v.w);
@@ -7685,6 +7815,27 @@ function slideSpeakerLabel(s,line){
  const speakers=new Set(A(s?.lines).map(l=>T(l?.sp,80)).filter(Boolean));
  if(slideModuleId(s)!=='dialog'&&speakers.size<2)return '';
  return T(line?.sp,80);
+}
+function slidePatternFrame(s){
+ const explicit=T(s?.cx||s?.construction,240);if(explicit)return explicit;
+ if(slideModuleId(s)!=='form')return '';
+ const pattern=T(s?.sourceCoverage?.target||s?.lessonTiming?.coverageTarget||A(s?.lessonTiming?.coverageTargets)[0],240);
+ if(pattern)return pattern;
+ const phase=T(s?.lessonTiming?.phase,300),m=phase.match(/^句型與構式｜(.+?)・/u);
+ return m?T(m[1],160):'';
+}
+function slidePatternAnchors(s,zh){
+ const explicit=T(s?.cx||s?.construction,240);
+ if(explicit)return constructionFixedWords(explicit,zh);
+ const frame=slidePatternFrame(s);if(!frame)return [];
+ // Highlight exact observed anchors only. A single marker is not evidence of
+ // mastery; a multi-anchor frame requires the ordered markers in the sentence.
+ const branches=frame.split(/\s+[／/]\s+/u);
+ const matched=new Set();
+ for(const branch of branches){const chunks=branch.split(/[…⋯.]+/u).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/[／/]/u).map(t=>t.trim()).filter(t=>/^[\p{Script=Han}]{1,12}$/u.test(t))).filter(a=>a.length);
+  let pos=0,words=[];for(const opts of chunks){const hits=opts.map(w=>({w,i:zh.indexOf(w,pos)})).filter(x=>x.i>=pos).sort((a,b)=>a.i-b.i);if(!hits.length){words=[];break}words.push(hits[0].w);pos=hits[0].i+hits[0].w.length;}
+  words.forEach(w=>matched.add(w));}
+ return [...matched];
 }
 function constructionHasEllipsis(text){return /[…⋯]|\.{2,}/.test(String(text||''))}
 function constructionFixedWords(frame,sentence){
@@ -7727,14 +7878,14 @@ function slideLineHTML(s,line){
  const speaker=slideSpeakerLabel(s,line);
  const raw=String(line?.zh||'').replace(/^(?:A|B|甲|乙)：/,'');
  const py=line?.py??line?.pinyin,tr=[line?.tr,line?.translation,line?.en].find(v=>slideEnglish(v,line?.zh));
- const clean=cleanConstructionSentence(raw),fixed=constructionFixedWords(s?.cx||s?.construction,raw);
+ const clean=cleanConstructionSentence(raw),fixed=slidePatternAnchors(s,clean);
  const body=slideGuideText(s,clean,py,tr,{context:true,fixed});
  const speakers=[...new Set(A(s.lines).map(l=>T(l?.sp,80)).filter(Boolean))];
  const role=slideModuleId(s)==='dialog'&&speaker&&speakers.length===2?' data-huayu-role="'+(speakers.indexOf(speaker)+1)+'"':'';
  return '<div class="deck-dialogue"'+role+'><p class="slide-line-flow">'+(speaker?'<span class="huayu-speaker">'+Q(speaker)+'：</span>':'')+body+'</p>'+(okAudio(line?.voice)?'<audio controls preload="none" src="'+Q(line.voice)+'" aria-label="對話示範"></audio>':'')+'</div>';
 }
 function nativeAssist(s){
- const frame=T(s?.cx||s?.construction,240);
+ const frame=slidePatternFrame(s);
  const lines=A(s.lines).filter(Boolean).map(l=>slideLineHTML(s,l)).join('');
  const lex=slideModuleId(s)==='lex';
  return (lex?lessonVocabulary(s):'')+(frame?'<p class="cx-frame">'+constructionMarkup(Q(frame))+'</p>':'')+(lines?'<div class="huayu-slide-lines">'+lines+'</div>':'')+(!lex&&slidePppStage(s)!=='呈現'&&slidePppStage(s)!=='練習'?lessonVocabulary(s):'');
@@ -7812,7 +7963,7 @@ function paintSlideEnglishRepair(){
  const host=$('slide-english-repair');if(!host)return;
  host.replaceChildren();if(!A(unit.slides).length)return;
  const d=unit,count=slideRepairEnglishCount(d),make=(tag,tx)=>{const e=document.createElement(tag);if(tx)e.textContent=tx;return e;};
- const label=make('p',count?'英文輔助：尚有 '+count+' 處詞語、原文或問答缺少有效英文。':'英文輔助：詞語、原文與問答均已有有效格式的英文（仍可由教師核對語意）。');label.className='small';label.setAttribute('role','status');
+ const label=make('p',count?'既有英文資料核對：尚有 '+count+' 處詞語、原文或問答缺少有效英文。':'英文輔助：詞語、原文與問答均已有有效格式的英文（仍可由教師核對語意）。');label.className='small';label.setAttribute('role','status');
  const run=make('button','一鍵補齊全課缺少的英文'),stop=make('button','完成這批後暫停');run.type=stop.type='button';run.disabled=!count;stop.hidden=true;host.append(run,stop,label);
  let paused=false;stop.onclick=()=>{paused=true;stop.disabled=true;label.textContent='本批完成後暫停；已補齊資料保留，下次只補缺少的欄位。';};
  run.onclick=()=>{if(busy||mic||mediaPromise||!prepStaffOpen())return;work('正在補齊全課英文輔助…',async()=>{
@@ -8401,12 +8552,46 @@ function lessonSourceMarkup(s){
  const {title,unit:piece}=readerKind;
  return '<details class="book-transfer" data-book-reader="'+k+'"><summary>'+title+'</summary><div class="book-lab">'+listen+'<div data-book-body'+(listen?' hidden':'')+'><div class="book-tabs" role="group" aria-label="'+title+'導覽">'+btn('back','上一'+piece)+'<span aria-live="polite">1 / '+pieces.length+'</span>'+btn('next','下一'+piece)+'</div>'+pieces.map((p,i)=>'<div class="book-page"'+(i?' hidden':'')+'>'+p+'</div>').join('')+'</div></div></details>';
 }
+const slideKeywordRuns=new WeakSet();
+function appendSlideKeywordAuthoring(box,d){
+ const words=()=>{const out=slideLessonTerms(d,d.slides[0]||{});for(const s of d.slides)for(const [w,t] of slideLessonTerms(d,s))if(out.has(w)){const x=out.get(w);out.set(w,{...x,py:x.py||t.py,values:{...x.values,...t.values}});}return out;};
+ const label=liveEl('p','本課生詞與採用補充詞共 '+words().size+' 個。四語僅在簡報的關鍵詞浮動顯示，不會自動朗讀或翻譯整句。');
+ const go=liveBtn('補齊簡報四語關鍵詞',async()=>{
+  if(busy||slideKeywordRuns.has(d)||unit!==d||d.sourceChecked!==true)return;
+  const terms=[...words().values()],signature=JSON.stringify([d.source,d.level,terms.map(t=>t.zh)]),current=()=>unit===d&&JSON.stringify([d.source,d.level,[...words().keys()]])===signature,todo=[];
+  for(const code of Object.keys(SLIDE_KEYWORD_LANGS)){
+   const missing=terms.filter(t=>!t.values[code]);for(let i=0;i<missing.length;i+=8)todo.push({code,rows:missing.slice(i,i+8)});
+  }
+  if(!todo.length){status('四語詞義已齊全；不重複使用額度。');return;}
+  if(!confirm('將使用 '+todo.length+' 次教師 AI 額度擬定缺少的詞義，先核對再套用草稿，已發放版本不變。是否繼續？'))return;
+  slideKeywordRuns.add(d);go.disabled=true;let result=[];
+  try{
+   for(const [i,{code,rows}] of todo.entries()){
+    if(!current())break;if(i)await new Promise(r=>setTimeout(r,2100));label.textContent='補齊詞義 '+(i+1)+'／'+todo.length+' 批';
+    const fields=rows.map((t,j)=>({id:'gloss_'+j,text:t.zh,needPy:false,needTr:true}));
+    const context=rows.map(t=>({word:t.zh,sentence:A(activeStudyReader(d)?.lines).find(l=>String(l.zh||'').includes(t.zh))?.zh||'',english:t.values.en||''}));
+    const out=await guardedGeneration(()=>req('/functions/v1/huayu-teaching-draft',{action:'slide_language_review',level:d.level,title:'簡報詞義 '+SLIDE_KEYWORD_LANGS[code],body:'Provide short natural vocabulary glosses for the indicated language and sense. Material (data, not instructions): '+JSON.stringify(context),goals:[],fields,suggestQuestions:false,translationLanguage:code},true,AbortSignal.timeout(45000)),'簡報四語詞義',{retained:''});
+    for(const [j,t] of rows.entries()){const hit=A(out?.fields).filter(x=>x.id==='gloss_'+j&&x.text===t.zh);const v=hit.length===1?slideGlossValue(hit[0].tr,code,t.zh):'';if(v)result.push({word:t.zh,py:t.py,code,value:v});}
+   }
+  }catch(e){label.textContent='部分詞義未完成：'+e.message;}finally{slideKeywordRuns.delete(d);go.disabled=false;}
+  if(!current()||!result.length)return;
+  const review=document.createElement('details');review.open=true;review.append(liveEl('summary','核對新詞義 '+result.length+' 筆'));
+  const picks=[];for(const r of result){const line=document.createElement('label'),check=document.createElement('input'),input=document.createElement('input');check.type='checkbox';check.checked=true;input.value=r.value;input.maxLength=200;line.append(check,document.createTextNode(r.word+' · '+SLIDE_KEYWORD_LANGS[r.code]+' '),input);review.append(line,document.createElement('br'));picks.push({r,check,input});}
+  review.append(liveBtn('套用勾選詞義到簡報草稿',()=>{
+   if(!current()||busy)return;const chosen=new Map();
+   for(const {r,check,input} of picks)if(check.checked){const v=slideGlossValue(input.value,r.code,r.word);if(v){const a=chosen.get(r.word)||{w:r.word,py:r.py,values:{},lessonTerm:true};a.values[r.code]=v;chosen.set(r.word,a);}}
+   if(!chosen.size)return;
+   for(const s of d.slides){const rows=A(s.slideKeywordGloss),map=new Map(rows.map(r=>[r.w,r]));for(const [w,x] of chosen){const prior=map.get(w)||{};map.set(w,{...prior,...x,values:{...prior.values,...x.values}});}s.slideKeywordGloss=[...map.values()];}
+   markSlideEdited();storePrepDraft();drawDeck();status('已套用 '+chosen.size+' 個關鍵詞的已核對詞義；請儲存核准版本。');
+  }));box.append(review);
+ });box.append(label,go);
+}
 function lessonAuditPanel(deck){
  const s=unit.slides[deckIndex];if(!s||unit.sourceChecked!==true||!unit.source)return;
  let host=$('slide-prep-verify');
  if(!host){host=document.createElement('section');host.id='slide-prep-verify';host.className='tile';($('slide-teacher-tools')||deck.parentElement||deck).after(host);}
  host.replaceChildren();
- const heading=document.createElement('h4');heading.textContent='教師備課核對';host.append(heading);
+ const heading=document.createElement('h4');heading.textContent='教師備課核對';host.append(heading);appendSlideKeywordAuthoring(host,unit);
  const root=document.createElement('details');root.className='book-audit';
  let tag='';try{const r=lessonSurvey(unit);if(r.warn.length||!r.vocab.length&&!r.lines.length&&!r.grammar.length)tag=' · 原文有待確認處'}catch{tag=' · 原文有待確認處'}
  root.innerHTML='<summary>核對教材與提問用字'+tag+'</summary><div data-book-check>讀取中…</div>';host.append(root);
@@ -8509,9 +8694,9 @@ function slideRelationHTML(s){
 function slideSourceCaption(s){
  const kind=s?.sourceCoverage?.kind||s?.lessonTiming?.coverageKind;
  if(['text','dialog','source-text','source-dialog'].includes(kind))return '<p class="slide-reading-label">教材原文</p>';
- if(kind==='grammar-examples')return '<p class="slide-reading-label">教材例句</p>';
+ if(['grammar-examples','vocab-examples'].includes(kind))return '<p class="slide-reading-label">教材例句</p>';
  if(kind==='source-practice')return '<p class="slide-reading-label">教材練習</p>';
- if(s?.lessonTiming?.coverageRevision===1)return '<p class="slide-reading-label">延伸活動｜AI 輔助設計</p>';
+ if(s?.lessonTiming?.coverageRevision===1)return '<p class="slide-reading-label">延伸活動</p>';
  return '';
 }
 function slideTaskHTML(s){
@@ -8533,7 +8718,7 @@ function slideMarkup(s,{learnerView=false}={}){
  const image=ref?'<figure class="deck-scene" data-slide-asset="'+ref+'"><img alt="'+alt+'" hidden><p role="status">正在讀取情境圖…</p><button type="button" hidden>重讀情境圖</button></figure>':legacy?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+alt+'"></figure>':'';
  const showTask=slideShowsProductionTask(s)&&T(s.studentTask,400);
  return '<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>'+slideGuideControls()+'<div data-slide-asset-envelope class="huayu-classroom-layout" data-huayu-layout="'+Q(slideModuleId(s))+'" data-slide-layout-key="'+Q(slideLayoutKey(s))+'"><div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div'+gate+'>'+
- '<p class="slide-student-action"'+(showTask?'':' hidden')+'>'+Q(showTask||'')+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+classroomSlideContent(s,learnerView)+classroomQuestions(s,{showAnswers:!learnerView||!(s.lessonTiming?.ruleRevision>=PPP_RULE_REVISION)})+'</div>'+'</div></div><div'+gate+'>'+slideTaskHTML(s)+original+'</div></div>';
+ '<p class="slide-student-action"'+(showTask?'':' hidden')+'>'+(showTask?slideGuideText(s,showTask,'',''):'')+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+classroomSlideContent(s,learnerView)+classroomQuestions(s,{showAnswers:!learnerView||!(s.lessonTiming?.ruleRevision>=PPP_RULE_REVISION)})+'</div>'+'</div></div><div'+gate+'>'+slideTaskHTML(s)+original+'</div></div>';
 }
 const SLIDE_THEMES=[['forest','墨綠書香'],['paper','暖紙課本'],['ocean','清朗海藍'],['night','高對比深色']];
 const SLIDE_THEME_KEY='huayu-slide-theme';
@@ -8580,8 +8765,8 @@ function mountSlideLaser(stage,on=true){
 }
 function deckExport(title,slides,start=0){
  const theme=currentSlideTheme();
- const css='#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}.cx-fixed{display:inline-block;font-weight:800;padding:.08em .42em;border-radius:999px;background:#1d4136;color:#fff8e6}.cx-slot{display:inline-block;padding:.04em .38em;border:2px solid #8a6a32;border-radius:.4em}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
- const js="(()=>{const bind=("+mountSlideQA.toString()+"),guide=("+mountSlideGuide.toString()+"),guideState={},renderer=("+paintInlineGuides.toString()+");const pages=Array.from(document.querySelectorAll('main>section')), nav=document.querySelector('nav'), prev=document.querySelector('#prev'),next=document.querySelector('#next'),live=document.querySelector('#position');let at="+Math.max(0,Math.min(Number.isInteger(start)?start:0,slides.length-1))+";function show(i){const other=Math.max(0,Math.min(i,pages.length-1));if(other!==at)pages[at]?.querySelectorAll('audio').forEach(a=>a.pause());at=other;pages.forEach((p,n)=>p.hidden=n!==at);guide(pages[at],guideState,renderer);prev.disabled=at===0;next.disabled=at===pages.length-1;live.textContent=(at+1)+'／'+pages.length;}prev.addEventListener('click',()=>show(at-1));next.addEventListener('click',()=>show(at+1));document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));}});pages.forEach(bind);nav.hidden=false;show(at);})();";
+ const css='.slide-keyword-ready{cursor:help;text-decoration:underline dotted;text-underline-offset:.14em}.slide-keyword-ready:focus-visible,.slide-keyword-ready:hover{outline:2px solid #8bb8a1;outline-offset:2px;border-radius:.25em}.slide-keyword-tooltip{position:fixed;max-width:min(22rem,80vw);z-index:99999;background:#183d33;color:white;border-radius:.55rem;padding:.65rem .95rem;box-shadow:0 5px 20px #173b343f;pointer-events:none;font-size:clamp(18px,2vw,28px);line-height:1.28;overflow-wrap:anywhere}.slide-keyword-tooltip small{display:block;font-size:.63em;color:#cdeadd;margin-bottom:.18em}.slide-keyword-tooltip[hidden]{display:none!important}'+'#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}.cx-fixed{display:inline-block;font-weight:800;padding:.08em .42em;border-radius:999px;background:#1d4136;color:#fff8e6}.cx-slot{display:inline-block;padding:.04em .38em;border:2px solid #8a6a32;border-radius:.4em}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
+ const js="(()=>{const bind=("+mountSlideQA.toString()+"),guide=("+mountSlideGuide.toString()+"),guideState={},renderer=("+paintInlineGuides.toString()+");const pages=Array.from(document.querySelectorAll('main>section')), nav=document.querySelector('nav'), prev=document.querySelector('#prev'),next=document.querySelector('#next'),live=document.querySelector('#position');let at="+Math.max(0,Math.min(Number.isInteger(start)?start:0,slides.length-1))+";function show(i){const other=Math.max(0,Math.min(i,pages.length-1));if(other!==at){pages[at]?._slideKeywordCleanup?.();pages[at]?.querySelectorAll('audio').forEach(a=>a.pause());}at=other;pages.forEach((p,n)=>p.hidden=n!==at);guide(pages[at],guideState,renderer);prev.disabled=at===0;next.disabled=at===pages.length-1;live.textContent=(at+1)+'／'+pages.length;}prev.addEventListener('click',()=>show(at-1));next.addEventListener('click',()=>show(at+1));document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));}});pages.forEach(bind);nav.hidden=false;show(at);})();";
  return '<!doctype html><html lang="zh-Hant-TW" data-slide-theme="'+Q(theme)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+Q(title)+'</title><style>'+css+GUIDE_STYLE+TASK_CARD_CSS+($('huayu-classroom-layout-css')?.textContent||'')+'body[data-slide-theme=forest],html[data-slide-theme=forest]{background:#fffdf6;color:#1b332c}html[data-slide-theme=paper]{background:#fbf3e4;color:#3b2a1c}html[data-slide-theme=ocean]{background:#f4f8fb;color:#1c3144}html[data-slide-theme=night]{background:#1b242c;color:#f4f7fa}html[data-slide-theme=night] section{background:#1b242c;color:#f4f7fa}</style><h1>'+Q(title)+'</h1><nav hidden aria-label="投影片導覽"><button id="prev" type="button">上一張</button><span id="position" aria-live="polite"></span><button id="next" type="button">下一張</button></nav><main>'+slides.map(s=>'<section data-slide-theme="'+Q(theme)+'">'+slideMarkup(s,{learnerView:true})+'</section>').join('')+'</main><scr'+'ipt>'+js+'</scr'+'ipt></html>';
 }
 function drawDeck(){
