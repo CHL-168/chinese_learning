@@ -125,13 +125,13 @@ async function run(browser, viewport){
  const stage=page.locator('#slide-stage'),boxes=()=>stage.locator('.slide-line-flow .classroom-aid-word').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),p=e.closest('.slide-line-flow').getBoundingClientRect();return [r.x-p.x,r.y-p.y,r.width,r.height,e.textContent]}));
  const original=await boxes();
  await page.locator('.slide-guide summary').click();
- await page.locator('[data-slide-guide-mode="py"]').selectOption('full');
+ await page.locator('[data-slide-guide-mode="py"]').selectOption('keyword');
  assert.ok(await stage.locator('.slide-line-flow .classroom-aid-top:visible').count()>0);
- const fixed=await stage.locator('.slide-line-flow .cx-fixed').evaluate(el=>{const top=el.parentElement.querySelector('.classroom-aid-top[data-aid-mode=full]');return {py:top?.textContent,above:top?.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+2}});
- assert.equal(fixed.py,'dehuà');assert.ok(fixed.above);
+ const fixed=await stage.locator('.slide-line-flow [data-slide-keyword=爬山]').evaluate(el=>{const top=el.parentElement.querySelector('.classroom-aid-top[data-aid-mode=terms]');return {py:top?.textContent,above:top?.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+2}});
+ assert.equal(fixed.py,'páshān');assert.ok(fixed.above);assert.equal(await stage.locator('.slide-line-flow [data-aid-mode=full]').count(),0);
  assert.deepEqual(await boxes(),original);
- await page.locator('[data-slide-guide-mode="tr"]').selectOption('full');
- assert.ok(await stage.locator('.slide-line-flow .classroom-aid-full-tr:visible').count()>0);
+ await page.locator('[data-slide-guide-mode="tr"]').selectOption('en');
+ assert.ok(await stage.locator('.slide-line-flow [data-slide-keyword=爬山]').count()>0);assert.equal(await stage.locator('.slide-line-flow .classroom-aid-full-tr').count(),0);
  await page.locator('[data-slide-guide-mode="py"]').selectOption('none');
  await page.locator('[data-slide-guide-mode="tr"]').selectOption('none');
  await page.locator('.slide-guide summary').click();
@@ -149,7 +149,7 @@ async function run(browser, viewport){
  await guide.locator('summary').click();
  assert.match(await guide.innerText(),/引導語/);
  await page.locator('.slide-guide summary').click();
- await page.locator('[data-slide-guide-mode="tr"]').selectOption('full');
+ await page.locator('[data-slide-guide-mode="tr"]').selectOption('en');
  const before=await page.evaluate(()=>unit.slides.length);
  await page.locator('#add-slide-module').selectOption('form');
  await page.locator('#add-slide-ppp').selectOption('產出');

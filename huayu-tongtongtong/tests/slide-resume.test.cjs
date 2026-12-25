@@ -104,7 +104,19 @@ function slides(parameter){
  await p.locator('#start-classroom').click();
  const modal=p.getByRole('dialog',{name:'上課簡報'});
  await modal.waitFor();A.equal(await modal.locator('h2').innerText(),before[0]);
- await p.keyboard.press('ArrowRight');A.equal(await modal.locator('h2').innerText(),before[1]);
+ // Right arrow advances fixed continuation screens before the next original page.
+ await p.waitForFunction(()=>Number(document.querySelector('.classroom-screen-nav')?.dataset.screenCount)>0);
+ await p.waitForTimeout(250);
+ await modal.locator('[data-class-next]').focus();
+ let moved=false;for(let i=0;i<20;i++){
+  const screen=Number(await modal.locator('.classroom-screen-nav').getAttribute('data-screen-index'));
+  await p.keyboard.press('ArrowRight');
+  await p.waitForTimeout(30);
+  const current=await modal.locator('h2').innerText();
+  if(current===before[1]){moved=true;break}
+  A.equal(current,before[0]);A.ok(Number(await modal.locator('.classroom-screen-nav').getAttribute('data-screen-index'))>screen,'must advance a continuation screen');
+ }
+ A.equal(moved,true,'exact original next slide reached by keyboard');
  await p.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
  await p.evaluate(()=>{$('title').value='新測試課程';});
  rate=true;
