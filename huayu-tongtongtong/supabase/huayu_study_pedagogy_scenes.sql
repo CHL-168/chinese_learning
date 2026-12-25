@@ -70,6 +70,7 @@ begin
  for g in select value from jsonb_array_elements(plan) loop
   select v into r from jsonb_array_elements(items) v where v->>'studyCoverageId'=g->>'id';
   if not found then raise exception '新版自學尚缺一組對應練習';end if;
+  if g->>'kind'='task' and coalesce(g->>'title','') ~ '^原教材(閱讀理解|詞彙練習)' then continue;end if;
   if (g->>'kind' in ('vocabulary','structure','dialogue') or (g->>'kind'='task' and coalesce(g->>'title','') !~ '^原教材(閱讀理解|詞彙練習)') or r->'studySceneRequired'='true'::jsonb)
    and not coalesce(r?'imageId' and r?'parallelImageId' and r->>'imageId' is distinct from r->>'parallelImageId',false)
    then raise exception '新版自學尚缺主要／平行情境圖';end if;

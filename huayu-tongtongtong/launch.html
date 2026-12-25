@@ -12413,26 +12413,38 @@ function studyCycleVoiceReady(row){
 function studyCyclePack(marker,pairs,context=''){
  return [marker,...(context?['情境：'+context.replace(/\s+/gu,' ')]:[]),...pairs.flatMap(q=>['問：'+q.question.replace(/\s+/gu,' '),'答：'+q.answer.replace(/\s+/gu,' ')])].join('\n');
 }
-function studySlideCycle(group){
+function studySceneSemanticKey(slide){
+ return studyReaderKey(T(slide?.imageSceneKey||slide?.sceneDescription,600));
+}
+function studySlidePrimary(group){
  const slides=A(group.slides),pairs=slide=>A(slide.questions).map(q=>({question:T(q.prompt,800),answer:T(q.answer,1200)})).filter(q=>q.question&&q.answer&&q.question.length<=160&&q.answer.length<=200&&!/教師補上|教師確認|請依本頁線索/u.test(q.question+' '+q.answer));
  const uniq=rows=>rows.filter((q,i)=>rows.findIndex(v=>studyReaderKey(v.question)===studyReaderKey(q.question))===i);
- // One scene is evidenced by a single slide or an identical asset, never by
- // matching the page number or just the topic name.
  const mainRows=slides.filter(({slide})=>['呈現','練習'].includes(slidePppStage(slide))).sort((a,b)=>Number(!!slideAssetId(b.slide.imageId))-Number(!!slideAssetId(a.slide.imageId)));
  for(const row of mainRows){
-  const id=slideAssetId(row.slide.imageId);
-  const same=id?mainRows.filter(x=>slideAssetId(x.slide.imageId)===id):[row];
+  const id=slideAssetId(row.slide.imageId),same=id?mainRows.filter(x=>slideAssetId(x.slide.imageId)===id):[row];
   const main=uniq(same.flatMap(x=>pairs(x.slide))).slice(0,3);
   if(main.length<2)continue;
-  const distinct=slides.filter(({slide})=>slidePppStage(slide)==='產出');
-  for(const other of distinct){
-   const context=T(other.slide.studentTask,350)||A(other.slide.lines).map(l=>T(l.zh,300)).filter(Boolean).join('\n');
-   const parallel=uniq(pairs(other.slide)).filter(q=>!main.some(x=>studyReaderKey(x.question)===studyReaderKey(q.question))).slice(0,2);
-   if(!context||context.length>350||!parallel.length)continue;
-   const material={practice:studyCyclePack('【情境問答】',main),transfer:studyCyclePack('【平行情境】',parallel,context)};
-   if(material.practice.length<=1200&&material.transfer.length<=1200&&studyCycleMatchesGroup(studyCycleRead(material),group))return {material,main,parallel,context,scene:row.slide,parallelScene:other.slide};
-  }
+  return {main,scene:row.slide,pairs,uniq};
  }return null;
+}
+function studySlideCycle(group){
+ const primary=studySlidePrimary(group);if(!primary)return null;
+ const {main,scene,pairs,uniq}=primary,mainScene=studySceneSemanticKey(scene),mainId=slideAssetId(scene.imageId);
+ const distinct=A(group.slides).filter(({slide})=>slidePppStage(slide)==='產出');
+ for(const other of distinct){
+  const parallelKey=studySceneSemanticKey(other.slide),parallelId=slideAssetId(other.slide.imageId);
+  // An existing page may have a newly registered UUID but describe the exact
+  // same scene. Do not treat it as a different communicative situation.
+  if(!mainScene||!parallelKey||mainScene===parallelKey||mainId&&mainId===parallelId)continue;
+  const context=T(other.slide.studentTask,350)||A(other.slide.lines).map(l=>T(l.zh,300)).filter(Boolean).join('\n');
+  const parallel=uniq(pairs(other.slide)).filter(q=>!main.some(x=>studyReaderKey(x.question)===studyReaderKey(q.question))).slice(0,2);
+  if(!context||context.length>350||!parallel.length)continue;
+  const material={practice:studyCyclePack('【情境問答】',main),transfer:studyCyclePack('【平行情境】',parallel,context)};
+  if(material.practice.length<=1200&&material.transfer.length<=1200&&studyCycleMatchesGroup(studyCycleRead(material),group))return {material,main,parallel,context,scene,parallelScene:other.slide};
+ }return null;
+}
+function studyPedagogyCycleRequired(group){
+ return !(group.kind==='task'&&/^原教材(?:閱讀理解|詞彙練習)/u.test(group.title));
 }
 function studyPedagogyImageRequired(group){
  return ['vocabulary','structure','dialogue'].includes(group.kind)||group.kind==='task'&&!/^原教材(?:閱讀理解|詞彙練習)/u.test(group.title)||A(group.slides).some(({slide})=>sceneNeedsImage(slide));
@@ -12485,9 +12497,9 @@ function alignedStudyCoverageIssue(d){
 }
 // Link only a verified immutable image from an actual matching classroom cycle.
 async function studyAlignedLinkApprovedImage(row,group,d,guard,parallel=false){
- const cycle=studySlideCycle(group);
+ const cycle=studySlideCycle(group),primary=studySlidePrimary(group);
  const field=parallel?'parallelImageId':'imageId';
- const exact=parallel?cycle?.parallelScene:cycle?.scene;
+ const exact=parallel?cycle?.parallelScene:primary?.scene;
  const hit=parallel?(exact&&slideAssetId(exact.imageId)?{slide:exact}:null):(exact&&slideAssetId(exact.imageId)?{slide:exact}:null)||A(group.slides).find(({slide})=>['呈現','練習'].includes(slidePppStage(slide))&&slideAssetId(slide.imageId));
  const id=slideAssetId(hit?.slide?.imageId);if(!id||row[field]||parallel&&id===row.imageId||!studyApprovedSlideReference(d))return false;
  guard();
@@ -12498,7 +12510,7 @@ async function studyAlignedLinkApprovedImage(row,group,d,guard,parallel=false){
 async function studyPedagogyFillImage(row,group,d,guard,parallel=false,allowReuse=true){
  const field=parallel?'parallelImageId':'imageId',alt=parallel?'parallelImageAlt':'imageAlt';
  if(activityMediaId(row[field])&&(!parallel||row[field]!==row.imageId))return true;
- const approved=studySlideCycle(group),current=studyCycleRead(row.material);
+ const approved=parallel?studySlideCycle(group):studySlidePrimary(group),current=studyCycleRead(row.material);
  const sameCycle=approved&&JSON.stringify(parallel?approved.parallel:approved.main)===JSON.stringify(parallel?current.parallel:current.main);
  if(allowReuse&&sameCycle){try{if(await studyAlignedLinkApprovedImage(row,group,d,guard,parallel))return true;}catch(e){guard();throw Error('簡報圖片讀回失敗，原版本保留：'+T(e.message,120));}}
  const cycle=studyCycleRead(row.material),pairs=parallel?cycle.parallel:cycle.main;
@@ -12519,11 +12531,11 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
  const blank=x=>![x.prompt,x.stimulus,x.hint,x.example].some(v=>T(v))&&!A(x.options).length&&!Object.keys(studyMaterialFields(x.material)).length&&!x.media?.enabled;
  const items=A(d.study).filter(x=>!blank(x));
  const valid=group=>items.find(x=>x.studyCoverageId===group.id&&T(x.prompt)&&T(x.example)&&T(x.stimulus)&&!studyGuidanceMissing(x.material).length);
- const needed=plan.filter(g=>!valid(g)||pedagogy&&(!studyCycleMatchesGroup(studyCycleRead(valid(g).material),g)||studyPedagogyImageRequired(g)&&(!activityMediaId(valid(g).imageId)||!activityMediaId(valid(g).parallelImageId)||valid(g).imageId===valid(g).parallelImageId)));
+ const needed=plan.filter(g=>!valid(g)||pedagogy&&studyPedagogyCycleRequired(g)&&(!studyCycleMatchesGroup(studyCycleRead(valid(g).material),g)||studyPedagogyImageRequired(g)&&(!activityMediaId(valid(g).imageId)||!activityMediaId(valid(g).parallelImageId)||valid(g).imageId===valid(g).parallelImageId)));
  if(items.length+needed.filter(g=>!valid(g)).length>120)throw Error('完整教材需 '+plan.length+' 組自學，現有草稿 '+items.length+' 項。超過單份核准活動 120 項上限，請保留完整原教材並分堂建立自學。');
  const guard=()=>{if(d!==unit||prepUserKey!==auth)throw Error('教材或登入狀態已變更，停止處理；已完成內容保留。');};
- const sync=async()=>{guard();reader.learningPlan=studyAlignedPublic(plan,items);if(!items.length)items.push(studyNewActivity());if(pedagogy)for(const item of items){const g=plan.find(x=>x.id===item.studyCoverageId);item.studyPedagogyRequired=true;if(g)item.studySceneRequired=studyPedagogyImageRequired(g);}d.study=items;attachStudyReader(items,reader);await checkpoint();};
- let done=plan.length-needed.length,issue='',last=0,imagePending=0;
+ const sync=async()=>{guard();reader.learningPlan=studyAlignedPublic(plan,items);if(!items.length)items.push(studyNewActivity());if(pedagogy)for(const item of items){const g=plan.find(x=>x.id===item.studyCoverageId);if(g){item.studyPedagogyRequired=studyPedagogyCycleRequired(g);item.studySceneRequired=studyPedagogyCycleRequired(g)&&studyPedagogyImageRequired(g);}}d.study=items;attachStudyReader(items,reader);await checkpoint();};
+ let done=plan.length-needed.length,issue='',last=0,imagePending=0,mediaBlocked=false;
  // Prepare and persist the group list before the first model request; a later
  // failure leaves a visible checkpoint rather than a seemingly complete draft.
  await sync();if(items.length===1&&blank(items[0]))items.pop();
@@ -12532,28 +12544,29 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
   // First prefer actual classroom practice. If it lacks a usable P2/P3 pair,
   // call the existing study-only Edge scope for this exact group, not the full
   // unit (the generic scope only returns three to six activities per call).
-  const existing=valid(group);
+  const existing=valid(group),structured=pedagogy&&studyPedagogyCycleRequired(group),candidatePrimary=structured?studySlidePrimary(group):null;
+  const primary=candidatePrimary&&(group.kind!=='structure'||studyCycleMatchesGroup({complete:true,main:candidatePrimary.main,parallel:[candidatePrimary.main[0]]},group))?candidatePrimary:null;
   let row=studyAlignedFromSlides(group);
-  if(pedagogy&&existing&&studyCycleMatchesGroup(studyCycleRead(existing.material),group))row=existing;
-  if(!row||pedagogy&&!studyCycleMatchesGroup(studyCycleRead(row.material),group)){
+  if(structured&&existing&&studyCycleMatchesGroup(studyCycleRead(existing.material),group))row=existing;
+  if(!row||structured&&!studyCycleMatchesGroup(studyCycleRead(row.material),group)){
    const before=last+2200-Date.now();if(before>0)await new Promise(r=>setTimeout(r,before));guard();last=Date.now();
    try{
     const raw=T(group.source,12000);
-    const response=await request({draftScope:'study',studyKind:group.kind,...(pedagogy?{studyPedagogy:true,studyTargets:group.kind==='vocabulary'?group.words:group.kind==='structure'?[group.pattern]:[]}:{}),studyReference:T(group.reference||group.title,11000),goals:A(d.goals),source:raw.length>=30?raw:raw+'\n'+T(d.source,2000),level:d.level,tbcl:d.tbcl,...studyTransportFields(d,true),goal:d.goal,evidence:'依本組已核對教材，設計自學與練習',approved:true});
+    const response=await request({draftScope:'study',studyKind:group.kind,...(structured?{studyPedagogy:true,studyTargets:group.kind==='vocabulary'?group.words:group.kind==='structure'?[group.pattern]:[],...(primary?{studyFixedMain:primary.main,studyMainScene:T(primary.scene.sceneDescription,500)}:{})}:{}),studyReference:T(group.reference||group.title,11000),goals:A(d.goals),source:raw.length>=30?raw:raw+'\n'+T(d.source,2000),level:d.level,tbcl:d.tbcl,...studyTransportFields(d,true),goal:d.goal,evidence:'依本組已核對教材，設計自學與練習',approved:true});
     guard();const candidates=A(response?.draft?.study).map(v=>studyAlignedRow(v,group)).filter(Boolean);
-    row=candidates.find(v=>(!pedagogy||studyCycleMatchesGroup(studyCycleRead(v.material),group))&&(existing||!items.some(old=>studyReaderKey(old.prompt)===studyReaderKey(v.prompt))));
+    row=candidates.find(v=>(!structured||studyCycleMatchesGroup(studyCycleRead(v.material),group))&&(existing||!items.some(old=>studyReaderKey(old.prompt)===studyReaderKey(v.prompt))));
     if(!row)throw Error('沒有可核對的本組活動');
    }catch(e){issue=group.title+'：'+T(e.message,150);break;}
   }
-  if(pedagogy&&existing){
+  if(structured&&existing){
    if(!studyCycleMatchesGroup(studyCycleRead(existing.material),group)){
     const merged=studyCycleUpgradeMaterial(existing.material,row.material);
     if(!merged||!studyCycleMatchesGroup(studyCycleRead(merged),group)){issue=group.title+'：既有引導或目標詞句需核對，原內容保留。';break;}
     existing.material=merged;
    }
    if(studyPedagogyImageRequired(group))for(const parallel of [false,true]){
-    try{report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(existing,group,d,guard,parallel,useSlides))imagePending++;await sync();}
-    catch(e){guard();imagePending++;report(group.title+' 圖片待補：'+T(e.message,120));}
+    try{if(mediaBlocked){imagePending++;continue;}report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(existing,group,d,guard,parallel,useSlides))imagePending++;await sync();}
+    catch(e){guard();imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
    }
    done++;await sync();continue;
   }
@@ -12566,11 +12579,11 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
    issue=group.title+' 有未完成的既有活動；請在該項補齊，不自動覆寫教師內容。';break;
   }
   // Missing or inaccessible media does not erase a completed activity.
-  if(!pedagogy&&useSlides){try{await studyAlignedLinkApprovedImage(row,group,d,guard)}catch(e){guard();imagePending++;}}
+  if(!structured&&useSlides){try{await studyAlignedLinkApprovedImage(row,group,d,guard)}catch(e){guard();imagePending++;}}
   items.push(row);await sync();
-  if(pedagogy&&studyPedagogyImageRequired(group))for(const parallel of [false,true]){
-   try{report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(row,group,d,guard,parallel,useSlides))imagePending++;await sync();}
-   catch(e){guard();imagePending++;report(group.title+' 圖片待補：'+T(e.message,120));}
+  if(structured&&studyPedagogyImageRequired(group))for(const parallel of [false,true]){
+   try{if(mediaBlocked){imagePending++;continue;}report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(row,group,d,guard,parallel,useSlides))imagePending++;await sync();}
+   catch(e){guard();imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
   }
   done++;await sync();
  }
@@ -12607,7 +12620,7 @@ function assertStudyReleaseReady(d){
  const coverage=alignedStudyCoverageIssue(d);if(coverage)throw Error(coverage);
  const learning=A(activeStudyReader(d)?.learningPlan),rows=A(d.study);
  if(rows.some(x=>x.studyPedagogyRequired===true||studyCycleRead(x.material).complete)&&learning.length){
-  const incomplete=learning.filter(g=>{const v=rows.find(x=>x.studyCoverageId===g.id);return !v||!studyCycleMatchesGroup(studyCycleRead(v.material),g)||(v.studySceneRequired===true||studyPedagogyImageRequired(g))&&(!activityMediaId(v.imageId)||!activityMediaId(v.parallelImageId)||v.imageId===v.parallelImageId);});
+  const incomplete=learning.filter(g=>{if(!studyPedagogyCycleRequired(g))return false;const v=rows.find(x=>x.studyCoverageId===g.id);return !v||!studyCycleMatchesGroup(studyCycleRead(v.material),g)||(v.studySceneRequired===true||studyPedagogyImageRequired(g))&&(!activityMediaId(v.imageId)||!activityMediaId(v.parallelImageId)||v.imageId===v.parallelImageId);});
   if(incomplete.length)throw Error('新版自學仍有 '+incomplete.length+' 組情境圖／循序問答待補，請續跑或補圖：'+incomplete.slice(0,4).map(g=>g.title).join('、')+'。原核准版不受影響。');
  }
  if(studyFullCourseRuns.has(d)||studyAudioRuns.has(d))throw Error('自學批次仍在處理，請等候完成或先暫停再核准。');

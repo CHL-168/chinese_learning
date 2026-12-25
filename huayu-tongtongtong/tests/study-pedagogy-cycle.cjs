@@ -21,6 +21,15 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
  await p.goto(app);
  const built=await p.evaluate(d=>{const m=buildHuayuJourney(d);return m.sections.map(s=>[s.id,...s.blocks.map(b=>[b.cycle?.main.length,b.cycle?.parallel.length,b.scene,b.parallelScene])]);},sample);
  assert.deepEqual(built,plan.map(g=>[g.kind,[2,1,true,true]]));
+ const matching=await p.evaluate(({ids})=>{
+  const main={phase:'呈現',imageId:ids[0],imageSceneKey:'同一個公車站',questions:[{prompt:'公車站在哪裡？',answer:'在學校旁邊。'},{prompt:'怎麼去學校？',answer:'搭公車去。'}]};
+  const other={phase:'產出',imageId:ids[1],imageSceneKey:'同一個公車站',studentTask:'朋友要去公園。',questions:[{prompt:'你要怎麼去公園？',answer:'搭公車去。'}]};
+  const group={kind:'vocabulary',words:['公車'],slides:[{slide:main},{slide:other}]};
+  const duplicate=studySlideCycle(group),primary=studySlidePrimary(group);
+  const distinct=studySlideCycle({...group,slides:[{slide:main},{slide:{...other,imageSceneKey:'另一天公園門口的交通情境'}}]});
+  return {duplicate:!!duplicate,primary:!!primary,distinct:!!distinct,rawWorksheet:studyPedagogyCycleRequired({kind:'task',title:'原教材閱讀理解 1–4'})};
+ },{ids});
+ assert.deepEqual(matching,{duplicate:false,primary:true,distinct:true,rawWorksheet:false});
  await p.evaluate(({d,pics})=>{const host=document.createElement('div');host.id='test';document.body.replaceChildren(host);window.calls=[];window.voiceCalls=[];mountHuayuJourney(host,buildHuayuJourney(d),{onScene:async(i,parallel)=>{calls.push([i,parallel]);return pics[parallel?1:0]},onCyclePlay:async(i,slot,text,player)=>{voiceCalls.push([i,slot,text]);player.hidden=false;},onState:()=>{}})},{d:sample,pics:pictures});
  const host=p.locator('#test');
  let count=0;
@@ -52,7 +61,7 @@ const sample={kind:'study',title:'一起去圖書館',level:'A2',goals:['確認�
  console.log('PASS five modules, '+size.width+'px, '+count+' screens; two scene images, Q&A reveal and answer retained, no learner AI');
  if(process.env.HUAYU_B1_REAL_FIXTURE&&size.width===1440){
   const d=JSON.parse(fs.readFileSync(process.env.HUAYU_B1_REAL_FIXTURE,'utf8')).unit;
-  const coverage=await p.evaluate(u=>{const reader=studyAlignedReader(u),plan=studyAlignedPlan(u,reader);return {n:plan.length,groups:Object.fromEntries([...new Set(plan.map(g=>g.kind))].map(k=>[k,plan.filter(g=>g.kind===k).length])),reuse:plan.filter(g=>studySlideCycle(g)?.scene?.imageId).length,reuseParallel:plan.filter(g=>studySlideCycle(g)?.parallelScene?.imageId&&studySlideCycle(g).scene.imageId!==studySlideCycle(g).parallelScene.imageId).length,existing: u.study.filter(x=>x.imageId).length,source:reader.lines.length,words:reader.vocab.length,grammar:reader.grammar.length};},d);
+  const coverage=await p.evaluate(u=>{const reader=studyAlignedReader(u),plan=studyAlignedPlan(u,reader);return {n:plan.length,groups:Object.fromEntries([...new Set(plan.map(g=>g.kind))].map(k=>[k,plan.filter(g=>g.kind===k).length])),primaryCandidates:plan.filter(g=>studySlidePrimary(g)?.scene?.imageId).length,cycleRequired:plan.filter(studyPedagogyCycleRequired).length,reuse:plan.filter(g=>studySlideCycle(g)?.scene?.imageId).length,reuseParallel:plan.filter(g=>studySlideCycle(g)?.parallelScene?.imageId&&studySlideCycle(g).scene.imageId!==studySlideCycle(g).parallelScene.imageId).length,existing: u.study.filter(x=>x.imageId).length,source:reader.lines.length,words:reader.vocab.length,grammar:reader.grammar.length};},d);
   console.log('ACTUAL B1 SOURCE COVERAGE',JSON.stringify(coverage));assert.equal(coverage.n,32);assert.equal(coverage.source,12);assert.equal(coverage.words,31);assert.equal(coverage.grammar,8);assert.equal(coverage.groups.dialogue,undefined);
  }
  await p.close();
