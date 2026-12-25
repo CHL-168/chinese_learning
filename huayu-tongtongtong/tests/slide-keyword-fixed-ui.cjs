@@ -15,6 +15,7 @@ const mock={title:'關鍵詞測試',source:'【生詞】\n方便 fāngbiàn conv
  await mo.locator('[data-class-next]').click();assert.equal(await mo.locator('.slide-keyword-tooltip').count(),1);assert.equal(await mo.locator('.slide-keyword-tooltip').isVisible(),false);assert.equal(await stage.locator('[data-slide-keyword=資源]').count(),1);
  await mo.locator('[data-class-close]').click();await mo.waitFor({state:'detached'});
  // The source snapshot and shared viewer retain the chosen translation languages.
+ const anchors=await p.evaluate(()=>{const s={lessonTiming:{phaseId:'ppp-form',coverageTargets:['不論……都 / 總是……']}};return [slidePatternAnchors(s,'不論是工作還是休息，他總是很早起床。'),slidePatternAnchors(s,'他總是很早起床。')];});assert.deepEqual(anchors,[['不論','總是'],[]]);
  const exported=await p.evaluate(()=>slideGlossApprovalPayload(unit));assert.equal(exported.slides[0].slideKeywordGloss.find(x=>x.w==='方便').values.id,'praktis');assert.equal(exported.slides[1].slideKeywordGloss.find(x=>x.w==='資源').values.en,'resources');
  const dense={...mock,slides:[{...mock.slides[0],title:'長教材',lines:Array.from({length:18},(_,i)=>({zh:'這是一段保留的教材內容，科技讓生活更方便。'+(i+1)}))},{...mock.slides[1],title:'原第二張'}]};
  await p.evaluate(d=>{unit=d;deckIndex=0;openClassroom(true)},dense);mo=p.locator('#classroom-presenter');const footer=mo.locator('.classroom-screen-nav');

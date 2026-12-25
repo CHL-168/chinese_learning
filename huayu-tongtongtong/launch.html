@@ -7198,7 +7198,7 @@ function mountFixedClassroomScreens(modal,shell,slide,changed=()=>{}){
   // scrollHeight includes padding and any actual content; spacer is excluded.
   for(const e of slide.querySelectorAll('[data-screen-off]'))e.removeAttribute('data-screen-off');
   const total=slide.scrollHeight,basis=slide.getBoundingClientRect().top-slide.scrollTop,boxes=[];
-  semantic=[...slide.querySelectorAll('.deck-dialogue,.huayu-target-words,.deck-q-item,.deck-q-actions,.slide-student-action,.book-row,.cx-frame,.slide-relation-map,.slide-task-roles,.unit-task-card>div,.unit-task-card>p,.unit-task-card>ul,.unit-task-card>ol')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(el=>{const r=el.getBoundingClientRect();return {el,top:Math.floor(r.top-basis),bottom:Math.ceil(r.bottom-basis)}}).filter(x=>x.bottom>x.top);
+  semantic=[...slide.querySelectorAll('.deck-dialogue,.huayu-target-words,.deck-q-item,.deck-q-actions,.slide-student-action,.book-row,.cx-frame,.slide-relation-map,.slide-task-roles,.unit-task-card>div,.unit-task-card>p,.unit-task-card>ul,.unit-task-card>ol,details[data-book-reader]>summary,.deck-lesson-vocabulary>summary,.slide-reveal>summary,.book-tabs,.book-listen,.slide-reading-label')].filter(e=>e.getClientRects().length&&!e.closest('[hidden]')).map(el=>{const r=el.getBoundingClientRect();return {el,top:Math.floor(r.top-basis),bottom:Math.ceil(r.bottom-basis)}}).filter(x=>x.bottom>x.top);
   const put=r=>{if(r.height>0&&r.width>0)boxes.push({top:Math.floor(r.top-basis),bottom:Math.ceil(r.bottom-basis)})};
   const walker=document.createTreeWalker(slide,NodeFilter.SHOW_TEXT);let n;
   while(n=walker.nextNode()){if(!n.data.trim()||!n.parentElement?.getClientRects().length||n.parentElement.closest('[hidden],script,style,[data-classroom-screen-spacer]'))continue;const range=document.createRange();range.selectNodeContents(n);for(const r of range.getClientRects())put(r);}
@@ -7830,9 +7830,9 @@ function slidePatternAnchors(s,zh){
  const frame=slidePatternFrame(s);if(!frame)return [];
  // Highlight exact observed anchors only. A single marker is not evidence of
  // mastery; a multi-anchor frame requires the ordered markers in the sentence.
- const branches=frame.split(/\s+[／/]\s+/u);
+ const branches=frame.split(/\s+[／/]\s+/u),parts=branch=>branch.split(/[…⋯.]+/u).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/[／/]/u).map(t=>t.trim()).filter(t=>/^[\p{Script=Han}]{1,12}$/u.test(t))).filter(a=>a.length),first=parts(branches[0]);
  const matched=new Set();
- for(const branch of branches){const chunks=branch.split(/[…⋯.]+/u).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/[／/]/u).map(t=>t.trim()).filter(t=>/^[\p{Script=Han}]{1,12}$/u.test(t))).filter(a=>a.length);
+ for(const [i,branch] of branches.entries()){let chunks=parts(branch);if(i&&first.length>1&&chunks.length===1)chunks=[first[0],...chunks];
   let pos=0,words=[];for(const opts of chunks){const hits=opts.map(w=>({w,i:zh.indexOf(w,pos)})).filter(x=>x.i>=pos).sort((a,b)=>a.i-b.i);if(!hits.length){words=[];break}words.push(hits[0].w);pos=hits[0].i+hits[0].w.length;}
   words.forEach(w=>matched.add(w));}
  return [...matched];
