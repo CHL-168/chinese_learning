@@ -27,6 +27,8 @@ async function checkTeacherGate(base:string,anon:string,auth:string){
   if(r.status===401)return fail(401,"session_expired","請重新登入教師工作台。");
   const j=await r.json().catch(()=>null);
   if(r.ok&&j===true)return null;
+  if(!r.ok&&j?.code==="42501"&&j?.message==="Rate cap")
+   return fail(429,"site_gate_unclear","網站已限制這次請求，但未回傳是哪一種限制。",retryDelay(r.headers));
   if(r.status===403||(!r.ok&&j?.code==="42501")||(r.ok&&j===false))return fail(403,"teacher_required","需要教師權限。");
   if(r.ok)return unavailable();
   const reason=j?.code==="P0001"?j?.message:j?.code,wait=retryDelay(r.headers);

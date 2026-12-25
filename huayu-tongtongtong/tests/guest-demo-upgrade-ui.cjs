@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const html=fs.readFileSync(process.argv[2]||path.join(__dirname,'../launch.html'),'utf8');
 const root=path.join(__dirname,'..');
-const app='https://guest-demo-upgrade.test/launch.html';
+const app='https://guest-demo-upgrade.test/launch.html?legacy-demo=1';
 const chrome=process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||'/usr/bin/google-chrome';
 const ART=[
  {thumb:0,src:'assets/demo/demo-vocab-1.webp',alt:'窗邊'},

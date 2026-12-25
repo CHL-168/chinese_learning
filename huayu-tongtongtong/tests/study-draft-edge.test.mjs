@@ -114,3 +114,34 @@ test('aligned generation is one activity per verified category; source and appro
  }
  assert.equal(prepareStudyRequest({...base,studyKind:'source invented'}).error,'bad_study_kind');
 });
+
+test('new study cycle requires distinct repeated question/answer and a new context for each module',()=>{
+ const guidance={focus:'留意同一構式的功能。',practice:'【情境問答】\n問：你今天搭公車還是騎車？\n答：我今天搭公車。\n問：你的朋友搭公車還是騎車？\n答：她想騎車。',transfer:'【平行情境】\n情境：明天你們要一起去圖書館。\n問：你要走路還是搭捷運？\n答：我要搭捷運。'};
+ for(const kind of ['vocabulary','structure','dialogue','text','task']){
+  const req=prepareStudyRequest({...base,studyKind:kind,studyPedagogy:true});
+  assert.equal(req.data.pedagogy,true);
+  assert.match(req.system,/同一情境.*平行情境/u);
+  assert.ok(validateStudyResponse({study:[{...item,material:guidance}]},req.data).draft);
+  for(const bad of [{...guidance,practice:material.practice},{...guidance,practice:guidance.practice.split('\n').slice(0,3).join('\n')},{...guidance,transfer:'【平行情境】\n問：你今天搭公車還是騎車？\n答：我想搭公車。'}]){
+   assert.equal(validateStudyResponse({study:[{...item,material:bad}]},req.data).reason,'pedagogy_cycle');
+  }
+ }
+});
+
+test('cycle formatting normalization and explicit target-aware repair preserve the exact question content',async()=>{
+ const req={...base,studyKind:'vocabulary',studyPedagogy:true,studyTargets:['公車','圖書館']};
+ const bad={...material,practice:'【情境問答】\n問: 今天要去哪裡？\n答: 我們去圖書館。\n問: 那裡有什麼？\n答: 有很多書。',transfer:'【平行情境】\n情境: 朋友想去學校。\n問: 他想去哪裡？\n答: 他想去學校。'};
+ const good={...bad,practice:'【情境問答】\n問: 今天怎麼去圖書館？\n答: 我搭公車去圖書館。\n問: 為什麼搭公車？\n答: 公車很方便。',transfer:'【平行情境】\n情境: 朋友想去學校。\n問: 他怎麼去學校？\n答: 他搭公車去學校。'};
+ let n=0;
+ const r=await generateStudyDraft(req,async(url,init)=>{n++;const data=JSON.parse(JSON.parse(init.body).messages[1].content);if(n===2)assert.deepEqual(data.missingTargetLiteral,['公車']);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[{...item,material:n===1?bad:good}]})}}]})};},'mock',{});
+ assert.equal(r.status,200);assert.equal(n,2);assert.match(r.body.draft.study[0].material.practice,/問：今天怎麼去圖書館？/u);assert.match(r.body.draft.study[0].material.transfer,/答：他搭公車去學校。/u);
+});
+
+test('extraneous duplicated transfer marker is normalized only for generated cycle; near-duplicate teaching questions are rejected',()=>{
+ const req=prepareStudyRequest({...base,studyKind:'structure',studyPedagogy:true,studyTargets:['如果……就……']});
+ const good={focus:'留意條件和結果。',practice:'【情境問答】\n問：如果下雨，你會怎麼去公園？\n答：如果下雨，我就搭公車。\n問：如果公車很晚才來，你要怎麼辦？\n答：如果公車太晚，我就先回家。',transfer:'【平行情境】\n情境：在家準備晚餐。\n問：如果冰箱沒有菜，你會怎麼辦？\n答：如果沒有菜，我就先去買菜。'};
+ const messy={...good,practice:good.practice+'\n'+good.transfer};
+ assert.deepEqual(validateStudyResponse({study:[{...item,material:messy}]},req.data).draft.study[0].material,good);
+ const duplicate={...good,practice:'【情境問答】\n問：如果下雨，你會怎麼去公園？\n答：如果下雨，我就搭公車。\n問：如果下雨，你會怎麼樣去公園？\n答：如果下雨，我就搭公車。'};
+ assert.equal(validateStudyResponse({study:[{...item,material:duplicate}]},req.data).reason,'pedagogy_cycle');
+});

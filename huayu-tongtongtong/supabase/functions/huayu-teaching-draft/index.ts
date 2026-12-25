@@ -173,6 +173,9 @@ async function checkTeacherGate(base,anon,authorization,mode,respond){
   if(response.status===401)return fail(401,"session_expired","請重新登入教師工作台。");
   const body=await response.json().catch(()=>null);
   if(response.ok&&body===true)return null;
+  // The current database uses 42501 for both permission and legacy rate caps.
+  if(!response.ok&&body?.code==="42501"&&body?.message==="Rate cap")
+   return fail(429,"teacher_or_rate_limit","網站用量或請求間隔受限，請稍後再試。");
   if(response.status===403||(!response.ok&&body?.code==="42501")||(response.ok&&body===false))
    return fail(403,"teacher_required","需要教師權限。");
   if(response.ok)return unavailable();
