@@ -1391,6 +1391,19 @@
     "Lanjutkan belajar",
     "学習を続ける"
   ],
+  ["#study-journey [data-journey-phase]","學習","Learn","Học","Belajar","学習"],
+  ["#study-journey [data-journey-phase]","練習","Practice","Luyện tập","Latihan","練習"],
+  ["#study-journey [data-journey-phase]","回顧","Review","Ôn lại","Tinjau","振り返り"],
+  ["#study-journey [data-journey-screen-prev]","上一畫面","Previous","Trang trước","Sebelumnya","前の画面"],
+  ["#study-journey [data-journey-screen-next]","下一畫面","Next","Trang sau","Berikutnya","次の画面"],
+  ["#study-journey [data-journey-screen-prev]","上一小段","Previous section","Phần trước","Bagian sebelumnya","前の区分"],
+  ["#study-journey [data-journey-screen-next]","下一小段","Next section","Phần sau","Bagian berikutnya","次の区分"],
+  ["#study-journey [data-journey-screen-next]","回單元選段","Choose a section","Chọn phần","Pilih bagian","学習区分を選択"],
+  ["#study-journey [data-journey-reference-open]","回查教材","View source","Xem tài liệu","Lihat materi","教材を確認"],
+  ["#study-journey [data-journey-screen-prev]","上一段原文","Previous source","Văn bản trước","Teks sebelumnya","前の原文"],
+  ["#study-journey [data-journey-screen-next]","下一段原文","Next source","Văn bản sau","Teks berikutnya","次の原文"],
+  ["#study-journey [data-journey-screen-next]","返回學習","Back to learning","Quay lại học","Kembali belajar","学習に戻る"],
+  ["#study-journey [data-journey-reference-back]","返回目前畫面","Back to current step","Quay lại bước hiện tại","Kembali ke langkah ini","現在の画面に戻る"],
   [
     "#study-journey [data-journey-home]",
     "回單元選段",
@@ -4543,6 +4556,7 @@
     "Belum selesai: $1",
     "未完了：$1"
   ],
+  ["#study-journey [data-journey-module]>small","^看過 (\\d+) · 理解核對 (\\d+) · 自評完成 (\\d+)／(\\d+) 段$","Viewed $1 · understood $2 · self-marked $3/$4","Đã xem $1 · kiểm tra $2 · tự đánh dấu $3/$4","Dilihat $1 · cek pemahaman $2 · ditandai $3/$4","閲覧$1・理解確認$2・自己申告完了$3/$4"],
   [
     "#study-journey [data-journey-module]>small",
     "^(\\d+)／(\\d+) 段自評完成$",

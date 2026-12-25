@@ -1,3 +1,4 @@
+const {advanceTo,goHome}=require('./fixture-study-screens.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const main='https://chl-168.github.io/chinese_learning/huayu-tongtongtong/launch.html', html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8');
 const fixture=process.env.WEEKEND_FIXTURE;
@@ -51,10 +52,10 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  let p=await make(1180);await p.setViewportSize({width:1180,height:820});await login(p,studyKey);
  await equalVisible(p,true);assert.match(await aMode(p).textContent(),/跟著教材學/);assert.match(await bMode(p).textContent(),/動手練習/);await fits(p);
  await revealCurriculum(p);await entry(p,'dialogue').click();const looked=await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block');
- const [ll,lc]=await Promise.all([nav(p).boundingBox(),panel(p).locator('.j-learning-content').boundingBox()]);assert.ok(ll&&lc&&ll.x+ll.width<lc.x);
+ const box=await panel(p).locator('.j-step-dialog').boundingBox();assert.equal(Math.round(box.width),1180);assert.equal(Math.round(box.height),820);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/01-tablet-learning.png'});
- await panel(p).locator('[data-journey-play-section]').click();await p.waitForFunction(()=>document.querySelector('#study-journey audio:not([hidden])')?.currentTime>0);
- await bMode(p).click();await p.locator('#study-written').waitFor({state:'attached'});await equalVisible(p,false);await fits(p);
+ await advanceTo(panel(p),panel(p).locator('[data-journey-play-section]'));await panel(p).locator('[data-journey-play-section]').click();await p.waitForFunction(()=>document.querySelector('#study-journey audio:not([hidden])')?.currentTime>0);
+ await goHome(panel(p));await bMode(p).click();await p.locator('#study-written').waitFor({state:'attached'});await equalVisible(p,false);await fits(p);
  const [pl,pc]=await Promise.all([p.locator('#study-practice-outline').boundingBox(),p.locator('[data-study-practice-content]').boundingBox()]);assert.ok(pl&&pc&&pl.x+pl.width<pc.x);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/02-tablet-practice.png'});
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我跟朋友搭車去。');
@@ -69,10 +70,10 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
    else await d.getByText('爬山',{exact:false}).first().waitFor();
    assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');await t.click();
  }
- await aMode(p).click();await equalVisible(p,true);assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);
+ await aMode(p).click();await equalVisible(p,true);if(!await panel(p).locator('.j-step-dialog[open]').count())await panel(p).locator('[data-journey-start]').click();assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);await goHome(panel(p));
  await bMode(p).click();await equalVisible(p,false);assert.equal(await bPanel(p).locator('h2').filter({hasText:/搭車|她怎麼/}).last().textContent(),question);assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
  assert.equal(writes.length,tabBefore,'opening drawers or changing views must not submit anything');
- await p.setViewportSize({width:820,height:1180});await aMode(p).click();await equalVisible(p,true);await fits(p);
+ await p.setViewportSize({width:820,height:1180});await aMode(p).click();await equalVisible(p,true);if(await panel(p).locator('.j-step-dialog[open]').count())await goHome(panel(p));await fits(p);
  const menu=nav(p),toggle=menu.locator('[data-journey-curriculum-toggle]');await toggle.waitFor();
  if(await toggle.getAttribute('aria-expanded')==='true')await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await entry(p,'vocabulary').isVisible(),false);
  await toggle.click();await entry(p,'vocabulary').waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
