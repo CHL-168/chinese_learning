@@ -47,7 +47,16 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   });
   await p.goto(app+'/#courses');await p.fill('#who','teacher@example.com');await p.fill('#pass','fake-password');await p.click('#form button');
   await p.getByRole('button',{name:'開啟課程',exact:true}).click();await p.getByRole('link',{name:/學習評量/}).click();
+  A.equal(await p.getByLabel('卷型',{exact:true}).inputValue(),'lesson');
+  A.equal(await p.evaluate(()=>examPaperPlan({exam:[]})),'half');
+  A.equal(await p.evaluate(()=>examPaperPlan({exam:[],examPaper:'lesson'})),'half');
+  A.equal(await p.evaluate(()=>examPaperPlan({exam:[{type:'reading'}],examPaper:'lesson'})),'lesson');
+  A.equal(await p.evaluate(()=>examPaperPlan({exam:[],examPaper:'full'})),'full');
+  A.equal(await p.evaluate(()=>unitAssessmentCounts({exam:Array.from({length:20},(_,i)=>({type:i<9?'reading':i<18?'listening':'speaking'}))})) ,true);
+  A.equal(await p.evaluate(()=>unitAssessmentCounts({exam:Array.from({length:20},()=>({type:'reading'}))})),false);
+  A.match(await p.evaluate(()=>{try{assertExamReleaseReady({examPaper:'half',exam:Array.from({length:20},()=>({type:'reading'}))})}catch(e){return e.message}}),/閱讀 9、聽力 9、口語 2/);
   await p.getByLabel('卷型',{exact:true}).selectOption('half');
+  A.match(await p.getByLabel('卷型',{exact:true}).locator('option:checked').innerText(),/單元評量 · 20 題/);
   const inspect=p.getByRole('button',{name:'整卷檢視',exact:true}),dlg=p.getByRole('dialog',{name:'整卷檢視'});
   const progress=p.locator('[data-exam-paper-progress]'),stage=name=>p.getByRole('button',{name:'生成本題型：'+name,exact:true});
   await stage('單句理解').click();await progress.getByText(/本批 2／2 題完成，整卷 2／20/).waitFor({timeout:9000}).catch(async e=>{throw Error('Stage status: '+await progress.innerText()+'; '+await p.locator('#note').innerText()+'; calls '+JSON.stringify(calls)+'; '+e.message)});
