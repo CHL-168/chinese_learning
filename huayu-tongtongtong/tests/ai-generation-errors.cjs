@@ -59,17 +59,26 @@ const scenarios=[
   await p.locator('#who').fill('fixture@example.test');await p.locator('#pass').fill('fixture-only');await p.locator('#form button').click();
   await p.getByRole('button',{name:'開啟課程',exact:true}).click();
   await p.getByRole('link',{name:/學習評量/}).click();
+  // Legacy short-assessment handler remains regression-tested without exposing
+  // the retired generate-short action to teachers. The public button now opens
+  // the 20-item authoring workflow (tested below and in quick-paper-ui.cjs).
   for(const [,,label] of scenarios){
-   await p.click('#exam-generate');await p.getByText(label).first().waitFor().catch(async e=>{throw Error('UI: '+await p.locator('#note').innerText()+'; request count '+idx+'; '+e.message)});
+   await p.evaluate(()=>generateOne('exam'));await p.getByText(label).first().waitFor().catch(async e=>{throw Error('UI: '+await p.locator('#note').innerText()+'; request count '+idx+'; '+e.message)});
    assert.match(await p.locator('#exam').innerText(),/原題保留/);
   }
   assert.equal(idx,scenarios.length);assert.equal(reads,2);
-  await p.click('#exam-generate');await p.getByText(/本次未套用，已保留原草稿/).first().waitFor();
+  await p.evaluate(()=>generateOne('exam'));await p.getByText(/本次未套用，已保留原草稿/).first().waitFor();
   assert.match(await p.locator('#exam').innerText(),/原題保留/);
   assert.match(await p.locator('#exam-recovery').innerText(),/缺少題型：聽力、口語/);
-  await p.click('#exam-generate');await p.getByText(/評量草稿已生成。請逐題核對/).first().waitFor();
+  await p.evaluate(()=>generateOne('exam'));await p.getByText(/評量草稿已生成。請逐題核對/).first().waitFor();
   assert.equal(await p.evaluate(()=>unit.exam.length),3);
   assert.equal(await p.evaluate(()=>unit.exam[0].prompt),'新題套用：如果下雨，他們去哪裡？');
+  const oldDraft=await p.evaluate(()=>JSON.stringify(unit.exam));
+  const requestCount=idx;
+  await p.click('#exam-generate');
+  assert.equal(await p.getByLabel('卷型',{exact:true}).inputValue(),'half');
+  assert.equal(await p.evaluate(()=>JSON.stringify(paperWork(unit).get('lesson').items)),oldDraft);
+  assert.equal(idx,requestCount,'Public button must not generate a legacy short assessment');
   await p.getByRole('link',{name:/學生自學/}).click();
   // Translation is a deliberate one-click operation, not automatic on entry;
   // the earlier confirmation popup was replaced with visible batch progress.
