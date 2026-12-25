@@ -3,6 +3,9 @@
   'use strict';
   const messages = {
   "zh-Hant": {
+    "teacherPreviewNotice": "教師預覽 · 不儲存進度或上傳任何資料。",
+    "returnTeacherPreview": "回教師工作台",
+    "examQuickPreviewNote": "可跳題檢視，不記錄作答、不模擬計時。",
     "uiInstruction14": "文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。",
     "uiInstruction13": "先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。",
     "uiInstruction12": "備課草稿可先依本課原文核對詞彙分級；核准後可再開啟完整覆蓋分析。",
@@ -91,6 +94,9 @@
     "journeySourceTbclSupplement": "TBCL 補充"
   },
   "en": {
+    "teacherPreviewNotice": "Teacher preview · no progress is saved or data uploaded.",
+    "returnTeacherPreview": "Return to teacher workspace",
+    "examQuickPreviewNote": "Jump to any question. No answers are saved and no exam timer runs.",
     "uiInstruction14": "Edit, preview and save text slides first. Only the selected phase is processed; up to three new image groups per batch. Existing images are retained.",
     "uiInstruction13": "Check the objectives, then choose the teaching plan. Timing and strategy affect only slides generated next; verified materials and additions are retained.",
     "uiInstruction12": "Check vocabulary levels against the lesson source. After approval, open the complete coverage analysis.",
@@ -179,6 +185,9 @@
     "journeySourceTbclSupplement": "TBCL supplement"
   },
   "vi": {
+    "teacherPreviewNotice": "Giáo viên xem trước · không lưu tiến độ hay tải dữ liệu lên.",
+    "returnTeacherPreview": "Về không gian giáo viên",
+    "examQuickPreviewNote": "Có thể chuyển đến bất kỳ câu nào. Không lưu câu trả lời và không tính giờ thi.",
     "uiInstruction14": "Chỉnh sửa, xem trước và lưu bản nháp văn bản trước. Chỉ xử lý giai đoạn được chọn, tối đa 3 nhóm ảnh mới mỗi đợt. Không ghi đè ảnh hiện có.",
     "uiInstruction13": "Kiểm tra mục tiêu rồi chọn kế hoạch giảng dạy. Thời gian và chiến lược chỉ ảnh hưởng bài trình chiếu tạo tiếp theo; tài liệu và nội dung bổ sung đã xác nhận vẫn được giữ.",
     "uiInstruction12": "Kiểm tra trình độ từ vựng theo văn bản gốc; sau khi duyệt, mở phân tích độ bao phủ đầy đủ.",
@@ -267,6 +276,9 @@
     "journeySourceTbclSupplement": "Bổ sung TBCL"
   },
   "id": {
+    "teacherPreviewNotice": "Pratinjau guru · tidak menyimpan progres atau mengunggah data.",
+    "returnTeacherPreview": "Kembali ke ruang kerja guru",
+    "examQuickPreviewNote": "Lompat ke soal mana pun. Jawaban tidak disimpan dan waktu ujian tidak berjalan.",
     "uiInstruction14": "Edit, pratinjau, dan simpan draf slide teks dahulu. Hanya tahap yang dipilih diproses, maksimal tiga kelompok gambar baru per batch. Gambar lama tidak ditimpa.",
     "uiInstruction13": "Periksa tujuan, lalu pilih rencana pengajaran. Waktu dan strategi hanya memengaruhi slide baru; materi dan tambahan terverifikasi tetap disimpan.",
     "uiInstruction12": "Periksa level kosakata berdasarkan teks asli. Setelah disetujui, buka analisis cakupan lengkap.",
@@ -355,6 +367,9 @@
     "journeySourceTbclSupplement": "Tambahan TBCL"
   },
   "ja": {
+    "teacherPreviewNotice": "教師プレビュー・進捗の保存やデータのアップロードは行いません。",
+    "returnTeacherPreview": "教師ワークスペースに戻る",
+    "examQuickPreviewNote": "任意の問題を確認できます。解答は保存されず、試験時間の計測も行いません。",
     "uiInstruction14": "テキストのスライドを編集・プレビュー・一時保存できます。選択した段階のみ処理し、1回につき新しい画像は最大3組です。既存の画像は上書きしません。",
     "uiInstruction13": "目標を確認してから授業計画を選びます。時間と方略は今後生成するスライドにのみ影響し、確認済み教材や追加内容は削除されません。",
     "uiInstruction12": "原文に基づいて語彙レベルを確認し、承認後に全体のカバー率分析を開けます。",
@@ -832,7 +847,7 @@
     "自習活動を追加"
   ],
   [
-    "#study-learner-preview",
+    "#study-learner-preview,#exam-learner-preview",
     "用學生畫面預覽",
     "Preview as learner",
     "Xem trước như học viên",

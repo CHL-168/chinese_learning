@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-const site='https://chl-168.github.io/chinese_learning/huayu-tongtongtong/launch.html', html=fs.readFileSync(require('node:path').join(__dirname,'../launch.html'),'utf8');
+const site='https://exam-media-isolated.test/launch.html', html=fs.readFileSync(require('node:path').join(__dirname,'../launch.html'),'utf8');
 const invite='a'.repeat(64),id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),work=id(1),uid=id(2);
 const audioId=id(3),imageId=id(4),audioPath=uid+'/'+audioId+'.wav',imagePath=uid+'/'+imageId+'.png';
 const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
@@ -12,6 +12,7 @@ const items=[{type:'listening',prompt:'這位旅客要去哪裡？',options:['�
  p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname;
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(route,site))return;
   if(url.href===site)return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
   assert.equal(url.hostname,'gwfgsooznfdhouzvyjnl.supabase.co');
   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
