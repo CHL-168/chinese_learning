@@ -35,7 +35,7 @@ const dec23 = [
   'pedagogy-recurrence.test.cjs', 'study-full-course-batch.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
-  'study-learning-browser.cjs', 'study-journey.cjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
+  'study-learning-browser.cjs', 'study-journey.cjs', 'study-microlearning-ui.cjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
   'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
   'formal-slide-upgrade-ui.cjs', 'slide-keyword-fixed-ui.cjs', 'web-slide-skill-v2-ui.cjs', 'slide-english-repair.cjs', 'slide-english-repair-browser.cjs', 'guest-demo-upgrade-ui.cjs', 'classroom-slide-layout.test.mjs',
   'classroom-choice-reports.cjs', 'classroom-projection-question.cjs', 'ai-generation-errors.cjs', 'assessment-openai-ui.cjs', 'assessment-trial-review.test.mjs', 'assessment-result-history-ui.cjs', 'quick-paper-ui.cjs', 'band-b-single-question-batch.cjs', 'tbcl4-pdf-flow.cjs', 'source-lesson.cjs', 'practice-lesson.cjs', 'slide-resume.test.cjs',
