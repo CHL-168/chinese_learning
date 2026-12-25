@@ -18,6 +18,7 @@ const cases=[
  ['expired',()=>json(401,{}),401,'session_expired'],
  ['forbidden',()=>json(403,{}),403,'teacher_required'],
  ['permission code',()=>json(400,{code:'42501'}),403,'teacher_required'],
+ ['actual legacy permission-coded limit',()=>json(403,{code:'42501',message:'Rate cap'}),429,'teacher_or_rate_limit'],
  ['legacy limit',()=>json(400,{message:'Rate cap'}),429,'teacher_or_rate_limit'],
  ['cooldown',()=>json(400,{code:'P0001',message:'cooldown'}),429,'cooldown'],
  ['account cap',()=>json(429,{code:'teacher_limit'}),429,'teacher_limit'],

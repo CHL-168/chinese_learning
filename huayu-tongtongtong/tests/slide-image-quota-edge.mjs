@@ -20,6 +20,7 @@ async function run(g,p,code,status,retry,calls){
  return body;
 }
 const good=()=>response(200,true),noProvider=()=>{throw Error('Provider should never run');};
+await run(()=>response(403,{code:'42501',message:'Rate cap'}),noProvider,'site_gate_unclear',429,undefined,1);
 await run(()=>response(400,{code:'P0001',message:'Rate cap'}),noProvider,'site_gate_unclear',429,undefined,1);
 await run(()=>response(400,{code:'P0001',message:'teacher_limit'},{'retry-after':'3600'}),noProvider,'teacher_limit',429,3600000,1);
 await run(()=>response(429,{code:'site_limit'},{'retry-after-ms':'60000'}),noProvider,'site_limit',429,60000,1);
