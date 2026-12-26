@@ -46,7 +46,7 @@ const headers={'access-control-allow-origin':'*','access-control-allow-methods':
   }
   await trial.locator('#q20-next').click();
  }
- await trial.locator('#q20-submit').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
+ await trial.locator('#q20-submit').click();await trial.locator('#q20-load').click();await trial.getByRole('heading',{name:'本次試答結果'}).waitFor();
  await trial.getByText('閱讀 '+n+'／'+n+' · 聽力 '+n+'／'+n,{exact:true}).waitFor();await trial.getByText(/略過 0 題/).waitFor();
  a.deepEqual(unexpected,[]);a.deepEqual(errors,[]);console.log('PASS '+count+' independently from teacher login; actual playback and MediaRecorder decode; no skips or real writes.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

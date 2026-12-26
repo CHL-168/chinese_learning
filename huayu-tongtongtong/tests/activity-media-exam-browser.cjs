@@ -47,13 +47,13 @@ const items=[{type:'listening',prompt:'這位旅客要去哪裡？',options:['�
  assert.equal(await p.locator('#go').isDisabled(),true);assert.equal(advance,0);assert.deepEqual(observations,[0]);
  missing=false;await p.getByRole('button',{name:'重讀本題圖音'}).click();
  await p.getByRole('img',{name:'本題情境圖'}).waitFor();
- await p.getByRole('img',{name:'選項 2 插圖'}).waitFor();
- await p.locator('#play-listen').click();await p.waitForFunction(()=>document.querySelector('#listen')?.currentTime>0);
+ assert.equal(await p.locator('#assessment-answer-phase').isHidden(),true);
+ await p.locator('#play-listen').click();await p.waitForFunction(()=>document.querySelector('#listen')?.currentTime>0);await p.locator('#assessment-answer-phase').waitFor({state:'visible',timeout:18000});await p.getByRole('img',{name:'選項 2 插圖'}).waitFor();
  await p.locator('[name=choice][value="0"]').check();await p.locator('#go').click();
  await p.getByRole('heading',{name:items[1].prompt}).waitFor();
  await p.locator('[name=choice][value="0"]').check();await p.locator('#go').click();
  await p.locator('#exam-submit').click();
- await p.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
+ await p.getByRole('heading',{name:'結束考試，請查看評量結果',exact:true}).waitFor();await p.locator('#exam-view-result').click();await p.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
  assert.deepEqual(observations,[0,0,1]);assert.equal(advance,2);assert.deepEqual(errors,[]);
  console.log('PASS browser: initial safe stored-audio flag, current item only, image/option/audio read, reload asset after missing, no answer commit while blocked, two items and submit');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -88,7 +88,7 @@ const fixture={id:lessonId,title:'認識臺灣',source,sourceChecked:true,goals:
  await p.getByRole('button',{name:'關閉預覽'}).click();
  await p.locator('#start-classroom').click();
  await p.locator('.classroom-slide img').waitFor({state:'visible'});
- await p.getByRole('button',{name:'結束上課模式'}).click();
+ await p.getByRole('button',{name:'結束投影'}).click();
  const dlPromise=p.waitForEvent('download');await p.locator('#download-slides').click();
  const htmlFile=fs.readFileSync(await (await dlPromise).path(),'utf8');
  assert(htmlFile.includes(legacy));assert(!htmlFile.includes(id));

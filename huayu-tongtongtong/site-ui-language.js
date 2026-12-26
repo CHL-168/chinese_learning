@@ -851,11 +851,11 @@
   ],
   [
     "#open-class-question",
-    "分享學生版簡報",
-    "Share student slides",
-    "Chia sẻ slide cho học viên",
-    "Bagikan slide siswa",
-    "学習者用スライドを共有"
+    "分享課堂簡報",
+    "Share classroom slides",
+    "Chia sẻ slide lớp học",
+    "Bagikan slide kelas",
+    "授業用スライドを共有"
   ],
   [
     "#download-slides",
@@ -1026,7 +1026,7 @@
     "問題グループを飛ばす"
   ],
   [
-    "#q20-stop,#study-stop",
+    "#q20-stop,#study-stop,#stop",
     "停止錄音",
     "Stop recording",
     "Dừng ghi âm",
@@ -1080,6 +1080,38 @@
     "Xem điểm và đáp án",
     "Lihat nilai dan jawaban",
     "成績と正解を見る"
+  ],
+  [
+    "#guest-exam-intro",
+    "確認本題後不能回頭修改；公開示範只在本分頁作答，不會登記成績。",
+    "Confirmed answers cannot be changed. Demo activity remains in this tab; no scores are recorded.",
+    "Không thể sửa câu đã xác nhận. Bản dùng thử chỉ ở trong thẻ này; không ghi điểm.",
+    "Jawaban terkonfirmasi tidak dapat diubah. Demo hanya di tab ini; nilai tidak disimpan.",
+    "確定した回答は変更できません。公開デモはこのタブのみで、成績は記録しません。"
+  ],
+  [
+    "#exam-view-result",
+    "查看評量結果",
+    "View assessment results",
+    "Xem kết quả đánh giá",
+    "Lihat hasil penilaian",
+    "評価結果を確認"
+  ],
+  [
+    "#exam-finished-screen #h,.exam-theatre h2",
+    "結束考試，請查看評量結果",
+    "Assessment finished. View your results.",
+    "Đã kết thúc bài thi. Hãy xem kết quả.",
+    "Penilaian selesai. Lihat hasil Anda.",
+    "試験終了。評価結果を確認してください。"
+  ],
+  [
+    "#record,#q20-rec",
+    "錄音中",
+    "Recording",
+    "Đang ghi âm",
+    "Merekam",
+    "録音中"
   ],
   [
     "#q20-history",
@@ -1617,6 +1649,10 @@
   ["#study-journey [data-journey-screen-prev]","上一小段","Previous section","Phần trước","Bagian sebelumnya","前の区分"],
   ["#study-journey [data-journey-screen-next]","下一小段","Next section","Phần sau","Bagian berikutnya","次の区分"],
   ["#study-journey [data-journey-screen-next]","回單元選段","Choose a section","Chọn phần","Pilih bagian","学習区分を選択"],
+  ["#study-journey [data-journey-screen-prev]","上頁","Previous","Trang trước","Sebelumnya","前の画面"],
+  ["#study-journey [data-journey-screen-next]","下頁","Next","Trang sau","Berikutnya","次の画面"],
+  ["#study-journey [data-journey-reference-open], #study-journey [data-journey-source-first]","教材","Material","Tài liệu","Materi","教材"],
+  ["#study-journey [data-journey-module=structure]>strong","結構","Structures","Cấu trúc","Struktur","構文"],
   ["#study-journey [data-journey-reference-open]","回查教材","View source","Xem tài liệu","Lihat materi","教材を確認"],
   ["#study-journey [data-journey-screen-prev]","上一段原文","Previous source","Văn bản trước","Teks sebelumnya","前の原文"],
   ["#study-journey [data-journey-screen-next]","下一段原文","Next source","Văn bản sau","Teks berikutnya","次の原文"],

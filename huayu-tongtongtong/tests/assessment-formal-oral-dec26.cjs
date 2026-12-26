@@ -1,0 +1,50 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const site='https://assessment-oral-fixture.test/launch.html',html=fs.readFileSync(path.join(__dirname,'../launch.html'),'utf8'),invite='a'.repeat(64),id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0'),work=id(1),uid=id(2);
+const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
+const items=[{type:'reading',stimulus:'小明今天到學校。',prompt:'小明去了哪裡？',options:['學校','公園']},{type:'speaking',stimulus:'週末的活動',prompt:'說一說你的週末。'}];
+(async()=>{const b=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||undefined,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{
+ const p=await b.newPage({viewport:{width:820,height:1180}}),errors=[],commits=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
+ let cursor=0,done=false,graded=false,clip=null;
+ const state=()=>({ok:true,work_id:work,next_index:cursor,total:2,ready:cursor===2,done,score:done?1:null,notes:done?[{type:'reading',selected:'學校',selectedIndex:0,correct:'學校',correctIndex:0},{type:'speaking'}]:[]});
+ await p.route('**/*',async r=>{
+  if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,site))return;
+  const u=new URL(r.request().url());if(u.href===site)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
+  assert.equal(u.hostname,'gwfgsooznfdhouzvyjnl.supabase.co');
+  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});
+  const a=r.request().postDataJSON()||{},op=u.pathname.split('/').pop();let json={ok:true};
+  if(op==='token')json={access_token:'fixture',user:{id:uid}};
+  if(op.endsWith('_open'))json={kind:'exam',title:'評量測試',items};
+  if(op.endsWith('_activity_media_asset'))json={ok:true,media:{},assets:[]};
+  if(op.endsWith('_attempts'))json=a.p_action==='result'?state():{ok:true,current:{id:work,number:1,done},attempts:[],...state()};
+  if(op.endsWith('_item_review'))json={ok:true,work_id:work,items:clip?[{index:1,has_clip:true,...(graded?{score:0,feedback:'已評閱'}:{})}]:[]};
+  if(op.endsWith('_exam_forward')){
+   if(a.p_action==='commit'){assert.equal(a.p_index,cursor);assert.equal(done,false);if(cursor===0)assert.equal(a.p_choice,0);else{assert(a.p_clip.startsWith('data:audio/'));clip=a.p_clip;}commits.push(cursor++);}
+   if(a.p_action==='submit'){assert.equal(cursor,2);done=true;}
+   json=state();
+  }
+  return r.fulfill({headers,json});
+ });
+ await p.goto(site+'#a='+invite);await p.locator('#who').fill('h000000000000001');await p.locator('#pass').fill('fixture');await p.getByRole('button',{name:'登入',exact:true}).click();await p.locator('#begin').click();
+ await p.locator('[name=choice]').first().check();assert.equal(await p.locator('.exam-answer-receipt').count(),0);await p.locator('#go').click();
+ await p.locator('#record').click();await p.locator('#record[data-recording=true]').waitFor();assert(await p.locator('#stop').isEnabled());assert.equal(await p.locator('#back').count(),0);
+ await p.waitForTimeout(1200);await p.locator('#stop').click();await p.locator('#playback').waitFor();await p.waitForFunction(()=>!document.querySelector('#voice-confirm').disabled);
+ await p.locator('#voice-confirm').check();await p.locator('#go').click();await p.locator('#exam-submit').click();await p.locator('#exam-finished-screen').waitFor();
+ assert.equal(await p.locator('.exam-answer-receipt').count(),0);await p.locator('#exam-view-result').click();
+ // Wait for the persisted recording receipt, not merely the synchronous placeholder.
+ // The playback button is appended only after the student_state request returns.
+ const oralStatus=p.locator('#student-item-feedback .exam-oral-status');
+ try{
+  await p.locator('.exam-answer-receipt li').waitFor();assert.equal(await p.locator('.exam-answer-receipt li').count(),1);
+  assert.deepEqual(commits,[0,1]);assert(clip?.startsWith('data:audio/'));
+  await p.getByRole('button',{name:'回放本次第 2 題的錄音',exact:true}).waitFor();
+  assert.equal(await oralStatus.innerText(),'第 2 題：待教師評分');
+  graded=true;await p.locator('#check-feedback').click();
+  await oralStatus.filter({hasText:'第 2 題：教師評分 0／3｜評語：已評閱'}).waitFor();
+  assert.equal(await oralStatus.innerText(),'第 2 題：教師評分 0／3｜評語：已評閱');
+  await p.getByRole('button',{name:'回放本次第 2 題的錄音',exact:true}).waitFor();
+ }catch(error){
+  console.error('Oral receipt diagnostics:',JSON.stringify({cursor,done,graded,commits,hasRecording:!!clip,feedback:await p.locator('#student-item-feedback').allInnerTexts(),receiptCount:await p.locator('.exam-answer-receipt li').count(),errors}));
+  throw error;
+ }
+ assert.deepEqual(commits,[0,1]);assert.equal(done,true);assert.deepEqual(errors,[]);console.log('PASS formal learner fixture: two forward-only items, true microphone API with fake input, objective receipt after submit, speaking pending then published score 0 returned; no external writes.');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

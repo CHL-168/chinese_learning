@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 430" width="1240" height="430" role="img" aria-label="三種教室科技使用情境：黑板教學、電腦投影、互動與遠距教學">
+  <rect width="1240" height="430" fill="#fff"/>
+  <defs>
+    <!-- Minimal repeated classroom figures keep the focus on changing equipment. -->
+    <g id="learner" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="21"/>
+      <path d="M-27 49v-14c0-11 12-16 27-16s27 5 27 16v14"/>
+      <rect x="-43" y="50" width="86" height="13" rx="2"/>
+      <path d="M-35 63v26m70-26v26"/>
+    </g>
+    <g id="teacher" fill="#fff" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="21"/>
+      <path d="M-23 23q23-8 46 0l3 77h-52zM-22 27l-21 47m66-47 45-25M-14 100v42m28-42v42"/>
+      <path d="M-14 142h-12m40 0h12"/>
+    </g>
+    <g id="video-person" fill="#fff" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cy="-8" r="9"/><path d="M-15 14q0-14 15-14t15 14"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#111" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+    <!-- Three comparable line-drawn views, same viewpoint and scale. -->
+    <rect x="12" y="12" width="384" height="406" rx="16" stroke-width="2.5"/>
+    <rect x="428" y="12" width="384" height="406" rx="16" stroke-width="2.5"/>
+    <rect x="844" y="12" width="384" height="406" rx="16" stroke-width="2.5"/>
+    <path d="M403 216h17m-7-7 7 7-7 7m406-7h17m-7-7 7 7-7 7" stroke-width="3"/>
+    <!-- 1. Traditional chalkboard: only board, chalk marks, and teacher. -->
+    <rect x="39" y="42" width="330" height="157" rx="3" fill="#fff"/>
+    <rect x="48" y="51" width="312" height="139" rx="1" stroke-width="2.5"/>
+    <path d="M65 82h129m-129 24h91m-91 24h123m54 25 26-37 30 37z" stroke-width="3.5"/>
+    <path d="M50 203h311"/><path d="M305 197h17" stroke-width="3.5"/>
+    <use href="#teacher" transform="translate(252 165)"/>
+    <use href="#learner" transform="translate(105 292)"/>
+    <use href="#learner" transform="translate(327 292)"/>
+    <!-- 2. Computer and ceiling projector with a projected visual. -->
+    <rect x="455" y="42" width="330" height="157" rx="2" fill="#fff"/>
+    <path d="M455 56h330m-330 130h330" stroke-width="2.5"/>
+    <path d="M485 157h122m-111 0V122h21v35m13 0v-61h21v61m13 0v-78h21v78" stroke-width="3.5"/>
+    <path d="M637 91h111m-111 26h111m-111 26h76" stroke-width="3.5"/>
+    <rect x="594" y="25" width="50" height="20" rx="5" fill="#fff" stroke-width="3"/>
+    <circle cx="639" cy="35" r="4" fill="#111" stroke="none"/>
+    <path d="M619 18v7m31 3 11-8m-11 19 11 7" stroke-width="2.5"/>
+    <use href="#teacher" transform="translate(686 165)"/>
+    <rect x="463" y="213" width="95" height="51" rx="3" fill="#fff"/>
+    <path d="M473 224h75v29h-75zM510 264v13m-18 0h36" stroke-width="3"/>
+    <path d="M448 278h125m-109 0v27m93-27v27"/>
+    <use href="#learner" transform="translate(521 292)"/>
+    <use href="#learner" transform="translate(743 292)"/>
+    <!-- 3. Interactive display and video meeting, students have digital devices. -->
+    <rect x="871" y="42" width="330" height="157" rx="6" fill="#fff"/>
+    <rect x="883" y="54" width="182" height="126" rx="3" stroke-width="3.5"/>
+    <path d="M974 54v126m-91-63h182" stroke-width="2.5"/>
+    <use href="#video-person" transform="translate(929 86)"/>
+    <use href="#video-person" transform="translate(1019 86)"/>
+    <use href="#video-person" transform="translate(929 149)"/>
+    <use href="#video-person" transform="translate(1019 149)"/>
+    <path d="M1083 79h100m-100 24h76m-76 24h100" stroke-width="3.5"/>
+    <circle cx="1036" cy="190" r="3" fill="#111" stroke="none"/>
+    <use href="#teacher" transform="translate(1102 165)"/>
+    <use href="#learner" transform="translate(937 292)"/>
+    <use href="#learner" transform="translate(1159 292)"/>
+    <path d="M909 342l5-22h46l6 22zM1131 342l5-22h46l6 22z" fill="#fff" stroke-width="3.5"/>
+    <path d="M919 327h37m-34 7h31m188-7h37m-34 7h31" stroke-width="2.5"/>
+  </g>
+</svg>
