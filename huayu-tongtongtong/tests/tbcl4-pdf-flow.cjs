@@ -92,7 +92,7 @@ function localFile(urlPath){
 
  const report=await page.evaluate(zone=>{
   const d={source:zone.source,sourceMeta:zone.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議']};
-  const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
+  const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,null,d.goals,scope);
   const deck=plan.flatMap(p=>p.slots.map(slot=>{
     if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):slot.overview||slot.integration?classroomDesignSourceSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
     const timing={...classroomSlideDesignTiming(p,slot),phaseId:p.id,coverageRevision:1,minutes:slot.minutes,sessionIndex:p.sessionIndex,sessionTotal:p.sessionTotal};
@@ -110,7 +110,7 @@ function localFile(urlPath){
  assert.equal(report.prose,12);
  assert.equal(report.examples,28);
  assert.deepEqual(report.practice,{'warmup':1,'reading-practice':5,'vocab-practice':12,'order':1,'dialogue-practice':21,'integrated':3,'task':1});
- assert.deepEqual(report.sessions,{'1':300});
+ assert.deepEqual(report.sessions,{'1':report.slides},'positive internal compatibility slots, not a fixed total budget');
  assert.equal(report.coverage.vocabExamples,30);
  assert.equal(report.coverage.ok,true,JSON.stringify(report.coverage));
  assert.match(report.missing,/原課文/);

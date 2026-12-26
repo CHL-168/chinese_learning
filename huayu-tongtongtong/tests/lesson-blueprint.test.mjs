@@ -232,3 +232,14 @@ test('revision2 rejects disconnected scene practice, partial target use, and pre
  const text={id:'ppp-text',designRevision:2,slots:[{kind:0},{kind:1,originalLines:[{zh:'今天下雨。'},{zh:'我們在家。'}]},{kind:2}]};
  assert.match(a.classroomDesignIssue(text,[{}, {questions:[q('天氣怎樣？','下雨。')]}, {sceneDescription:pic,studentTask:'用原文組織方式描述新情境。',questions:[q('如何？','很好。'),q('為什麼？','很方便。')]}]),/完整涵蓋本段/);
 });
+
+test('content-only planning keeps all 130 construction cycles even beyond a legacy 360-minute cap',()=>{
+ const a=loadFns(),grammar=Array.from({length:130},(_,i)=>'構式'+i+'……');
+ const scope={active:{dialog:false,text:false},groups:[],grammar,sourceBatches:{dialog:[],text:[]},vocabExamples:[],grammarExamples:[],worksheet:[],sessionMinutes:10};
+ const plan=a.scopedPppBlueprint('構式型',null,['能完成溝通任務'],scope);
+ assert.equal(plan.filter(p=>p.id==='ppp-form').length,130);
+ assert.equal(plan.flatMap(p=>p.slots).length,391);
+ assert(plan.filter(p=>p.id==='ppp-form').every(p=>p.slots.map(s=>s.kind).join(',')==='0,1,2'));
+ assert(plan.every(p=>p.sessionIndex===1&&p.sessionTotal===1));
+ assert.deepEqual(JSON.parse(JSON.stringify(plan.filter(p=>p.id==='ppp-form').flatMap(p=>p.targets))),grammar);
+});

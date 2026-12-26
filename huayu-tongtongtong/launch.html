@@ -2327,7 +2327,7 @@ function demoTaskCardHTML(s,slide){
   const active=timer.slide===s.slide&&timer.round===i;
   const left=active?Math.max(0,Math.ceil(timer.left/1000)):sec;
   const clock=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  return '<div class="task-card-round"><details data-demo-round="'+i+'"'+(s.taskRoundOpen?.[i]?' open':'')+'><summary>第 '+(i+1)+' 輪｜'+(sec/60)+' 分鐘</summary><p>'+Q(r.action)+'</p></details>'
+  return '<div class="task-card-round"><details data-demo-round="'+i+'"'+(s.taskRoundOpen?.[i]?' open':'')+'><summary>第 '+(i+1)+' 輪</summary><p>'+Q(r.action)+'</p></details>'
   +'<p class="demo-task-timer" data-demo-timer="'+i+'">'+(active?(timer.running?'倒數中 ':'已暫停 ')+clock:'尚未開始')+'</p>'
   +'<button type="button" data-act="task-timer-start" data-i="'+i+'" data-key="task-timer-'+i+'">開始這一輪計時</button>'
   +'<button type="button" data-act="task-timer-pause" data-i="'+i+'" data-key="task-pause-'+i+'">暫停</button>'
@@ -2358,7 +2358,7 @@ function demoTeacherGuideHTML(s,slide){
  const meta=demoSlideMeta(slide);
  const steps=demoA(slide.steps).length?slide.steps:['先帶學生看本頁標題與任務。','給學生操作時間。','抽問並核對成果。'];
  return '<details class="demo-teacher-guide" id="demo-teacher-guide"'+(s.teacherOpen?' open':'')+'><summary>教師帶課指引</summary>'
- +'<p>本頁：'+Q(meta.title)+(meta.ppp?' × '+Q(meta.ppp):'')+' · 建議 '+meta.minutes+' 分鐘</p>'
+ +'<p>本頁：'+Q(meta.title)+(meta.ppp?' × '+Q(meta.ppp):'')+'</p>'
  +'<p>引導語：'+Q(slide.lead||slide.point||'請先帶學生看本頁任務。')+'</p><ol>'+steps.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol>'
  +(slide.point?'<p class="demo-fine">設計理由：'+demoAid(slide.point)+'</p>':'')+'</details>';
 }
@@ -3113,10 +3113,11 @@ function displayTBCLThemes(themes){
  $('tbcl-theme-summary').textContent=chosen.length?chosen.join(' ＋ '):'選擇情境主題（可複選）';
 }
 function grammarFormKey(s){return normalizeWord(s).toLowerCase().replace(/[～~⋯…。、，,／/；;：:（）()「」『』【】〔〕＋+–—-]/g,'');}
+function legacyLessonMinutes(n){return Number.isInteger(n)&&n>=10&&n<=360?n:50}
 function takeHeader(){
  if($('tbcl-theme')){unit.tbclThemes=readTBCLThemes();unit.tbclTheme=unit.tbclThemes[0]||'';displayTBCLThemes(unit.tbclThemes);}
  for(const k of ['title','source','method'])unit[k]=$(k).value.trim();
- unit.tbcl=$('tbcl').value;unit.level=LEVELS[unit.tbcl];unit.minutes=Number($('minutes').value);unit.sessionMinutes=Number($('session-minutes')?.value)||0;
+ unit.tbcl=$('tbcl').value;unit.level=LEVELS[unit.tbcl];unit.minutes=legacyLessonMinutes(unit.minutes);unit.sessionMinutes=Number(unit.sessionMinutes)||0;
  unit.goals=goalRows().map(x=>x.trim()).filter(Boolean);
  unit.goal=unit.goals.map((v,i)=>(i+1)+'. '+v).join('\n');
  unit.evidence=COMPAT;
@@ -4357,11 +4358,11 @@ function tbclDraftSource(source,extras){
  return combined;
 }
 
-function verifiedSetup({requireTime=true}={}){
+function verifiedSetup(){
  if(!LEVELS[$('tbcl').value])throw Error('請教師先依教材及學生程度選擇 TBCL／TOCFL 級別。');
  if(!sourceReview.parts.length)throw Error('請至少保留一區教材內容。');
  if(sourceReview.parts.length&&!sourceReview.checked.every(Boolean))throw Error('請逐一核對所有文本單元，再生成教案或儲存。');
- if(requireTime&&(!Number.isInteger(unit.minutes)||unit.minutes<10||unit.minutes>360))throw Error('授課時間請填 10 至 360 分鐘的整數');
+ // Legacy transport time is normalized independently of teaching coverage.
  if(goalRows().some(x=>!x.trim())||!unit.goals.length)throw Error('每項教學目標都需填寫，空白項可移除');
  if(unit.goal.length>500)throw Error('目標合計請控制在 500 字內，避免後台截斷。');
 }
@@ -4373,12 +4374,12 @@ const STAFF_STAGES=[
  ['history','學習歷程','班級總覽、錄音與回饋','<path d="M4 19h16M6 16v-4m6 4V8m6 8V5M4 6l3 1 4-3"/>']
 ];
 const stageHead=(n,t,d)=>'<div class="stage-head"><p class="step">'+n+'／04</p><h2 tabindex="-1">'+t+'</h2><p>'+d+'</p></div>';
-const PREP_LABELS=['教材核對','目標與程度','時間與策略','教案與簡報'];
+const PREP_LABELS=['教材核對','目標與程度','教學策略','教案與簡報'];
 // Approval is scoped to this draft and its exact source, objectives and pacing.
 // Changes to any of these invalidate the approval without touching saved slides.
 const approvedPacing=new WeakMap();
 function pacingSignature(d,phases){
- return JSON.stringify([d.source,d.level,d.tbcl,d.method,d.minutes,d.sessionMinutes||0,A(d.goals),A(d.tbclExtras),phases.map(p=>[p.id,p.targets||null,p.sessionIndex||1,p.slots.map(x=>[x.kind,x.minutes,x.goalIndex])])]);
+ return JSON.stringify([d.source,d.level,d.tbcl,d.method,A(d.goals),A(d.tbclExtras),phases.map(p=>[p.id,p.targets||null,p.sessionIndex||1,p.slots.map(x=>[x.kind,x.minutes,x.goalIndex])])]);
 }
 function confirmCurrentPacing(d,phases){approvedPacing.set(d,pacingSignature(d,phases));}
 function hasCurrentPacing(d,phases){return approvedPacing.get(d)===pacingSignature(d,phases);}
@@ -4390,9 +4391,7 @@ function pregate(n){
  if(n>=3&&!LEVELS[$('tbcl').value])return '請教師先選擇本課的 TBCL／TOCFL 級別。';
  if(n>=3&&(!planOK||$('approval')?.checked!==true))return '請先核對並確認教學目標。';
  if(n>=4){
-  const mins=Number($('minutes').value);
-  if(!Number.isInteger(mins)||mins<12||mins>360)return '完整四組 PPP 至少需要 12 分鐘，請輸入 12 至 360 的整數分鐘。';
-  try{return prepMinuteProblem(slideMethodBlueprint($('method').value,mins,goalRows()),mins)}catch(e){return e.message}
+  try{slideMethodBlueprint($('method').value,null,goalRows());}catch(e){return e.message}
  }
  return '';
 }
@@ -4675,18 +4674,8 @@ function prepSlideMinutes(method,phases){
  if(refs.length!==timings.length||timings.some((t,i)=>!t||t.method!==method||t.phaseId!==refs[i]||!Number.isInteger(t.minutes)||t.minutes<1||t.minutes>360))return null;
  return timings.map(t=>t.minutes);
 }
-function slideMethodBlueprint(method,minutes,goals){
- const scope=materialTeachingScope(unit);
- const phases=prepDefaultBlueprint(method,minutes,goals,scope);
- const key=prepMinuteKey(method,minutes,phases), book=prepMinuteBooks.get(unit);
- const saved=prepSlideMinutes(method,phases),values=book&&Object.hasOwn(book,key)?book[key]:(saved&&saved.reduce((a,b)=>a+b,0)===minutes?saved:null);
- if(!values)return phases;
- let i=0;
- for(const phase of phases){
-  for(const slot of phase.slots)slot.minutes=Number(values[i++]);
-  phase.minutes=phase.slots.reduce((s,x)=>s+x.minutes,0);
- }
- return phases;
+function slideMethodBlueprint(method,_legacyMinutes,goals){
+ return prepDefaultBlueprint(method,null,goals,materialTeachingScope(unit));
 }
 function prepMinuteProblem(t,minutes){
  const slots=t.flatMap(p=>p.slots),sum=slots.reduce((n,s)=>n+s.minutes,0);
@@ -4696,65 +4685,17 @@ function prepMinuteProblem(t,minutes){
  for(const [i,v] of sessions)if(v.budget&&v.sum!==v.budget)return '第 '+i+' 堂活動共 '+v.sum+' 分鐘，應為 '+v.budget+' 分鐘；請在本堂調整。';
  return '';
 }
-function paceInputs(host,phases,method,minutes){
- const el=(tag,txt)=>{const v=document.createElement(tag);if(txt)v.textContent=txt;return v};
- const key=prepMinuteKey(method,minutes,phases),book=prepMinuteBooks.get(unit)||{};
- prepMinuteBooks.set(unit,book);
- const line=el('p'),reset=el('button','恢復建議時間'),list=el('ol');
- list.className='prep-plan-phases';line.id='prep-minute-check';line.setAttribute('role','status');reset.type='button';
- reset.onclick=()=>{if(busy)return;book[key]=null;paintPrepPlan();$('reviewed').checked=false};
- const entries=[],labels=[];
- for(const p of phases){
-  const item=el('li'),title=el('strong');labels.push(title);item.append(title);
-  p.slots.forEach((slot,j)=>{
-   const lab=el('label'),n=el('input');lab.className='prep-clock-row';
-   n.type='number';n.min='1';n.max='360';n.step='1';n.inputMode='numeric';n.value=slot.minutes||'';
-   const caption=(j+1)+'. '+T(slot.action,150).split(/[：。；]/)[0];
-   lab.title=T(slot.action,400);
-   n.setAttribute('aria-label',p.title+' '+caption+'（分鐘）');
-   lab.append(el('span',caption),n,el('span','分'));item.append(lab);
-   entries.push({slot,n});n.oninput=()=>{if(busy){n.value=slot.minutes;return}slot.minutes=Number(n.value);book[key]=entries.map(e=>e.n.value);$('reviewed').checked=false;refresh()};
-  });list.append(item);
+function renderContentPlan(host,phases){
+ const list=document.createElement('ol');list.className='prep-plan-phases';
+ for(const phase of phases){
+  const item=document.createElement('li'),title=document.createElement('strong');
+  title.textContent=phase.title+'｜'+phase.slots.length+' 頁';item.append(title);
+  const steps=document.createElement('ul');
+  for(const slot of phase.slots){const line=document.createElement('li');line.textContent=slot.action;steps.append(line);}
+  item.append(steps);list.append(item);
  }
- function refresh(){
-  phases.forEach((p,i)=>{p.minutes=p.slots.reduce((n,s)=>n+s.minutes,0);labels[i].textContent=p.title+'｜'+p.minutes+' 分鐘'});
-  const problem=prepMinuteProblem(phases,minutes);line.textContent=problem||'合計 '+minutes+' 分鐘，與授課總時間相符。';
-  line.dataset.invalid=String(!!problem);
- }
- host.append(line,reset);
- if(prepSlideMinutes(method,phases)){
-  const apply=el('button','只更新現有簡報的活動時間');apply.type='button';
-  apply.onclick=()=>{
-   if(busy||mic||mediaPromise)return;
-   const error=prepMinuteProblem(phases,minutes);
-   if(error){status(error);line.focus();return}
-   if(!prepSlideMinutes(method,phases))return;
-   const timing=phases.flatMap(p=>p.slots.map(slot=>({minutes:slot.minutes,sessionIndex:p.sessionIndex||1,sessionTotal:p.sessionTotal||1})));unit.slides.forEach((s,i)=>Object.assign(s.lessonTiming,timing[i]));
-   prepMinuteEdits.add(unit);markSlideEdited();drawDeck();
-   $('prep-minute-check').textContent='已更新目前簡報的活動時間，內容未重做。核准儲存後才會加入課程庫。';
-  };
-  host.append(apply);
- }
- host.append(list);refresh();
+ host.append(list);
 }
-function appendMinuteEdit(d,summary,s,i,nb,usedMethod){
- const label=document.createElement('label'),n=document.createElement('input');
- label.className='prep-clock-row';n.type='number';n.min='1';n.max='360';n.step='1';n.inputMode='numeric';
- n.value=s.lessonTiming?.minutes||'';n.setAttribute('aria-label','活動 '+(i+1)+' 分鐘');
- label.append('本活動時間',n,'分');d.append(label);
- n.onchange=()=>{
-  const v=Number(n.value);
-  if(busy||!Number.isInteger(v)||v<1||v>360){n.value=s.lessonTiming?.minutes||'';status('請填入 1 至 360 的整數分鐘。');return}
-  s.lessonTiming={method:usedMethod||$('method').value,phase:'課堂活動',...s.lessonTiming,minutes:v};
-  prepMinuteEdits.add(unit);
-  try{const m=$('method').value,mins=Number($('minutes').value),ps=prepDefaultBlueprint(m,mins,goalRows(),materialTeachingScope(unit)),times=prepSlideMinutes(m,ps);if(times){const book=prepMinuteBooks.get(unit)||{};book[prepMinuteKey(m,mins,ps)]=times;prepMinuteBooks.set(unit,book)}}catch{}
-  summary.textContent=(i+1)+'. '+slideDirectTitle(s)+'｜'+s.lessonTiming.phase+' · '+v+' 分鐘';markSlideEdited();
-  const sum=unit.slides.reduce((k,s)=>k+(+s.lessonTiming?.minutes||0),0);
-  nb.querySelector('.prep-plan-stage-meta').textContent='活動已安排 '+sum+' 分鐘，授課設定 '+$('minutes').value+' 分鐘。'+(sum===Number($('minutes').value)?'':'請調整活動分鐘至合計相符。');
-  if(deckIndex===i){const line=$('deck').querySelector('.slide-canvas-meta small');if(line&&line.textContent.includes('分鐘'))line.textContent=line.textContent.replace(/\d+ 分鐘/,v+' 分鐘')}
- };
-}
-
 
 function bindPrepStages(){
  for(const b of document.querySelectorAll('[data-prep-next],[data-prep-page]')){
@@ -4777,24 +4718,22 @@ function paintPrepPlan(){
  let template=null,planIssue='';
  if(planOK&&goals.length)try{template=slideMethodBlueprint(method,minutes,goals)}catch(e){planIssue=T(e?.message,300);}
  if(template){
-  const paceBox=box(pace,'建議授課節奏','預估 '+minutes+' 分鐘｜'+method+'｜'+Math.max(...template.map(x=>x.sessionIndex||1))+' 堂。這一頁只預覽安排，不會生成、覆寫或發放。');
+  const paceBox=box(pace,'教學內容架構',method+'｜依已核對教材與各單元 3P 完整規劃，不預先限制頁數。這一頁只預覽安排，不會生成、覆寫或發放。');
   try{const inventory=materialTeachingScope(unit);if(inventory)paceBox.append(el('p','已核對教材清單：'+inventory.groups.flatMap(x=>x.targets).length+' 個目標詞、'+inventory.grammar.length+' 個構式、'+A(inventory.sourceBatches?.text).flat().length+' 句原課文、'+A(inventory.sourceBatches?.dialog).flat().length+' 個原對話話輪、'+inventory.grammarExamples.flatMap(g=>g.lines).length+' 則原語法例句、'+A(inventory.vocabExamples).length+' 組原生詞例句、'+inventory.worksheet.length+' 組原教材活動。規劃 '+template.flatMap(p=>p.slots).length+' 張，原文不縮成摘要。','prep-plan-stage-meta'));}catch{}
-  paceInputs(paceBox,template,method,minutes);
- }else box(pace,'建議授課節奏',planIssue||'確認教學目標及授課時間，就能預覽各階段。');
+  renderContentPlan(paceBox,template);
+ }else box(pace,'教學內容架構',planIssue||'確認教學目標及教學法，就能預覽各階段。');
  if(!unit.slides.length){
-  box(plan,'教師教案','生成簡報後，這裡會依投影片順序整理活動指令、時間和教師備註。');
+  box(plan,'教師教案','生成簡報後，這裡會依投影片順序整理活動指令與教師備註。');
   return;
  }
- const timed=unit.slides.every(s=>s.lessonTiming&&Number.isInteger(s.lessonTiming.minutes)&&s.lessonTiming.minutes>0);
- const total=timed?unit.slides.reduce((n,s)=>n+s.lessonTiming.minutes,0):null;
- const usedMethod=timed?unit.slides[0].lessonTiming.method:null;
- const nb=box(plan,'教師教案（不投影）',timed?(usedMethod+' · '+total+' 分鐘'+((usedMethod!==method||total!==minutes)?'｜本簡報沿用之前的授課設定。要套用目前設定，請重新生成。':'')):'既有簡報沒有逐頁時間資料；下列依現有投影片與教師備註彙整，不代填時間。');
+ const usedMethod=unit.slides[0]?.lessonTiming?.method;
+ const nb=box(plan,'教師教案（不投影）',usedMethod?(usedMethod+(usedMethod!==method?'｜本簡報沿用之前的教學法。要套用目前設定，請重新生成。':'')):'依現有投影片與教師備註彙整。');
  if(A(unit.slides).some(s=>s.lessonTiming?.coverageRevision===1)){try{const coverage=classroomSlideCoverage(unit,unit.slides);if(coverage){const report=el('p',(coverage.ok?'教材覆蓋已核對：':'教材覆蓋未完整：')+(coverage.vocab-coverage.missingWords.length)+'/'+coverage.vocab+' 詞、'+(coverage.grammar-coverage.missingGrammar.length)+'/'+coverage.grammar+' 構式、'+(coverage.examples-coverage.missingExamples.length)+'/'+coverage.examples+' 原語法例句、'+(coverage.vocabExamples-coverage.missingVocabExamples.length)+'/'+coverage.vocabExamples+' 原生詞例句、'+(coverage.practice-coverage.missingPractice.length)+'/'+coverage.practice+' 原教材活動；'+coverage.passage.map(p=>(p.kind==='dialog'?'原對話':'原課文')+' '+p.actual+'/'+p.total).join('、')+(coverage.ok?'。教師仍需檢查教學品質。':'。'+classroomCoverageProblem(unit,unit.slides)),'prep-plan-stage-meta');report.setAttribute('role','status');nb.append(report);}}catch{nb.append(el('p','教材覆蓋尚無法核對，請檢查原教材。','prep-plan-stage-meta'));}}
  if(goals.length){const gl=el('ol');for(const g of goals)gl.append(el('li',g));const g=el('details');g.append(el('summary','本單元教學目標'),gl);nb.append(g);}
  const list=el('ol',null,'prep-plan-phases');
  unit.slides.forEach((s,i)=>{
-  const item=el('li'),d=el('details'),summary=el('summary',(i+1)+'. '+slideDirectTitle(s)+(s.lessonTiming?'｜'+s.lessonTiming.phase+' · '+s.lessonTiming.minutes+' 分鐘':''));
-  d.append(summary);appendMinuteEdit(d,summary,s,i,nb,usedMethod);
+  const item=el('li'),d=el('details'),summary=el('summary',(i+1)+'. '+slideDirectTitle(s)+(s.lessonTiming?'｜'+s.lessonTiming.phase:''));
+  d.append(summary);
   if(s.studentTask)d.append(el('h5','學生要做什麼'),el('p',T(s.studentTask,400)));
   const text=[s.body,s.teacherNotes].map(x=>T(x,2000)).filter(Boolean).join('\n\n');
   if(text)d.append(el('h5','教師操作與觀察'),el('p',text,'prep-plan-notes'));
@@ -5499,7 +5438,8 @@ function materialTeachingScope(d,{legacyGroups=false}={}){
  return {active,groups:organized,grammar,supplementGrammar,unreadable,sourceBatches:{dialog:classroomOriginalBatches(survey.dialog,true),text:legacyGroups?classroomOriginalBatches(survey.text):classroomTextBatches(d.source,survey.text)},grammarExamples:classroomGrammarExamples(d.source,survey.grammar),vocabExamples,worksheet:classroomWorksheetInventory(d),sessionMinutes:Number.isInteger(d.sessionMinutes)&&d.sessionMinutes>=10&&d.sessionMinutes<=360?d.sessionMinutes:0};
 }
 function scopedPppBlueprint(method,minutes,goals,scope){
- const base=pppBlueprint(method,minutes,goals);
+ const contentOnly=minutes==null;
+ const base=pppBlueprint(method,contentOnly?13:minutes,goals);
  if(A(scope?.unreadable).length)throw Error('教材標示含 '+scope.unreadable.join('、')+'，目前未能辨識原文。請回教材核對補齊原文，再生成簡報；系統不會代寫原教材。');
  if(!scope)return base;
  // Unclassified material must be corrected before new generation. Legacy
@@ -5550,6 +5490,7 @@ function scopedPppBlueprint(method,minutes,goals,scope){
  classroomAddWorksheetSlots(plan,A(scope.worksheet));
  const review={...base.at(-1),designRevision:rev,slots:base.at(-1).slots.map(x=>({...x,minutes:base.at(-1).minutes})),weight:0};
  const minimum=plan.reduce((n,p)=>n+p.slots.length,0)+review.minutes;
+ if(contentOnly)return [...plan,review].map(p=>({...p,sessionIndex:1,sessionTotal:1}));
  if(minimum>minutes)throw Error('依原教材需 '+plan.length+' 個教學循環與目標回顧，至少 '+minimum+' 分鐘；請延長授課時間或選擇較少教材區段，不能為符合時間省略教材。');
  const weight=plan.reduce((n,p)=>n+p.weight,0),budget=minutes-review.minutes;
  for(let n=minimum;n<minutes;n++){
@@ -6140,7 +6081,7 @@ function slideProgress(completed,total,caption) {
 }
 async function draftCheckpointKey(u) {
  if(!prepUserKey)return '';
- const raw=JSON.stringify([location.pathname,active,u.title,u.source,u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE]);
+ const raw=JSON.stringify(['content-only-3p',location.pathname,active,u.title,u.source,u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE]);
  if(!crypto.subtle)return '';
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  return prepUserKey+':slides:v'+PPP_RULE_REVISION+'-design'+CLASSROOM_DESIGN_REVISION+'-sourcecoverage1:'+Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
@@ -6215,13 +6156,12 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
  const oldId=active,oldUnit=u;
  const ev=await lessonEvidence(u).catch(()=>({cap:u.tbcl,allow:[]}));
  const brief='面向學生的問題只用 TBCL 第'+ev.cap+'級以下（含本級），一次只問一件事。'+(ev.allow.length?'優先使用已核對詞：'+ev.allow.join('、')+'。':'')+'呈現與操練由教師以情境圖和限制性提問帶領，studentTask 留空；產出才寫任務。問答型練習須在 questions 提供情境 prompt 與非空 answer；對話跟讀及交換角色不硬加理解題。禁止共同行動、本頁詞語清單、同頁雙句型比較。教材原文另由系統逐段呈現，不冒稱原文。';
- const goals=A(u.goals).slice(),minutes=u.minutes,method=u.method,raw=T(source,40000);
+ const goals=A(u.goals).slice(),method=u.method,raw=T(source,40000);
  if(!raw||raw.length!==String(source).trim().length)throw Error('教材超出此生成服務可處理的長度，已保留原簡報。');
- const phases=slideMethodBlueprint(method,minutes,goals),minuteError=prepMinuteProblem(phases,minutes);
- if(minuteError)throw Error(minuteError);
+ const phases=slideMethodBlueprint(method,null,goals);
  const language=T(u.translationLanguage,20)||'en';
  const b=$('cancel-slide-plan'),control=new AbortController(),expected=phases.flatMap(x=>x.slots).length;
- const same=()=>unit===oldUnit&&active===oldId&&$('method').value===method&&Number($('minutes').value)===minutes&&(Number($('session-minutes')?.value)||0)===(u.sessionMinutes||0)&&$('tbcl').value===u.tbcl&&JSON.stringify(goalRows().map(x=>x.trim()).filter(Boolean))===JSON.stringify(goals)&&$('source').value.trim()===u.source;
+ const same=()=>unit===oldUnit&&active===oldId&&$('method').value===method&&$('tbcl').value===u.tbcl&&JSON.stringify(goalRows().map(x=>x.trim()).filter(Boolean))===JSON.stringify(goals)&&$('source').value.trim()===u.source;
  let last=0,current='',failure='';
  const cache=stages.slice();
  b.hidden=false;b.disabled=false;b.onclick=()=>{control.abort();b.disabled=true;};
@@ -6254,11 +6194,11 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if(control.signal.aborted)throw new DOMException('Aborted','AbortError');
     if(!same())throw Error('授課設定已變更；原簡報不變。');
     last=Date.now();
-    const focus=brief+'問答型練習須在 questions 提供實際情境與對應的非空回答；對話第二步以跟讀及交換角色為主，流程寫教師備註，不強制編理解題。開放題的參考說法只是一種可行答案。';
+    const focus='依活動內容規劃，不按分鐘限制教材完整度；minutes 僅是既有服務相容欄位，不代表授課時長，不要產出預估用時。'+brief+'問答型練習須在 questions 提供實際情境與對應的非空回答；對話第二步以跟讀及交換角色為主，流程寫教師備註，不強制編理解題。開放題的參考說法只是一種可行答案。';
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
     const {source:phaseInput,originalLines}=classroomPhaseEvidence(u,phase,raw);
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes,level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&JSON.stringify(originalLines).length<=10000?{originalLines}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&JSON.stringify(originalLines).length<=10000?{originalLines}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
     return wanted.map(x=>byId.get(x.id));
@@ -6529,9 +6469,9 @@ function teacher(d,authenticatedTeacher){
  '<section id="prep-step-2" aria-labelledby="prep-h-2" hidden><h3 id="prep-h-2" tabindex="-1">目標、程度與 TBCL 補充</h3><div class="material-config">'+field('title','單元名稱')+'<label class="field">程度（TBCL／TOCFL）<select id="tbcl"><option value="">請教師選擇級別</option>'+Object.entries(LEVELS).map(([n,l])=>'<option value="'+n+'">TBCL '+n+'／TOCFL '+l+'</option>').join('')+'</select></label></div>'+
  '<section class="goal-block"><h3>教學目標</h3>'+button('analyze','AI 擬定教學目標（預設 3 項）')+'<div id="goal-list"></div>'+button('add-goal','新增教學目標','')+'<label class="inline"><input id="approval" type="checkbox">已核對教材及目標</label>'+'</section>'+
  '<section class="goal-block tbcl-stage"><h3>TBCL 補充建議</h3><p class="small">先確認教學目標，AI 才會依生活情境推薦同級或較易、學生用得上的詞與句型。同級優先。勾選一次，備課、自學與評量共用；AI 例句與建議並非官方語料。</p><details class="tbcl-topic"><summary id="tbcl-theme-summary">選擇情境主題（可複選）</summary><fieldset id="tbcl-theme"><legend>17 項情境主題，可複選；不選則沿用教材與目標</legend><div class="flexrow">'+tbclThemes.map(v=>'<label class="inline"><input type="checkbox" value="'+Q(v)+'"> '+Q(v)+'</label>').join('')+'</div></fieldset></details><p class="small">情境來源：<a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">國教院《說情話境》表 7</a>。此處是情境分類，不是能力指標。</p><p id="tbcl-state" class="small" aria-live="polite"></p>'+
- '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：時間與策略 →</button></div></section>'+
- '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">授課時間與教學策略</h3><p class="small" data-ui-key="uiInstruction13">先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。</p><div class="material-config"><label class="field">授課總分鐘<input id="minutes" type="number" min="10" max="360" step="1" inputmode="numeric"></label><input id="session-minutes" type="hidden" value="">'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">確認課程流程與時間 → 教案與簡報</button></div></section>'+
- '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：時間與策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small" data-ui-key="uiInstruction14">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
+ '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：教學策略 →</button></div></section>'+
+ '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">教學策略</h3><p class="small" data-ui-key="uiInstruction13">先核對目標，再選適合的教學法。簡報依教材完整度與各單元 3P 規劃，不限制授課時間或分堂。</p><div class="material-config"><input id="minutes" type="hidden" value=""><input id="session-minutes" type="hidden" value="">'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">確認教學內容架構 → 教案與簡報</button></div></section>'+
+ '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：教學策略</button>'+button('generate','生成互動簡報草稿')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div><div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small" data-ui-key="uiInstruction14">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
  '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始上課')+button('open-class-question','分享課堂簡報','')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div id="slide-english-repair" class="flexrow"></div><div class="deck-viewer" id="slide-viewer" data-outline="open" data-outline-width="narrow"><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構｜模塊導覽</summary><div class="deck-outline-tools"><button type="button" id="slide-outline-toggle">◀ 收合大綱</button><button type="button" id="slide-outline-narrow">窄</button><button type="button" id="slide-outline-mid">中</button><button type="button" id="slide-outline-wide">寬</button></div><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand" hidden>▶ 展開大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span></div><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>分享課堂簡報</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
@@ -6657,7 +6597,7 @@ function teacher(d,authenticatedTeacher){
  $('approval').onchange=()=>{
   planOK=$('approval').checked;
   if(!planOK){unapprove();return}
-  try{takeHeader();verifiedSetup({requireTime:false});if(!unit.sourceChecked)throw Error('請先逐區核對教材。')}
+  try{takeHeader();verifiedSetup();if(!unit.sourceChecked)throw Error('請先逐區核對教材。')}
   catch(e){unapprove();status(e.message);return}
   syncTBCL();queuePrepDraft();
  };
@@ -6727,8 +6667,8 @@ function teacher(d,authenticatedTeacher){
   // Jumping straight to step 4 or reopening a draft does not silently approve pacing.
   const pacing=slideMethodBlueprint(unit.method,unit.minutes,A(unit.goals));
   if(!hasCurrentPacing(unit,pacing)){
-   const summary=pacing.map(p=>p.title+'：'+p.minutes+' 分鐘').join('\n');
-   if(!confirm('請確認本課的教學流程與時間（'+unit.method+'）\n'+summary+'\n合計 '+unit.minutes+' 分鐘。確認後才開始生成。'))return;
+   const summary=pacing.map(p=>p.title+'：'+p.slots.length+' 頁').join('\n');
+   if(!confirm('請確認本課的教學內容架構（'+unit.method+'）\n'+summary+'\n確認後才開始生成。'))return;
    confirmCurrentPacing(unit,pacing);
   }
   const clicked=$(buttonId),buttons=[$('generate'),$('resume-slide-plan')];
@@ -6774,7 +6714,7 @@ function teacher(d,authenticatedTeacher){
    const saved=storePrepDraft();
    if(saved){slideMemoryCheckpoints.delete(key);await draftCheckpoint('remove',key);}
    const gaps=run.reduce((n,s)=>n+A(s.lessonTiming?.recurrenceMissing).length,0);
-   status('已生成 '+run.length+' 張、共 '+u.minutes+' 分鐘文字草稿。'+(gaps?'有 '+gaps+' 個詞句尚缺參考回應，請在教案查看複現補強結果。':'')+'情境圖可分階段處理。'+(saved?'':' 此分頁無法自動暫存；離開前請用「暫存並離開」。')+' 自學和評量未更動。');return;
+   status('已生成 '+run.length+' 張完整教材簡報文字草稿。'+(gaps?'有 '+gaps+' 個詞句尚缺參考回應，請在教案查看複現補強結果。':'')+'情境圖可分階段處理。'+(saved?'':' 此分頁無法自動暫存；離開前請用「暫存並離開」。')+' 自學和評量未更動。');return;
   }
   if(existing&&scope!=='study'&&!confirm('只重做這個工作區的草稿，會取代目前未儲存的內容。繼續嗎？')){if(scope==='study')studyGenerationNote('已取消，原有草稿未更動。');return;}
   if(scope==='study'){
@@ -6838,7 +6778,7 @@ function teacher(d,authenticatedTeacher){
   const u=URL.createObjectURL(new Blob([deckExport(owner.title,slides,index)],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a');a.href=u;a.download='互動簡報.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);status('已匯出可離線使用的教師用簡報。');
  }));
- on('save',()=>work('正在儲存核准版本…',async()=>{takeHeader();verifyMaterialLimit();if(mic||mediaPromise)throw Error('請先停止錄音');if(A(unit.slides).some(s=>A(s.questions).some(q=>q?.liveChoices&&(!T(q.prompt,800)||q.liveChoices.length!==4||q.liveChoices.some(v=>!T(v,100))||new Set(q.liveChoices.map(v=>T(v,100).normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase())).size!==4))))throw Error('請先填妥每道班級單選題的四個不同選項。');if(!planOK||!$('reviewed').checked)throw Error('請先核准目標與生成內容');const coverageProblem=classroomCoverageProblem(unit,unit.slides);if(coverageProblem)throw Error(coverageProblem);if(prepMinuteEdits.has(unit)){const sum=unit.slides.reduce((n,s)=>n+Number(s.lessonTiming?.minutes||0),0);if(sum!==unit.minutes||unit.slides.some(s=>!Number.isInteger(s.lessonTiming?.minutes)))throw Error('請補齊每項活動時間，合計應為 '+unit.minutes+' 分鐘。目前共 '+sum+' 分鐘。')}verifiedSetup();if(A(unit.slides).some(s=>s.taskCard&&!parseTaskCard(s.taskCard,taskCardContract(unit),{checkTerms:false})))throw Error('教師備課設定已變更，請重新核對與套用本課任務卡。');if(new TextEncoder().encode(JSON.stringify(unit)).length>1850000)throw Error('本單元的圖音超過目前後台容量；請縮小檔案後再儲存。');assertStudyReleaseReady(unit);if(examPaperPlan(unit)!=='lesson')throw Error('課堂合卷請從評量工作區獨立核准發放。');assertExamReleaseReady(unit);if(unit.exam.some(x=>assessmentPendingChoice.has(x)))throw Error('有題目的選項已變更。請先核對並確認正確選項。');if(unit.exam.some(pendingAssessmentAudio))throw Error('聽力內容已變更。請試聽並確認沿用，或替換被標記的音檔，再核准儲存。');if(unit.exam.some(x=>x.type==='listening'&&!teacherActivityAudioKey(x)))throw Error('每題聽力都需要音檔');const finishingDraft=durablePrep;active=await api('save',{p_data:slideGlossApprovalPayload(unit)});rememberApprovedEditor();explicitReleaseVersion='';$('units').value='';slideDirtyUnits.delete(unit);prepMinuteEdits.delete(unit);setSlideStatus();await updateDash();const cleanup=await finishApprovedPrepDraft(finishingDraft);status('已儲存核准單元，可在自學或評量發放。'+cleanup);$('save-dialog').open=false}));
+ on('save',()=>work('正在儲存核准版本…',async()=>{takeHeader();verifyMaterialLimit();if(mic||mediaPromise)throw Error('請先停止錄音');if(A(unit.slides).some(s=>A(s.questions).some(q=>q?.liveChoices&&(!T(q.prompt,800)||q.liveChoices.length!==4||q.liveChoices.some(v=>!T(v,100))||new Set(q.liveChoices.map(v=>T(v,100).normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase())).size!==4))))throw Error('請先填妥每道班級單選題的四個不同選項。');if(!planOK||!$('reviewed').checked)throw Error('請先核准目標與生成內容');const coverageProblem=classroomCoverageProblem(unit,unit.slides);if(coverageProblem)throw Error(coverageProblem);verifiedSetup();if(A(unit.slides).some(s=>s.taskCard&&!parseTaskCard(s.taskCard,taskCardContract(unit),{checkTerms:false})))throw Error('教師備課設定已變更，請重新核對與套用本課任務卡。');if(new TextEncoder().encode(JSON.stringify(unit)).length>1850000)throw Error('本單元的圖音超過目前後台容量；請縮小檔案後再儲存。');assertStudyReleaseReady(unit);if(examPaperPlan(unit)!=='lesson')throw Error('課堂合卷請從評量工作區獨立核准發放。');assertExamReleaseReady(unit);if(unit.exam.some(x=>assessmentPendingChoice.has(x)))throw Error('有題目的選項已變更。請先核對並確認正確選項。');if(unit.exam.some(pendingAssessmentAudio))throw Error('聽力內容已變更。請試聽並確認沿用，或替換被標記的音檔，再核准儲存。');if(unit.exam.some(x=>x.type==='listening'&&!teacherActivityAudioKey(x)))throw Error('每題聽力都需要音檔');const finishingDraft=durablePrep;active=await api('save',{p_data:slideGlossApprovalPayload(unit)});rememberApprovedEditor();explicitReleaseVersion='';$('units').value='';slideDirtyUnits.delete(unit);prepMinuteEdits.delete(unit);setSlideStatus();await updateDash();const cleanup=await finishApprovedPrepDraft(finishingDraft);status('已儲存核准單元，可在自學或評量發放。'+cleanup);$('save-dialog').open=false}));
  on('reopen',()=>openSavedPackage($('units').value));
  $('reopen').openPackage=openSavedPackage;
  function openSavedPackage(id,materialId,action){
@@ -7455,7 +7395,7 @@ function taskCardMarkup(data){
  const list=(rows)=>'<ul>'+rows.map(x=>'<li>'+Q(T(x,160))+'</li>').join('')+'</ul>';
  const rounds=A(data.rounds).slice(0,3).map((r,i)=>{
   const sec=Math.min(15,Math.max(1,Number(r?.minutes)||1))*60;
-  return '<details class="task-card-round"><summary>第 '+(i+1)+' 輪｜'+(sec/60)+' 分鐘</summary><p>'+Q(T(r?.action,260))+'</p><button type="button" data-task-card-seconds="'+sec+'" hidden>開始這一輪計時</button></details>';
+  return '<details class="task-card-round"><summary>第 '+(i+1)+' 輪</summary><p>'+Q(T(r?.action,260))+'</p><button type="button" data-task-card-seconds="'+sec+'" hidden>開始這一輪計時</button></details>';
  }).join('');
  return '<details class="unit-task-card"><summary>課堂任務｜'+Q(T(data.title,100))+'</summary><p>'+Q(T(data.student,330))+
  '</p>'+rounds+(T(data.extension,240)?'<details><summary>揭曉延伸條件</summary><p>'+Q(T(data.extension,240))+'</p></details>':'')+
@@ -8018,7 +7958,7 @@ function paintTeacherGuide(deck,s){
  deck.querySelector('#slide-teacher-guide')?.remove();
  const model=teacherGuideModel(s);
  const box=document.createElement('details');box.id='slide-teacher-guide';box.className='slide-teacher-guide';
- const summary=document.createElement('summary');summary.textContent='教師帶課指引｜'+model.module+' × '+ (model.ppp||'活動')+' · '+model.minutes+' 分鐘';
+ const summary=document.createElement('summary');summary.textContent='教師帶課指引｜'+model.module+' × '+ (model.ppp||'活動');
  box.append(summary);
  const lead=document.createElement('p');lead.textContent='引導語：'+model.lead;box.append(lead);
  const ol=document.createElement('ol');for(const step of model.steps){const li=document.createElement('li');li.textContent=step;ol.append(li);}box.append(ol);
@@ -8175,8 +8115,8 @@ function editSlideInline(host,s){
  });
  const add=btn('新增提問',()=>{s.questions=[...A(s.questions),{prompt:'',answer:''}];repaint();const list=$('slide-edits').querySelectorAll('fieldset textarea:not([data-live-choice])');list[list.length-2]?.focus()});add.id='add-slide-question';qa.append(add);host.append(qa);host.append(slideGuideEditor(s,repaint));editSlideTaskCard(host,s,repaint);
  if(s.lessonTiming||s.studentTask){
-  const carry=el('details');carry.append(el('summary','活動指令與時間'));
-  if(s.lessonTiming){const m=el('p',s.lessonTiming.phase+'｜'+s.lessonTiming.minutes+' 分鐘'+(Number.isInteger(s.lessonTiming.goalIndex)?'；對應教學目標 '+(s.lessonTiming.goalIndex+1):''));m.className='small';carry.append(m);}
+  const carry=el('details');carry.append(el('summary','活動指令與教學階段'));
+  if(s.lessonTiming){const m=el('p',s.lessonTiming.phase+(Number.isInteger(s.lessonTiming.goalIndex)?'；對應教學目標 '+(s.lessonTiming.goalIndex+1):''));m.className='small';carry.append(m);}
   const [action]=field('投影給學生的活動指令',s.studentTask,400,v=>{s.studentTask=v;const p=$('slide-live-preview')?.querySelector('.slide-student-action');if(p){p.textContent=v;p.hidden=!T(v,400)}});action.querySelector('textarea').dataset.auditTask='';carry.append(action);host.append(carry);
  }
  const note=[s.body,s.teacherNotes].filter(x=>typeof x==='string'&&x.trim()).join('\n\n');
@@ -8969,8 +8909,8 @@ function teacherGuideModel(s){
   steps.push('用引導語帶出本頁情境，確認學生看得到標題與任務。');
   if(A(s?.lines).length)steps.push(ppp==='呈現'?'先聽或讀本頁句子，請學生指出關鍵詞或條件。':'請學生先自己說或寫，再對照本頁線索。');
   if(A(s?.questions).length)steps.push('提出本頁提問，先給思考時間，再核對參考回答。');
-  if(s?.taskCard)steps.push('展開課堂任務卡，依輪次計時，最後再揭曉延伸條件。');
-  steps.push('用約 '+minutes+' 分鐘完成本頁，再進入下一張。');
+  if(s?.taskCard)steps.push('展開課堂任務卡，依輪次完成活動，最後再揭曉延伸條件。');
+  steps.push('確認學生完成本頁活動後，再進入下一張。');
  }
  return {module:mod,ppp,minutes,lead,steps,notes};
 }
@@ -13186,7 +13126,7 @@ function studyTransportFields(d=unit, preserve=false){
 function verifyStudyGeneration(){
  if(materialPending)throw Error('教材正在處理，請完成教材核對後再生成。');
  if(!planOK||!unit.sourceChecked||!LEVELS[unit.tbcl])throw Error('請先在教師備課核對教材、程度與教學目標。');
- verifiedSetup({requireTime:false});
+ verifiedSetup();
  if(unit.source.trim().length<50)throw Error('請先核對至少 50 字的教材正文。');
 }
 function studyGenerationNote(msg){const n=$('study-generation-note');if(n)n.textContent=msg;}

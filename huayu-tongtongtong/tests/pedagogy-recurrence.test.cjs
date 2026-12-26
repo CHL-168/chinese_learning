@@ -42,7 +42,7 @@ const result=await p.evaluate(source=>{
  const testPlan=scopedPppBlueprint('任務型',100,goals,testScope);
  confirmCurrentPacing(unit,plan);
  const confirmed=hasCurrentPacing(unit,plan);
- const changed=hasCurrentPacing({...unit,minutes:101},plan);
+ const oldMethod=unit.method;unit.method='構式型';const changed=hasCurrentPacing(unit,slideMethodBlueprint(unit.method,null,unit.goals));unit.method=oldMethod;
  approvedPacing.delete(unit);
  prepShow(3,false);
  const lex={id:'ppp-lex',slots:[{kind:0},{kind:1},{kind:2}]};
@@ -59,10 +59,10 @@ const grounded=await p.evaluate(source=>classroomGroundedSlides({source,sourceCh
 A.deepEqual(grounded[0],grounded[1]);A.deepEqual(grounded[0].map(l=>l[0]),['小青','小明']);A.deepEqual(grounded[2],[['朋友','你要走路嗎？']]);
 const modifiedHelp=await p.evaluate(()=>{const t=tbclPatternTraces('對……有幫助',[{text:'爬山對健康有很大的幫助。',role:'input'},{text:'看書對學習有一些幫助。',role:'expected'},{text:'運動對健康有幫助。',role:'input'},{text:'他對我說。這件事有幫助。',role:'input'}]);return [t.strong.length,t.expected.length];});
 A.deepEqual(modifiedHelp,[2,1],'degree-modified 有幫助 is grammatical in the same clause; cross-sentence anchors do not count');
-A.equal(result.sum,100);A.ok(result.ids.includes('ppp-dialog')&&!result.ids.includes('ppp-text'));A.ok(result.testIDs.includes('ppp-text')&&!result.testIDs.includes('ppp-dialog'));
+A.ok(result.sum>0&&result.sum<100);A.ok(result.ids.includes('ppp-dialog')&&!result.ids.includes('ppp-text'));A.ok(result.testIDs.includes('ppp-text')&&!result.testIDs.includes('ppp-dialog'));
 A.equal(result.goals.length,4);A.equal(result.grammar.length,2);A.ok(result.supplementLabel);A.equal(result.supplementWords.length,5);A.ok(result.supplementWords.includes('見面')&&!result.supplementWords.includes('取消'));A.equal(result.supplementForms.length,3);A.ok(result.supplementForms.includes('先……再……')&&!result.supplementForms.includes('只要……就……'));A.ok(result.confirmed&&!result.changed);
 A.deepEqual(result.gaps.words,['下雨']);A.deepEqual([result.wordCount,result.wordTasks,result.wordExpected,result.grammarStrong,result.grammarExpected],[1,1,1,1,1]);
-await p.getByRole('button',{name:'確認課程流程與時間 → 教案與簡報'}).click();
+await p.getByRole('button',{name:'確認教學內容架構 → 教案與簡報'}).click();
 A.equal(await p.locator('#prep-step-4').isVisible(),true);A.equal(calls,0);
 A.equal(await p.evaluate(()=>hasCurrentPacing(unit,slideMethodBlueprint(unit.method,unit.minutes,unit.goals))),true);
 if(privateFixture){

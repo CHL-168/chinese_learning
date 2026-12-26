@@ -9,7 +9,7 @@
     "returnTeacherPreview": "回教師工作台",
     "examQuickPreviewNote": "可跳題檢視，不記錄作答、不模擬計時。",
     "uiInstruction14": "文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。",
-    "uiInstruction13": "先核對目標，再選適合的教學安排。時間與策略只影響接下來生成的簡報；不會清除已核對的教材或補充內容。",
+    "uiInstruction13": "先核對目標，再選適合的教學法。簡報依教材完整度與各單元 3P 規劃，不限制授課時間或分堂。",
     "uiInstruction12": "備課草稿可先依本課原文核對詞彙分級；核准後可再開啟完整覆蓋分析。",
     "uiInstruction11": "從備課定級、課中句內色標、無輔助評量，到 Can-do 達標與補救，都對齊同一套分級。",
     "uiInstruction10": "完成後不會自動上傳這些文字或錄音；已交給老師的作答不受影響。",
@@ -102,7 +102,7 @@
     "returnTeacherPreview": "Return to teacher workspace",
     "examQuickPreviewNote": "Jump to any question. No answers are saved and no exam timer runs.",
     "uiInstruction14": "Edit, preview and save text slides first. Only the selected phase is processed; up to three new image groups per batch. Existing images are retained.",
-    "uiInstruction13": "Check the objectives, then choose the teaching plan. Timing and strategy affect only slides generated next; verified materials and additions are retained.",
+    "uiInstruction13": "Check the objectives, then choose a teaching method. Slides cover the verified material through each 3P cycle, without scheduled duration or lesson divisions.",
     "uiInstruction12": "Check vocabulary levels against the lesson source. After approval, open the complete coverage analysis.",
     "uiInstruction11": "Level setting, classroom highlighting, unaided assessment, Can-do achievement and support use the same scale.",
     "uiInstruction10": "Finishing does not automatically upload this text or recording. Previously submitted work is unaffected.",
@@ -195,7 +195,7 @@
     "returnTeacherPreview": "Về không gian giáo viên",
     "examQuickPreviewNote": "Có thể chuyển đến bất kỳ câu nào. Không lưu câu trả lời và không tính giờ thi.",
     "uiInstruction14": "Chỉnh sửa, xem trước và lưu bản nháp văn bản trước. Chỉ xử lý giai đoạn được chọn, tối đa 3 nhóm ảnh mới mỗi đợt. Không ghi đè ảnh hiện có.",
-    "uiInstruction13": "Kiểm tra mục tiêu rồi chọn kế hoạch giảng dạy. Thời gian và chiến lược chỉ ảnh hưởng bài trình chiếu tạo tiếp theo; tài liệu và nội dung bổ sung đã xác nhận vẫn được giữ.",
+    "uiInstruction13": "Kiểm tra mục tiêu rồi chọn phương pháp giảng dạy. Slide bao quát tài liệu đã xác nhận theo từng chu trình 3P, không ấn định thời lượng hay chia buổi học.",
     "uiInstruction12": "Kiểm tra trình độ từ vựng theo văn bản gốc; sau khi duyệt, mở phân tích độ bao phủ đầy đủ.",
     "uiInstruction11": "Xác định trình độ, đánh dấu trên lớp, đánh giá không trợ giúp, mục tiêu Can-do và ôn bổ sung đều dùng cùng một thang.",
     "uiInstruction10": "Hoàn thành không tự động tải văn bản hoặc bản ghi âm lên. Bài đã nộp không bị ảnh hưởng.",
@@ -288,7 +288,7 @@
     "returnTeacherPreview": "Kembali ke ruang kerja guru",
     "examQuickPreviewNote": "Lompat ke soal mana pun. Jawaban tidak disimpan dan waktu ujian tidak berjalan.",
     "uiInstruction14": "Edit, pratinjau, dan simpan draf slide teks dahulu. Hanya tahap yang dipilih diproses, maksimal tiga kelompok gambar baru per batch. Gambar lama tidak ditimpa.",
-    "uiInstruction13": "Periksa tujuan, lalu pilih rencana pengajaran. Waktu dan strategi hanya memengaruhi slide baru; materi dan tambahan terverifikasi tetap disimpan.",
+    "uiInstruction13": "Periksa tujuan, lalu pilih metode pengajaran. Slide mencakup materi terverifikasi melalui setiap siklus 3P, tanpa batas durasi atau pembagian sesi.",
     "uiInstruction12": "Periksa level kosakata berdasarkan teks asli. Setelah disetujui, buka analisis cakupan lengkap.",
     "uiInstruction11": "Penentuan level, penandaan di kelas, penilaian tanpa bantuan, target Can-do, dan remediasi menggunakan skala yang sama.",
     "uiInstruction10": "Menyelesaikan latihan tidak otomatis mengunggah teks atau rekaman. Jawaban yang telah dikirim tetap utuh.",
@@ -381,7 +381,7 @@
     "returnTeacherPreview": "教師ワークスペースに戻る",
     "examQuickPreviewNote": "任意の問題を確認できます。解答は保存されず、試験時間の計測も行いません。",
     "uiInstruction14": "テキストのスライドを編集・プレビュー・一時保存できます。選択した段階のみ処理し、1回につき新しい画像は最大3組です。既存の画像は上書きしません。",
-    "uiInstruction13": "目標を確認してから授業計画を選びます。時間と方略は今後生成するスライドにのみ影響し、確認済み教材や追加内容は削除されません。",
+    "uiInstruction13": "目標を確認してから指導法を選びます。確認済み教材を各3Pサイクルで扱い、授業時間や回数は固定しません。",
     "uiInstruction12": "原文に基づいて語彙レベルを確認し、承認後に全体のカバー率分析を開けます。",
     "uiInstruction11": "レベル設定、授業での色分け、補助なしの評価、Can-do達成、補習は同じ尺度に沿います。",
     "uiInstruction10": "完了してもテキストや録音は自動送信されません。提出済みの解答には影響しません。",
@@ -1379,11 +1379,11 @@
   ],
   [
     "#prep-h-3",
-    "授課時間與教學策略",
-    "Duration and teaching strategy",
-    "Thời lượng và chiến lược dạy",
-    "Durasi dan strategi mengajar",
-    "授業時間・指導方針"
+    "教學策略",
+    "Teaching strategy",
+    "Chiến lược dạy",
+    "Strategi mengajar",
+    "指導方針"
   ],
   [
     "#prep-h-4",
@@ -1411,11 +1411,11 @@
   ],
   [
     "[data-prep-page=\"3\"]",
-    "時間與策略",
-    "Time and strategy",
-    "Thời gian và chiến lược",
-    "Waktu dan strategi",
-    "時間・方針"
+    "教學策略",
+    "Teaching strategy",
+    "Chiến lược dạy",
+    "Strategi mengajar",
+    "指導方針"
   ],
   [
     "[data-prep-page=\"4\"]",
@@ -1451,27 +1451,27 @@
   ],
   [
     "[data-prep-next=\"3\"]",
-    "下一步：時間與策略 →",
-    "Next: time and strategy →",
-    "Tiếp: thời gian và chiến lược →",
-    "Lanjut: waktu dan strategi →",
-    "次へ：時間・方針 →"
+    "下一步：教學策略 →",
+    "Next: teaching strategy →",
+    "Tiếp: chiến lược dạy →",
+    "Lanjut: strategi mengajar →",
+    "次へ：指導方針 →"
   ],
   [
     "[data-prep-next=\"3\"]",
-    "← 上一步：時間與策略",
-    "← Previous: time and strategy",
-    "← Trước: thời gian và chiến lược",
-    "← Sebelumnya: waktu dan strategi",
-    "← 前へ：時間・方針"
+    "← 上一步：教學策略",
+    "← Previous: teaching strategy",
+    "← Trước: chiến lược dạy",
+    "← Sebelumnya: strategi mengajar",
+    "← 前へ：指導方針"
   ],
   [
     "[data-prep-next=\"4\"]",
-    "確認課程流程與時間 → 教案與簡報",
-    "Confirm schedule → plan and slides",
-    "Xác nhận lịch → giáo án và slide",
-    "Konfirmasi jadwal → rencana dan slide",
-    "進行・時間確定 → 授業案・スライド"
+    "確認教學內容架構 → 教案與簡報",
+    "Confirm content outline → plan and slides",
+    "Xác nhận nội dung → giáo án và slide",
+    "Konfirmasi struktur materi → rencana dan slide",
+    "内容構成を確認 → 授業案・スライド"
   ],
   [
     "#cancel-slide-plan",

@@ -86,7 +86,7 @@ const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minu
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
 await page.waitForFunction(()=>!busy,null,{timeout:90000});
 const got=await page.evaluate(()=>({n:unit.slides.length,minutes:unit.slides.reduce((a,s)=>a+s.lessonTiming.minutes,0),lex:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='lex')?.lessonPractice||{}).length,form:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='form')?.lessonPractice||{}).length,enabled:unit.slides.flatMap(s=>Object.values(s.lessonPractice||{})).some(x=>x.enabled),leak:unit.slides.some(s=>A(s.lines).some(l=>/^[VG]\d+$/.test(l.sp))) }));
-console.log("Generation outcome",await page.locator("#slide-feedback").textContent(),calls);A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
+console.log("Generation outcome",await page.locator("#slide-feedback").textContent(),calls);A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,planned.flatMap(x=>x.slots).reduce((n,s)=>n+s.minutes,0));A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
 A.equal(await page.locator('.book-practice-editor').count(),0);
 A.equal(await page.locator('.book-practice').count(),0);
 A.equal(await page.locator('#slide-stage').innerText().then(t=>t.includes('生成這一階段的延伸練習')||t.includes('延伸練習｜')),false);

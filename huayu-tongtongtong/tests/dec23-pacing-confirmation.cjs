@@ -41,16 +41,21 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   },source);
   await page.locator('#generate').click();await page.waitForTimeout(250);
   assert.equal(requests.length,0,'cancelled plan confirmation must not generate');
-  assert.match(dialogs.at(-1)||'',/確認本課的教學流程與時間/);
+  assert.match(dialogs.at(-1)||'',/確認本課的教學內容架構/);
   // Real visible next-step control confirms the teacher-reviewed plan.
   await page.evaluate(()=>prepShow(3,false));
   const next=page.locator('#prep-step-3 [data-prep-next="4"]');
-  await next.waitFor({state:'visible'});await next.click();
+  await next.waitFor({state:'visible'});
+  assert.equal(await page.locator('#minutes').isVisible(),false);
+  assert.equal(await page.locator('#prep-step-3 input[type=number]').count(),0);
+  assert.doesNotMatch(await page.locator('#prep-step-3').innerText(),/分鐘|第 \d+ 堂/);
+  assert.doesNotMatch(dialogs.at(-1)||'',/分鐘|第 \d+ 堂/);
+  await next.click();
   await page.locator('#generate').click();
   await page.waitForFunction(()=>!busy&&document.querySelector('#slide-feedback')?.textContent.includes('未完成'));
   assert.equal(requests.length,1,'confirmed plan reached generation request exactly once');
   assert.equal(requests[0].method,'溝通型');
-  assert.equal(requests[0].minutes,45);
+  assert.equal(requests[0].minutes,10,'legacy per-request value is independent of stored teaching minutes');
   assert.equal(requests[0].phase.id,'ppp-lex');
   assert.equal(requests[0].phase.slots.reduce((n,x)=>n+x.minutes,0),requests[0].phase.minutes);
   // Changing method makes earlier confirmation stale; direct stage entry must ask again.
@@ -61,7 +66,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   await page.locator('#generate').click();await page.waitForTimeout(250);
   assert.equal(requests.length,1);
   assert.equal(dialogs.length,old+1);
-  assert.match(dialogs.at(-1)||'',/確認本課的教學流程與時間.*構式型/);
+  assert.match(dialogs.at(-1)||'',/確認本課的教學內容架構.*構式型/);
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>unit.slides.length),0,'interrupted mock generation must not replace slides');
   console.log('PASS actual teacher actions: dismiss confirmation prevents generation, review next-step permits one call, changed method requires approval again; simulated 429 preserves original slides.');

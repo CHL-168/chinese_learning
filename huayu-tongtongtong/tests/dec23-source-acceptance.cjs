@@ -85,7 +85,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
     let scope=typeof materialTeachingScope==='function'?materialTeachingScope(material):null;
     const methods=['溝通型','任務型','構式型'];
     const plans=methods.map(method=>{
-     const phases=typeof scopedPppBlueprint==='function'?scopedPppBlueprint(method,100,goals,scope):pppBlueprint(method,100,goals);
+     const phases=scopedPppBlueprint(method,null,goals,scope);
      return {method,minutes:phases.reduce((n,x)=>n+x.minutes,0),slotMinutes:phases.flatMap(x=>x.slots).reduce((n,x)=>n+x.minutes,0),
       phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,integrated:x.integrated===true,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
     });
@@ -99,7 +99,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    assert.deepEqual(report.text.map(x=>normalize(x.zh)).join(''),f.text.map(x=>normalize(x.zh)).join(''),'all original prose content in order');
    assert.deepEqual(report.groups.map(normalize).sort(),f.vocab.map(normalize).sort(),'every target word assigned');
    for(const plan of report.plans){
-    assert.equal(plan.minutes,100);assert.equal(plan.slotMinutes,100);
+    assert.equal(plan.minutes,plan.slotMinutes);assert.ok(plan.minutes>0);
     const active=[...new Set(plan.phases.map(p=>p.id))];
     assert.deepEqual(active,expectedPlanModules(f),f.title+' must not invent nonexistent source modules');
     for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:p.integrated?[2]:[0,1,2],p.title+' separate 3P steps');
@@ -137,6 +137,6 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
   assert.deepEqual(learner.vocabulary,[{word:'方便',source:'教材詞彙',sourceKey:'journeySourceBook'},{word:'205 大樓',source:'教材補充詞彙',sourceKey:'journeySourceBookSupplement'},{word:'附近',source:'TBCL 補充',sourceKey:'journeySourceTbclSupplement'}]);
   assert.deepEqual(learner.sections,['vocabulary','structure','text'],'no invented dialogue in learner journey');
   assert.deepEqual(errors,[]);
-  console.log('PASS: isolated actual application source inventory, applicable module selection, time, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
+  console.log('PASS: isolated actual application source inventory, applicable module selection, content-only outline, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
