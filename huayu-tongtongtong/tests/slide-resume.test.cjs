@@ -77,7 +77,7 @@ function slides(parameter){
  A.equal(await p.evaluate(()=>unit.slides[0].title),'原簡報');
  A.equal(await p.locator('#slide-plan-meter').evaluate(v=>v.value),finishedPhases);
  A.deepEqual(calls.filter(x=>x[0]==='ppp-form').map(x=>x[1].length),[3,1]);
- A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[5,3]);
+ A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[5,1]);
  A.match(await p.locator('#slide-feedback').innerText(),/篇章與表達/);
  const expected=(await p.evaluate(()=>draftCheckpointKey(unit)));
  A.equal(await p.evaluate(async k=>(await draftCheckpoint('read',k)).stages.filter(Boolean).length,expected),finishedPhases);
@@ -91,7 +91,8 @@ function slides(parameter){
  sectionBlocked=false;imageBlocked=true;
  await p.locator('#generate').click();
  await p.waitForFunction(n=>unit.slides.length===n&&!slideGenerationActive,expectedSlides,{timeout:42000});A.equal(draft.unit.slides.length,expectedSlides);A.equal(draft.unit.slideDraftCheckpoint,undefined);
- A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-lex','ppp-form','ppp-form','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
+ A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-lex','ppp-form','ppp-form','ppp-dialog',...Array(8).fill('ppp-text')]);
+ A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[5,1,5,1,1,1,1,1]);
  A.equal(imageCalls,0,'text generation never calls image provider');
  await p.locator('[data-scene-phase="lex"] summary').click();
  await p.getByRole('button',{name:'詞彙教學：生成這階段的圖'}).click();
@@ -110,7 +111,7 @@ function slides(parameter){
  await p.getByRole('button',{name:'句型教學：生成這階段的圖'}).click();
  await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n&&!sceneBatchRun,formCount);
  A.equal(imageCalls,4,'same two images reused in a different phase without another AI request');
- A.equal(calls.length,10);
+ A.equal(calls.length,13);
  if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
  const before=await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title));
  await p.getByRole('button',{name:'後移第 1 張',exact:true}).click();
@@ -128,7 +129,7 @@ function slides(parameter){
  await p.evaluate(()=>prepShow(4,false));
  await p.locator('#generate').click();
  await p.waitForFunction(()=>document.querySelector('#slide-feedback').textContent.includes('24 小時用量'),{},{timeout:20000});
- A.equal(calls.length,11);
+ A.equal(calls.length,14);
  A.equal(await p.evaluate(()=>unit.slides.length),expectedSlides); A.deepEqual(faults,[]);
  console.log('PASS: quality repaired one slot; simulated service failure and reload restored completed teaching cycles; only missing section retried, applied text before images, recovered from mock image failure and reloaded completed pictures, reused image across stages, reorder, quota stops without extra requests, untouched fixture and no release');
  }finally{await b.close();}
