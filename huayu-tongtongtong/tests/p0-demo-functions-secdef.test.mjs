@@ -31,13 +31,15 @@ test('P0-1 (1): every inline <script> in launch.html parses with vm.Script', () 
 });
 
 test('P0-1 (2): login page offers the demo entry and the student guide, without hijacking student/poll routes', () => {
-  assert.match(html, /id="demo-enter-btn"[^>]*>免登入體驗：評審／訪客示範模式</);
+  assert.match(html, /id="demo-enter-btn"[^>]*>免登入體驗</);
   assert.match(html, /id="student-guide"/);
-  assert.match(html, /學生由此進/);
-  assert.match(html, /班級 QR Code 或連結只提供活動入口，不取代學生登入/);
+  assert.match(html, /登入與示範/);
+  assert.match(html, /使用老師提供的帳號與密碼，進入課程或接續進度/);
+  assert.match(html, /學生登入｜我的課程/);
   assert.match(html, /請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口/);
   // Demo entry is only rendered and wired for the ordinary teacher login, never for student entries.
-  assert.ok(html.includes("+(liveStudentEntry()?'':loginEntrySplit())+'<form id=\"form\">'"));
+  assert.ok(html.includes("if(isStudent)view('學生登入'"));
+  assert.ok(html.includes("+loginEntrySplit(form),'login-landing')"));
   assert.ok(html.includes("if(!liveStudentEntry())on('demo-enter-btn',demoEnter);"));
   // Existing routing and the anonymous poll guest RPC are untouched.
   assert.ok(html.includes("if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();"));
@@ -53,7 +55,7 @@ test('P0-1 (2): demo styles live in the existing main <style> block and reuse th
     assert.equal(html.split('\n' + sel).length, 2, sel + ' top-level rule defined once');
   }
   assert.ok(firstStyle.includes('--pine:#20594c') && firstStyle.includes('--canvas:#f5f0e6'));
-  assert.match(firstStyle, /\.demo-entry\{background:var\(--pine\)/);
+  assert.match(firstStyle, /\.demo-entry\{grid-column:1\/-1;[^}]*background:#1d4136/);
   assert.match(firstStyle, /@media\(max-width:760px\)\{\.entry-split,\.demo-grid,\.demo-match,\.tbcl-cando\{grid-template-columns:1fr\}/);
   assert.match(firstStyle, /\.demo-tabs\{display:flex;flex-wrap:wrap/);
 });

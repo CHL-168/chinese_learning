@@ -3,6 +3,13 @@
   'use strict';
   const messages = {
   "zh-Hant": {
+    "loginLandingTitle": "登入與示範",
+    "loginLandingIntro": "建立互動簡報、自學與評量活動。",
+    "loginDemoIntro": "免帳號體驗完整簡報、自學與 20 題評量。",
+    "loginDemoCTA": "免登入體驗",
+    "loginStudentIntro": "使用老師提供的帳號與密碼，進入課程或接續進度。",
+    "loginStudentCTA": "學生登入｜我的課程",
+    "loginStudentHelp": "找不到連結或帳密，請洽任課老師。",
     "guideDesignHelp": "設計理念與使用說明",
     "guideHelp": "使用說明",
     "teacherPreviewNotice": "教師預覽 · 不儲存進度或上傳任何資料。",
@@ -96,6 +103,13 @@
     "journeySourceTbclSupplement": "TBCL 補充"
   },
   "en": {
+    "loginLandingTitle": "Sign in & demo",
+    "loginLandingIntro": "Create interactive slides, self-study lessons and assessments.",
+    "loginDemoIntro": "Try the complete slides, self-study and 20-question assessment without an account.",
+    "loginDemoCTA": "Try without signing in",
+    "loginStudentIntro": "Use the account and password provided by your teacher to enter a course or resume your progress.",
+    "loginStudentCTA": "Student sign-in · My courses",
+    "loginStudentHelp": "If you cannot find your link or login details, ask your teacher.",
     "guideDesignHelp": "Design & user guide",
     "guideHelp": "Instructions",
     "teacherPreviewNotice": "Teacher preview · no progress is saved or data uploaded.",
@@ -189,6 +203,13 @@
     "journeySourceTbclSupplement": "TBCL supplement"
   },
   "vi": {
+    "loginLandingTitle": "Đăng nhập và trải nghiệm",
+    "loginLandingIntro": "Tạo bài trình chiếu tương tác, bài tự học và hoạt động đánh giá.",
+    "loginDemoIntro": "Trải nghiệm đầy đủ bài trình chiếu, bài tự học và bài đánh giá 20 câu mà không cần tài khoản.",
+    "loginDemoCTA": "Trải nghiệm không đăng nhập",
+    "loginStudentIntro": "Dùng tài khoản và mật khẩu do giáo viên cung cấp để vào khóa học hoặc tiếp tục tiến độ học tập.",
+    "loginStudentCTA": "Đăng nhập học viên · Khóa học của tôi",
+    "loginStudentHelp": "Nếu không tìm thấy liên kết hoặc thông tin đăng nhập, hãy hỏi giáo viên.",
     "guideDesignHelp": "Thiết kế và hướng dẫn",
     "guideHelp": "Hướng dẫn sử dụng",
     "teacherPreviewNotice": "Giáo viên xem trước · không lưu tiến độ hay tải dữ liệu lên.",
@@ -282,6 +303,13 @@
     "journeySourceTbclSupplement": "Bổ sung TBCL"
   },
   "id": {
+    "loginLandingTitle": "Masuk & demo",
+    "loginLandingIntro": "Buat slide interaktif, kegiatan belajar mandiri, dan penilaian.",
+    "loginDemoIntro": "Coba slide lengkap, belajar mandiri, dan penilaian 20 soal tanpa akun.",
+    "loginDemoCTA": "Coba tanpa masuk",
+    "loginStudentIntro": "Gunakan akun dan kata sandi dari guru untuk membuka kursus atau melanjutkan progres.",
+    "loginStudentCTA": "Masuk siswa · Kursus saya",
+    "loginStudentHelp": "Jika tautan atau informasi login tidak ditemukan, hubungi guru.",
     "guideDesignHelp": "Desain dan panduan",
     "guideHelp": "Petunjuk penggunaan",
     "teacherPreviewNotice": "Pratinjau guru · tidak menyimpan progres atau mengunggah data.",
@@ -375,6 +403,13 @@
     "journeySourceTbclSupplement": "Tambahan TBCL"
   },
   "ja": {
+    "loginLandingTitle": "ログインとデモ",
+    "loginLandingIntro": "インタラクティブなスライド、自習教材、評価活動を作成します。",
+    "loginDemoIntro": "アカウントなしで完全版スライド、自習教材、20問の評価を体験できます。",
+    "loginDemoCTA": "ログインせずに体験",
+    "loginStudentIntro": "教師から配布されたアカウントとパスワードで、コースに入り、学習を続けられます。",
+    "loginStudentCTA": "学習者ログイン・マイコース",
+    "loginStudentHelp": "リンクやログイン情報が見つからない場合は、担当教師に確認してください。",
     "guideDesignHelp": "設計・利用ガイド",
     "guideHelp": "使用説明",
     "teacherPreviewNotice": "教師プレビュー・進捗の保存やデータのアップロードは行いません。",
