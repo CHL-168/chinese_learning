@@ -74,6 +74,7 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
   }
   let studentTaskEn,discourseMap;
   if(phase.assistanceRevision===1){if(step===3){const kept=targets.filter(w=>studentTask.includes(w));studentTaskEn='Describe the new situation and explain your plan to your partner.'+(kept.length?' Use '+kept.map(w=>'「'+w+'」').join(', ')+'.':'');}else studentTaskEn='';if(kind==='text'&&slot.readingComprehension&&A(phase.originalLines).length>=2){const n=phase.originalLines.length,split=Math.ceil(n/2);discourseMap={genre:'說明',title:'情境與安排',nodes:[{label:'情境',summary:'說明前段情境',icon:'context',sourceLineIndices:Array.from({length:split},(_,i)=>i)},{label:'安排',summary:'說明後續安排',icon:'process',sourceLineIndices:Array.from({length:n-split},(_,i)=>split+i)}]};}}
+  if(phase.blockRevision===1&&kind==='dialog'&&step===1)questions=lines.slice(0,2).map((l,i)=>({...q('原對話第 '+(i+1)+' 個人物說了什麼？',l.zh),sourceEvidence:l.zh}));
   if(forceMissing(slot,step))questions=[];
   out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{}),...(studentTaskEn!==undefined?{studentTaskEn}:{}),...(discourseMap?{discourseMap}:{})});
  }

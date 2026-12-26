@@ -240,3 +240,37 @@ test('latest discourse P3 named organization guides canonicalize to ordered scaf
  assert.equal(out({...legacy,productionTask:{...legacy.productionTask,scaffold:['問題']}}).diagnostic.reason,'discourse_organization_clues');
  assert.equal(out({...row,questions:[{prompt:'你會怎麼說？',answer:''}]}).diagnostic.reason,'new_scene_missing');
 });
+
+test('split source dialogue locks original lines, requires exact evidence, and rejects causal question without explicit reason',()=>{
+ const turns=[{sp:'A',zh:'我們星期六九點見面。'},{sp:'B',zh:'好，我在車站門口等你。'}],b=request('ppp-dialog',[{...slot(1),sourceLines:turns}]);b.source=turns.map(l=>l.sp+'：'+l.zh).join('\n')+'\n這是核對教材的原對話。';Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,blockRevision:1,originalLines:turns});
+ const req=readInput(b),schema=makePrompt(req).schema.properties.slidesBySlot.properties.s1;
+ assert(!Object.hasOwn(schema.properties,'lines'));assert(schema.properties.comprehensionQA.properties.first.required.includes('evidence'));
+ const first={prompt:'他們幾點見面？',answer:'星期六九點',evidence:'我們星期六九點見面。'},second={prompt:'B 在哪裡等？',answer:'車站門口',evidence:'好，我在車站門口等你。'};
+ const row={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩名同伴在車站確認時間。',comprehensionQA:{first,second}};delete row.questions;delete row.lines;
+ const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:x}},req,diagnostic),diagnostic};};
+ const good=out(row).result;assert.ok(good);assert.deepEqual(good.slides[0].lines.map(({sp,zh})=>({sp,zh})),turns);assert.equal(good.slides[0].questions[0].sourceEvidence,first.evidence);
+ assert.equal(out({...row,lines:[{sp:'A',zh:'捏造內容。'}]}).diagnostic.reason,'source_lines_changed');
+ assert.equal(out({...row,comprehensionQA:{first:{...first,evidence:'他們臨時改約。'},second}}).diagnostic.reason,'dialogue_evidence_unverified');
+ assert.equal(out({...row,comprehensionQA:{first:{...first,prompt:'為什麼他們星期六見面？'},second}}).diagnostic.reason,'dialogue_cause_not_explicit');
+ const ext=request('ppp-dialog',[slot(1)]);Object.assign(ext.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,blockRevision:1,extensionDialogue:true});
+ const extension=[{sp:'A',zh:'你星期五能來嗎？'},{sp:'B',zh:'不能，因為我要上課。'},{sp:'A',zh:'那改到星期六。'},{sp:'B',zh:'好。'}],r={...row,lines:extension,comprehensionQA:{first:{prompt:'為什麼不能來？',answer:'因為我要上課。',evidence:'不能，因為我要上課。'},second:{prompt:'改到哪一天？',answer:'星期六',evidence:'那改到星期六。'}}};
+ assert.ok(shapeOutput({slidesBySlot:{s1:r}},readInput(ext)));
+});
+test('split discourse P2 omits model lines and preserves exact original sentences for each paragraph',()=>{
+ const rows=[{sp:'',zh:'社區先設置借用地點。'},{sp:'',zh:'居民依照規定歸還。'}],b=request('ppp-text',[{...slot(2),sourceLines:rows}]);b.source=rows.map(l=>l.zh).join('')+'\n大家一起維護公共資源。';Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,blockRevision:1,originalLines:rows});
+ const req=readInput(b);assert(!Object.hasOwn(makePrompt(req).schema.properties.slidesBySlot.properties.s2.properties,'lines'));
+ const row={...example,studentTask:'',studentTaskEn:'',questions:rows.map((l,i)=>({prompt:'原文第 '+(i+1)+' 句說了什麼？',answer:l.zh}))};delete row.lines;
+ const result=shapeOutput({slidesBySlot:{s2:row}},req);assert.deepEqual(result.slides[0].lines.map(({sp,zh})=>({sp,zh})),rows);
+ assert.equal(shapeOutput({slidesBySlot:{s2:{...row,questions:row.questions.slice(0,1)}}},req),null);
+});
+
+test('split lexical P1 canonicalizes exact confirmed targets and rejects renamed, extra or missing vocabulary',()=>{
+ const b=request('ppp-lex',[slot(1)]);b.source='車站、搭車是已核對詞。朋友在車站等車，等一會兒一起搭車去市場。';Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,blockRevision:1,targets:['車站','搭車']});
+ const req=readInput(b),schema=makePrompt(req).schema.properties.slidesBySlot.properties.s1;assert(!Object.hasOwn(schema.properties,'vocab'));assert.deepEqual(schema.properties.vocabAid.required,['w1','w2']);
+ const row={...example,studentTask:'',sceneDescription:'兩人在車站候車準備搭車。',lines:[{zh:'我們在車站等朋友。'},{zh:'等朋友來，再一起搭車。'}],questions:[{prompt:'他們在哪裡？',answer:'他們在車站。'}],vocabAid:{w1:{py:'chēzhàn',tr:''},w2:{py:'dāchē',tr:''}}};delete row.vocab;
+ const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:x}},req,diagnostic),diagnostic};};
+ assert.deepEqual(out(row).result.slides[0].vocab.map(x=>x.w),['車站','搭車']);assert.equal(out({...row,vocabAid:{w1:row.vocabAid.w1}}).diagnostic.reason,'vocabulary_aid_shape');
+ const legacy={...row,vocab:[{w:'搭車'},{w:'車站'}]};delete legacy.vocabAid;assert.deepEqual(out(legacy).result.slides[0].vocab.map(x=>x.w),['車站','搭車']);
+ assert.equal(out({...legacy,vocab:[{w:'車站'},{w:'搭公車'}]}).diagnostic.reason,'vocabulary_target_changed');
+ assert.equal(out({...legacy,vocab:[...legacy.vocab,{w:'公園'}]}).diagnostic.reason,'vocabulary_target_changed');
+});

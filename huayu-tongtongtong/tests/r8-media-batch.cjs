@@ -5,6 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync(path.join(__dirname,'../launch.html'),'utf8');
 const between=(a,b)=>{const x=source.indexOf(a),y=source.indexOf(b,x+1);assert(x>=0&&y>x,a);return source.slice(x,y)};
 const parts=[
+ between('let prepBatchLease=null','function prepSnapshot(){'),
  between('const STUDY_TAIWAN_VOICES=','async function studyReadClip'),
  between('function studyAudioRowState(','const studyAudioNotices='),
  between('async function checkpointFullStudyBatch(','function studyGuideBatchItems'),
@@ -26,7 +27,7 @@ function runtime(d,b){
  const c={console,TextEncoder,Map,Set,WeakMap,Object,JSON,Array,Number,Error,AbortSignal,crypto:crypto.webcrypto,Date:class extends Date{static now(){return b.now;}},setTimeout:(f,n)=>{b.now+=n;f();},
   A,T,activityMediaId,okAudio,teacherStudyStorageIds:storageIds,teacherStudyReady:v=>storageIds(v?.playlistIds).length,studyReaderKey:v=>String(v||'').replace(/\s+/gu,''),
   activeStudyReader:d=>d.study.find(x=>x.reader)?.reader||null,studyCycleVoiceParts:m=>m?.parts||[],studyAudioLines:(v,r)=>[r.stimulus?v.stimulus:'',r.prompt?v.prompt:'',r.options?(v.options||[]).join('、'):''].filter(Boolean),azureDialogueTurns:()=>null,
-  unit:clone(d),prepUserKey:teacher,durablePrep:b.revision?{id:draftId,revision:b.revision}:null,studyAudioTeacherPreview:null,studyAudioRuns:new WeakMap(),slideAssetId:activityMediaId,
+  unit:clone(d),prepUserKey:teacher,slideAssetOwner:teacher,jwt:'fixture',seatSession:null,sceneBatchRun:null,durablePrep:b.revision?{id:draftId,revision:b.revision}:null,studyAudioTeacherPreview:null,studyAudioRuns:new WeakMap(),studyFullCourseRuns:new WeakMap(),slideAssetId:activityMediaId,
   $:()=>({checked:false}),checkpointStudyAudio:()=>true,showStudyAudioNotice:()=>{},teacherMediaStorageReady:async()=>{},studyAudioHash:async s=>crypto.createHash('sha256').update(s).digest('hex'),studyReadClip:async()=>null,
   storeActivityMedia:async a=>{const i=id();b.ids.set(i,a);b.writes.push(i);return i;},
   readActivityMedia:async i=>{b.reads.push(i);if(b.readFail===i)throw Object.assign(Error('synthetic storage network outage'),{status:503});assert(b.ids.has(i),'owner storage read must resolve exact registered ID');return b.ids.get(i);},
