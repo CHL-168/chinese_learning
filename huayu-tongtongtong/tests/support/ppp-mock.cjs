@@ -65,8 +65,15 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
    }else if(kind==='dialog'&&A(slot.sourceLines).length&&step!==3){lines=slot.sourceLines;if(step===1)questions=lines.slice(0,2).map((l,i)=>q('原文第 '+(i+1)+' 句說了什麼？',l.zh));}
    if(step===3){lines=[];vocab=[];}
   }
+  let productionTask;
+  if(phase.pedagogyRevision===3){
+   if(kind==='dialog'&&phase.extensionDialogue&&step!==3){lines=[{sp:'甲',zh:'你想去公園嗎？'},{sp:'乙',zh:'我想去。'},{sp:'甲',zh:'幾點見面？'},{sp:'乙',zh:'下午三點見面。'}];questions=step===1?[q('他們要去哪裡？','去公園。'),q('幾點見面？','下午三點。')]:[];}
+   if(kind==='text'&&slot.readingLead){lines=[];questions=[q('看圖，你猜文章會談什麼？','可能會談日常計畫。')];}
+   if(kind==='text'&&slot.readingComprehension){lines=[];questions=[q('全篇在談什麼？','一個共同計畫。'),q('前後如何連結？','從情況到安排。')];}
+   if(step===3){sceneDescription='不同人物在圖書館門口討論明天下午活動，背景有階梯和長椅。';if(kind==='form')studentTask='運用「'+targets.join('、')+'」向同伴說明新情境的安排與自己的計畫。';const answer=questions.map(q=>q.answer).join('');questions=[q(studentTask,answer)];productionTask={mode:'communicative',role:'學生',audience:'同伴',purpose:'交換安排',product:'完整說明安排',scaffold:kind==='text'?['先說明情況','再解釋結果']:[],referenceOptional:true};}
+  }
   if(forceMissing(slot,step))questions=[];
-  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab});
+  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{})});
  }
  return {slides:out};
 }

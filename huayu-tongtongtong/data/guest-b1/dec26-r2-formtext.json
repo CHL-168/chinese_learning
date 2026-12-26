@@ -38,7 +38,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -86,7 +88,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -149,7 +153,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-20"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -230,7 +236,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-21"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -311,7 +319,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-22"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -343,25 +353,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先看室內與戶外學習的情境，用目標結構描述保持不變的學習習慣；再說你自己的習慣。",
+      "studentTask": "你要和同學一起準備中文考試。參考圖中在室內與戶外學習的不同情況，向同學分享一份可以持續執行的學習安排，說明不論時間或地點如何改變，自己都能維持哪些做法。使用「不論……都……」或「不論……總是……」。",
       "sceneDescription": "白底黑色線條對比：一人在平日桌前用筆電學習，另一格假日在戶外或家中拿書及手機學習；一個日曆和時鐘提示不同時間。表現不同情況下維持學習習慣。不要文字。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "左圖與右圖的地點不同，但有哪些共同的學習習慣？",
-          "answer": "不論是在家還是在戶外，他們都會安排時間學習。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "你要和同學一起準備中文考試。參考圖中在室內與戶外學習的不同情況，向同學分享一份可以持續執行的學習安排，說明不論時間或地點如何改變，自己都能維持哪些做法。使用「不論……都……」或「不論……總是……」。",
+          "answer": "不論是在家還是在戶外，我都會安排時間練習中文。不論是平日還是假日，我總是先複習生詞，再練習口說。這樣我們就能一起維持學習習慣。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "回想你自己在不同地點或時間的學習習慣，請說出一件總是會做的事。",
-          "answer": "不論是平日還是假日，我總是安排一些時間複習中文。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -377,7 +379,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -385,7 +389,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "c4abd80f-5da9-54d7-85fe-45043b727675"
+      "imageId": "c4abd80f-5da9-54d7-85fe-45043b727675",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "準備考試的同學",
+        "audience": "共同準備考試的同伴",
+        "purpose": "分享一個可持續的學習安排",
+        "product": "一段說明不同情況下固定做法的學習計畫",
+        "scaffold": [
+          "不論是……還是……，我都……。",
+          "不論……，我總是……。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "描述同時發展的變化",
@@ -417,7 +433,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -465,7 +483,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -528,7 +548,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-23"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -609,7 +631,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-24"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -690,7 +714,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-25"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -722,25 +748,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先看科技普及後圖中不同人的生活活動，想像普及前後的改變，再從個人生活舉例，使用「隨著……」。",
+      "studentTask": "班上要做「科技如何改變生活」的小報導。請選圖中一種人物（學生、工作者或長者），向全班報告科技普及前後他的生活如何改變。使用「隨著……」把兩項一起發展的變化說清楚。",
       "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察學生、工作者或長者的科技使用，選一種情境並描述變化。",
-          "answer": "隨著網路技術的進步，學生越來越常利用網路查找學習資料。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "班上要做「科技如何改變生活」的小報導。請選圖中一種人物（學生、工作者或長者），向全班報告科技普及前後他的生活如何改變。使用「隨著……」把兩項一起發展的變化說清楚。",
+          "answer": "隨著網路技術的進步，學生越來越常用電腦和手機查找學習資料。隨著線上課程越來越普及，他們也能在家看教學影片，不一定要到教室上課。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "你自己的學習、工作或與家人聯絡的方式有哪些改變？",
-          "answer": "隨著智慧型手機越來越普及，我更常和家人視訊。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -756,7 +774,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -764,7 +784,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e"
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "班級小報導記者",
+        "audience": "全班同學",
+        "purpose": "報導科技普及帶來的具體變化",
+        "product": "一段有前後發展關係的口頭報導",
+        "scaffold": [
+          "隨著……越來越……，……也……。",
+          "選一種圖中人物，不必報導所有人。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "有條理地說明步驟",
@@ -796,7 +828,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -852,7 +886,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -915,7 +951,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-26"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -996,7 +1034,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-27"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1077,7 +1117,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-28"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1109,25 +1151,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先觀察面試與整理行李的圖，選一個場合向同伴說明準備步驟；再描述你自己準備一件事的步驟。",
+      "studentTask": "你的朋友第一次出門旅行，不知道該怎麼準備。參考圖中的旅行和行李情境，給朋友一個清楚、可以照做的準備流程，運用「首先……，其次……」交代先後步驟。",
       "sceneDescription": "白底黑色線條並列兩個場所：左側年輕人在桌前準備面試資料與履歷和整齊衣服，右側旅行者將行李裝箱，旁邊有地圖、車票和時鐘。不要文字。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "左圖的人在準備面試，右圖的人要旅行。選一圖，說出兩個準備步驟。",
-          "answer": "準備旅行時，首先，要確認行程和天氣；其次，要把衣物和需要的用品放進行李箱。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "你的朋友第一次出門旅行，不知道該怎麼準備。參考圖中的旅行和行李情境，給朋友一個清楚、可以照做的準備流程，運用「首先……，其次……」交代先後步驟。",
+          "answer": "準備旅行時，首先，要確認目的地的天氣和交通時間；其次，按照行程準備適合的衣物、證件和需要的用品。這樣出門時就不容易忘東忘西。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "回想你近期要做的一件事，向同伴說明你要先做什麼，再做什麼。",
-          "answer": "準備中文報告時，首先，我會先查資料；其次，我會整理重點並練習口頭報告。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -1143,7 +1177,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1151,7 +1187,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "9d3c99ff-b6e8-5558-bb78-e78d3129b716"
+      "imageId": "9d3c99ff-b6e8-5558-bb78-e78d3129b716",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "有旅行經驗的朋友",
+        "audience": "第一次出門旅行的朋友",
+        "purpose": "讓對方能依順序準備旅行",
+        "product": "一份簡短、可操作的旅行準備流程",
+        "scaffold": [
+          "首先，……；其次，……。",
+          "步驟可依朋友的需要延伸，不限兩項。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "從一般情況說到更進一步的例子",
@@ -1183,7 +1231,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1231,7 +1281,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1294,7 +1346,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-29"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1375,7 +1429,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-30"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1456,7 +1512,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-31"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1488,25 +1546,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先選圖中的工作者、長者或學生，說一般的科技用途，再說更進一步的例子；再分享個人經驗。",
+      "studentTask": "班級要介紹一項科技服務。選擇圖中的學生、工作者或長者其中一位，向同學推薦一項有用的科技功能；先指出常見的便利，再用「甚至……」補充更進一步、令人意外的用途。",
       "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察圖中的長者與手機視訊。科技除了讓他們能聯絡家人，還能提供什麼進一步的便利？",
-          "answer": "科技讓長者可以和家人聯絡，甚至在家也能看見遠方親人的樣子。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "班級要介紹一項科技服務。選擇圖中的學生、工作者或長者其中一位，向同學推薦一項有用的科技功能；先指出常見的便利，再用「甚至……」補充更進一步、令人意外的用途。",
+          "answer": "我想推薦手機視訊給住得離家人比較遠的長者。手機讓他們可以和家人聯絡，甚至在家就能看到遠方親人的樣子。這樣即使不常見面，也能保持聯繫。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "分享你的經驗：先說科技的常見用途，再舉一個讓你覺得很特別的用途。",
-          "answer": "我可以用手機查學習資料，甚至能和住在不同國家的同學一起上課。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -1522,7 +1572,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1530,7 +1582,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e"
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "科技服務介紹者",
+        "audience": "班級中的聽眾",
+        "purpose": "推薦一項能拓展生活用途的科技服務",
+        "product": "一段由一般便利進一步強調特殊用途的推薦",
+        "scaffold": [
+          "……很方便，甚至……。",
+          "更進一步的例子必須比前面更具體或更難做到。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "從不同人的角度說明需要",
@@ -1562,7 +1626,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1610,7 +1676,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1673,7 +1741,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-32"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1754,7 +1824,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-33"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1835,7 +1907,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-34"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -1867,25 +1941,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先比較圖中學生、工作者和長者對科技的需求，再從自己或家人的角度，表達科技的便利和限制。",
+      "studentTask": "社區要舉辦科技使用課程。參考圖中學生、工作者與長者的不同需要，向主辦人建議課程應如何安排，至少選擇兩類使用者。運用「對……來說」說明為何他們需要不同的功能。",
       "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察工作者用電腦和同事開會、長者用手機視訊，兩人的需要有何不同？",
-          "answer": "對工作者來說，快速和同事溝通很重要；對長者來說，方便聯絡家人很重要。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "社區要舉辦科技使用課程。參考圖中學生、工作者與長者的不同需要，向主辦人建議課程應如何安排，至少選擇兩類使用者。運用「對……來說」說明為何他們需要不同的功能。",
+          "answer": "對學生來說，查資料和看教學影片比較重要；對長者來說，操作簡單、方便與家人聯絡的功能更重要。因此，課程可以分成網路學習和手機視訊兩種內容，讓大家依需要選擇。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "對你自己或一位家人來說，哪一項科技工具最有幫助？為什麼？",
-          "answer": "對我來說，手機辭典很有用，因為我可以隨時查不懂的中文詞語。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -1901,7 +1967,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1909,7 +1977,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e"
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "社區課程規劃者",
+        "audience": "課程主辦人",
+        "purpose": "依不同使用者的觀點規劃適合的課程",
+        "product": "一段具體的分眾課程建議",
+        "scaffold": [
+          "對……來說，……比較重要。",
+          "建議可以涵蓋兩位使用者與不同需求。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "根據前文形成總結",
@@ -1941,7 +2021,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -1989,7 +2071,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2052,7 +2136,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-35"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2133,7 +2219,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-36"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2214,7 +2302,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-37"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2246,25 +2336,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先就圖中至少兩種科技用途與可能的挑戰表示觀點，再用「總之」收束；最後連結自身使用經驗。",
+      "studentTask": "你們的小組正在完成「科技與生活」簡報，需要一段結尾。從圖中至少選兩個科技用途，整理出共同的發現或值得注意的問題，再運用「總之」向同學提出結論，讓聽眾知道整段報告想傳達什麼。",
       "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察學生、工作者、長者的科技用途，先描述其中兩種，再提出總結。",
-          "answer": "學生可以用電腦查資料，工作者能線上開會，長者也可用手機聯絡家人。總之，科技讓不同人的生活更加便利。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "你們的小組正在完成「科技與生活」簡報，需要一段結尾。從圖中至少選兩個科技用途，整理出共同的發現或值得注意的問題，再運用「總之」向同學提出結論，讓聽眾知道整段報告想傳達什麼。",
+          "answer": "學生可以透過網路查資料，工作者可以在線上和同事開會，長者也能在家用手機與家人聯絡。不過，每個人都需要學會適合自己的使用方式。總之，科技帶來便利，合理使用才能真正改善生活。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "說明你日常使用科技的兩項便利或困擾，再提出一項總結或建議。",
-          "answer": "手機讓我查字很方便，但通知也常讓我分心。總之，我應該在需要的時候使用手機。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -2280,7 +2362,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2288,7 +2372,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e"
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "小組簡報結語負責人",
+        "audience": "全班聽眾",
+        "purpose": "把具體發現收束成一個清楚結論",
+        "product": "一段具兩項例證與總結的報告結語",
+        "scaffold": [
+          "先整理兩項觀察，再用「總之，……」。",
+          "結論應能涵蓋前文，而不是突然加入新主題。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "從原因推導結果",
@@ -2320,7 +2416,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2368,7 +2466,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2431,7 +2531,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-38"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2510,7 +2612,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-39"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2589,7 +2693,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-40"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -2619,25 +2725,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先選圖中的一個人物，用具體科技用途說明原因和結果；再就自己生活的例子說明。",
+      "studentTask": "你要協助一位不熟悉科技的長者與遠方家人保持聯絡。參考圖中的手機視訊情境，向長者或家人說明選擇這項工具的理由，並運用「因此」說出它會帶來的具體結果。",
       "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察工作者用電腦開會、長者和家人視訊的情境，選一個說明科技用途與結果。",
-          "answer": "長者可以透過手機和遠方的家人視訊，因此，即使不常見面也能保持聯絡。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "你要協助一位不熟悉科技的長者與遠方家人保持聯絡。參考圖中的手機視訊情境，向長者或家人說明選擇這項工具的理由，並運用「因此」說出它會帶來的具體結果。",
+          "answer": "手機可以讓您透過視訊看到遠方家人的樣子，也能在家使用，因此，即使沒有時間出門見面，也能經常和家人聊天、保持聯絡。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "分享你生活中一個具體科技用途，說明它造成的結果。",
-          "answer": "我可以用網路查詢交通時間，因此，出門時比較容易安排路線。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -2653,7 +2751,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2661,7 +2761,19 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e"
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "協助學習手機的志工",
+        "audience": "長者及其家人",
+        "purpose": "說明科技用途與它所產生的實際結果",
+        "product": "一段有具體原因與結果的科技工具介紹",
+        "scaffold": [
+          "因果關係要清楚：……，因此……。",
+          "先說工具為什麼有幫助，再說它帶來的結果。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "比較兩種做法的差異",
@@ -2693,7 +2805,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2741,7 +2855,9 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2755,25 +2871,17 @@
       "title": "情境任務",
       "studentTitle": "情境任務",
       "body": "",
-      "studentTask": "先依圖比較紙本學習與利用電腦的學習方式，再對照你自己以前和現在的生活。",
+      "studentTask": "你的同學在準備一份中文報告，正在考慮使用紙本資料或電腦。參考圖中的兩種學習方式，運用「跟／和……比起來」比較至少一項共同需求（例如查找或整理資料），並給同學一個選擇建議。",
       "sceneDescription": "白底黑色線條圖：同一位年輕人在兩個時期的生活場景，先用紙本課本、紙筆與文件學習工作，現在改用筆電上課、搜尋資料與遠端工作。兩幅清楚對照，無文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "圖中左邊紙本學習與右邊使用筆電學習，取得資料的方式有何不同？",
-          "answer": "跟以前使用紙本資料比起來，現在用筆電可以更快查找資料。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "你的同學在準備一份中文報告，正在考慮使用紙本資料或電腦。參考圖中的兩種學習方式，運用「跟／和……比起來」比較至少一項共同需求（例如查找或整理資料），並給同學一個選擇建議。",
+          "answer": "跟使用紙本資料比起來，電腦可以更快查找不同來源的資訊，也比較容易整理資料。不過，紙本閱讀比較不容易受到訊息通知影響。如果要準備包含很多資料的報告，我會建議先用電腦查找資料，再用紙筆整理重點。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "跟自己以前比起來，你目前的學習或工作方法有哪些具體變化？",
-          "answer": "跟我以前比起來，我現在會在網路上查字，也常用線上課程複習。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -2789,7 +2897,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2797,13 +2907,299 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "transfer",
-      "imageId": "a6f87780-d8f5-564d-8d1b-dac0a91f885e"
+      "imageId": "a6f87780-d8f5-564d-8d1b-dac0a91f885e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "協助準備報告的同學",
+        "audience": "需要選擇學習工具的同學",
+        "purpose": "比較兩種工具並提出有理由的選擇",
+        "product": "一段基於共同目的的比較與建議",
+        "scaffold": [
+          "跟／和……比起來，……比較……。",
+          "比較的事物與用途應相同，再據此提出建議。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
-      "title": "完整課文",
-      "studentTitle": "完整課文",
+      "title": "情境對話（延伸教材，非教材原文）",
+      "studentTitle": "情境對話（延伸教材，非教材原文）",
+      "sourceLesson": false,
+      "dialogueOrigin": "extension",
+      "body": "教師帶讀：本段為依原課文科技使用主題另行設計的情境對話，非原教材對話，目前沒有合成音檔。",
+      "vocab": [],
+      "objective": "",
+      "hidePrompts": false,
+      "stage": "",
+      "lessonTiming": {
+        "method": "溝通型",
+        "phaseId": "ppp-dialog",
+        "groupKey": "dialogue-extension-report",
+        "groupLabel": "科技與小組報告（延伸教材）",
+        "extensionDialogue": true,
+        "designRevision": 2,
+        "pedagogyRevision": 3,
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "phase": "情境對話（延伸教材）｜科技與小組報告・呈現",
+        "pppStage": "P1"
+      },
+      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125",
+      "sceneDescription": "白底黑色線條圖：在公共圖書館，一位學生用筆電連上網路觀看課程，旁邊的同伴透過手機與遠端同學討論資料，桌上筆記本。表現科技帶來的具體結果，不加文字或答案。",
+      "sceneRequired": true,
+      "alt": "本頁教學情境圖",
+      "studentTask": "圖中兩位同學準備小組報告。聽老師帶讀並閱讀完整延伸對話，找出兩人共同的目標、不同意見及最後如何分工。",
+      "lines": [
+        {
+          "sp": "A",
+          "zh": "明天要做科技與生活的報告，我們怎麼準備比較好？",
+          "py": "",
+          "tr": "We have a report on technology and life tomorrow. How should we prepare?"
+        },
+        {
+          "sp": "B",
+          "zh": "我們可以先用電腦查找資料，再整理各自的想法。",
+          "py": "",
+          "tr": "We can first look up information on the computer, and then organize our own ideas."
+        },
+        {
+          "sp": "A",
+          "zh": "好，但如果只是把網路上的答案照抄下來，可能沒有自己的看法。",
+          "py": "",
+          "tr": "Sure, but if we only copy answers from the internet, we may not have our own views."
+        },
+        {
+          "sp": "B",
+          "zh": "那我們先各自選一個科技使用的例子，查完資料以後，再一起討論有哪些好處和問題。",
+          "py": "",
+          "tr": "Then let us each choose one example of using technology, and after looking up information, discuss its benefits and problems together."
+        },
+        {
+          "sp": "A",
+          "zh": "可以。我負責找線上學習的資料，你負責找手機使用的資料。我們今天下午一起整理。",
+          "py": "",
+          "tr": "Good. I will look for information on online learning and you can look for information on mobile phone use. Let us organize it together this afternoon."
+        },
+        {
+          "sp": "B",
+          "zh": "就這樣決定吧！我們記得確認資料的來源，並用自己的話說明。",
+          "py": "",
+          "tr": "It is settled! Let us remember to check the sources and explain them in our own words."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "兩人共同要完成什麼事？對準備方式有什麼顧慮？",
+          "answer": "要完成科技與生活的報告。他們需要查找資料並形成自己的看法，而不只是照抄網路答案。",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        },
+        {
+          "prompt": "兩人最後怎麼分工與確認安排？",
+          "answer": "A找線上學習的資料，B找手機使用的資料，今天下午再共同整理，並確認資料來源、用自己的話說明。",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        }
+      ],
+      "activityRole": "supplemental-dialogue-model"
+    },
+    {
+      "title": "情境對話（延伸教材，非教材原文）",
+      "studentTitle": "情境對話（延伸教材，非教材原文）",
+      "sourceLesson": false,
+      "dialogueOrigin": "extension",
+      "body": "教師帶讀：本段為依原課文科技使用主題另行設計的情境對話，非原教材對話，目前沒有合成音檔。",
+      "vocab": [],
+      "objective": "",
+      "hidePrompts": false,
+      "stage": "",
+      "lessonTiming": {
+        "method": "溝通型",
+        "phaseId": "ppp-dialog",
+        "groupKey": "dialogue-extension-report",
+        "groupLabel": "科技與小組報告（延伸教材）",
+        "extensionDialogue": true,
+        "designRevision": 2,
+        "pedagogyRevision": 3,
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "phase": "情境對話（延伸教材）｜科技與小組報告・練習",
+        "pppStage": "P2"
+      },
+      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125",
+      "sceneDescription": "白底黑色線條圖：在公共圖書館，一位學生用筆電連上網路觀看課程，旁邊的同伴透過手機與遠端同學討論資料，桌上筆記本。表現科技帶來的具體結果，不加文字或答案。",
+      "sceneRequired": true,
+      "alt": "本頁教學情境圖",
+      "studentTask": "沿用剛才的報告情境及完整對話：先由老師扮演 A、全班扮演 B 跟讀，再由學生兩人一組交換 A／B 角色；第二輪不逐句照讀，每人依對方的話提出回應、分工並確認安排。",
+      "lines": [
+        {
+          "sp": "A",
+          "zh": "明天要做科技與生活的報告，我們怎麼準備比較好？",
+          "py": "",
+          "tr": "We have a report on technology and life tomorrow. How should we prepare?"
+        },
+        {
+          "sp": "B",
+          "zh": "我們可以先用電腦查找資料，再整理各自的想法。",
+          "py": "",
+          "tr": "We can first look up information on the computer, and then organize our own ideas."
+        },
+        {
+          "sp": "A",
+          "zh": "好，但如果只是把網路上的答案照抄下來，可能沒有自己的看法。",
+          "py": "",
+          "tr": "Sure, but if we only copy answers from the internet, we may not have our own views."
+        },
+        {
+          "sp": "B",
+          "zh": "那我們先各自選一個科技使用的例子，查完資料以後，再一起討論有哪些好處和問題。",
+          "py": "",
+          "tr": "Then let us each choose one example of using technology, and after looking up information, discuss its benefits and problems together."
+        },
+        {
+          "sp": "A",
+          "zh": "可以。我負責找線上學習的資料，你負責找手機使用的資料。我們今天下午一起整理。",
+          "py": "",
+          "tr": "Good. I will look for information on online learning and you can look for information on mobile phone use. Let us organize it together this afternoon."
+        },
+        {
+          "sp": "B",
+          "zh": "就這樣決定吧！我們記得確認資料的來源，並用自己的話說明。",
+          "py": "",
+          "tr": "It is settled! Let us remember to check the sources and explain them in our own words."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "角色 B：A 想知道報告要怎麼準備，請提出查資料與整理想法的安排。",
+          "answer": "我們先各自查資料，再整理自己的想法，然後一起討論。",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        },
+        {
+          "prompt": "角色 A：B 提議先選例子、再討論。請回應並確認具體分工與時間。",
+          "answer": "好。我負責線上學習，你負責手機使用，我們今天下午一起整理，記得確認資料來源。",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        }
+      ],
+      "activityRole": "supplemental-dialogue-practice"
+    },
+    {
+      "title": "情境對話（延伸教材，非教材原文）",
+      "studentTitle": "情境對話（延伸教材，非教材原文）",
+      "sourceLesson": false,
+      "dialogueOrigin": "extension",
+      "body": "教師帶讀：本段為依原課文科技使用主題另行設計的情境對話，非原教材對話，目前沒有合成音檔。",
+      "vocab": [],
+      "objective": "",
+      "hidePrompts": false,
+      "stage": "",
+      "lessonTiming": {
+        "method": "溝通型",
+        "phaseId": "ppp-dialog",
+        "groupKey": "dialogue-extension-report",
+        "groupLabel": "科技與小組報告（延伸教材）",
+        "extensionDialogue": true,
+        "designRevision": 2,
+        "pedagogyRevision": 3,
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "phase": "情境對話（延伸教材）｜科技與小組報告・產出",
+        "pppStage": "P3"
+      },
+      "imageId": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85",
+      "sceneDescription": "白底黑線條圖：辦公室工作者面對大量文件、電腦視訊與待辦工作，面露壓力；同事在一旁共同討論工作變化。不要文字。",
+      "sceneRequired": true,
+      "alt": "本頁教學情境圖",
+      "studentTask": "換到圖中的辦公室合作情境。你們兩人要共同準備一份工作報告：A 希望用線上會議節省時間；B 擔心還有很多資料沒有整理。請分別扮演 A 與 B，提出可行做法、回應對方的顧慮、協商分工，最後確認會議時間與各自要完成的事項。",
+      "activityRole": "supplemental-dialogue-transfer",
+      "lines": [],
+      "productionTask": {
+        "mode": "communicative",
+        "role": "A：希望用線上會議的同事；B：需要先整理資料的同事",
+        "audience": "合作的同事",
+        "purpose": "協調科技使用與工作準備方式",
+        "product": "一段有提議、顧慮、協商與最後確認的雙人對話",
+        "scaffold": [
+          "先提出需求並詢問對方的情況。",
+          "回應顧慮、提出分工或替代做法。",
+          "最後確認時間與共同決定。"
+        ],
+        "referenceOptional": true
+      },
+      "questions": [
+        {
+          "prompt": "換到圖中的辦公室合作情境。你們兩人要共同準備一份工作報告：A 希望用線上會議節省時間；B 擔心還有很多資料沒有整理。請分別扮演 A 與 B，提出可行做法、回應對方的顧慮、協商分工，最後確認會議時間與各自要完成的事項。",
+          "answer": "A：我們能不能今天下午開線上會議，把報告的工作確認一下？ B：可以，但我還有一些資料沒有整理。 A：那我們先各自整理自己負責的部分，四點再一起開會；你覺得怎麼樣？ B：好，我先整理資料，你先確認報告的重點。四點我們再一起討論。 A：就這樣決定吧！",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        }
+      ]
+    },
+    {
+      "title": "閱讀前：看圖預測課文主題",
+      "studentTitle": "閱讀前：看圖預測課文主題",
       "body": "",
-      "studentTask": "先閱讀完整課文。注意作者先介紹科技，再比較便利與挑戰，最後提出使用科技的建議。",
+      "studentTask": "觀察圖中學生、工作者與長者使用不同科技工具的情形。想想這些工具怎麼改變生活，預測文章會談哪些便利、哪些值得注意的問題；先提出假設，再閱讀完整課文驗證。",
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "sceneDescription": "白底黑線條三個並列的完整生活情境：學生在家用筆電找學習資料；上班族用筆電與同事遠端開會；長者在家用手機與家人視訊，另一位長者在旁學習操作。人物和裝置大而清楚，適合比較不同族群的科技使用與變化。不要任何文字或答案。",
+      "sceneRequired": true,
+      "alt": "本頁教學情境圖",
+      "sourceLesson": false,
+      "lines": [],
+      "vocab": [],
+      "questions": [
+        {
+          "prompt": "看三種科技使用情境，你預測作者會先介紹什麼、再討論什麼？",
+          "answer": "可能先介紹科技帶給學習、工作及聯絡家人的便利，再討論過度依賴科技帶來的問題，最後提出合理使用的建議。閱讀時可檢查自己的預測是否吻合。",
+          "promptPy": "",
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "篇章與表達｜現代社會與科技（整篇課文）・呈現",
+        "phaseId": "ppp-text",
+        "groupKey": "text-full",
+        "groupLabel": "現代社會與科技（整篇課文）",
+        "pppStage": "P1",
+        "minutes": 3,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "activityRole": "whole-text-prediction"
+    },
+    {
+      "title": "全文閱讀：辨認篇章組織",
+      "studentTitle": "全文閱讀：辨認篇章組織",
+      "body": "",
+      "studentTask": "閱讀四段完整課文：先找每段核心內容，再看段落如何從主題、兩種影響走到結論與建議。",
       "sceneDescription": "",
       "sceneRequired": false,
       "questions": [],
@@ -2905,7 +3301,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": true,
       "alt": "",
@@ -2951,52 +3349,36 @@
       "activityRole": "whole-text-reading"
     },
     {
-      "title": "理解全篇",
-      "studentTitle": "理解全篇",
+      "title": "閱讀策略：從全篇掌握作者觀點",
+      "studentTitle": "閱讀策略：從全篇掌握作者觀點",
       "body": "",
-      "studentTask": "閱讀完全文後，回答這些問題，先掌握文章全貌。需要時點「教材」回查原文。",
+      "studentTask": "讀完全文，先抓文章主旨，再看四段各自的功能與關係；最後辨認作者的態度。需要時點「教材」回查原文。",
       "sceneDescription": "",
       "sceneRequired": false,
       "questions": [
         {
-          "prompt": "文章的主題是什麼？",
-          "answer": "現代社會中科技帶來的便利、挑戰與合理使用的方式。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "看全文首尾，作者主要談什麼？最希望我們理解的事是什麼？",
+          "answer": "科技已成為生活中不可缺少的一部分，既帶來便利，也帶來挑戰，因此要合理使用科技。",
           "promptPy": "",
-          "answerPy": ""
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
         },
         {
-          "prompt": "作者提到科技影響哪些人的哪些生活場域？",
-          "answer": "學習和工作中的人們，以及需要負擔科技產品價格的家庭。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "四段如何組織主題？哪些段落是提出具體影響、哪些負責引入與收束？",
+          "answer": "第一段引入科技的便利及過度依賴的問題；第二段說明學習和工作的便利、舉例並轉折；第三段補充家庭經濟負擔及資源浪費；第四段總結便利與挑戰，提出合理使用與個資安全的建議。",
           "promptPy": "",
-          "answerPy": ""
+          "promptTr": "",
+          "answerPy": "",
+          "answerTr": ""
         },
         {
-          "prompt": "課文舉了哪些科技便利的例子？",
-          "answer": "看教學影片、查找資料、線上開會。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "作者只是介紹科技功能，還是提出自己的態度？你從哪些段落知道？",
+          "answer": "作者不是只介紹功能；第一段提醒留意科技影響，第二、三段指出可能的問題，第四段建議保持獨立思考、合理使用資訊並保護個資。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "作者為什麼提醒我們不要過度依賴科技？",
-          "answer": "依賴科技搜尋答案可能削弱自己解決問題的能力，科技價格與升級也可能增加負擔與浪費。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "作者最後建議怎麼使用科技？",
-          "answer": "保持獨立思考、選擇合適資訊、合理使用並保護個人資料安全。",
-          "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -3012,7 +3394,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3067,7 +3451,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3127,7 +3513,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3187,7 +3575,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3247,7 +3637,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3315,7 +3707,9 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3408,7 +3802,9 @@
           "practice-4",
           "practice-5",
           "practice-6"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3554,7 +3950,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-19"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3584,25 +3982,17 @@
       "title": "平行情境：主張、例證、轉折",
       "studentTitle": "平行情境：主張、例證、轉折",
       "body": "",
-      "studentTask": "觀察圖中教師錄製與學生觀看教學影片的情境。請先說圖中學習方式的影響，再借用課文第二段的「提出觀點 → 具體例子 → 轉折問題」組織方式，表達自身經驗。完成一段連貫的說明，不只回答單句。",
+      "studentTask": "學校正在討論是否推廣線上教學影片。參考圖中老師錄製、學生觀看課程的情境，請以學生代表的身分，向老師說明你對推廣教學影片的看法。依課文的「提出觀點 → 具體例證 → 轉折／限制」組織方式完成一段有脈絡的建議。",
       "sceneDescription": "白底黑色線條圖：老師在桌前用電腦及相機錄製教學影片，另一側學生在家用筆電觀看同一位老師的影片，旁有筆記本、手機與耳機，並查閱新的資料。不要文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "觀察圖中教師和學生，科技如何改變兩人的教學或學習方式？",
-          "answer": "這幅圖裡，老師利用電子設備錄製教學影片，學生在家用電腦觀看影片並做筆記。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "學校正在討論是否推廣線上教學影片。參考圖中老師錄製、學生觀看課程的情境，請以學生代表的身分，向老師說明你對推廣教學影片的看法。依課文的「提出觀點 → 具體例證 → 轉折／限制」組織方式完成一段有脈絡的建議。",
+          "answer": "我認為學校可以提供更多教學影片，因為它讓學生更容易得到學習資源。例如，看不懂上課內容時，我們可以回看影片，甚至可以在家與同學線上討論。但是，如果學生只觀看影片或直接查答案，可能缺少和老師討論及自己思考的機會。學校可以搭配討論活動，讓學生真正理解內容。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "選擇自己的學習經驗：先說科技對學習的好處，再舉例，最後說一項可能的問題。",
-          "answer": "科技讓我更容易獲得學習資訊。例如，我可以看教學影片、查找資料，甚至和同學一起線上學習。但是，如果我總是直接上網找答案，就可能減少自己思考和解決問題的機會。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -3618,7 +4008,9 @@
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3626,31 +4018,36 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "discourse-transfer",
-      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561"
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "學生代表",
+        "audience": "考慮推廣線上教學影片的老師",
+        "purpose": "說明意見並提供具體改進建議",
+        "product": "一個有觀點、例證與轉折的連貫段落",
+        "scaffold": [
+          "先提出對教學影片的觀點。",
+          "用具體例子支持，再說明限制或問題。",
+          "以與觀點相關的短建議收束。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "平行情境：挑戰、理由、總結與建議",
       "studentTitle": "平行情境：挑戰、理由、總結與建議",
       "body": "",
-      "studentTask": "觀察家庭討論更新手機的情境，先說圖中可能的經濟或資源問題，再練習課文第三、四段的組織方式，提出挑戰、具體理由及結論建議。回答兩個問題後整合成一段。",
+      "studentTask": "家庭要決定是否更換仍可使用的舊手機。參考圖中家庭討論預算與手機的情境，請以家人的身分，向其他家人提出一項有理由的科技消費建議。依課文的「提出挑戰 → 說明成因或影響 → 總結並建議」組織一段話。",
       "sceneDescription": "白底黑線條圖：家庭客廳中，父母和孩子討論要不要更換手機，桌上錢包、帳單、舊手機和新手機盒，電腦螢幕可見軟體更新的進度條。人物面露考量，讓人說明經濟負擔、升級與資源問題。不要文字或答案。",
       "sceneRequired": true,
       "questions": [
         {
-          "prompt": "圖中的家庭正在比較哪些物品？他們可能遇到什麼經濟或資源問題？",
-          "answer": "家庭正在討論是否更換手機，桌上有帳單、舊手機和新手機盒。他們可能需要考慮家庭預算，也要避免仍能使用的手機變成不必要的浪費。",
-          "promptTr": "",
-          "answerTr": "",
+          "prompt": "家庭要決定是否更換仍可使用的舊手機。參考圖中家庭討論預算與手機的情境，請以家人的身分，向其他家人提出一項有理由的科技消費建議。依課文的「提出挑戰 → 說明成因或影響 → 總結並建議」組織一段話。",
+          "answer": "新的手機價格可能比家裡原本的手機高，這會增加家庭的負擔。手機升級速度也很快，如果現在的手機還能正常使用，馬上換新可能會造成資源浪費。總之，我們應先了解自己實際需要的功能和可以負擔的預算，再決定是否更換手機。",
           "promptPy": "",
-          "answerPy": ""
-        },
-        {
-          "prompt": "回想你購買或使用科技產品的經驗：說出一項挑戰、補充原因，最後提出一項合理使用的建議。",
-          "answer": "有些科技產品價格高，更新速度也很快，這對家庭來說可能是一個負擔。例如，舊手機還能使用，但新產品不斷推出，可能會讓人想換手機。總之，我們應考慮實際需要再購買，合理使用已有的資源。",
           "promptTr": "",
-          "answerTr": "",
-          "promptPy": "",
-          "answerPy": ""
+          "answerPy": "",
+          "answerTr": ""
         }
       ],
       "lines": [],
@@ -3666,7 +4063,9 @@
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3674,7 +4073,20 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "discourse-transfer",
-      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e"
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "參與家庭科技消費決策的家人",
+        "audience": "家中的其他成員",
+        "purpose": "提出合理的換機建議並說明理由",
+        "product": "一個有挑戰、成因或影響，以及結論建議的段落",
+        "scaffold": [
+          "指出一項家庭面臨的挑戰。",
+          "補充具體成因或後果。",
+          "用總結銜接實際可做的建議。"
+        ],
+        "referenceOptional": true
+      }
     },
     {
       "title": "社交媒體與日常生活",
@@ -3726,7 +4138,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-41"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3802,7 +4216,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-42"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3878,7 +4294,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-43"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -3936,7 +4354,9 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-44"
-        ]
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
       },
       "sourceLesson": false,
       "alt": "",
@@ -4106,69 +4526,69 @@
       45
     ],
     "86": [
-      46,
-      47
+      50,
+      51
     ],
     "87": [
-      48,
-      52
+      52,
+      56
     ],
     "88": [
-      55
-    ],
-    "89": [
-      46,
-      47
-    ],
-    "90": [
-      49,
-      52
-    ],
-    "91": [
-      55
-    ],
-    "92": [
-      46,
-      47
-    ],
-    "93": [
-      50,
-      52
-    ],
-    "94": [
-      56
-    ],
-    "95": [
-      46,
-      47
-    ],
-    "96": [
-      51,
-      52
-    ],
-    "97": [
-      53
-    ],
-    "98": [
-      53
-    ],
-    "99": [
-      54
-    ],
-    "100": [
-      56
-    ],
-    "101": [
-      57
-    ],
-    "102": [
-      58
-    ],
-    "103": [
       59
     ],
-    "104": [
+    "89": [
+      50,
+      51
+    ],
+    "90": [
+      53,
+      56
+    ],
+    "91": [
+      59
+    ],
+    "92": [
+      50,
+      51
+    ],
+    "93": [
+      54,
+      56
+    ],
+    "94": [
       60
+    ],
+    "95": [
+      50,
+      51
+    ],
+    "96": [
+      55,
+      56
+    ],
+    "97": [
+      57
+    ],
+    "98": [
+      57
+    ],
+    "99": [
+      58
+    ],
+    "100": [
+      60
+    ],
+    "101": [
+      61
+    ],
+    "102": [
+      62
+    ],
+    "103": [
+      63
+    ],
+    "104": [
+      64
     ]
   },
   "groups": [
@@ -4401,6 +4821,64 @@
       "groupKey": "structure-8-ppxary"
     },
     {
+      "id": "dialogue-extension-report",
+      "kind": "dialogue",
+      "title": "情境對話（延伸教材，非教材原文）",
+      "groupKey": "dialogue-extension-report",
+      "dialogueOrigin": "extension",
+      "extensionDialogue": true,
+      "words": [],
+      "pattern": "",
+      "lineIndices": [],
+      "examples": [],
+      "sourcePractice": [],
+      "dialogueLines": [
+        {
+          "sp": "A",
+          "zh": "明天要做科技與生活的報告，我們怎麼準備比較好？",
+          "py": "",
+          "tr": "We have a report on technology and life tomorrow. How should we prepare?"
+        },
+        {
+          "sp": "B",
+          "zh": "我們可以先用電腦查找資料，再整理各自的想法。",
+          "py": "",
+          "tr": "We can first look up information on the computer, and then organize our own ideas."
+        },
+        {
+          "sp": "A",
+          "zh": "好，但如果只是把網路上的答案照抄下來，可能沒有自己的看法。",
+          "py": "",
+          "tr": "Sure, but if we only copy answers from the internet, we may not have our own views."
+        },
+        {
+          "sp": "B",
+          "zh": "那我們先各自選一個科技使用的例子，查完資料以後，再一起討論有哪些好處和問題。",
+          "py": "",
+          "tr": "Then let us each choose one example of using technology, and after looking up information, discuss its benefits and problems together."
+        },
+        {
+          "sp": "A",
+          "zh": "可以。我負責找線上學習的資料，你負責找手機使用的資料。我們今天下午一起整理。",
+          "py": "",
+          "tr": "Good. I will look for information on online learning and you can look for information on mobile phone use. Let us organize it together this afternoon."
+        },
+        {
+          "sp": "B",
+          "zh": "就這樣決定吧！我們記得確認資料的來源，並用自己的話說明。",
+          "py": "",
+          "tr": "It is settled! Let us remember to check the sources and explain them in our own words."
+        }
+      ],
+      "slidePages": [
+        46,
+        47,
+        48
+      ],
+      "minutes": 12,
+      "practicePrompt": "兩人共同要完成什麼事？對準備方式有什麼顧慮？"
+    },
+    {
       "id": "text-1-gxgekx",
       "kind": "text",
       "title": "第 1 段｜介紹主題與問題",
@@ -4414,18 +4892,19 @@
       "examples": [],
       "sourcePractice": [],
       "slidePages": [
-        46,
-        47,
-        48,
+        49,
+        50,
+        51,
         52,
-        53,
-        54,
-        55,
         56,
         57,
         58,
         59,
-        60
+        60,
+        61,
+        62,
+        63,
+        64
       ],
       "minutes": 5,
       "practicePrompt": "科技在現代社會的生活中扮演什麼角色？",
@@ -4445,18 +4924,19 @@
       "examples": [],
       "sourcePractice": [],
       "slidePages": [
-        46,
-        47,
         49,
-        52,
+        50,
+        51,
         53,
-        54,
-        55,
         56,
         57,
         58,
         59,
-        60
+        60,
+        61,
+        62,
+        63,
+        64
       ],
       "minutes": 5,
       "practicePrompt": "作者首先提出科技帶給學習和工作哪一項好處？",
@@ -4476,18 +4956,19 @@
       "examples": [],
       "sourcePractice": [],
       "slidePages": [
-        46,
-        47,
+        49,
         50,
-        52,
-        53,
+        51,
         54,
-        55,
         56,
         57,
         58,
         59,
-        60
+        60,
+        61,
+        62,
+        63,
+        64
       ],
       "minutes": 5,
       "practicePrompt": "作者其次提出哪一項科技挑戰？對家庭有什麼影響？",
@@ -4507,18 +4988,19 @@
       "examples": [],
       "sourcePractice": [],
       "slidePages": [
-        46,
-        47,
+        49,
+        50,
         51,
-        52,
-        53,
-        54,
         55,
         56,
         57,
         58,
         59,
-        60
+        60,
+        61,
+        62,
+        63,
+        64
       ],
       "minutes": 5,
       "practicePrompt": "作者最後如何總結科技對生活的影響？",
@@ -4629,6 +5111,18 @@
       "classroomParallelImage": "a6f87780-d8f5-564d-8d1b-dac0a91f885e",
       "oldPracticePrompt": "看較長的學習影片時，筆電比手機有哪些優點？",
       "note": "自學舊音檔必須與原文完全一致才可重用，勿假設新提示對應既存音訊。"
+    },
+    {
+      "kind": "dialogue",
+      "id": "dialogue-extension-report",
+      "oldStudyId": null,
+      "oldMediaUnchanged": true,
+      "requiresAudioRegenerationForChangedQuestions": true,
+      "dialogueOrigin": "extension",
+      "classroomPracticePrompt": "兩人共同要完成什麼事？對準備方式有什麼顧慮？",
+      "classroomImage": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125",
+      "classroomParallelImage": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85",
+      "note": "獨立教學延伸對話，原教材沒有原文對話。新文本與任何舊音檔無關；目前採教師帶讀，若日後要建立自學音訊需另外合成。"
     },
     {
       "kind": "text",

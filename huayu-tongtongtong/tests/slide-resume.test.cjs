@@ -65,7 +65,7 @@ function slides(parameter){
  A.equal(await p.evaluate(()=>unit.slides[0].title),'原簡報');
  A.equal(await p.locator('#slide-plan-meter').evaluate(v=>v.value),finishedPhases);
  A.deepEqual(calls.filter(x=>x[0]==='ppp-form').map(x=>x[1].length),[3,1]);
- A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[4,2]);
+ A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[5,3]);
  A.match(await p.locator('#slide-feedback').innerText(),/篇章與表達/);
  const expected=(await p.evaluate(()=>draftCheckpointKey(unit)));
  A.equal(await p.evaluate(async k=>(await draftCheckpoint('read',k)).stages.filter(Boolean).length,expected),finishedPhases);
@@ -82,11 +82,11 @@ function slides(parameter){
  await p.getByRole('button',{name:'詞彙教學：生成這階段的圖'}).click();
  await p.waitForFunction(()=>document.querySelector('#slide-scene-note').textContent.includes('本批已結束'));
  A.equal(await p.evaluate(()=>unit.slides.length),expectedSlides,'failed illustration does not hide completed text');
- A.equal(imageCalls,1);
+ A.equal(imageCalls,2,'failed batch attempted both required scenes');
  imageBlocked=false;
  await p.getByRole('button',{name:'詞彙教學：續做這階段未完成的圖'}).click();
  await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-lex'&&(s.image||s.imageId)).length===n,lexCount);
- A.equal(imageCalls,2);
+ A.equal(imageCalls,4,'retry both failed scenes; P1/P2 reuse one and P3 gets a new image');
  A.equal(await p.evaluate(()=>unit.slides.filter(s=>!!(s.image||s.imageId)).length),lexCount,'other stages are not charged');
  await p.reload();await login();
  await p.waitForFunction(([count,images])=>unit.slides.length===count&&unit.slides.filter(s=>!!(s.image||s.imageId)).length===images,[expectedSlides,lexCount]);
@@ -94,7 +94,7 @@ function slides(parameter){
  await p.locator('[data-scene-phase="form"] summary').click();
  await p.getByRole('button',{name:'句型教學：生成這階段的圖'}).click();
  await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n,formCount);
- A.equal(imageCalls,2,'same scene reused in a different phase without another AI request');
+ A.equal(imageCalls,4,'same two images reused in a different phase without another AI request');
  A.equal(calls.length,10);
  if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
  const before=await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title));

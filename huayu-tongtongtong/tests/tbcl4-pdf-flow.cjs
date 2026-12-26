@@ -94,14 +94,14 @@ function localFile(urlPath){
   const d={source:zone.source,sourceMeta:zone.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議']};
   const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,null,d.goals,scope);
   const deck=plan.flatMap(p=>p.slots.map(slot=>{
-    if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):slot.overview||slot.integration?classroomDesignSourceSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
+    if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
     const timing={...classroomSlideDesignTiming(p,slot),phaseId:p.id,coverageRevision:1,minutes:slot.minutes,sessionIndex:p.sessionIndex,sessionTotal:p.sessionTotal};
     if(slot.kind===1&&A(slot.originalLines).length)Object.assign(timing,{coverageKind:'source-'+p.id.slice(4)});
     else if(slot.kind===0&&A(p.targets).length)Object.assign(timing,{coverageKind:'target',coverageTargets:p.targets});
     return {title:'隔離覆蓋測試',lines:A(slot.originalLines).length?A(slot.originalLines):p.id==='ppp-form'?[{zh:'測試句一'},{zh:'測試句二'}]:[],vocab:A(p.targets).map(w=>({w})),lessonTiming:timing};
   }));
   const coverage=classroomSlideCoverage(d,deck);
-  const output={vocab:scope.groups.flatMap(g=>g.targets).length,grammar:scope.grammar.length,dialogue:scope.sourceBatches.dialog.flat().length,prose:scope.sourceBatches.text.flat().length,examples:scope.grammarExamples.flatMap(g=>g.lines).length,practice:scope.worksheet.reduce((a,x)=>(a[x.type]=(a[x.type]||0)+1,a),{}),sessions:Object.fromEntries([...new Set(plan.map(p=>p.sessionIndex))].map(i=>[i,plan.filter(p=>p.sessionIndex===i).reduce((n,p)=>n+p.minutes,0)])),slides:deck.length,aiCalls:plan.filter(p=>p.id!=='ppp-cando').length,originalPages:deck.filter(s=>s.sourceCoverage).length,coverage,promptLengths:plan.filter(p=>p.id!=='ppp-cando').map(p=>classroomPhaseEvidence(d,p,d.source).source.length),missing:classroomCoverageProblem(d,deck.filter(s=>s.lessonTiming.coverageKind!=='source-text'))};
+  const output={vocab:scope.groups.flatMap(g=>g.targets).length,grammar:scope.grammar.length,dialogue:scope.sourceBatches.dialog.flat().length,prose:scope.sourceBatches.text.flat().length,examples:scope.grammarExamples.flatMap(g=>g.lines).length,practice:scope.worksheet.reduce((a,x)=>(a[x.type]=(a[x.type]||0)+1,a),{}),sessions:Object.fromEntries([...new Set(plan.map(p=>p.sessionIndex))].map(i=>[i,plan.filter(p=>p.sessionIndex===i).reduce((n,p)=>n+p.minutes,0)])),slides:deck.length,aiCalls:plan.filter(p=>p.id!=='ppp-cando').length,originalPages:deck.filter(s=>s.sourceCoverage).length,coverage,promptLengths:plan.filter(p=>p.id!=='ppp-cando').map(p=>classroomPhaseEvidence(d,p,d.source).source.length),missing:classroomSlideCoverage(d,deck.filter(s=>s.lessonTiming.coverageKind!=='source-text')).passage.find(p=>p.kind==='text').match};
   return output;
  },await page.evaluate(()=>({source:materialResult.text})));
  assert.equal(report.vocab,30);
@@ -113,7 +113,7 @@ function localFile(urlPath){
  assert.deepEqual(report.sessions,{'1':report.slides},'positive internal compatibility slots, not a fixed total budget');
  assert.equal(report.coverage.vocabExamples,30);
  assert.equal(report.coverage.ok,true,JSON.stringify(report.coverage));
- assert.match(report.missing,/原課文/);
+ assert.equal(report.missing,false);
  assert.ok(report.aiCalls>=8,'each actual target cycle is generated');
  assert.ok(report.originalPages>10);
  console.log('Actual complete-source plan:',JSON.stringify(report));
@@ -122,7 +122,7 @@ function localFile(urlPath){
  // pre-shown second examples; a reading worksheet uses interactive question
  // prompts, with an exact original-row companion. Test both valid and invalid
  // representations against the locally parsed material, no private source.
- const publicDeck=JSON.parse(fs.readFileSync(path.join(root,'data/guest-b1/lesson.json'),'utf8')).slides;
+ const publicDeck=JSON.parse(fs.readFileSync(process.env.HUAYU_TEST_PUBLIC_DECK||path.join(root,'data/guest-b1/lesson.json'),'utf8')).slides;
  const gate=await page.evaluate(({source,slides})=>{
   const d={source,sourceChecked:true};
   const coverage=classroomSlideCoverage(d,slides);
@@ -137,9 +137,9 @@ function localFile(urlPath){
   const invalidPrompt=classroomSlideCoverage(d,modify(worksheet,s=>({...s,questions:s.questions.slice(1)}))).missingPractice.length;
   const invalidOriginal=classroomSlideCoverage(d,modify(worksheet,s=>({...s,sourceOriginalLines:s.sourceOriginalLines.slice(1)}))).missingPractice.length;
   const invalidText=classroomSlideCoverage(d,modify(text,s=>({...s,lines:s.lines.slice(1)}))).passage.find(x=>x.kind==='text').match;
-  return {material,ok:coverage.ok,missing:[coverage.missingWords.length,coverage.missingGrammar.length,coverage.missingPractice.length],actualText:coverage.passage.find(x=>x.kind==='text').actual,invalidForm,invalidPrompt,invalidOriginal,invalidText,minutes:slides.reduce((n,s)=>n+s.lessonTiming.minutes,0),pages:slides.length};
+  return {material,latestIssue:classroomCoverageProblem(d,slides),ok:coverage.ok,missing:[coverage.missingWords.length,coverage.missingGrammar.length,coverage.missingPractice.length],actualText:coverage.passage.find(x=>x.kind==='text').actual,invalidForm,invalidPrompt,invalidOriginal,invalidText,minutes:slides.reduce((n,s)=>n+s.lessonTiming.minutes,0),pages:slides.length};
  },{source:await page.evaluate(()=>materialResult.text),slides:publicDeck});
- assert.deepEqual(gate,{material:{examples:58,exercises:44,paragraphs:[3,3,3,3],sourceComplete:true},ok:true,missing:[0,0,0],actualText:12,invalidForm:1,invalidPrompt:1,invalidOriginal:1,invalidText:false,minutes:300,pages:95},JSON.stringify(gate));
+ assert.deepEqual(gate,{latestIssue:'',material:{examples:58,exercises:44,paragraphs:[3,3,3,3],sourceComplete:true},ok:true,missing:[0,0,0],actualText:12,invalidForm:1,invalidPrompt:1,invalidOriginal:1,invalidText:false,minutes:373,pages:98},JSON.stringify(gate));
  console.log('Reviewed public candidate save coverage and negative gates',JSON.stringify(gate));
  // Open the actual teacher preview and click the complete-material toolbar;
  // verify this is accessible in the UI, not merely a data/report assertion.
@@ -153,7 +153,7 @@ function localFile(urlPath){
   const sections=[...e.querySelectorAll('section')],exampleSections=sections.filter(s=>/^原詞彙例句｜|^原構式例句｜/u.test(s.querySelector('h4')?.textContent||'')),exerciseSections=sections.filter(s=>!exampleSections.includes(s));
   const norm=v=>String(v||'').normalize('NFKC').replace(/^\s*\d+[.．、)]\s*/u,'').replace(/\s+/gu,'');
   const exerciseLines=exerciseSections.flatMap(s=>[...s.querySelectorAll('p')].map(p=>norm(p.textContent)));
-  return {exampleLines:exampleSections.reduce((n,s)=>n+s.querySelectorAll('p').length,0),exerciseSections:exerciseSections.length,paragraphs:[...e.querySelectorAll('.classroom-original-paragraph')].map(p=>p.querySelectorAll(':scope>p').length),originalReadingQuestions:originalQuestions.filter(q=>exerciseLines.includes(norm(q.zh))).length};
+  return {exampleLines:exampleSections.reduce((n,s)=>n+s.querySelectorAll('p').length,0),exerciseSections:exerciseSections.length,paragraphs:[...e.querySelectorAll('.classroom-original-paragraph')].map(p=>p.querySelectorAll('[data-original-sentence]').length),originalReadingQuestions:originalQuestions.filter(q=>exerciseLines.includes(norm(q.zh))).length};
  },publicDeck.find(s=>s.activityRole==='source-reading-practice').sourceOriginalLines);
  assert.deepEqual(teacherMaterialReport,{exampleLines:58,exerciseSections:44,paragraphs:[3,3,3,3],originalReadingQuestions:5});
  await teacherMaterial.locator('[data-class-material-close]').click();await teacherPresenter.locator('[data-class-close]').click();

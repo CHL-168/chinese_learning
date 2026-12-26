@@ -7,7 +7,9 @@ const {slides,groups,oldPageMap,studyMapping}=result;
 const structural=groups.filter(g=>g.kind==='structure'),text=groups.filter(g=>g.kind==='text');
 assert.equal(structural.length,8);
 assert.equal(text.length,4);
-assert.equal(slides.length,60);
+assert.equal(slides.length,64);
+assert.equal(groups.filter(g=>g.kind==='dialogue').length,1);
+assert(slides.every(s=>s.lessonTiming.designRevision===2&&s.lessonTiming.pedagogyRevision===3));
 for(let i=41;i<=104;i++)assert(oldPageMap[i]?.every(x=>x>0&&x<=slides.length),String(i));
 assert.equal(Object.keys(oldPageMap).length,64);
 for(const g of structural){
@@ -26,8 +28,13 @@ for(const g of structural){
   const asset=original.assets[s.imageId];
   assert(asset&&asset.mime.startsWith('image/'));assert(fs.existsSync(path.join(__dirname,'../data/guest-b1',asset.path)));
  }
- assert(p2[0].questions.length>=2);assert(p3[0].questions.length>=2);
- assert(p3[0].studentTask.includes('再'),'P3 describes image before moving to personal experience');
+ assert(p2[0].questions.length>=2);
+ const autonomous=p3[0];assert.equal(autonomous.questions.length,1);
+ assert.equal(autonomous.questions[0].prompt,autonomous.studentTask);
+ assert.equal(autonomous.productionTask.mode,'communicative');
+ assert(autonomous.productionTask.role&&autonomous.productionTask.audience&&autonomous.productionTask.purpose&&autonomous.productionTask.product);
+ assert(autonomous.productionTask.referenceOptional===true&&autonomous.productionTask.scaffold.length>0);
+ assert(!/先.*圖片.*再.*個人/.test(autonomous.studentTask),'P3 is not a fixed image plus personal question pair');
  assert(!p1[0].questions.some(q=>q.prompt.includes('什麼意思')));
  assert(!p2[0].studentTask.includes('造句'));assert(!p3[0].studentTask.includes('造句'));
  const source=original.reader.learningPlan.find(p=>p.id===g.id);
@@ -59,7 +66,13 @@ const full=paragraphs.find(s=>s.activityRole==='whole-text-reading');
 assert(full.sourceLesson);assert.equal(full.lines.length,12);
 assert.deepEqual(full.lines.map(l=>l.zh),original.reader.lines.map(l=>l.zh));
 assert.deepEqual(full.paragraphs,[[0,1,2],[3,4,5],[6,7,8],[9,10,11]]);
-const initial=paragraphs.find(s=>s.activityRole==='whole-text-comprehension');assert(initial.questions.length>=5);
+const prediction=paragraphs.find(s=>s.activityRole==='whole-text-prediction');
+assert(prediction&&prediction.sceneRequired&&prediction.imageId&&prediction.studentTask.includes('預測'));
+assert(paragraphs.indexOf(prediction)<paragraphs.indexOf(full));
+assert(full.studentTask.includes('段落'));
+const initial=paragraphs.find(s=>s.activityRole==='whole-text-comprehension');assert.equal(initial.questions.length,3);
+assert(initial.title.includes('閱讀策略')&&initial.questions.some(q=>q.prompt.includes('四段')&&q.answer.includes('第一段')&&q.answer.includes('第四段')));
+assert(paragraphs.indexOf(initial)>paragraphs.indexOf(full));
 const recon=paragraphs.filter(s=>s.activityRole==='paragraph-reconstruction');assert.equal(recon.length,4);
 recon.forEach((s,i)=>{
  assert.equal(s.questions.length,3);
@@ -78,8 +91,27 @@ assert.deepEqual(order.lines,original.reader.sourceSections.find(s=>s.oldPage===
 assert.equal(order.lines.length,6);
 assert.equal(paragraphs.filter(s=>s.activityRole==='discourse-transfer').length,2);
 for(const s of paragraphs.filter(s=>s.activityRole==='discourse-transfer')){
- assert(s.sceneRequired&&s.imageId);assert.equal(s.lines.length,0);assert.equal(s.questions.length,2);
+ assert(s.sceneRequired&&s.imageId);assert.equal(s.lines.length,0);assert.equal(s.questions.length,1);
+ assert(s.productionTask.mode==='communicative'&&s.productionTask.role&&s.productionTask.audience&&s.productionTask.purpose&&s.productionTask.product&&s.productionTask.referenceOptional===true);
+ assert.equal(s.questions[0].prompt,s.studentTask);
+ assert(s.studentTask.includes('組織'));
 }
 assert.equal(paragraphs.filter(s=>s.activityRole==='source-integrated-task').length,4);
-assert.equal(studyMapping.length,12);assert(studyMapping.every(x=>x.oldMediaUnchanged&&x.requiresAudioRegenerationForChangedQuestions));
-console.log('PASS 8 independent P1/P2/P3 cycles, 21 original role exercises and exact source mapping, 12 original sentences/4 paragraphs, 5 reading prompts, all 6 reorder rows, 2 paragraph transfers, all 64 old pages, no fabricated audio.');
+const dialogue=slides.filter(s=>s.lessonTiming.phaseId==='ppp-dialog');
+assert.equal(dialogue.length,3);
+assert.deepEqual(dialogue.map(s=>s.lessonTiming.pppStage),['P1','P2','P3']);
+assert(dialogue.every(s=>s.dialogueOrigin==='extension'&&s.lessonTiming.extensionDialogue===true&&!s.sourceLesson&&!s.sourceCoverage&&s.title.includes('非教材原文')));
+assert(dialogue.every(s=>s.lessonTiming.groupKey==='dialogue-extension-report'&&s.body.includes('目前沒有合成音檔')));
+assert(dialogue.every(s=>!s.lines.some(l=>l.voice||l.playlistIds?.length||l.playlist?.length)));
+assert.equal(dialogue[0].imageId,dialogue[1].imageId);assert.notEqual(dialogue[1].imageId,dialogue[2].imageId);
+assert.equal(dialogue[0].lines.length,6);assert.deepEqual(dialogue[0].lines.map(l=>l.sp),['A','B','A','B','A','B']);
+assert.deepEqual(dialogue[1].lines,dialogue[0].lines);assert(dialogue[1].studentTask.includes('交換'));
+assert.equal(dialogue[2].lines.length,0);assert.equal(dialogue[2].questions.length,1);
+assert.equal(dialogue[2].questions[0].prompt,dialogue[2].studentTask);
+assert(dialogue[2].productionTask.mode==='communicative'&&dialogue[2].studentTask.includes('協商分工')&&dialogue[2].studentTask.includes('確認'));
+assert(slides.indexOf(dialogue[0])>slides.findLastIndex(s=>s.lessonTiming.phaseId==='ppp-form'));
+assert(slides.indexOf(dialogue[2])<slides.indexOf(prediction));
+const dialogGroup=groups.find(g=>g.kind==='dialogue');assert.deepEqual(dialogGroup.slidePages,dialogue.map(s=>slides.indexOf(s)+1));assert.deepEqual(dialogGroup.dialogueLines,dialogue[0].lines);assert.equal(dialogGroup.lineIndices.length,0);
+assert.equal(studyMapping.length,13);assert(studyMapping.every(x=>x.oldMediaUnchanged&&x.requiresAudioRegenerationForChangedQuestions));
+assert(studyMapping.find(s=>s.id==='dialogue-extension-report').oldStudyId===null);
+console.log('PASS 8 independent P1/P2 same-scene cycles and single autonomous P3 transfer tasks, 21 original role exercises, separate labeled A/B supplemental dialogue 3P, 12 original sentences/4 paragraphs, image prediction and 3 reading strategy questions, 5 original reading prompts, all 6 reorder rows, 2 autonomous discourse transfers, all 64 old pages, no fabricated audio.');

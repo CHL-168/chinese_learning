@@ -65,7 +65,7 @@ const dialog=page.locator('#classroom-presenter');
 await dialog.waitFor();A.equal(await dialog.locator('[data-slide-student-title]').count(),0);A.equal(await dialog.locator('.slide-student-action').isVisible(),true);
 await dialog.locator('[data-class-material]').click();const material=dialog.locator('.classroom-material-dialog[open]');await material.waitFor();
 A.equal(await material.locator('.classroom-material-words li').count(),18);
-A.deepEqual(await material.locator('.classroom-original-paragraph p').evaluateAll(es=>es.map(e=>e.textContent)),turns.map((t,i)=>(i%2?'小青':'和光')+'：'+t));
+A.deepEqual(await material.locator('.classroom-original-paragraph [data-original-sentence]').evaluateAll(es=>es.map(e=>e.textContent)),turns.map((t,i)=>(i%2?'小青':'和光')+'：'+t));
 A.equal(await material.locator('[data-material-seq]').count(),13);await material.locator('[data-material-play]').click();
 await page.waitForFunction(()=>document.querySelector('.classroom-material-audio [role=status]')?.textContent==='播放完畢');
 await material.locator('[data-class-material-close]').click();await material.waitFor({state:'detached'});

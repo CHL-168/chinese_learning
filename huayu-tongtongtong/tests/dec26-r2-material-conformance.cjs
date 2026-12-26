@@ -15,12 +15,25 @@ for(const [value,hash,name] of [
 assert.equal(lesson.reader.sourceSections.length,41);
 assert.equal(lesson.reader.textParagraphs.length,4);
 assert.deepEqual(lesson.reader.textParagraphs.flatMap(x=>x.lineIndices),Array.from({length:12},(_,i)=>i));
-assert.equal(lesson.reader.classroomRevision,2);
+assert.equal(lesson.reader.classroomRevision,3);
 const groups=lesson.reader.classroomPlan,orig=lesson.reader.vocab.map(x=>x.w);
 const vocabulary=groups.filter(x=>x.kind==='vocabulary'),structure=groups.filter(x=>x.kind==='structure'),text=groups.filter(x=>x.kind==='text');
 assert.deepEqual(vocabulary.flatMap(x=>x.words).sort(),orig.sort(),'all 31 words exactly once');
 assert.equal(structure.length,8,'one plan per approved structure');
 assert(text.length>=1);
+const dialog=groups.filter(g=>g.kind==="dialogue");
+assert.equal(dialog.length,1);
+assert(!lesson.slides.some(s=>s.lessonTiming?.phaseId==="ppp-cando"),"student Can-do recap removed");
+assert(lesson.goals.length>0,"teacher goals retained");
+const dSlides=lesson.slides.filter(s=>s.lessonTiming?.phaseId==="ppp-dialog");
+assert.equal(dSlides.length,3);
+for(const s of dSlides){assert.equal(s.dialogueOrigin,"extension");assert.equal(s.lessonTiming.extensionDialogue,true);assert.notEqual(s.sourceCoverage?.sourceRole,"original");}
+assert(dSlides[0].lines.length>=4,"complete extension dialogue");
+const p1Text=lesson.slides.filter(s=>s.lessonTiming?.phaseId==="ppp-text"&&s.lessonTiming?.pppStage==="P1");
+assert.equal(p1Text.length,3);assert(p1Text[0].imageId,"context before reading");assert.deepEqual(p1Text[1].lines.map(l=>l.zh),lesson.reader.lines.map(l=>l.zh));assert.equal(p1Text[2].questions.length,3);
+const outputs=lesson.slides.filter(s=>s.productionTask);assert.equal(outputs.length,23);
+for(const s of outputs){const p=s.productionTask;assert.equal(p.mode,"communicative");assert(p.role&&p.audience&&p.purpose&&p.product);assert.equal(p.referenceOptional,true);assert.equal(s.questions.length,1);assert.equal(s.questions[0].prompt,s.studentTask);assert.equal(s.lines?.length||0,0);}
+for(const s of lesson.slides)assert.equal(s.lessonTiming?.pedagogyRevision,3);
 const phaseOf=s=>s.lessonTiming?.phase||'';
 for(const g of [...vocabulary,...structure]){
  const slides=g.slidePages.map(p=>lesson.slides[p-1]);
@@ -36,4 +49,4 @@ for(const [i,s] of lesson.slides.entries()){
 }
 for(const s of lesson.slides)if(s.sourceCoverage?.practiceType==='order')assert.equal(s.lines.length,6,'one page contains original introductory paragraph and all five sections');
 assert(!lesson.reader.learningPlan.some(g=>(g.slidePages||[]).some(p=>p<1||p>lesson.slides.length)));
-console.log('PASS R2 immutable source/textbook/media, 31 words with independent 3P grouping, 8 structure groups, full prose, variable-length deck.');
+console.log('PASS R3 four-module independent production and immutable source/textbook/media, 31 words with independent 3P grouping, 8 structure groups, full prose, variable-length deck.');

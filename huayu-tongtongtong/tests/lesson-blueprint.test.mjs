@@ -238,8 +238,10 @@ test('content-only planning keeps all 130 construction cycles even beyond a lega
  const scope={active:{dialog:false,text:false},groups:[],grammar,sourceBatches:{dialog:[],text:[]},vocabExamples:[],grammarExamples:[],worksheet:[],sessionMinutes:10};
  const plan=a.scopedPppBlueprint('構式型',null,['能完成溝通任務'],scope);
  assert.equal(plan.filter(p=>p.id==='ppp-form').length,130);
- assert.equal(plan.flatMap(p=>p.slots).length,391);
+ assert.equal(plan.flatMap(p=>p.slots).length,393);
  assert(plan.filter(p=>p.id==='ppp-form').every(p=>p.slots.map(s=>s.kind).join(',')==='0,1,2'));
  assert(plan.every(p=>p.sessionIndex===1&&p.sessionTotal===1));
  assert.deepEqual(JSON.parse(JSON.stringify(plan.filter(p=>p.id==='ppp-form').flatMap(p=>p.targets))),grammar);
 });
+
+test('latest text phases present full original before practice; no source dialogue gives labelled extension and no Can-do page',()=>{const a=loadFns(),rows=[{sp:'',zh:'第一段。'},{sp:'',zh:'第二段。'}],scope={active:{text:true,dialog:false},groups:[],grammar:[],sourceBatches:{dialog:[],text:rows.map(x=>[x])},worksheet:[],vocabExamples:[],grammarExamples:[]},plan=a.scopedPppBlueprint('溝通型',null,['能表達'],scope);assert(!plan.some(p=>p.id==='ppp-cando'));const d=plan.find(p=>p.id==='ppp-dialog'),t=plan.find(p=>p.id==='ppp-text');assert(d.extensionDialogue&&d.pedagogyRevision===3);assert.match(d.title,/延伸教材，非教材原文/);assert.equal(d.slots.map(s=>s.kind).join(','),'0,1,2');assert(t.slots[0].readingLead);assert.equal(t.slots.filter(s=>s.readingSource).flatMap(s=>s.originalLines).map(x=>x.zh).join(''),rows.map(x=>x.zh).join(''));assert(t.slots.findIndex(s=>s.readingComprehension)<t.slots.findIndex(s=>s.kind===1));});

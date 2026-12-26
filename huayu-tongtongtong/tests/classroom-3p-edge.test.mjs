@@ -100,3 +100,19 @@ test('revision2 prose practice must return each complete source sentence, not un
  assert.equal(shapeOutput({slidesBySlot:{s2:{...candidate,questions:[{prompt:'先做什麼？',answer:'買菜。'}]}}},req),null);
  body.phase.slots[0].sourceLines=[{zh:'這句不在原文裡。'}];assert.equal(readInput(body),null);
 });
+
+test('latest edge permits one complete P3 task, rejects same scene, missing task metadata and fake extension source',()=>{
+ const body=request('ppp-lex',[slot(3)]);body.source='公園、公車是已核對教材詞。學生去公園搭公車，和同伴說明安排。';
+ Object.assign(body.phase,{targets:['公園','公車'],designRevision:2,pedagogyRevision:3});
+ const req=readInput(body),task={mode:'communicative',role:'學生',audience:'同學',purpose:'安排交通',product:'一段完整安排',scaffold:[],referenceOptional:true};
+ const prod={...example,sceneDescription:'新車站兩位學生看路線圖。',studentTask:'向同伴使用公園、公車說明交通安排。',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園，然後在門口見面。'}]};
+ assert.ok(shapeOutput({slidesBySlot:{s3:prod}},req));
+ assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,productionTask:{...task,role:''}}}},req),null);
+ assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,questions:[{prompt:'說明安排。',answer:'只去公園。'}]}}},req),null);
+ assert.match(makePrompt(req).prompt,/無需固定兩道提問/);
+ const d=request('ppp-dialog',[slot(1),slot(2),slot(3)]);Object.assign(d.phase,{designRevision:2,pedagogyRevision:3,extensionDialogue:true});
+ const dr=readInput(d);assert.ok(dr);assert.match(makePrompt(dr).prompt,/延伸教材，非教材原文/);
+ const lines=[{sp:'甲',zh:'你去公園嗎？'},{sp:'乙',zh:'去。'},{sp:'甲',zh:'下午三點？'},{sp:'乙',zh:'好。'}],pic='兩人在公園入口談計畫。',intro={...example,sceneDescription:pic,lines},practice={...intro},output=(a=intro,b=practice,c=prod)=>shapeOutput({slidesBySlot:{s1:a,s2:b,s3:c}},dr);
+ assert.ok(output());assert.equal(output(intro,{...practice,lines:lines.slice(1)}),null);assert.equal(output(intro,practice,{...prod,sceneDescription:pic}),null);
+ d.phase.originalLines=[{sp:'甲',zh:source}];assert.equal(readInput(d),null);
+});
