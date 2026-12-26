@@ -195,7 +195,7 @@ const structuredAid={
  ]
 };
 const newMaterial={focus:'觀察位置和交通資訊。',parallelScene:'朋友到火車站準備去海邊。',parallelQA:[{question:'朋友想去海邊，要先準備什麼？',answer:'朋友要先買車票。'}]};
-const buildStructured=(req,material=newMaterial,aid=structuredAid)=>({...item,prompt:'請根據場景說出安排。',stimulus:'書市入口與公共服務臺。',hint:'先找位置，再說目的。',example:'先看活動資訊，再準備交通。',material,sourceEvidence:'',sourceEvidenceId:Object.keys(prepareStudyRequest(req).data.sourceAnchors)[0],studyUnitAid:aid});
+const buildStructured=(req,material=newMaterial,aid=structuredAid)=>({...item,prompt:'請根據場景說出安排。',stimulus:'書市入口與公共服務臺。',hint:'先找位置，再說目的。',example:'先看活動資訊，再準備交通。',material,sourceEvidence:'',sourceEvidenceId:Object.keys(prepareStudyRequest(req).data.sourceAnchors)[0],studyUnitAid:structuredClone(aid)});
 const strictMock=(row,inspect)=>async(_url,init)=>{const b=JSON.parse(init.body);assert.equal(b.response_format.type,'json_schema');assert.equal(b.response_format.json_schema.strict,true);const schema=b.response_format.json_schema.schema.properties.study.items;inspect?.(schema,JSON.parse(b.messages[1].content),b.messages[0].content);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};};
 
 test('structured real fetch schema excludes fixed main; exact teacher QA retained with complete depth fields',async()=>{
@@ -279,4 +279,93 @@ test('structured construct preserves actual repeated functional targets, not onl
  {question:'如果忘記帶雨傘，你會怎麼辦？',answer:'如果忘記帶傘，我就先回家拿。'}],parallelScene:'準備晚餐時發現冰箱沒有菜。',parallelQA:[{question:'如果沒有菜，你怎麼辦？',answer:'如果沒有菜，我就去市場。'}]};
  assert.ok(validateStudyResponse({study:[{...item,material:m}]},data).draft);
  assert.equal(validateStudyResponse({study:[{...item,material:{...m,parallelQA:[{...m.parallelQA[0],answer:'我去市場。'}]}}]},data).detail,'structure_target_use');
+});
+
+test('structured production keeps natural English and labels exact approved target forms in both instruction languages',async()=>{
+ const req={...structuredRequest,studyFixedProduction:{taskZh:'跟同伴說明如何在火車站找到入口，再買車票。'}};
+ const row=buildStructured(req);
+ delete row.studyUnitAid.productionTask;delete row.studyUnitAid.productionInstructionEn;
+ row.studyUnitAid.production={instructionEn:'Tell your partner how to find the entrance at the train station and then buy a ticket.',targetTerms:['入口','車票']};
+ const r=await generateStudyDraft(req,strictMock(row,(schema,data,system)=>{
+  const prod=schema.properties.studyUnitAid.properties.production;
+  assert.deepEqual(prod.required,['instructionEn','targetTerms']);assert.deepEqual(prod.properties.targetTerms.items.enum,threeWords);
+  assert.equal(data.fixedProduction.taskZh,req.studyFixedProduction.taskZh);assert.match(system,/僅將 fixedProduction.taskZh 自然翻成英文/);
+ }), 'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));
+ const aid=r.body.draft.study[0].studyUnitAid;
+ assert.equal(aid.productionBinding,'fixed');
+ assert.equal(aid.productionTask,req.studyFixedProduction.taskZh+'\n目標詞句：入口、車票');
+ assert.equal(aid.productionInstructionEn,row.studyUnitAid.production.instructionEn+'\nTarget language: 入口、車票');
+ assert.deepEqual(aid.modelLines,structuredModel);assert.equal(aid.words.length,3);assert.equal(aid.assessment.length,2);
+});
+test('existing approved bilingual P3 task cannot be regenerated or overwritten by model',async()=>{
+ const fixed={taskZh:'跟工坊同伴商量如何修理圍裙。',instructionEn:'Discuss how to repair an apron with your workshop partner.'};
+ const req={...structuredRequest,studyFixedProduction:fixed},row=buildStructured(req);delete row.studyUnitAid.productionTask;delete row.studyUnitAid.productionInstructionEn;row.studyUnitAid.production={targetTerms:[]};
+ const result=await generateStudyDraft(req,strictMock(row,(schema,data)=>{assert.deepEqual(schema.properties.studyUnitAid.properties.production.required,['targetTerms']);assert.deepEqual(data.fixedProduction,fixed);}), 'mock',{});
+ assert.equal(result.status,200);const a=result.body.draft.study[0].studyUnitAid;assert.equal(a.productionTask,fixed.taskZh);assert.equal(a.productionInstructionEn,fixed.instructionEn);
+ const invalid=structuredClone(row);invalid.studyUnitAid.production.instructionEn='Describe a different task to your partner.';
+ assert.equal(validateStudyResponse({study:[invalid]},prepareStudyRequest(req).data).detail,'fixed_translation_unexpected');
+ const badTask=structuredClone(row);badTask.studyUnitAid.production.taskZh='請做不相干的事情。';
+ assert.equal(validateStudyResponse({study:[badTask]},prepareStudyRequest(req).data).detail,'fixed_task_unexpected');
+});
+test('no fixed task uses both structured task fields as one generated parallel task; target list cannot add unsupported words',async()=>{
+ const req=structuredRequest,row=buildStructured(req);
+ delete row.studyUnitAid.productionTask;delete row.studyUnitAid.productionInstructionEn;
+ row.studyUnitAid.production={taskZh:'向同行朋友說明到海邊的車票安排。',instructionEn:'Explain the ticket arrangements for going to the beach to your companion.',targetTerms:['車票']};
+ const r=await generateStudyDraft(req,strictMock(row,(schema,data)=>{
+  assert.deepEqual(schema.properties.studyUnitAid.properties.production.required,['taskZh','instructionEn','targetTerms']);assert.equal(data.fixedProduction,undefined);
+ }), 'mock',{});
+ assert.equal(r.status,200);const a=r.body.draft.study[0].studyUnitAid;
+ assert.equal(a.productionBinding,'generated');assert.equal(a.productionTask,row.studyUnitAid.production.taskZh+'\n目標詞句：車票');assert.equal(a.productionInstructionEn,row.studyUnitAid.production.instructionEn+'\nTarget language: 車票');
+ const run=p=>{const bad=structuredClone(row);bad.studyUnitAid.production=p;return validateStudyResponse({study:[bad]},prepareStudyRequest(req).data);};
+ assert.equal(run({...row.studyUnitAid.production,targetTerms:['課文未核對詞']}).detail,'invalid_target_terms');
+ assert.equal(run({...row.studyUnitAid.production,targetTerms:['車票','車票']}).detail,'invalid_target_terms');
+ assert.equal(run({...row.studyUnitAid.production,taskZh:''}).detail,'task_missing_or_invalid');
+ assert.equal(run({...row.studyUnitAid.production,instructionEn:''}).detail,'english_missing');
+ assert.equal(run({...row.studyUnitAid.production,instructionEn:'N/A'}).detail,'english_placeholder');
+ assert.equal(run({...row.studyUnitAid.production,instructionEn:'OK'}).detail,'english_not_instruction');
+ assert.equal(run({...row.studyUnitAid.production,instructionEn:'Please 向朋友說明車票安排。'}).detail,'english_untranslated_text');
+ assert.equal(run({...row.studyUnitAid.production,instructionEn:'abc def ghi'}).detail,'english_not_instruction');
+});
+test('fixed P3 legacy mismatch cannot reuse an unrelated translation',()=>{
+ const req={...structuredRequest,studyFixedProduction:{taskZh:'向同伴說明車票安排。'}};
+ const old=buildStructured(req);
+ assert.equal(validateStudyResponse({study:[old]},prepareStudyRequest(req).data).detail,'fixed_task_mismatch');
+ old.studyUnitAid.productionTask=req.studyFixedProduction.taskZh;old.studyUnitAid.productionInstructionEn='Explain the ticket arrangements to your partner.';
+ assert.equal(validateStudyResponse({study:[old]},prepareStudyRequest(req).data).draft.study[0].studyUnitAid.productionBinding,'fixed');
+});
+test('targeted task translation repair has a production-only schema, preserves accepted Chinese/task content and all depth fields',async()=>{
+ const req={...structuredRequest,studyFixedProduction:{taskZh:'向同伴說明如何到車站買車票。'}};
+ const row=buildStructured(req);delete row.studyUnitAid.productionTask;delete row.studyUnitAid.productionInstructionEn;
+ row.studyUnitAid.production={instructionEn:'待翻譯',targetTerms:['車票']};
+ let calls=0;
+ const r=await generateStudyDraft(req,async(_url,init)=>{
+  calls++;const b=JSON.parse(init.body);
+  if(calls===1)return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};
+  const schema=b.response_format.json_schema.schema,d=JSON.parse(b.messages[1].content);
+  assert.deepEqual(schema.required,['production']);assert.deepEqual(schema.properties.production.required,['instructionEn','targetTerms']);assert.equal(d.repairTaskZh,req.studyFixedProduction.taskZh);assert.equal(d.rejectionDetail,'english_placeholder');assert.ok(!Object.hasOwn(schema.properties,'study'));
+  return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({production:{instructionEn:'Explain to your partner how to buy a ticket at the station.',targetTerms:['車票']},study:[{studyUnitAid:{words:[],assessment:[]}}]})}}]})};
+ },'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));assert.equal(calls,2);
+ const a=r.body.draft.study[0].studyUnitAid;
+ assert.equal(a.productionTask,req.studyFixedProduction.taskZh+'\n目標詞句：車票');
+ assert.equal(a.productionInstructionEn,'Explain to your partner how to buy a ticket at the station.\nTarget language: 車票');
+ assert.deepEqual(a.modelLines,structuredModel);assert.equal(a.words.length,3);assert.equal(a.assessment.length,2);assert.equal(a.assessment[0].evidence,structuredAid.assessment[0].evidence);
+ // A malformed repaired translation never gets a second retry or a fake draft.
+ calls=0;
+ const failed=await generateStudyDraft(req,async()=>{calls++;return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(calls===1?{study:[row]}:{production:{instructionEn:'???',targetTerms:[]}})}}]})};},'mock',{});
+ assert.equal(calls,2);assert.equal(failed.status,422);assert.equal(failed.body.reason,'study_unit_instruction');assert.equal(failed.body.draft,undefined);
+});
+test('generated task retains valid Chinese during translation-only repair; invalid depth cannot be regenerated by task repair',async()=>{
+ const row=buildStructured(structuredRequest);delete row.studyUnitAid.productionTask;delete row.studyUnitAid.productionInstructionEn;
+ row.studyUnitAid.production={taskZh:'請向朋友說明去海邊的車票安排。',instructionEn:'',targetTerms:['車票']};
+ let calls=0;
+ const r=await generateStudyDraft(structuredRequest,async(_url,init)=>{calls++;const b=JSON.parse(init.body);
+  if(calls===2){assert.deepEqual(b.response_format.json_schema.schema.properties.production.required,['instructionEn','targetTerms']);assert.equal(JSON.parse(b.messages[1].content).repairTaskZh,row.studyUnitAid.production.taskZh);}
+  return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(calls===1?{study:[row]}:{production:{instructionEn:'Explain the ticket arrangements to a friend.',targetTerms:['車票']}})}}]})};
+ },'mock',{});
+ assert.equal(r.status,200);assert.equal(calls,2);assert.ok(r.body.draft.study[0].studyUnitAid.productionTask.startsWith(row.studyUnitAid.production.taskZh));
+ const bad=structuredClone(row);bad.studyUnitAid.words=[];calls=0;
+ const invalid=await generateStudyDraft(structuredRequest,async()=>{calls++;return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[bad]})}}]})};},'mock',{});
+ assert.equal(invalid.status,422);assert.equal(invalid.body.draft,undefined);assert.equal(calls,1);
 });

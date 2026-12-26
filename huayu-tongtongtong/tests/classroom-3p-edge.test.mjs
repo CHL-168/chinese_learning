@@ -190,3 +190,23 @@ test('latest Edge P3 visual task must reference the actual picture and then auto
  }
  for(const key of ['title','body']){const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s3:{...row,[key]:''}}},req,diagnostic),null);assert.equal(diagnostic.reason,'missing_'+key);assert.equal(diagnostic.slot,'s3');}
 });
+
+test('latest P3 provider schema omits preexposed fields, server fills empty arrays and rejects malformed or nonempty input without altering P1/P2',()=>{
+ const b=request('ppp-dialog',[slot(1),slot(2),slot(3)]);Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,extensionDialogue:true});
+ const req=readInput(b),schema=makePrompt(req).schema.properties.slidesBySlot.properties;
+ assert(schema.s1.properties.lines&&schema.s2.properties.lines&&schema.s1.properties.vocab&&schema.s2.properties.vocab);
+ assert(!Object.hasOwn(schema.s3.properties,'lines')&&!Object.hasOwn(schema.s3.properties,'vocab'));
+ assert(!schema.s3.required.includes('lines')&&!schema.s3.required.includes('vocab'));assert.equal(schema.s3.additionalProperties,false);
+ assert.match(makePrompt(req).prompt,/schema 刻意不含 lines\/vocab/);
+ const turns=[{sp:'甲',zh:'你要去市場嗎？'},{sp:'乙',zh:'我下午去。'},{sp:'甲',zh:'我們一起走好嗎？'},{sp:'乙',zh:'好。'}],scene='兩個人在市場入口談出門時間。';
+ const p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:scene,lines:turns,vocab:[{w:'市場'}]},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[],vocab:[{w:'市場'}]};
+ const p3={title:'重新約時間',body:'先交代兩人的角色與限制。',studentTask:'與朋友協調另一個活動的時間。',studentTaskEn:'Arrange a new activity time with your friend.',sceneDescription:'兩個人在圖書館前確認活動時間。',questions:[{prompt:'你會如何安排？',answer:'我們改成下午四點見面。'}],productionTask:{mode:'communicative',role:'朋友',audience:'同伴',purpose:'協調時間',product:'共同確認的新時間',scaffold:[],referenceOptional:true}};
+ const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:p1,s2:p2,s3:x}},req,diagnostic),diagnostic};};
+ const good=out(p3).result;assert.ok(good);assert.deepEqual(good.slides[2].lines,[]);assert.deepEqual(good.slides[2].vocab,[]);assert.equal(good.slides[0].lines.length,4);assert.deepEqual(good.slides[1].lines,good.slides[0].lines);assert.equal(good.slides[0].vocab[0].w,'市場');
+ assert.ok(out({...p3,lines:[],vocab:[]}).result,'compatible explicitly empty arrays remain valid');
+ for(const [field,value] of [['lines',[{zh:'提前顯示答案'}]],['lines',[{}]],['lines',null],['vocab',[{w:'預先詞卡'}]],['vocab',[{}]],['vocab','']]){
+  const bad=out({...p3,[field]:value});assert.equal(bad.result,null);assert.deepEqual(bad.diagnostic,{reason:'production_preexposed',slot:'s3',field});
+ }
+ const legacy=readInput({...b,phase:{...b.phase,pedagogyRevision:0,assistanceRevision:0,extensionDialogue:false}});
+ assert(makePrompt(legacy).schema.properties.slidesBySlot.properties.s3.properties.lines&&makePrompt(legacy).schema.properties.slidesBySlot.properties.s3.properties.vocab);
+});
