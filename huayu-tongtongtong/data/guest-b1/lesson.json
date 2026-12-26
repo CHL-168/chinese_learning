@@ -38,7 +38,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-1"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceCoverage": {
         "kind": "source-practice",
@@ -137,7 +143,13 @@
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
         "coverageRevision": 1,
-        "coverageKind": "vocabulary-overview"
+        "coverageKind": "vocabulary-overview",
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 12,
+        "stageIndex": 0,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "vocabularyOverview": [
@@ -291,7 +303,13 @@
           "缺少",
           "便利",
           "不論"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
@@ -359,11 +377,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-technology-use",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
@@ -435,7 +459,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "三幅生活情境：學生使用筆電、工作者視訊開會、長者使用手機與家人視訊。",
@@ -507,7 +537,13 @@
           "資訊",
           "下載",
           "其次"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
@@ -570,11 +606,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-information-download",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
@@ -641,7 +683,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "老師在桌前錄製教學影片，另一邊的學生戴耳機看同一位老師的影片。",
@@ -713,7 +761,13 @@
           "影片",
           "甚至",
           "解決"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
@@ -776,11 +830,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-teaching-video",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
@@ -847,7 +907,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "女生坐在筆電前觀看老師的影片；桌上有手機和筆記本，螢幕有下載符號。",
@@ -913,7 +979,13 @@
           "依賴",
           "思考",
           "弱"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
@@ -971,11 +1043,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-independent-thinking",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
@@ -1037,7 +1115,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "老師與三個學生圍坐桌前，一人看手機，其餘學生使用筆電並討論。",
@@ -1103,7 +1187,13 @@
           "價格",
           "經濟",
           "負擔"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
@@ -1161,11 +1251,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-affordability",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
@@ -1227,7 +1323,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "圖的右半：兩位顧客比較標示 500 和 800 的手機，其中一人拿著錢包或手機。",
@@ -1299,7 +1401,13 @@
           "造成",
           "資源",
           "浪費"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
@@ -1362,11 +1470,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-upgrade-recycle",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
@@ -1429,11 +1543,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-upgrade-recycle",
         "stage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "遠端工作者用電腦開會，桌旁有多個充電器、舊手機及電子產品回收箱。",
@@ -1505,7 +1625,13 @@
           "變化",
           "適應",
           "挑戰"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 9,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
@@ -1568,11 +1694,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-adaptation-change",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 9,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
@@ -1635,11 +1767,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-adaptation-change",
         "stage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 9,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生使用電腦學習、工作者視訊開會、長者使用手機與家人視訊。",
@@ -1711,7 +1849,13 @@
           "並",
           "合理",
           "因此"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 10,
+        "groupTotal": 12,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
@@ -1774,11 +1918,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-reasonable-use",
         "stage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 10,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
@@ -1841,11 +1991,17 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocabulary-r2-reasonable-use",
         "stage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 10,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "老師和學生圍坐筆電討論，一人看手機，桌上有筆記本和課本。",
@@ -1917,7 +2073,13 @@
           "practice-7",
           "practice-8",
           "practice-9"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 11,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceCoverage": {
         "kind": "source-practice",
@@ -2016,7 +2178,13 @@
           "practice-10",
           "practice-11",
           "practice-12"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 11,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceCoverage": {
         "kind": "source-practice",
@@ -2115,7 +2283,13 @@
           "practice-13",
           "practice-14",
           "practice-15"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 11,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceCoverage": {
         "kind": "source-practice",
@@ -2214,7 +2388,13 @@
           "practice-16",
           "practice-17",
           "practice-18"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 11,
+        "groupTotal": 12,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceCoverage": {
         "kind": "source-practice",
@@ -2349,7 +2529,7 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocab-integrated",
         "stage": "P3",
-        "minutes": 6,
+        "minutes": 5,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -2370,7 +2550,14 @@
           "甚至",
           "解決"
         ],
-        "integratedTaskTitle": "報告一：科技如何支援學生的學習"
+        "integratedTaskTitle": "報告一：科技如何支援學生的學習",
+        "designRevision": 2,
+        "groupIndex": 12,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "integrated": true
       },
       "sourceLesson": false,
       "alt": "老師在錄製教學內容，學生觀看影片，桌上有學習工具。",
@@ -2447,7 +2634,7 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocab-integrated",
         "stage": "P3",
-        "minutes": 6,
+        "minutes": 5,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -2462,7 +2649,14 @@
           "合理",
           "因此"
         ],
-        "integratedTaskTitle": "報告二：科技使用的風險與建議"
+        "integratedTaskTitle": "報告二：科技使用的風險與建議",
+        "designRevision": 2,
+        "groupIndex": 12,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "integrated": true
       },
       "sourceLesson": false,
       "alt": "老師與三名學生一起學習，一人看手機，其餘學生看筆電和筆記、一起討論。",
@@ -2539,7 +2733,7 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocab-integrated",
         "stage": "P3",
-        "minutes": 6,
+        "minutes": 5,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -2554,7 +2748,14 @@
           "資源",
           "浪費"
         ],
-        "integratedTaskTitle": "報告三：家庭選購及舊產品處理"
+        "integratedTaskTitle": "報告三：家庭選購及舊產品處理",
+        "designRevision": 2,
+        "groupIndex": 12,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "integrated": true
       },
       "sourceLesson": false,
       "alt": "一家三口在錢包、帳單、舊手機和新手機盒前討論手機選擇，旁邊電腦有更新圖示。",
@@ -2616,7 +2817,7 @@
         "phaseId": "ppp-lex",
         "groupKey": "vocab-integrated",
         "stage": "P3",
-        "minutes": 6,
+        "minutes": 5,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -2628,7 +2829,14 @@
           "適應",
           "挑戰"
         ],
-        "integratedTaskTitle": "報告四：適應科技新工具"
+        "integratedTaskTitle": "報告四：適應科技新工具",
+        "designRevision": 2,
+        "groupIndex": 12,
+        "groupTotal": 12,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "integrated": true
       },
       "sourceLesson": false,
       "alt": "旅客由紙本地圖改用手機地圖，熟悉後協助長者。",
@@ -2674,7 +2882,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "不論……都 / 總是……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2718,11 +2936,17 @@
         "groupKey": "structure-1-1aj1gkk",
         "groupLabel": "不論……都 / 總是……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -2777,7 +3001,7 @@
         "groupKey": "structure-1-1aj1gkk",
         "groupLabel": "不論……都 / 總是……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -2785,7 +3009,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-20"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -2858,7 +3088,7 @@
         "groupKey": "structure-1-1aj1gkk",
         "groupLabel": "不論……都 / 總是……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -2866,7 +3096,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-21"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -2939,7 +3175,7 @@
         "groupKey": "structure-1-1aj1gkk",
         "groupLabel": "不論……都 / 總是……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -2947,7 +3183,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-22"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3009,11 +3251,17 @@
         "groupKey": "structure-1-1aj1gkk",
         "groupLabel": "不論……都 / 總是……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3053,7 +3301,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "隨著……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3097,11 +3355,17 @@
         "groupKey": "structure-2-1151n9l",
         "groupLabel": "隨著……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3156,7 +3420,7 @@
         "groupKey": "structure-2-1151n9l",
         "groupLabel": "隨著……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3164,7 +3428,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-23"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3237,7 +3507,7 @@
         "groupKey": "structure-2-1151n9l",
         "groupLabel": "隨著……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3245,7 +3515,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-24"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3318,7 +3594,7 @@
         "groupKey": "structure-2-1151n9l",
         "groupLabel": "隨著……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3326,7 +3602,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-25"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3388,11 +3670,17 @@
         "groupKey": "structure-2-1151n9l",
         "groupLabel": "隨著……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 2,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3432,7 +3720,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "首先，……，其次，……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3484,11 +3782,17 @@
         "groupKey": "structure-3-103f0bx",
         "groupLabel": "首先，……，其次，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3543,7 +3847,7 @@
         "groupKey": "structure-3-103f0bx",
         "groupLabel": "首先，……，其次，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3551,7 +3855,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-26"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3624,7 +3934,7 @@
         "groupKey": "structure-3-103f0bx",
         "groupLabel": "首先，……，其次，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3632,7 +3942,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-27"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3705,7 +4021,7 @@
         "groupKey": "structure-3-103f0bx",
         "groupLabel": "首先，……，其次，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3713,7 +4029,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-28"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -3775,11 +4097,17 @@
         "groupKey": "structure-3-103f0bx",
         "groupLabel": "首先，……，其次，……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 3,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3819,7 +4147,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "……，甚至……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3863,11 +4201,17 @@
         "groupKey": "structure-4-1dhhr0u",
         "groupLabel": "……，甚至……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -3922,7 +4266,7 @@
         "groupKey": "structure-4-1dhhr0u",
         "groupLabel": "……，甚至……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -3930,7 +4274,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-29"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4003,7 +4353,7 @@
         "groupKey": "structure-4-1dhhr0u",
         "groupLabel": "……，甚至……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4011,7 +4361,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-30"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4084,7 +4440,7 @@
         "groupKey": "structure-4-1dhhr0u",
         "groupLabel": "……，甚至……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4092,7 +4448,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-31"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4154,11 +4516,17 @@
         "groupKey": "structure-4-1dhhr0u",
         "groupLabel": "……，甚至……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 4,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4198,7 +4566,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "對……來說"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4242,11 +4620,17 @@
         "groupKey": "structure-5-17uyi4k",
         "groupLabel": "對……來說",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4301,7 +4685,7 @@
         "groupKey": "structure-5-17uyi4k",
         "groupLabel": "對……來說",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4309,7 +4693,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-32"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4382,7 +4772,7 @@
         "groupKey": "structure-5-17uyi4k",
         "groupLabel": "對……來說",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4390,7 +4780,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-33"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4463,7 +4859,7 @@
         "groupKey": "structure-5-17uyi4k",
         "groupLabel": "對……來說",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4471,7 +4867,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-34"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4533,11 +4935,17 @@
         "groupKey": "structure-5-17uyi4k",
         "groupLabel": "對……來說",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 5,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4577,7 +4985,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "總之，……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4621,11 +5039,17 @@
         "groupKey": "structure-6-drcd6f",
         "groupLabel": "總之，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4680,7 +5104,7 @@
         "groupKey": "structure-6-drcd6f",
         "groupLabel": "總之，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4688,7 +5112,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-35"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4761,7 +5191,7 @@
         "groupKey": "structure-6-drcd6f",
         "groupLabel": "總之，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4769,7 +5199,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-36"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4842,7 +5278,7 @@
         "groupKey": "structure-6-drcd6f",
         "groupLabel": "總之，……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -4850,7 +5286,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-37"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -4912,11 +5354,17 @@
         "groupKey": "structure-6-drcd6f",
         "groupLabel": "總之，……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 6,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -4956,7 +5404,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "……，因此……"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5000,11 +5458,17 @@
         "groupKey": "structure-7-1c7ridl",
         "groupLabel": "……，因此……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5059,7 +5523,7 @@
         "groupKey": "structure-7-1c7ridl",
         "groupLabel": "……，因此……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -5067,7 +5531,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-38"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5138,7 +5608,7 @@
         "groupKey": "structure-7-1c7ridl",
         "groupLabel": "……，因此……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -5146,7 +5616,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-39"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5217,7 +5693,7 @@
         "groupKey": "structure-7-1c7ridl",
         "groupLabel": "……，因此……",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -5225,7 +5701,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-40"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5285,11 +5767,17 @@
         "groupKey": "structure-7-1c7ridl",
         "groupLabel": "……，因此……",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 7,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5329,7 +5817,17 @@
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 8,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "跟/和......比起來"
+        ]
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5373,11 +5871,17 @@
         "groupKey": "structure-8-ppxary",
         "groupLabel": "跟/和......比起來",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 8,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5421,11 +5925,17 @@
         "groupKey": "structure-8-ppxary",
         "groupLabel": "跟/和......比起來",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 8,
+        "groupTotal": 8,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -5541,7 +6051,15 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "coverageKind": "source-text",
+        "fullSource": true
       },
       "sourceLesson": true,
       "alt": "",
@@ -5584,7 +6102,13 @@
         10,
         11
       ],
-      "activityRole": "whole-text-reading"
+      "activityRole": "whole-text-reading",
+      "sourceCoverage": {
+        "kind": "text",
+        "sourceRole": "original",
+        "segmentIndex": 1,
+        "segmentTotal": 1
+      }
     },
     {
       "title": "理解全篇",
@@ -5648,7 +6172,13 @@
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 1,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5699,11 +6229,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5759,11 +6295,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5819,11 +6361,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5879,11 +6427,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -5947,11 +6501,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6032,7 +6592,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -6044,7 +6604,13 @@
           "practice-4",
           "practice-5",
           "practice-6"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6182,7 +6748,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P2",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 1,
         "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
         "ruleRevision": 3,
@@ -6190,7 +6756,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-19"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 2,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6250,11 +6822,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -6298,11 +6876,17 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
-        "coverageRevision": 1
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "本頁教學情境圖",
@@ -6354,7 +6938,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -6362,7 +6946,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-41"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6430,7 +7020,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -6438,7 +7028,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-42"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6506,7 +7102,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -6514,7 +7110,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-43"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6564,7 +7166,7 @@
         "groupKey": "text-full",
         "groupLabel": "現代社會與科技（整篇課文）",
         "pppStage": "P3",
-        "minutes": 4,
+        "minutes": 3,
         "goalIndex": 2,
         "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
         "ruleRevision": 3,
@@ -6572,7 +7174,13 @@
         "coverageKind": "source-practice",
         "coveragePracticeKeys": [
           "practice-44"
-        ]
+        ],
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 3,
+        "sessionIndex": 1,
+        "sessionTotal": 1
       },
       "sourceLesson": false,
       "alt": "",
@@ -6637,11 +7245,15 @@
         "method": "溝通型",
         "phase": "Can-do 回顧",
         "phaseId": "ppp-cando",
-        "minutes": 8,
+        "minutes": 7,
         "goalIndex": 0,
         "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
-        "sessionIndex": 3,
-        "sessionTotal": 3
+        "sessionIndex": 1,
+        "sessionTotal": 1,
+        "designRevision": 2,
+        "groupIndex": 1,
+        "groupTotal": 1,
+        "stageIndex": 0
       },
       "sourceLesson": false,
       "objective": "能運用進階級的詞彙及結構討論科技對現代社會的影響。"

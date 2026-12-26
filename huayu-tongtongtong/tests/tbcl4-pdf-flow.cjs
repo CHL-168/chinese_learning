@@ -117,6 +117,48 @@ function localFile(urlPath){
  assert.ok(report.aiCalls>=8,'each actual target cycle is generated');
  assert.ok(report.originalPages>10);
  console.log('Actual complete-source plan:',JSON.stringify(report));
+ // Public candidate is a teacher-reviewed representation of the same source.
+ // The eight construction demos use teacher self-question/answer rather than
+ // pre-shown second examples; a reading worksheet uses interactive question
+ // prompts, with an exact original-row companion. Test both valid and invalid
+ // representations against the locally parsed material, no private source.
+ const publicDeck=JSON.parse(fs.readFileSync(path.join(root,'data/guest-b1/lesson.json'),'utf8')).slides;
+ const gate=await page.evaluate(({source,slides})=>{
+  const d={source,sourceChecked:true};
+  const coverage=classroomSlideCoverage(d,slides);
+  const previous=unit;let material;
+  try{unit={...unit,source,sourceChecked:true,slides};const snap=classroomSourceSnapshot(slides,false),html=classroomMaterialMarkup(snap);material={examples:snap.sections.filter(x=>x.kind==='example').flatMap(x=>x.lines).length,exercises:snap.sections.filter(x=>x.kind==='exercise').length,paragraphs:snap.chart.map(x=>x.lines.length),sourceComplete:html.includes('查看已核對教材完整來源')};}finally{unit=previous;}
+  const example=slides.find(s=>s.activityRole==='teacher-model'&&s.lessonTiming.coverageTargets[0].includes('首先'));
+  const worksheet=slides.find(s=>s.activityRole==='source-reading-practice');
+  const text=slides.find(s=>s.lessonTiming.coverageKind==='source-text');
+  if(!example||!worksheet||!text)throw Error('Missing reviewed coverage representation');
+  const modify=(page,fn)=>slides.map(s=>s===page?fn(structuredClone(s)):s);
+  const invalidForm=classroomSlideCoverage(d,modify(example,s=>({...s,questions:[{prompt:'其他事情？',answer:'我想吃飯。'}]}))).missingGrammar.length;
+  const invalidPrompt=classroomSlideCoverage(d,modify(worksheet,s=>({...s,questions:s.questions.slice(1)}))).missingPractice.length;
+  const invalidOriginal=classroomSlideCoverage(d,modify(worksheet,s=>({...s,sourceOriginalLines:s.sourceOriginalLines.slice(1)}))).missingPractice.length;
+  const invalidText=classroomSlideCoverage(d,modify(text,s=>({...s,lines:s.lines.slice(1)}))).passage.find(x=>x.kind==='text').match;
+  return {material,ok:coverage.ok,missing:[coverage.missingWords.length,coverage.missingGrammar.length,coverage.missingPractice.length],actualText:coverage.passage.find(x=>x.kind==='text').actual,invalidForm,invalidPrompt,invalidOriginal,invalidText,minutes:slides.reduce((n,s)=>n+s.lessonTiming.minutes,0),pages:slides.length};
+ },{source:await page.evaluate(()=>materialResult.text),slides:publicDeck});
+ assert.deepEqual(gate,{material:{examples:58,exercises:44,paragraphs:[3,3,3,3],sourceComplete:true},ok:true,missing:[0,0,0],actualText:12,invalidForm:1,invalidPrompt:1,invalidOriginal:1,invalidText:false,minutes:300,pages:95},JSON.stringify(gate));
+ console.log('Reviewed public candidate save coverage and negative gates',JSON.stringify(gate));
+ // Open the actual teacher preview and click the complete-material toolbar;
+ // verify this is accessible in the UI, not merely a data/report assertion.
+ await page.evaluate(({source,slides})=>{window.__beforeMaterialPreview={unit,deckIndex};unit={...unit,source,sourceChecked:true,slides:slides.map(s=>({...s,imageId:undefined}))};deckIndex=79;openClassroom(true);},{source:await page.evaluate(()=>materialResult.text),slides:publicDeck});
+ const teacherPresenter=page.locator('#classroom-presenter');
+ await teacherPresenter.waitFor({state:'visible'});
+ await teacherPresenter.locator('[data-class-material]').click();
+ const teacherMaterial=teacherPresenter.locator('.classroom-material-dialog[open]');
+ await teacherMaterial.waitFor({state:'visible'});
+ const teacherMaterialReport=await teacherMaterial.evaluate((e,originalQuestions)=>{
+  const sections=[...e.querySelectorAll('section')],exampleSections=sections.filter(s=>/^原詞彙例句｜|^原構式例句｜/u.test(s.querySelector('h4')?.textContent||'')),exerciseSections=sections.filter(s=>!exampleSections.includes(s));
+  const norm=v=>String(v||'').normalize('NFKC').replace(/^\s*\d+[.．、)]\s*/u,'').replace(/\s+/gu,'');
+  const exerciseLines=exerciseSections.flatMap(s=>[...s.querySelectorAll('p')].map(p=>norm(p.textContent)));
+  return {exampleLines:exampleSections.reduce((n,s)=>n+s.querySelectorAll('p').length,0),exerciseSections:exerciseSections.length,paragraphs:[...e.querySelectorAll('.classroom-original-paragraph')].map(p=>p.querySelectorAll(':scope>p').length),originalReadingQuestions:originalQuestions.filter(q=>exerciseLines.includes(norm(q.zh))).length};
+ },publicDeck.find(s=>s.activityRole==='source-reading-practice').sourceOriginalLines);
+ assert.deepEqual(teacherMaterialReport,{exampleLines:58,exerciseSections:44,paragraphs:[3,3,3,3],originalReadingQuestions:5});
+ await teacherMaterial.locator('[data-class-material-close]').click();await teacherPresenter.locator('[data-class-close]').click();
+ await page.evaluate(()=>{unit=window.__beforeMaterialPreview.unit;deckIndex=window.__beforeMaterialPreview.deckIndex;delete window.__beforeMaterialPreview;});
+ console.log('Teacher classroom material dialog',JSON.stringify(teacherMaterialReport));
 // Aligned self-study uses the very same tracked PDF parsed in this browser.
  const o=await page.evaluate(async input=>{const d={title:'現代社會與科技',source:input.source,sourceMeta:input.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議'],slides:[],study:[],exam:[]};
 const scope=materialTeachingScope(d), plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
@@ -199,7 +241,7 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  await page.locator('#slide-viewer').waitFor();
  if(await page.locator('#slide-viewer').getAttribute('data-outline')==='collapsed')await page.locator('#slide-outline-expand').click();
  assert.equal(await page.locator('.slide-module-group').count(),5);
- assert.match(await page.locator('#slide-thumb-list').innerText(),/情境詞彙/);
+ for(const title of ['詞彙','結構','對話','篇章'])assert.match(await page.locator('#slide-thumb-list').innerText(),new RegExp(title+'｜\\d+ 頁'));
  assert.match(await page.locator('#slide-thumb-list').innerText(),/Can-do 回顧/);
  const slideCount=await page.evaluate(()=>unit.slides.length);
  assert.ok(slideCount>=13,'slides should cover five modules without a hard page cap, got '+slideCount);

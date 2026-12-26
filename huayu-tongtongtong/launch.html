@@ -5356,15 +5356,41 @@ function classroomSourceExampleSlide(u,phase,slot,goals){
  return {title:'再讀教材例句｜'+target,studentTitle:'再讀幾個例句',body:'教材原例句；與前一頁的情境示範一併帶讀。',teacherNotes:exampleType==='vocab-examples'?'逐句帶讀教材詞表的原例句，與前一頁的情境對照，保留原句不改寫。':'逐句比較原例句與前頁的功能情境，確認同一構式如何應用在不同場合。原教材語句保留，不改寫。',studentTask:'',sceneDescription:'',questions:[],lines,vocab:[],
  lessonTiming:{method:u.method,phase:phase.title+'・教材原例句',phaseId:phase.id,minutes:slot.minutes,goalIndex:slot.goalIndex,goalRef:goals[slot.goalIndex],ruleRevision:PPP_RULE_REVISION,coverageRevision:1,coverageKind:exampleType,coverageTarget:target,coverageExampleTargets:A(slot.sourceLines).map(l=>l.target||target),sessionIndex:phase.sessionIndex||1,sessionTotal:phase.sessionTotal||1},sourceCoverage:{kind:exampleType,sourceRole:'example',target,targets,numbers:A(slot.sourceLines).map(x=>x.sourceNumber)}};
 }
+// Coverage evidence describes the actual projected instructional representation.
+// A verified P1 teacher-led self-question/answer is equivalent to a displayed
+// construction example for target coverage, but an arbitrary question or label
+// is not. This does not infer mastery; single-marker patterns remain manual-review.
+function classroomConstructionCovered(s,target){
+ const timing=s.lessonTiming,stage=timing?.pppStage||timing?.stage;
+ if(timing?.designRevision!==CLASSROOM_DESIGN_REVISION||s.activityRole!=='teacher-model')return A(s.lines).length>=2; // previously approved decks
+ if(stage!=='P1'||!T(s.sceneDescription,450))return false;
+ const sample=A(s.questions).filter(q=>T(q.prompt,800)&&T(q.answer,1200)).map(q=>({text:T(q.answer,1200),role:'input'}));
+ if(!sample.length)return false;
+ const trace=tbclPatternTraces(target,sample);
+ return trace.strong.length>0||trace.manual===true&&trace.possible.length>0;
+}
+function classroomPracticeLineCovered(s,r,line,key){
+ const colon=v=>key(String(v||'').replace(/[:：]/g,'：'));
+ const interactive=s.lessonTiming?.designRevision===CLASSROOM_DESIGN_REVISION&&r.type==='reading-practice'&&s.sourceCoverage?.practiceType==='reading-practice'&&s.activityRole==='source-reading-practice';
+ if(!interactive&&A(s.lines).some(l=>colon((l.sp?l.sp+'：':'')+l.zh).includes(colon(line))))return true;
+ // A reading worksheet may present all original questions as interactive
+ // question cards, not duplicate them as plain slides. Check BOTH the actual
+ // visible question prompt and the verified original source row verbatim
+ // (only whitespace/punctuation-width/number formatting differs).
+ if(s.lessonTiming?.designRevision!==CLASSROOM_DESIGN_REVISION||r.type!=='reading-practice'||s.sourceCoverage?.practiceType!=='reading-practice')return false;
+ const text=v=>colon(String(v||'').replace(/^\s*\d+[.．、)]\s*/u,''));
+ const target=text(line);
+ return !!target&&A(s.questions).some(q=>text(q.prompt)===target)&&A(s.sourceOriginalLines).some(l=>text((l.sp?l.sp+'：':'')+l.zh)===target);
+}
 function classroomSlideCoverage(d,slides){
  const scope=materialTeachingScope(d);if(!scope)return null;
  const key=v=>studyReaderKey(String(v||'').replace(/\[\[|\]\]/gu,'')).replace(/[⋯…]+/gu,'…').replace(/[／/]/g,'/');
  const primary=A(slides).filter(s=>s.lessonTiming?.coverageRevision===1);
  const vocab=new Set(primary.filter(s=>s.lessonTiming?.phaseId==='ppp-lex'&&s.lessonTiming?.coverageKind==='target').flatMap(s=>A(s.vocab).map(v=>key(v?.w??v))));
- const grammar=new Set(primary.filter(s=>s.lessonTiming?.phaseId==='ppp-form'&&s.lessonTiming?.coverageKind==='target'&&A(s.lines).length>=2).flatMap(s=>A(s.lessonTiming?.coverageTargets).map(key)));
+ const grammar=new Set(primary.filter(s=>s.lessonTiming?.phaseId==='ppp-form'&&s.lessonTiming?.coverageKind==='target').flatMap(s=>A(s.lessonTiming?.coverageTargets).filter(target=>classroomConstructionCovered(s,target)).map(key)));
  const expectedWords=scope.groups.flatMap(g=>g.targets);
  const missingWords=expectedWords.filter(w=>!vocab.has(key(w))),missingGrammar=scope.grammar.filter(g=>!grammar.has(key(g)));
- const revised=primary.some(s=>s.lessonTiming?.designRevision===CLASSROOM_DESIGN_REVISION);
+ const revised=primary.length>0&&primary.every(s=>s.lessonTiming?.designRevision===CLASSROOM_DESIGN_REVISION);
  const read=kind=>primary.filter(s=>s.lessonTiming?.coverageKind==='source-'+kind).flatMap(s=>A(s.lines).map(l=>key((l.sp||'')+'：'+l.zh)));
 
  const original=kind=>A(scope.sourceBatches?.[kind]).flat().map(l=>key((l.sp||'')+'：'+l.zh));
@@ -5373,7 +5399,7 @@ function classroomSlideCoverage(d,slides){
  const examples=scope.grammarExamples.flatMap(g=>g.lines.map(l=>key(g.target)+'|'+key(l.zh)));
  const missingExamples=revised?[]:examples.filter(x=>!actualExamples.includes(x));
  const lexicalExamples=A(scope.vocabExamples).map(l=>key(l.target)+'|'+key(l.zh)),actualLexical=primary.filter(s=>s.lessonTiming?.coverageKind==='vocab-examples').flatMap(s=>A(s.lines).map((l,i)=>key(A(s.lessonTiming.coverageExampleTargets)[i])+'|'+key(l.zh))),missingVocabExamples=revised?[]:lexicalExamples.filter(x=>!actualLexical.includes(x));
- const worksheet=scope.worksheet,practicePages=primary.filter(s=>s.lessonTiming?.coverageKind==='source-practice'),missingPractice=worksheet.filter(r=>!practicePages.some(s=>A(s.lessonTiming.coveragePracticeKeys).includes(r.id)&&classroomWorksheetDisplayLines(r).every(line=>A(s.lines).some(l=>key(((l.sp?l.sp+'：':'')+l.zh).replace(/[:：]/g,'：')).includes(key(line.replace(/[:：]/g,'：'))))))).map(r=>r.id);
+ const worksheet=scope.worksheet,practicePages=primary.filter(s=>s.lessonTiming?.coverageKind==='source-practice'),missingPractice=worksheet.filter(r=>!practicePages.some(s=>A(s.lessonTiming.coveragePracticeKeys).includes(r.id)&&classroomWorksheetDisplayLines(r).every(line=>classroomPracticeLineCovered(s,r,line,key)))).map(r=>r.id);
  return {vocab:expectedWords.length,missingWords,grammar:scope.grammar.length,missingGrammar,passage,examplesInMaterial:revised,examples:examples.length,missingExamples,vocabExamples:lexicalExamples.length,missingVocabExamples,practice:worksheet.length,missingPractice,ok:!missingWords.length&&!missingGrammar.length&&!missingExamples.length&&!missingVocabExamples.length&&!missingPractice.length&&passage.every(x=>x.match)};
 }
 function classroomCoverageProblem(d,slides){
@@ -7789,7 +7815,31 @@ function classroomSourceSnapshot(slides,guest=false){
  if(owner?.sourceChecked&&owner.source){try{const sourceReader=readApprovedStudy({sourceChecked:true,source:owner.source},true).reader;reader={...reader,...sourceReader,learningPlan:reader?.learningPlan};}catch{}}
  if(!reader)reader={lines:[],vocab:[],grammar:[]};
  const sectionKind=s=>s.sourceCoverage?.kind||s.lessonTiming?.coverageKind;
- const sections=A(reader.sourceSections).length?reader.sourceSections:slides.filter(s=>['vocab-examples','grammar-examples','source-practice'].includes(sectionKind(s))).map(s=>({title:slideDirectTitle(s),kind:sectionKind(s)==='source-practice'?'exercise':'example',lines:s.lines,body:s.body,imageId:s.imageId}));
+ let sections=A(reader.sourceSections).length?reader.sourceSections:slides.filter(s=>['vocab-examples','grammar-examples','source-practice'].includes(sectionKind(s))).map(s=>({title:slideDirectTitle(s),kind:sectionKind(s)==='source-practice'?'exercise':'example',lines:s.lines,body:s.body,imageId:s.imageId}));
+ // The teacher's complete, checked original material is authoritative. New
+ // slides deliberately no longer project every source example; do not let
+ // that choice remove examples or interactive source questions from the
+ // formatted material window. Guest uses its independently verified bundle.
+ if(owner?.sourceChecked===true&&owner.source){
+  try{
+   const source=materialTeachingScope(owner);
+   if(source&&!A(source.unreadable).length){
+    const line=l=>({sp:l.sp||'',zh:l.zh||'',py:l.py||'',tr:l.tr||''});
+    const vocabGroups=new Map();for(const l of A(source.vocabExamples)){if(!vocabGroups.has(l.target))vocabGroups.set(l.target,[]);vocabGroups.get(l.target).push(line(l));}
+    const originals=[...vocabGroups].map(([target,lines])=>({title:'原詞彙例句｜'+target,kind:'example',lines}));
+    originals.push(...A(source.grammarExamples).map(g=>({title:'原構式例句｜'+g.target,kind:'example',lines:A(g.lines).map(line)})));
+    const exercises=A(source.worksheet).map(r=>{const page=slides.find(s=>s.lessonTiming?.coverageKind==='source-practice'&&A(s.lessonTiming?.coveragePracticeKeys).includes(r.id));return {title:T(r.label,160)+(r.number!=null?'｜第 '+r.number+' 題':''),kind:'exercise',lines:classroomWorksheetDisplayLines(r).map(zh=>line({zh})),...(page&&slideAssetId(page.imageId)?{imageId:page.imageId}:{})};});
+    sections=[...originals,...exercises];
+    // Recover the verified original reading boundaries when all lines map in
+    // order, never infer single paragraphs from generated question text.
+    const batches=A(source.sourceBatches?.text),flat=batches.flat(),spoken=A(reader.lines).filter(l=>!l.sp),key=l=>studyReaderKey(l.zh);
+    if(flat.length&&flat.length===spoken.length&&flat.every((l,i)=>key(l)===key(spoken[i]))){
+     let i=0;const indices=A(reader.lines).map((l,n)=>l.sp?-1:n).filter(n=>n>=0);
+     reader={...reader,textParagraphs:batches.map(r=>{const a=indices.slice(i,i+r.length);i+=r.length;return a;})};
+    }
+   }
+  }catch{/* Retain full checked raw source if parsing needs teacher correction. */}
+ }
  const chart=[];
  const raw=A(reader.lines).filter(l=>l?.zh).map(l=>({...l,...(owner?{voice:lessonVoices(owner,[l])[0]||l.voice||''}:{})}));
  const paragraphGroups=A(reader.textParagraphs);
@@ -8147,7 +8197,7 @@ function normalizedSlides(value, fallbackLines){
   const body=T(v.body??v.prompt,2000),title=T(v.title,120);
   const kept={};
   if(['comparison','live-response'].includes(T(v.layoutKey,60)))kept.layoutKey=T(v.layoutKey,60);
-  for(const k of ['studentTask','lessonTiming','taskCard','sourceLesson','sourceCoverage','lessonPractice','imageId','sceneRequired','imagePalette','imageSceneKey','slideKeywordGloss','teacherGuide'])if(v[k]!=null)kept[k]=v[k];
+  for(const k of ['studentTask','lessonTiming','taskCard','sourceLesson','sourceCoverage','lessonPractice','imageId','sceneRequired','imagePalette','imageSceneKey','slideKeywordGloss','teacherGuide','activityRole','vocabularyOverview','paragraphs','sourceLineIndices','sourceOriginalLines'])if(v[k]!=null)kept[k]=v[k];
   if(T(v.studentTask,400))kept.studentTask=T(v.studentTask,400);
   return {title,body,studentTitle:T(v.studentTitle,120),sceneDescription:T(v.sceneDescription??v.scene,450),teacherNotes:T(v.teacherNotes??v.notes,2000),questions,lines,vocab,stage:T(v.stage,80),objective:T(v.objective,250),hidePrompts:v.hidePrompts===true,...kept,...(okImage(v.image)?{image:v.image,alt:T(v.alt,160)}:{}),...(okAudio(v.voice)?{voice:v.voice}:{} )};
  }).filter(v=>v.title||v.body||v.questions.length||v.lines.length||v.vocab.length||v.image||v.voice||v.studentTask).map((v,i)=>({...v,title:v.title||'投影片 '+(i+1)}));
