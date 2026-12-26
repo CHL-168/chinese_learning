@@ -6,6 +6,7 @@ const imageId='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',foreignId='cccccccc-cccc-4c
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
 const wav=Buffer.alloc(8044);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);wav.fill(128,44);
 const sample='data:audio/wav;base64,'+wav.toString('base64');
+const azureMp3='data:audio/mpeg;base64,'+fs.readFileSync(require('node:path').join(__dirname,'../assets/listening-cue.mp3')).toString('base64');
 const imagePath=teacher+'/'+imageId+'.png',files=new Map(),ids=new Map(),ledger=new Map();
 const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'教師設定新情境'};
 (async()=>{
@@ -48,7 +49,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
    if(op==='huayu-azure-tts'){
     tts.push(args.text);
     if(tts.length===2&&audioFails){audioFails=false;return route.fulfill({headers,status:503,json:{error:'測試暫時失敗'}});}
-    json={provider:'azure',audio:sample};
+    json={provider:'azure',audio:azureMp3,voices:[args.voice==='male'?'zh-TW-YunJheNeural':'zh-TW-HsiaoChenNeural']};
    }
    if(op==='activity_media_storage_status')json={ok:true,bucket:'huayu-activity-media',maxAssetBytes:1048576};
    if(op==='study_audio_asset')json={ok:true,audio:null};

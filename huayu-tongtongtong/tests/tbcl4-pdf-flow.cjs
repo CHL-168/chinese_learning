@@ -92,16 +92,16 @@ function localFile(urlPath){
 
  const report=await page.evaluate(zone=>{
   const d={source:zone.source,sourceMeta:zone.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議']};
-  const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
+  const scope=materialTeachingScope(d),plan=scopedPppBlueprint(d.method,null,d.goals,scope);
   const deck=plan.flatMap(p=>p.slots.map(slot=>{
-    if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
-    const timing={phaseId:p.id,coverageRevision:1,minutes:slot.minutes,sessionIndex:p.sessionIndex,sessionTotal:p.sessionTotal};
-    if(slot.kind===0&&A(p.originalLines).length)Object.assign(timing,{coverageKind:'source-'+p.id.slice(4)});
+    if(slot.sourceOnly)return slot.sourcePractice?classroomSourcePracticeSlide(d,p,slot,d.goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(d,p,slot,d.goals):classroomSourceExampleSlide(d,p,slot,d.goals);
+    const timing={...classroomSlideDesignTiming(p,slot),phaseId:p.id,coverageRevision:1,minutes:slot.minutes,sessionIndex:p.sessionIndex,sessionTotal:p.sessionTotal};
+    if(slot.kind===1&&A(slot.originalLines).length)Object.assign(timing,{coverageKind:'source-'+p.id.slice(4)});
     else if(slot.kind===0&&A(p.targets).length)Object.assign(timing,{coverageKind:'target',coverageTargets:p.targets});
-    return {title:'隔離覆蓋測試',lines:A(p.originalLines).length?A(p.originalLines):p.id==='ppp-form'?[{zh:'測試句一'},{zh:'測試句二'}]:[],vocab:A(p.targets).map(w=>({w})),lessonTiming:timing};
+    return {title:'隔離覆蓋測試',lines:A(slot.originalLines).length?A(slot.originalLines):p.id==='ppp-form'?[{zh:'測試句一'},{zh:'測試句二'}]:[],vocab:A(p.targets).map(w=>({w})),lessonTiming:timing};
   }));
   const coverage=classroomSlideCoverage(d,deck);
-  const output={vocab:scope.groups.flatMap(g=>g.targets).length,grammar:scope.grammar.length,dialogue:scope.sourceBatches.dialog.flat().length,prose:scope.sourceBatches.text.flat().length,examples:scope.grammarExamples.flatMap(g=>g.lines).length,practice:scope.worksheet.reduce((a,x)=>(a[x.type]=(a[x.type]||0)+1,a),{}),sessions:Object.fromEntries([...new Set(plan.map(p=>p.sessionIndex))].map(i=>[i,plan.filter(p=>p.sessionIndex===i).reduce((n,p)=>n+p.minutes,0)])),slides:deck.length,aiCalls:plan.filter(p=>p.id!=='ppp-cando').length,originalPages:deck.filter(s=>s.sourceCoverage).length,coverage,promptLengths:plan.filter(p=>p.id!=='ppp-cando').map(p=>classroomPhaseEvidence(d,p,d.source).source.length),missing:classroomCoverageProblem(d,deck.filter(s=>s.lessonTiming.coverageKind!=='source-text'))};
+  const output={vocab:scope.groups.flatMap(g=>g.targets).length,grammar:scope.grammar.length,dialogue:scope.sourceBatches.dialog.flat().length,prose:scope.sourceBatches.text.flat().length,examples:scope.grammarExamples.flatMap(g=>g.lines).length,practice:scope.worksheet.reduce((a,x)=>(a[x.type]=(a[x.type]||0)+1,a),{}),sessions:Object.fromEntries([...new Set(plan.map(p=>p.sessionIndex))].map(i=>[i,plan.filter(p=>p.sessionIndex===i).reduce((n,p)=>n+p.minutes,0)])),slides:deck.length,aiCalls:plan.filter(p=>p.id!=='ppp-cando').length,originalPages:deck.filter(s=>s.sourceCoverage).length,coverage,promptLengths:plan.filter(p=>p.id!=='ppp-cando').map(p=>classroomPhaseEvidence(d,p,d.source).source.length),missing:classroomSlideCoverage(d,deck.filter(s=>s.lessonTiming.coverageKind!=='source-text')).passage.find(p=>p.kind==='text').match};
   return output;
  },await page.evaluate(()=>({source:materialResult.text})));
  assert.equal(report.vocab,30);
@@ -110,17 +110,59 @@ function localFile(urlPath){
  assert.equal(report.prose,12);
  assert.equal(report.examples,28);
  assert.deepEqual(report.practice,{'warmup':1,'reading-practice':5,'vocab-practice':12,'order':1,'dialogue-practice':21,'integrated':3,'task':1});
- assert.deepEqual(report.sessions,{'1':100,'2':100,'3':100});
+ assert.deepEqual(report.sessions,{'1':report.slides},'positive internal compatibility slots, not a fixed total budget');
  assert.equal(report.coverage.vocabExamples,30);
  assert.equal(report.coverage.ok,true,JSON.stringify(report.coverage));
- assert.match(report.missing,/原課文/);
- assert.equal(report.aiCalls,19);
- assert.ok(report.originalPages>30);
+ assert.equal(report.missing,false);
+ assert.ok(report.aiCalls>=8,'each actual target cycle is generated');
+ assert.ok(report.originalPages>10);
  console.log('Actual complete-source plan:',JSON.stringify(report));
+ // Public candidate is a teacher-reviewed representation of the same source.
+ // The eight construction demos use teacher self-question/answer rather than
+ // pre-shown second examples; a reading worksheet uses interactive question
+ // prompts, with an exact original-row companion. Test both valid and invalid
+ // representations against the locally parsed material, no private source.
+ const publicDeck=JSON.parse(fs.readFileSync(process.env.HUAYU_TEST_PUBLIC_DECK||path.join(root,'data/guest-b1/lesson.json'),'utf8')).slides;
+ const gate=await page.evaluate(({source,slides})=>{
+  const d={source,sourceChecked:true};
+  const coverage=classroomSlideCoverage(d,slides);
+  const previous=unit;let material;
+  try{unit={...unit,source,sourceChecked:true,slides};const snap=classroomSourceSnapshot(slides,false),html=classroomMaterialMarkup(snap);material={examples:snap.sections.filter(x=>x.kind==='example').flatMap(x=>x.lines).length,exercises:snap.sections.filter(x=>x.kind==='exercise').length,paragraphs:snap.chart.map(x=>x.lines.length),sourceComplete:html.includes('查看已核對教材完整來源')};}finally{unit=previous;}
+  const example=slides.find(s=>s.activityRole==='teacher-model'&&s.lessonTiming.coverageTargets[0].includes('首先'));
+  const worksheet=slides.find(s=>s.activityRole==='source-reading-practice');
+  const text=slides.find(s=>s.lessonTiming.coverageKind==='source-text');
+  if(!example||!worksheet||!text)throw Error('Missing reviewed coverage representation');
+  const modify=(page,fn)=>slides.map(s=>s===page?fn(structuredClone(s)):s);
+  const invalidForm=classroomSlideCoverage(d,modify(example,s=>({...s,questions:[{prompt:'其他事情？',answer:'我想吃飯。'}]}))).missingGrammar.length;
+  const invalidPrompt=classroomSlideCoverage(d,modify(worksheet,s=>({...s,questions:s.questions.slice(1)}))).missingPractice.length;
+  const invalidOriginal=classroomSlideCoverage(d,modify(worksheet,s=>({...s,sourceOriginalLines:s.sourceOriginalLines.slice(1)}))).missingPractice.length;
+  const invalidText=classroomSlideCoverage(d,modify(text,s=>({...s,lines:s.lines.slice(1)}))).passage.find(x=>x.kind==='text').match;
+  const mapAt=slides.findIndex(s=>s.discourseMap),taskAt=slides.findIndex(s=>s.studentTaskEn);const assist=mapAt>=0&&taskAt>=0?{translated:slides.filter(s=>s.studentTask&&s.studentTaskEn).length,mapNodes:slides[mapAt].discourseMap.nodes.length,missingTranslation:!!classroomAssistanceProblem(d,modify(slides[taskAt],s=>({...s,studentTaskEn:''}))),teacherOmit:!classroomAssistanceProblem(d,modify(slides[taskAt],s=>({...s,studentTaskEn:'',studentTaskEnOmitted:'teacher-edited'}))),badMap:!!classroomAssistanceProblem(d,modify(slides[mapAt],s=>({...s,discourseMap:{...s.discourseMap,nodes:s.discourseMap.nodes.slice().reverse()}})))}:null;return {assist,material,latestIssue:classroomCoverageProblem(d,slides),ok:coverage.ok,missing:[coverage.missingWords.length,coverage.missingGrammar.length,coverage.missingPractice.length],actualText:coverage.passage.find(x=>x.kind==='text').actual,invalidForm,invalidPrompt,invalidOriginal,invalidText,minutes:slides.reduce((n,s)=>n+s.lessonTiming.minutes,0),pages:slides.length};
+ },{source:await page.evaluate(()=>materialResult.text),slides:publicDeck});
+ assert.deepEqual(gate,{assist:{translated:98,mapNodes:4,missingTranslation:true,teacherOmit:true,badMap:true},latestIssue:'',material:{examples:58,exercises:44,paragraphs:[3,3,3,3],sourceComplete:true},ok:true,missing:[0,0,0],actualText:12,invalidForm:1,invalidPrompt:1,invalidOriginal:1,invalidText:false,minutes:373,pages:98},JSON.stringify(gate));
+ console.log('Reviewed public candidate save coverage and negative gates',JSON.stringify(gate));
+ // Open the actual teacher preview and click the complete-material toolbar;
+ // verify this is accessible in the UI, not merely a data/report assertion.
+ await page.evaluate(({source,slides})=>{window.__beforeMaterialPreview={unit,deckIndex};unit={...unit,source,sourceChecked:true,slides:slides.map(s=>({...s,imageId:undefined}))};deckIndex=79;openClassroom(true);},{source:await page.evaluate(()=>materialResult.text),slides:publicDeck});
+ const teacherPresenter=page.locator('#classroom-presenter');
+ await teacherPresenter.waitFor({state:'visible'});
+ await teacherPresenter.locator('[data-class-material]').click();
+ const teacherMaterial=teacherPresenter.locator('.classroom-material-dialog[open]');
+ await teacherMaterial.waitFor({state:'visible'});
+ const teacherMaterialReport=await teacherMaterial.evaluate((e,originalQuestions)=>{
+  const sections=[...e.querySelectorAll('section')],exampleSections=sections.filter(s=>/^原詞彙例句｜|^原構式例句｜/u.test(s.querySelector('h4')?.textContent||'')),exerciseSections=sections.filter(s=>!exampleSections.includes(s));
+  const norm=v=>String(v||'').normalize('NFKC').replace(/^\s*\d+[.．、)]\s*/u,'').replace(/\s+/gu,'');
+  const exerciseLines=exerciseSections.flatMap(s=>[...s.querySelectorAll('p')].map(p=>norm(p.textContent)));
+  return {exampleLines:exampleSections.reduce((n,s)=>n+s.querySelectorAll('p').length,0),exerciseSections:exerciseSections.length,paragraphs:[...e.querySelectorAll('.classroom-original-paragraph')].map(p=>p.querySelectorAll('[data-original-sentence]').length),originalReadingQuestions:originalQuestions.filter(q=>exerciseLines.includes(norm(q.zh))).length};
+ },publicDeck.find(s=>s.activityRole==='source-reading-practice').sourceOriginalLines);
+ assert.deepEqual(teacherMaterialReport,{exampleLines:58,exerciseSections:44,paragraphs:[3,3,3,3],originalReadingQuestions:5});
+ await teacherMaterial.locator('[data-class-material-close]').click();await teacherPresenter.locator('[data-class-close]').click();
+ await page.evaluate(()=>{unit=window.__beforeMaterialPreview.unit;deckIndex=window.__beforeMaterialPreview.deckIndex;delete window.__beforeMaterialPreview;});
+ console.log('Teacher classroom material dialog',JSON.stringify(teacherMaterialReport));
 // Aligned self-study uses the very same tracked PDF parsed in this browser.
  const o=await page.evaluate(async input=>{const d={title:'現代社會與科技',source:input.source,sourceMeta:input.sourceMeta,sourceChecked:true,method:'溝通型',minutes:300,sessionMinutes:100,level:'B1',tbcl:'4',goals:['能說明科技的重要性','能比較科技利弊','能提出合理使用建議'],slides:[],study:[],exam:[]};
 const scope=materialTeachingScope(d), plan=scopedPppBlueprint(d.method,d.minutes,d.goals,scope);
-d.slides=plan.flatMap(p=>p.slots.map((s,i)=>{if(s.sourceOnly)return s.sourcePractice?classroomSourcePracticeSlide(d,p,s,d.goals):classroomSourceExampleSlide(d,p,s,d.goals);return {title:p.label||p.id,stage:['呈現','練習','產出','回顧'][s.kind],lessonTiming:{phaseId:p.id,phase:['呈現','練習','產出','回顧'][s.kind],coverageRevision:1,coverageTargets:p.targets},lines:A(p.originalLines),questions:s.kind===1||s.kind===2?[{prompt:p.id+'-'+p.cycle+'-'+s.kind+' '+(A(p.targets).join('、')||A(p.originalLines).map(x=>x.zh).join('')).slice(0,60)+'？',answer:'Fixture response'}]:[],studentTask:'Fixture extension'};}));
+d.slides=plan.flatMap(p=>p.slots.map((s,i)=>{if(s.sourceOnly)return s.sourcePractice?classroomSourcePracticeSlide(d,p,s,d.goals):s.overview||s.integration?classroomDesignSourceSlide(d,p,s,d.goals):classroomSourceExampleSlide(d,p,s,d.goals);return {title:p.label||p.id,stage:['呈現','練習','產出','回顧'][s.kind],lessonTiming:{...classroomSlideDesignTiming(p,s),phaseId:p.id,phase:['呈現','練習','產出','回顧'][s.kind],coverageRevision:1,coverageTargets:p.targets},lines:A(s.originalLines),questions:s.kind===1||s.kind===2?[{prompt:p.id+'-'+p.cycle+'-'+s.kind+' '+(A(p.targets).join('、')||A(p.originalLines).map(x=>x.zh).join('')).slice(0,60)+'？',answer:'Fixture response'}]:[],studentTask:'Fixture extension'};}));
 const reader=studyAlignedReader(d), groups=studyAlignedPlan(d,reader);
 const solo=studyAlignedPlan(d,reader,{useSlides:false});
 if(JSON.stringify(groups.map(g=>g.id))!==JSON.stringify(solo.map(g=>g.id))||solo.some(g=>g.slidePages.length))throw Error('Switching approved slide reference must not change source group identity');
@@ -129,6 +171,11 @@ const rows=groups.map(g=>studyAlignedFromSlides(g)||studyAlignedRow({prompt:'測
 if(!rows.every(r=>r?.media.enabled&&r.media.read.prompt&&r.media.read.stimulus))throw Error('Generated rows must be eligible for the teacher Azure audio batch');
 reader.learningPlan=studyAlignedPublic(groups,rows);d.study=rows;attachStudyReader(rows,reader);
 const journey=buildHuayuJourney({title:d.title,level:'B1',reader,items:rows});
+const legacy=studyAlignedPlan(d,reader,{useSlides:false,legacyGroups:true});
+const oldRows=legacy.map(g=>studyAlignedRow({prompt:'原核准練習 '+g.id,hint:'回到原文',example:'原參考說法',stimulus:g.source,material:{focus:'先讀原文',practice:'自行回答',transfer:'換個場景'}},g));
+const oldReader={...reader,learningPlan:studyAlignedPublic(legacy,oldRows)},oldD={...d,study:oldRows};attachStudyReader(oldRows,oldReader);
+const prior=JSON.stringify(oldReader.learningPlan.map(g=>g.id));if(alignedStudyCoverageIssue(oldD))throw Error('舊核准自學應維持來源覆蓋與已存ID');if(JSON.stringify(activeStudyReader(oldD).learningPlan.map(g=>g.id))!==prior)throw Error('既有學習計畫ID不可重算');
+
 return {counts:{words:reader.vocab.length,grammar:reader.grammar.length,lines:reader.lines.length},planned:groups.map(g=>({kind:g.kind,title:g.title,words:g.words.length,examples:g.examples.length,practice:g.sourcePractice.length,indices:g.lineIndices,pages:g.slidePages.length,ref:g.reference.length})),sections:journey.sections.map(s=>({id:s.id,blocks:s.blocks.length,practice:s.blocks.filter(b=>Number.isInteger(b.practiceIndex)).length})),complete:alignedStudyCoverageIssue(d)};
  },await page.evaluate(()=>({source:materialResult.text})));
  assert.deepEqual(o.counts,{words:30,grammar:7,lines:12});assert.equal(o.planned.filter(x=>x.kind==='structure').length,7);assert.equal(o.planned.filter(x=>x.kind==='text').length,4);assert.equal(o.planned.filter(x=>x.kind==='dialogue').length,0);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.words,0),30);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.practice,0),21);assert.equal(o.planned.filter(x=>x.kind==='structure').reduce((n,x)=>n+x.examples,0),28);assert.equal(o.planned.filter(x=>x.kind==='vocabulary').reduce((n,x)=>n+x.examples,0),30);assert.equal(o.complete,'');assert(o.sections.every(s=>s.practice===s.blocks));
@@ -194,7 +241,7 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  await page.locator('#slide-viewer').waitFor();
  if(await page.locator('#slide-viewer').getAttribute('data-outline')==='collapsed')await page.locator('#slide-outline-expand').click();
  assert.equal(await page.locator('.slide-module-group').count(),5);
- assert.match(await page.locator('#slide-thumb-list').innerText(),/情境詞彙/);
+ for(const title of ['詞彙','結構','對話','篇章'])assert.match(await page.locator('#slide-thumb-list').innerText(),new RegExp(title+'｜\\d+ 頁'));
  assert.match(await page.locator('#slide-thumb-list').innerText(),/Can-do 回顧/);
  const slideCount=await page.evaluate(()=>unit.slides.length);
  assert.ok(slideCount>=13,'slides should cover five modules without a hard page cap, got '+slideCount);

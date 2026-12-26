@@ -70,3 +70,75 @@ test('teacher-approved original lines are passed to model as source evidence and
  body.phase.originalLines[0].zh='教材沒有的原文。';
  assert.equal(readInput(body),null);
 });
+
+test('revision2 edge requires complete target use, same picture and deferred production',()=>{
+ const body=request('ppp-lex',[slot(1),slot(2),slot(3)]);
+ body.source='在公園旁邊搭公車，學生討論在公園集合。其他朋友也在等他們。';
+ body.phase.targets=['公園','公車'];body.phase.designRevision=2;
+ const req=readInput(body);assert.equal(req.phase.designRevision,2);
+ assert.match(makePrompt(req).prompt,/完全相同 sceneDescription/);
+ assert.match(makePrompt(req).prompt,/studentTask 明列本組全部/);
+ const q=(prompt,answer)=>({prompt,answer}),pic='公園旁的兩個學生在公車站討論集合。';
+ const intro={...example,sceneDescription:pic,lines:[{zh:'學生搭公車。'},{zh:'他們到公園。'}],vocab:[{w:'公車'},{w:'公園'}]};
+ const practice={...example,sceneDescription:pic,questions:[q('他們怎麼去？','搭公車。'),q('他們去哪裡？','到公園。')]};
+ const prod={...example,sceneDescription:'小美在公園外等公車。',studentTask:'看圖說明，再談自己怎麼使用公車到公園。',questions:[q('看圖她在等什麼？','她在等公車。'),q('你想去哪裡？','我想去公園。')]};
+ const output=(s2=practice,s3=prod)=>shapeOutput({slidesBySlot:{s1:intro,s2,s3}},req);
+ assert.ok(output());
+ assert.equal(output({...practice,sceneDescription:'另一張無關圖片'}),null);
+ assert.equal(output(practice,{...prod,studentTask:'用公園說話'}),null);
+ assert.equal(output(practice,{...prod,lines:[{zh:'這裡提前顯示答案。'}]}),null);
+ const integrated=request('ppp-lex',[slot(3)]);integrated.source='公園、公車、商場、圖書館、咖啡。這些是本課已核對的五個詞。學生正在練習共同情境。';
+ integrated.phase.targets=['公園','公車','商場','圖書館','咖啡'];integrated.phase.designRevision=2;integrated.phase.integrated=true;
+ assert.ok(readInput(integrated));delete integrated.phase.integrated;assert.equal(readInput(integrated),null);
+});
+test('revision2 prose practice must return each complete source sentence, not unrelated fragments',()=>{
+ const body=request('ppp-text',[slot(2)]);body.source='先買菜，再回家洗菜。洗完菜以後，大家一起做飯。最後大家一起吃飯。';
+ body.phase.designRevision=2;body.phase.slots[0].sourceLines=[{zh:'先買菜，再回家洗菜。'},{zh:'洗完菜以後，大家一起做飯。'}];
+ const req=readInput(body);assert.ok(req);assert.equal(req.phase.slots[0].sourceLines.length,2);
+ const candidate={...example,lines:body.phase.slots[0].sourceLines,questions:[{prompt:'先做什麼？',answer:'先買菜，再回家洗菜。'},{prompt:'接著做什麼？',answer:'洗完菜以後，大家一起做飯。'}]};
+ assert.ok(shapeOutput({slidesBySlot:{s2:candidate}},req));
+ assert.equal(shapeOutput({slidesBySlot:{s2:{...candidate,questions:[{prompt:'先做什麼？',answer:'買菜。'}]}}},req),null);
+ body.phase.slots[0].sourceLines=[{zh:'這句不在原文裡。'}];assert.equal(readInput(body),null);
+});
+
+test('latest edge permits one complete P3 task, rejects same scene, missing task metadata and fake extension source',()=>{
+ const body=request('ppp-lex',[slot(3)]);body.source='公園、公車是已核對教材詞。學生去公園搭公車，和同伴說明安排。';
+ Object.assign(body.phase,{targets:['公園','公車'],designRevision:2,pedagogyRevision:3});
+ const req=readInput(body),task={mode:'communicative',role:'學生',audience:'同學',purpose:'安排交通',product:'一段完整安排',scaffold:[],referenceOptional:true};
+ const prod={...example,sceneDescription:'新車站兩位學生看路線圖。',studentTask:'向同伴使用公園、公車說明交通安排。',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園，然後在門口見面。'}]};
+ assert.ok(shapeOutput({slidesBySlot:{s3:prod}},req));
+ assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,productionTask:{...task,role:''}}}},req),null);
+ assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,questions:[{prompt:'說明安排。',answer:'只去公園。'}]}}},req),null);
+ assert.match(makePrompt(req).prompt,/無需固定兩道提問/);
+ const d=request('ppp-dialog',[slot(1),slot(2),slot(3)]);Object.assign(d.phase,{designRevision:2,pedagogyRevision:3,extensionDialogue:true});
+ const dr=readInput(d);assert.ok(dr);assert.match(makePrompt(dr).prompt,/延伸教材，非教材原文/);
+ const lines=[{sp:'甲',zh:'你去公園嗎？'},{sp:'乙',zh:'去。'},{sp:'甲',zh:'下午三點？'},{sp:'乙',zh:'好。'}],pic='兩人在公園入口談計畫。',intro={...example,sceneDescription:pic,lines},practice={...intro},output=(a=intro,b=practice,c=prod)=>shapeOutput({slidesBySlot:{s1:a,s2:b,s3:c}},dr);
+ assert.ok(output());assert.equal(output(intro,{...practice,lines:lines.slice(1)}),null);assert.equal(output(intro,practice,{...prod,sceneDescription:pic}),null);
+ d.phase.originalLines=[{sp:'甲',zh:source}];assert.equal(readInput(d),null);
+});
+
+test('R5 shares one generation response for task English; missing, placeholder or translated-away target is rejected',()=>{
+ const body=request('ppp-lex',[slot(3)]);body.source='在公園旁邊搭公車，學生討論公園集合。其他朋友也在等。';Object.assign(body.phase,{targets:['公園','公車'],designRevision:2,pedagogyRevision:3,assistanceRevision:1});
+ const req=readInput(body);assert.ok(req);const prompt=makePrompt(req);assert.ok(prompt.schema.properties.slidesBySlot.properties.s3.required.includes('studentTaskEn'));assert.match(prompt.prompt,/不翻譯課文、對話、例句、參考答案/);
+ const task={mode:'communicative',role:'學生',audience:'同學',purpose:'安排',product:'完整安排',scaffold:[],referenceOptional:true};
+ const prod={...example,sceneDescription:'新車站兩人看路線圖。',studentTask:'向同伴使用公園、公車說明交通安排。',studentTaskEn:'Explain your travel plan to your partner using 「公園」 and 「公車」.',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園。'}]};
+ const out=x=>shapeOutput({slidesBySlot:{s3:x}},req);assert.equal(out(prod).slides[0].studentTaskEn,prod.studentTaskEn);for(const en of ['', '???','Use park and bus to explain your plan.'])assert.equal(out({...prod,studentTaskEn:en}),null);
+ const legacy={...body,phase:{...body.phase,assistanceRevision:0}};assert.ok(shapeOutput({slidesBySlot:{s3:{...prod,studentTaskEn:''}}},readInput(legacy)));
+});
+test('R5 discourse maps follow actual genre and all ordered exact source sentence indices; unsafe map omitted or rejected',()=>{
+ const body=request('ppp-text',[{...slot(1),readingComprehension:true}]);
+ const originalLines=['小明收到朋友的邀請。','他忘了帶雨傘。','朋友把雨傘借給他。','兩人一起到公園。','他們開心地回家。'].map(zh=>({sp:'',zh}));
+ body.source=originalLines.map(l=>l.zh).join('');Object.assign(body.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,originalLines,sourceGroups:[[0],[1,2],[3,4]]});
+ const req=readInput(body);assert.ok(req);assert.ok(makePrompt(req).schema.properties.slidesBySlot.properties.s1.required.includes('discourseMap'));
+ const node=(label,summary,icon,ids)=>({label,summary,icon,sourceLineIndices:ids});
+ const map={genre:'敘事',title:'一起去公園',nodes:[node('起因','收到邀請','context',[0]),node('問題與解決','忘帶傘，朋友借傘','problem',[1,2]),node('結果','一起出遊回家','result',[3,4])]};
+ const row={...example,studentTask:'',studentTaskEn:'',lines:[],questions:[{prompt:'事情怎麼發展？',answer:'朋友借傘後一起出遊。'}],discourseMap:map};
+ const out=x=>shapeOutput({slidesBySlot:{s1:x}},req);
+ assert.deepEqual(out(row).slides[0].discourseMap,map);
+ const explanation={genre:'說明',title:'原文情境說明',nodes:[node('情境','接受邀請及未帶傘','context',[0,1]),node('後續','借傘並出遊','process',[2,3,4])]};
+ assert.deepEqual(out({...row,discourseMap:explanation}).slides[0].discourseMap,explanation,'variable node counts; no fixed four');
+ for(const nodes of [map.nodes.slice().reverse(),map.nodes.slice(1),[...map.nodes,{...map.nodes[0],sourceLineIndices:[0]}],[...map.nodes.slice(0,2),node('虛構','超出原文','result',[3,4,5])]])assert.equal(out({...row,discourseMap:{...map,nodes}}),null);
+ assert.ok(out({...row,discourseMap:{genre:'',title:'',nodes:[]}}),'insufficient evidence may abstain; no fake map');
+ assert.equal(out({...row,studentTaskEn:'Translate the whole article.'}),null,'no English aid on a no-task page');
+ body.phase.sourceGroups=[[0,2],[1,3,4]];assert.equal(readInput(body),null);
+});

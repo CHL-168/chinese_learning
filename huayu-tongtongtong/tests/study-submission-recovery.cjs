@@ -50,6 +50,7 @@ const question=i=>'認識臺灣測試題 '+(i+1);
   await p.locator('#who').fill('h000000000000001');await p.locator('#pass').fill('fixture');
   await p.getByRole('button',{name:'登入',exact:true}).click();
   await p.locator('[data-study-mode=practice]').click();
+  await p.locator('[data-journey-legacy-practice]').click();
   const heading=(name)=>p.getByRole('heading',{name,exact:true}).first();
   const exact=name=>p.getByRole('button',{name,exact:true}).first();
   const text=async value=>{

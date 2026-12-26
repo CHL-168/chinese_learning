@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const {fixtureSlides}=require('./support/ppp-mock.cjs');
 const html = fs.readFileSync(process.argv[2] || path.join(__dirname, '../launch.html'), 'utf8');
 const vendor = fs.readFileSync(path.join(__dirname, '../vendor/pinyin-pro-3.29.5.js'), 'utf8');
 const index = JSON.parse(fs.readFileSync(path.join(__dirname,'../data/tbcl-2026-index.json'),'utf8'));
@@ -48,11 +49,11 @@ const fixtures = [unfamiliar,ocrControl];
 if (process.env.HUAYU_SOURCE_FIXTURE) fixtures.push(JSON.parse(fs.readFileSync(process.env.HUAYU_SOURCE_FIXTURE, 'utf8')));
 const normalize=o=>String(o).normalize('NFKC').replace(/\s+/gu,'').replace(/[⋯…]+/gu,'…');
 const key=l=>normalize((l.sp||'')+':'+l.zh);
-const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dialog']:[]),...(x.text.length?['ppp-text']:[]),'ppp-cando'];
+const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.length?['ppp-text']:[])];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[];
+  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[], draftCalls=[],privateDraft=require('./fixture-prep-drafts.cjs')();
   page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
@@ -69,6 +70,8 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    else if(op.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
    else if(op.endsWith('_history'))json={classes:[],assignments:[],work:[]};
    else if(op.endsWith('_snapshot_list'))json=[];
+   else if(op.endsWith('_prep_drafts'))json=privateDraft.respond(q.postDataJSON());
+   else if(op==='huayu-teaching-draft'){const body=q.postDataJSON();draftCalls.push(body.phase.id);json=fixtureSlides(body);}
    else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
    return r.fulfill({json,headers:cors});
   });
@@ -85,9 +88,9 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
     let scope=typeof materialTeachingScope==='function'?materialTeachingScope(material):null;
     const methods=['溝通型','任務型','構式型'];
     const plans=methods.map(method=>{
-     const phases=typeof scopedPppBlueprint==='function'?scopedPppBlueprint(method,100,goals,scope):pppBlueprint(method,100,goals);
+     const phases=scopedPppBlueprint(method,null,goals,scope);
      return {method,minutes:phases.reduce((n,x)=>n+x.minutes,0),slotMinutes:phases.flatMap(x=>x.slots).reduce((n,x)=>n+x.minutes,0),
-      phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
+      phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,integrated:x.integrated===true,extensionDialogue:x.extensionDialogue===true,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
     });
     return {vocab:survey.vocab.map(x=>x.w),origins:survey.vocab.reduce((a,w)=>(a[w.origin]=(a[w.origin]||0)+1,a),{}),grammar:survey.grammar,dialog:survey.dialog.map(x=>({sp:x.sp,zh:x.zh})),text:survey.text.map(x=>({sp:x.sp,zh:x.zh})),groups:survey.groups.flatMap(g=>g.words.map(w=>w.w)),warning:survey.warn,scope,plans};
    },f);
@@ -99,18 +102,37 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    assert.deepEqual(report.text.map(x=>normalize(x.zh)).join(''),f.text.map(x=>normalize(x.zh)).join(''),'all original prose content in order');
    assert.deepEqual(report.groups.map(normalize).sort(),f.vocab.map(normalize).sort(),'every target word assigned');
    for(const plan of report.plans){
-    assert.equal(plan.minutes,100);assert.equal(plan.slotMinutes,100);
+    assert.equal(plan.minutes,plan.slotMinutes);assert.ok(plan.minutes>0);
     const active=[...new Set(plan.phases.map(p=>p.id))];
-    assert.deepEqual(active,expectedPlanModules(f),f.title+' must not invent nonexistent source modules');
-    for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:[0,1,2],p.title+' separate 3P steps');
-    const terms=plan.phases.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets.map(normalize));
+    assert.deepEqual(active,expectedPlanModules(f),f.title+' must distinguish extension and original dialogue');
+    assert.equal(plan.phases.find(p=>p.id==='ppp-dialog').extensionDialogue,!f.dialog.length);
+    for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:p.integrated?[2]:[0,1,2],p.title+' separate 3P steps');
+    const terms=plan.phases.filter(x=>x.id==='ppp-lex'&&!x.integrated).flatMap(x=>x.targets.map(normalize));
     const patterns=plan.phases.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets.map(normalize));
     assert.deepEqual(terms.sort(),f.vocab.map(normalize).sort(),'complete vocabulary cycles in confirmed plan');
+    assert.deepEqual(plan.phases.filter(x=>x.integrated).flatMap(x=>x.targets.map(normalize)).sort(),f.vocab.map(normalize).sort(),'full unit vocabulary integration');
     assert.deepEqual(patterns.sort(),f.grammar.map(normalize).sort(),'complete construction cycles in confirmed plan');
    }
    assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
   }
 
+  const latestGate=await page.evaluate(()=>{
+   const d={source:'【篇章】\n小美先買菜，再回家洗菜。她把菜洗好以後，大家一起煮飯。',sourceChecked:true,method:'溝通型',goals:['能說明活動順序']};
+   const plan=scopedPppBlueprint(d.method,null,d.goals,materialTeachingScope(d)),talk=[{sp:'甲',zh:'你要做飯嗎？'},{sp:'乙',zh:'對，我先買菜。'},{sp:'甲',zh:'接著呢？'},{sp:'乙',zh:'回家一起煮飯。'}],picture='廚房裡兩個人準備食材。',newPicture='教室中有人準備小組活動。',prod={mode:'communicative',role:'組員',audience:'同學',purpose:'說明準備流程',product:'完整有序的安排',scaffold:['先說準備','再說成果'],referenceOptional:true};
+   const deck=plan.flatMap(p=>p.slots.map(slot=>{
+    if(slot.sourceOnly)return classroomDesignSourceSlide(d,p,slot,d.goals);
+    const lessonTiming={...classroomSlideDesignTiming(p,slot),phaseId:p.id,coverageRevision:1};
+    const row={title:'活動',studentTitle:'活動',lessonTiming,lines:[],vocab:[],questions:[{prompt:'你怎麼說？',answer:'先準備，再一起完成。'}],sceneDescription:picture};
+    if(p.extensionDialogue){row.title='情境對話（延伸教材，非教材原文）';row.dialogueOrigin='extension';row.sourceCoverage={kind:'dialogue-extension',sourceRole:'extension'};if(slot.kind!==2)row.lines=talk;}
+    if(p.id==='ppp-text'&&slot.kind===1){row.lines=slot.originalLines;lessonTiming.coverageKind='source-text';row.questions=slot.originalLines.map(l=>({prompt:'你怎麼說？',answer:l.zh}));}
+    if(slot.kind===2){row.sceneDescription=newPicture;row.studentTask='向同學說明新情境的準備流程。';row.studentTaskEn='Explain the preparation process in the new situation to your classmates.';row.productionTask=prod;}
+    return row;
+   }));
+   const fail=rows=>!!classroomCoverageProblem(d,rows),map=(predicate,update)=>deck.map(s=>predicate(s)?update(s):s),ext=s=>s.dialogueOrigin==='extension',p3=s=>s.lessonTiming.stage==='P3',text=s=>s.lessonTiming.phaseId==='ppp-text';
+   return {valid:!fail(deck),originalDialogue:classroomSlideCoverage(d,deck).passage.find(p=>p.kind==='dialog').actual,missingExtension:fail(deck.filter(s=>!(ext(s)&&p3(s)))),fakeSource:fail(map(ext,s=>({...s,sourceCoverage:{kind:'dialog',sourceRole:'original'}}))),missingReading:fail(deck.filter(s=>s.lessonTiming.readingStage!=='source')),sameScene:fail(map(s=>text(s)&&p3(s),s=>({...s,sceneDescription:picture}))),missingP3:fail(deck.filter(s=>!(text(s)&&p3(s)))),cando:fail([...deck,{lessonTiming:{phaseId:'ppp-cando'}}])};
+  });
+  assert.deepEqual(latestGate,{valid:true,originalDialogue:0,missingExtension:true,fakeSource:true,missingReading:true,sameScene:true,missingP3:true,cando:true});
+  console.log('Latest save guard: independent extension, exact full-text reading, new P3 scene, complete cycles, no Can-do',latestGate);
   const lists=await page.evaluate(()=>{
    const scope=source=>materialTeachingScope({sourceChecked:true,source});
    const plan=x=>scopedPppBlueprint('溝通型',20,['能在新情境運用教材內容'],scope(x)).map(z=>z.id);
@@ -120,7 +142,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    const numeric=cycleRecurrenceGaps({id:'ppp-lex',targets:['205 大樓','公園'],slots:[{kind:0},{kind:1},{kind:2}]},[{vocab:[{w:'205 大樓'},{w:'公園'}]},{questions:[{prompt:'想去哪裡？',answer:'我要去公園。'}]},{questions:[{prompt:'跟朋友說地點。',answer:'公園入口。'}]}]);
    return {lex:plan(onlyWords),form:plan(onlyGrammar),fail,numeric};
   });
-  assert.deepEqual(lists.lex,['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
+  assert.deepEqual([...new Set(lists.lex)],['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
   assert.deepEqual(lists.form,['ppp-form','ppp-cando'],'no invented source module for construction-only material');
   assert.match(lists.fail,/未能辨識原文/,'explicit dialogue that cannot be read must stop with a source correction');
   assert.deepEqual(lists.numeric.words,['205 大樓'],'numbered place-name targets also get recurrence repair');
@@ -135,7 +157,29 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
   assert.deepEqual(learner.additional,['此外，還有圖書館。'],'single marker with punctuation must trace to its original sentence');
   assert.deepEqual(learner.vocabulary,[{word:'方便',source:'教材詞彙',sourceKey:'journeySourceBook'},{word:'205 大樓',source:'教材補充詞彙',sourceKey:'journeySourceBookSupplement'},{word:'附近',source:'TBCL 補充',sourceKey:'journeySourceTbclSupplement'}]);
   assert.deepEqual(learner.sections,['vocabulary','structure','text'],'no invented dialogue in learner journey');
+  // Actual teacher generation entry point for a new text-only material.
+  // The network uses deterministic mock responses, not a live AI provider.
+  await page.evaluate(()=>{
+   const source='【篇章】\n社區原先有一間閒置房間，居民想改成共同工作室。大家先討論用途，再決定如何分配經費。\n有人擔心工作室太吵，因此大家訂出使用規則，試辦後再調整。';
+   const goals=['能說明社區的安排','能討論共同工作空間'];
+   unit={...unit,title:'社區工作空間｜隔離生成',source,sourceChecked:true,tbcl:'5',level:'B2',method:'溝通型',goals,goal:goals[0],slides:[],study:[],exam:[]};planOK=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);unit.sourceChecked=true;approveTBCL(true);$('approval').checked=true;renderItems();showStage('materials');prepShow(3,false);
+  });
+  const next=page.locator('#prep-step-3 [data-prep-next="4"]');await next.click();await page.locator('#generate').click();
+  await page.waitForFunction(()=>!busy&&document.querySelector('#slide-plan-progress')?.textContent.includes('已完成'),null,{timeout:30000});
+  const generated=await page.evaluate(()=>({slides:unit.slides.length,gate:classroomCoverageProblem(unit,unit.slides),originalDialogue:classroomSlideCoverage(unit,unit.slides).passage.find(x=>x.kind==='dialog').actual,ext:unit.slides.filter(s=>s.dialogueOrigin==='extension').length,cando:unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-cando').length,reading:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.lines).length,oneTask:unit.slides.filter(s=>s.lessonTiming.stage==='P3').every(s=>s.productionTask?.referenceOptional&&s.questions.length===1),translations:unit.slides.filter(s=>s.studentTask).every(s=>s.studentTaskEn),mapOnReading:unit.slides.filter(s=>s.discourseMap).length===1&&unit.slides.find(s=>s.discourseMap)?.lessonTiming.readingStage==='source',mapIndices:unit.slides.find(s=>s.discourseMap)?.discourseMap.nodes.flatMap(n=>n.sourceLineIndices),mapCount:unit.slides.find(s=>s.discourseMap)?.discourseMapSourceLineCount,readingIndices:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.sourceLineIndices)}));
+  assert.equal(generated.gate,'');assert.equal(privateDraft.snapshot.unit.slides.length,generated.slides);assert.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);assert(privateDraft.revision>=4);assert.equal(generated.originalDialogue,0);assert.equal(generated.ext,3);assert.equal(generated.cando,0);assert.equal(generated.reading,3);assert.equal(generated.oneTask,true);assert.equal(generated.translations,true);assert.equal(generated.mapOnReading,true);assert.deepEqual(generated.mapIndices,[0,1,2]);assert.equal(generated.mapCount,3);assert.deepEqual(generated.readingIndices,[0,1,2]);assert.ok(generated.slides>=9);assert.deepEqual([...new Set(draftCalls)],['ppp-dialog','ppp-text']);
+  console.log('B2 actual teacher generation entry (mock service)',generated);
+  const studyR6=await page.evaluate(async()=>{
+   active='fixture-approved';slideDirtyUnits.delete(unit);unit.study=[];const requests=[],before=unit.source;const depthAid=(body,tag)=>{const targets=A(body.studyUnitWords),model=A(body.studyUnitModel).length?A(body.studyUnitModel):['vocabulary','structure'].includes(body.studyKind)?[{sp:'',zh:'同學使用'+tag+'安排活動。'},{sp:'',zh:'大家一起確認安排。'}]:[],evidence=model[0]?.zh||body.source.slice(0,25);return {words:targets.map(w=>({w,py:'cí',tr:'test gloss',meaning:'測試釋義',collocations:['使用'+w,'相關'+w]})),modelLines:model,assessment:[{id:'depth-1',kind:'single-choice',prompt:'根據本組資訊，應如何完成安排？',options:['根據教材資訊安排','不確認訊息','改用其他無關資訊'],correct:0,feedback:'應以本組教材線索完成安排。',wrongReasons:['','沒有確認訊息。','沒有使用本組資訊。'],targets,evidence}]};};
+   const result=await generateAlignedStudy(unit,async body=>{requests.push(body.studyKind);return {draft:{study:[{prompt:'你會怎麼安排這件事？（'+body.studyKind+'）',stimulus:'朋友要準備一個活動。',hint:'先想時間和地點。',example:'我們先在教室見面，再一起準備。',options:[],material:{focus:'觀察如何提出安排。',practice:'【情境問答】\n問：他們在哪裡見面？\n答：他們在教室見面。\n問：接著要做什麼？\n答：他們一起準備活動。',transfer:'【平行情境】\n情境：另一組同學準備週末活動。\n問：週末你怎麼安排？\n答：我們先找地方，再約時間。'},studyUnitAid:{productionTask:'向同伴說明週末安排。',productionInstructionEn:'Explain your weekend plan to a partner.',...depthAid(body,body.studyKind)}}]}};},()=>{},async()=>{},{useSlides:true,pedagogy:true});
+   const reader=activeStudyReader(unit),rows=A(unit.study),plan=studyAlignedPlan(unit,reader,{useSlides:true,lessonUnits:true}),units=rows.filter(r=>r.studyUnit),dialog=units.find(r=>r.studyUnit.kind==='dialogue'),text=units.find(r=>r.studyUnit.kind==='text');
+   const issues=plan.map(g=>studyUnitIssue(rows.find(r=>r.studyCoverageId===g.id)?.studyUnit,g,reader)).filter(Boolean);
+   return {result,requests,originalUnchanged:unit.source===before,originalLines:reader.lines.length,units:units.length,groups:plan.length,dialogueExtension:dialog?.studyUnit.learning.extension,dialogueModel:dialog?.studyUnit.learning.modelLines.length,textModel:text?.studyUnit.learning.modelLines.length,textOrganizer:text?.studyUnit.learning.organizer?.length,checks:units.every(r=>r.studyUnit.production.checklist.length>0&&r.studyUnit.qualityRevision===1&&r.studyUnit.assessment.items.length>0),noFakeAudio:units.every(r=>r.studyUnit.learning.modelLines.every(l=>!l.playlistIds&&l.base===l.zh)),issues};
+  });
+  assert.equal(studyR6.originalUnchanged,true);assert.equal(studyR6.originalLines,3);assert.equal(studyR6.units,studyR6.groups);assert.equal(studyR6.dialogueExtension,true);assert.equal(studyR6.dialogueModel,4);assert.ok(studyR6.textModel>=1);assert.ok(studyR6.textOrganizer>=2);assert.equal(studyR6.checks,true);assert.equal(studyR6.noFakeAudio,true);assert.deepEqual(studyR6.issues,[]);
+  console.log('R6 actual B2 study generation, no real provider',studyR6);
+
   assert.deepEqual(errors,[]);
-  console.log('PASS: isolated actual application source inventory, applicable module selection, time, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
+  console.log('PASS: isolated actual application source inventory, applicable module selection, content-only outline, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,4934 @@
+{
+  "slides": [
+    {
+      "title": "課堂暖身",
+      "studentTitle": "課堂暖身",
+      "body": "原教材活動：暖身活動：科技發展對教室的影響",
+      "studentTask": "觀察三張教室圖，討論科技如何改變學習環境。",
+      "sceneDescription": "",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "請看這三張圖片，隨著科技的發展，教室裡有哪些地方發生了變化？這些變化對學習產生了什麼影響？",
+          "py": "",
+          "tr": "Please look at these three pictures. With the development of technology, what changes have happened in the classroom? How have these changes affected learning?"
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜課堂暖身・教材原活動",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-warmup",
+        "stage": "source",
+        "minutes": 2,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "source-practice",
+        "coveragePracticeKeys": [
+          "practice-1"
+        ]
+      },
+      "sourceCoverage": {
+        "kind": "source-practice",
+        "practiceType": "warmup",
+        "sourceRole": "exercise",
+        "refs": [
+          {
+            "id": "practice-1",
+            "sectionIndex": 1,
+            "pages": [
+              1
+            ]
+          }
+        ],
+        "needsOriginalImage": true
+      },
+      "sourceLesson": true,
+      "alt": "三種教室科技使用情境對照：黑板教學、電腦投影、互動與遠距教學",
+      "imageId": "76c12a4e-2920-57c3-8279-294b69e98bec",
+      "studentTaskEn": "Look at the three classroom pictures and discuss how technology has changed the learning environment."
+    },
+    {
+      "title": "本課詞彙地圖",
+      "studentTitle": "本課詞彙地圖",
+      "body": "",
+      "studentTask": "本課依八種連續生活情境學習 31 個詞彙。",
+      "sceneDescription": "",
+      "sceneRequired": false,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "1. 學習與工作中的科技工具：科技、成為、缺少、便利、不論",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "2. 查找與保存學習資訊：獲得、資訊、下載、其次",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "3. 用影片學習與解決問題：教學、影片、甚至、解決",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "4. 依賴手機與獨立思考：依賴、思考、弱",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "5. 科技產品的價格與家庭選擇：價格、經濟、負擔",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "6. 產品升級與資源回收：升級、造成、資源、浪費",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "7. 適應科技帶來的生活變化：隨著、變化、適應、挑戰",
+          "py": "",
+          "tr": "",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "8. 合理使用資訊與保持判斷：保持、並、合理、因此",
+          "py": "",
+          "tr": "",
+          "g": ""
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜詞彙地圖・總覽",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-overview",
+        "stage": "overview",
+        "minutes": 2,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocabulary-overview"
+      },
+      "sourceLesson": false,
+      "vocabularyOverview": [
+        {
+          "id": "vocabulary-r2-technology-use",
+          "title": "學習與工作中的科技工具",
+          "words": [
+            "科技",
+            "成為",
+            "缺少",
+            "便利",
+            "不論"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-information-download",
+          "title": "查找與保存學習資訊",
+          "words": [
+            "獲得",
+            "資訊",
+            "下載",
+            "其次"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-teaching-video",
+          "title": "用影片學習與解決問題",
+          "words": [
+            "教學",
+            "影片",
+            "甚至",
+            "解決"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-independent-thinking",
+          "title": "依賴手機與獨立思考",
+          "words": [
+            "依賴",
+            "思考",
+            "弱"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-affordability",
+          "title": "科技產品的價格與家庭選擇",
+          "words": [
+            "價格",
+            "經濟",
+            "負擔"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-upgrade-recycle",
+          "title": "產品升級與資源回收",
+          "words": [
+            "升級",
+            "造成",
+            "資源",
+            "浪費"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-adaptation-change",
+          "title": "適應科技帶來的生活變化",
+          "words": [
+            "隨著",
+            "變化",
+            "適應",
+            "挑戰"
+          ]
+        },
+        {
+          "id": "vocabulary-r2-reasonable-use",
+          "title": "合理使用資訊與保持判斷",
+          "words": [
+            "保持",
+            "並",
+            "合理",
+            "因此"
+          ]
+        }
+      ],
+      "studentTaskEn": "In this lesson, you will learn 31 vocabulary words through eight connected everyday situations."
+    },
+    {
+      "title": "學習與工作中的科技工具",
+      "studentTitle": "學習與工作中的科技工具",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「科技、成為、缺少、便利、不論」描述這個情境。",
+      "sceneDescription": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "電腦已成為他們學習和工作中不可缺少的工具。",
+          "py": "",
+          "tr": "Computers have become indispensable tools for their study and work.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "不論是在家上課還是遠端開會，科技都讓生活更便利。",
+          "py": "",
+          "tr": "Whether taking classes at home or attending remote meetings, technology makes life more convenient.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "科技",
+          "py": "kējì",
+          "tr": "technology"
+        },
+        {
+          "w": "成為",
+          "py": "chéngwéi",
+          "tr": "to become"
+        },
+        {
+          "w": "缺少",
+          "py": "quēshǎo",
+          "tr": "to be lacking"
+        },
+        {
+          "w": "便利",
+          "py": "biànlì",
+          "tr": "convenience; convenient"
+        },
+        {
+          "w": "不論",
+          "py": "búlùn",
+          "tr": "no matter"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜學習與工作中的科技工具・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-technology-use",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "科技",
+          "成為",
+          "缺少",
+          "便利",
+          "不論"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+      "objective": "能在學習與工作中的科技工具情境中運用科技、成為、缺少、便利、不論。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “科技、成為、缺少、便利、不論”."
+    },
+    {
+      "title": "學習與工作中的科技工具",
+      "studentTitle": "學習與工作中的科技工具",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「科技、成為、缺少、便利、不論」。",
+      "sceneDescription": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "左邊的學生和右邊的工作者在做什麼？他們使用的科技工具成為了什麼？",
+          "answer": "學生用筆電學習，工作者用電腦開會。電腦已經成為他們不可缺少的工具。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What are the student and worker doing? What have their technological tools become?",
+          "answerTr": "The student studies on a laptop and the worker holds a meeting on a computer. Computers have become indispensable tools for them."
+        },
+        {
+          "prompt": "比較圖中的兩種活動，請用「不論」說明科技如何帶來便利。",
+          "answer": "不論是在家學習還是遠端工作，科技都讓他們的生活更便利。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Compare the two activities and use “regardless” to explain how technology brings convenience.",
+          "answerTr": "Whether studying at home or working remotely, technology makes their lives more convenient."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "科技",
+          "py": "kējì",
+          "tr": "technology"
+        },
+        {
+          "w": "成為",
+          "py": "chéngwéi",
+          "tr": "to become"
+        },
+        {
+          "w": "缺少",
+          "py": "quēshǎo",
+          "tr": "to be lacking"
+        },
+        {
+          "w": "便利",
+          "py": "biànlì",
+          "tr": "convenience; convenient"
+        },
+        {
+          "w": "不論",
+          "py": "búlùn",
+          "tr": "no matter"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜學習與工作中的科技工具・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-technology-use",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+      "objective": "能在學習與工作中的科技工具情境中運用科技、成為、缺少、便利、不論。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “科技、成為、缺少、便利、不論”."
+    },
+    {
+      "title": "學習與工作中的科技工具",
+      "studentTitle": "學習與工作中的科技工具",
+      "body": "",
+      "studentTask": "你要參加班上的科技生活分享活動。從圖中選擇至少兩類使用者，向沒有看過圖片的同學介紹科技如何支援他們的生活，說明共同的便利與不同的需求。可以結合自己的生活經驗。用「科技、成為、缺少、便利、不論」組織一段完整導覽詞。",
+      "sceneDescription": "三幅生活情境：學生使用筆電、工作者視訊開會、長者使用手機與家人視訊。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你要參加班上的科技生活分享活動。從圖中選擇至少兩類使用者，向沒有看過圖片的同學介紹科技如何支援他們的生活，說明共同的便利與不同的需求。可以結合自己的生活經驗。用「科技、成為、缺少、便利、不論」組織一段完整導覽詞。",
+          "answer": "不論是學生在家上課，還是長者用手機跟家人視訊，科技都為生活帶來便利。對學生來說，電腦已經成為不可缺少的學習工具；對長者來說，手機讓他們不必出門，也能和家人保持聯絡。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "You are presenting at a class event about technology in everyday life. Choose at least two types of users from the image and introduce to classmates who have not seen it how technology supports their lives, including shared conveniences and different needs. You may draw on personal experience. Use the five target words to organize a complete spoken introduction.",
+          "answerTr": "Whether students attend classes at home or older adults video-call family members, technology makes life more convenient. For students, computers have become indispensable learning tools; for older adults, phones let them stay in touch with family without leaving home."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "科技",
+          "py": "kējì",
+          "tr": "technology"
+        },
+        {
+          "w": "成為",
+          "py": "chéngwéi",
+          "tr": "to become"
+        },
+        {
+          "w": "缺少",
+          "py": "quēshǎo",
+          "tr": "to be lacking"
+        },
+        {
+          "w": "便利",
+          "py": "biànlì",
+          "tr": "convenience; convenient"
+        },
+        {
+          "w": "不論",
+          "py": "búlùn",
+          "tr": "no matter"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜學習與工作中的科技工具・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-technology-use",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "三幅生活情境：學生使用筆電、工作者視訊開會、長者使用手機與家人視訊。",
+      "objective": "能在學習與工作中的科技工具情境中運用科技、成為、缺少、便利、不論。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活導覽員",
+        "audience": "沒有看過圖片的同學",
+        "purpose": "介紹科技如何支援不同生活需求",
+        "product": "一段生活導覽詞",
+        "scaffold": [
+          "選擇圖中兩類使用者",
+          "比較科技的共同用途及不同需求",
+          "可以加入自己的生活例子"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "You will take part in a class event about technology in everyday life. Choose at least two types of users shown in the picture. Introduce how technology supports their lives to classmates who have not seen the picture, explaining the conveniences they share and their different needs. You may draw on your own experience. Use “科技、成為、缺少、便利、不論” to organize a complete spoken introduction for your classmates."
+    },
+    {
+      "title": "查找與保存學習資訊",
+      "studentTitle": "查找與保存學習資訊",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「獲得、資訊、下載、其次」描述這個情境。",
+      "sceneDescription": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "首先，她在網路上獲得學習需要的資訊，找到一段適合的影片。",
+          "py": "",
+          "tr": "First she obtains the information she needs online and finds a suitable video.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "其次，她把影片下載到電腦，準備沒有網路時再複習。",
+          "py": "",
+          "tr": "Next she downloads the video to her computer to review when offline.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "獲得",
+          "py": "huòdé",
+          "tr": "to obtain"
+        },
+        {
+          "w": "資訊",
+          "py": "zīxùn",
+          "tr": "information"
+        },
+        {
+          "w": "下載",
+          "py": "xiàzǎi",
+          "tr": "to download"
+        },
+        {
+          "w": "其次",
+          "py": "qícì",
+          "tr": "next"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜查找與保存學習資訊・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-information-download",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "獲得",
+          "資訊",
+          "下載",
+          "其次"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+      "objective": "能在查找與保存學習資訊情境中運用獲得、資訊、下載、其次。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “獲得、資訊、下載、其次”."
+    },
+    {
+      "title": "查找與保存學習資訊",
+      "studentTitle": "查找與保存學習資訊",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「獲得、資訊、下載、其次」。",
+      "sceneDescription": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "她在筆電上找到什麼？透過這個影片可以獲得什麼？",
+          "answer": "她找到老師的影片，可以從影片中獲得學習需要的資訊。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What has she found on her laptop? What can she obtain from the video?",
+          "answerTr": "She found the teacher’s video and can obtain the information she needs to study."
+        },
+        {
+          "prompt": "影片旁的向下箭頭提示什麼動作？找到需要的資訊之後，她其次會做什麼？",
+          "answer": "首先，她找到需要的資訊；其次，她把影片下載到電腦，準備複習。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What does the downward arrow suggest? What would she do next after finding the information?",
+          "answerTr": "First she finds the information she needs; next she downloads the video to her computer for review."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "獲得",
+          "py": "huòdé",
+          "tr": "to obtain"
+        },
+        {
+          "w": "資訊",
+          "py": "zīxùn",
+          "tr": "information"
+        },
+        {
+          "w": "下載",
+          "py": "xiàzǎi",
+          "tr": "to download"
+        },
+        {
+          "w": "其次",
+          "py": "qícì",
+          "tr": "next"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜查找與保存學習資訊・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-information-download",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+      "objective": "能在查找與保存學習資訊情境中運用獲得、資訊、下載、其次。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “獲得、資訊、下載、其次”."
+    },
+    {
+      "title": "查找與保存學習資訊",
+      "studentTitle": "查找與保存學習資訊",
+      "body": "",
+      "studentTask": "你的同學明天要在沒有網路的地方複習，但不知道怎麼準備。參考圖中的教學影片情境，替他寫一段可以照著做的學習建議，用「獲得、資訊、下載、其次」說明你推薦的準備流程。",
+      "sceneDescription": "老師在桌前錄製教學影片，另一邊的學生戴耳機看同一位老師的影片。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你的同學明天要在沒有網路的地方複習，但不知道怎麼準備。參考圖中的教學影片情境，替他寫一段可以照著做的學習建議，用「獲得、資訊、下載、其次」說明你推薦的準備流程。",
+          "answer": "你可以先從老師的影片獲得複習需要的資訊；其次，把需要的影片和資料下載到手機裡，並確認不用網路也能開啟。這樣明天沒有網路時也可以繼續複習。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Your classmate needs to review in a place without internet access tomorrow but does not know how to prepare. With the teaching-video situation in the image as a starting point, write practical learning advice using the four target words to explain your recommended preparation process.",
+          "answerTr": "You can first obtain the information needed for review from the teacher’s videos. Next, download the needed videos and materials to your phone and check that they open offline. That way you can continue reviewing tomorrow without internet access."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "獲得",
+          "py": "huòdé",
+          "tr": "to obtain"
+        },
+        {
+          "w": "資訊",
+          "py": "zīxùn",
+          "tr": "information"
+        },
+        {
+          "w": "下載",
+          "py": "xiàzǎi",
+          "tr": "to download"
+        },
+        {
+          "w": "其次",
+          "py": "qícì",
+          "tr": "next"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜查找與保存學習資訊・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-information-download",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師在桌前錄製教學影片，另一邊的學生戴耳機看同一位老師的影片。",
+      "objective": "能在查找與保存學習資訊情境中運用獲得、資訊、下載、其次。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "學習材料分享者",
+        "audience": "明天在沒有網路的地方複習的同學",
+        "purpose": "協助同學取得並保存複習材料",
+        "product": "可以直接照著做的學習建議",
+        "scaffold": [
+          "先選真正需要的學習資料",
+          "安排取得資料與保存材料的順序",
+          "讓接受者知道之後能怎麼使用"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "Your classmate will review learning material tomorrow in a place without internet access but does not know how to prepare. Use the situation with the teaching video in the picture as a starting point. Write practical study advice your classmate can follow, using “獲得、資訊、下載、其次” to explain your recommended steps for preparing."
+    },
+    {
+      "title": "用影片學習與解決問題",
+      "studentTitle": "用影片學習與解決問題",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「教學、影片、甚至、解決」描述這個情境。",
+      "sceneDescription": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "老師正在錄製教學影片，學生可以在下課後觀看。",
+          "py": "",
+          "tr": "The teacher is recording an instructional video that students can watch after class.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "如果有不懂的地方，學生可以重看影片，甚至一邊看一邊做筆記，幫助自己解決學習上的問題。",
+          "py": "",
+          "tr": "If something is unclear, students can rewatch the video or even take notes while watching to help solve learning problems.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "教學",
+          "py": "jiàoxué",
+          "tr": "teaching"
+        },
+        {
+          "w": "影片",
+          "py": "yǐngpiàn",
+          "tr": "video"
+        },
+        {
+          "w": "甚至",
+          "py": "shènzhì",
+          "tr": "even"
+        },
+        {
+          "w": "解決",
+          "py": "jiějué",
+          "tr": "to solve"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜用影片學習與解決問題・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-teaching-video",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "教學",
+          "影片",
+          "甚至",
+          "解決"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+      "objective": "能在用影片學習與解決問題情境中運用教學、影片、甚至、解決。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “教學、影片、甚至、解決”."
+    },
+    {
+      "title": "用影片學習與解決問題",
+      "studentTitle": "用影片學習與解決問題",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「教學、影片、甚至、解決」。",
+      "sceneDescription": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中老師正在進行什麼工作？學生在看什麼？",
+          "answer": "老師正在進行教學，學生在看老師錄製的影片。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What is the teacher doing, and what is the student watching?",
+          "answerTr": "The teacher is teaching, and the student is watching the teacher’s recorded video."
+        },
+        {
+          "prompt": "學生桌上還有哪些學習工具？如果她不懂某個地方，可以如何利用影片解決問題？請使用「甚至」。",
+          "answer": "她旁邊有課本和筆記本。她可以重看教學影片，甚至做筆記，幫助自己解決問題。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What other learning tools are on the student’s desk? How could she use the video to solve a problem?",
+          "answerTr": "She has books and a notebook. She can rewatch the instructional video and even take notes to help solve her problem."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "教學",
+          "py": "jiàoxué",
+          "tr": "teaching"
+        },
+        {
+          "w": "影片",
+          "py": "yǐngpiàn",
+          "tr": "video"
+        },
+        {
+          "w": "甚至",
+          "py": "shènzhì",
+          "tr": "even"
+        },
+        {
+          "w": "解決",
+          "py": "jiějué",
+          "tr": "to solve"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜用影片學習與解決問題・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-teaching-video",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+      "objective": "能在用影片學習與解決問題情境中運用教學、影片、甚至、解決。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “教學、影片、甚至、解決”."
+    },
+    {
+      "title": "用影片學習與解決問題",
+      "studentTitle": "用影片學習與解決問題",
+      "body": "",
+      "studentTask": "圖中的女生正利用電腦學習。你的朋友也遇到了學習上的困難，請選一個你熟悉的問題，用「教學、影片、甚至、解決」向朋友推薦一種利用影片學習的方法，讓他知道具體可以怎麼做。",
+      "sceneDescription": "女生坐在筆電前觀看老師的影片；桌上有手機和筆記本，螢幕有下載符號。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中的女生正利用電腦學習。你的朋友也遇到了學習上的困難，請選一個你熟悉的問題，用「教學、影片、甚至、解決」向朋友推薦一種利用影片學習的方法，讓他知道具體可以怎麼做。",
+          "answer": "如果你不會操作那個軟體，我建議先找一部清楚的教學影片，每看完一個步驟就跟著操作。你甚至可以暫停影片，把不懂的地方記下來，再重看一次。這能幫助你自己解決操作上的問題。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "The girl in the image is using a computer to study. Your friend has a learning difficulty too. Choose a familiar problem and use the four target words to recommend a video-based learning method, showing your friend what to do.",
+          "answerTr": "If you cannot operate that software, I suggest finding a clear instructional video and following each step after watching it. You can even pause it, note what you do not understand, and watch again. This can help you solve the problem yourself."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "教學",
+          "py": "jiàoxué",
+          "tr": "teaching"
+        },
+        {
+          "w": "影片",
+          "py": "yǐngpiàn",
+          "tr": "video"
+        },
+        {
+          "w": "甚至",
+          "py": "shènzhì",
+          "tr": "even"
+        },
+        {
+          "w": "解決",
+          "py": "jiějué",
+          "tr": "to solve"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜用影片學習與解決問題・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-teaching-video",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "女生坐在筆電前觀看老師的影片；桌上有手機和筆記本，螢幕有下載符號。",
+      "objective": "能在用影片學習與解決問題情境中運用教學、影片、甚至、解決。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "學習方法分享者",
+        "audience": "遇到相似學習困難的朋友",
+        "purpose": "推薦能幫助朋友解決學習困難的影片學習方法",
+        "product": "一段具體的學習經驗或方法推薦",
+        "scaffold": [
+          "選一個真的可能遇到的學習困難",
+          "說明怎麼使用影片",
+          "讓朋友知道這個方法為何有用"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "The girl in the picture is studying on a computer. Your friend is also having trouble with learning. Choose a problem you are familiar with and use “教學、影片、甚至、解決” to recommend a way for your friend to learn through videos. Explain what your friend can actually do."
+    },
+    {
+      "title": "依賴手機與獨立思考",
+      "studentTitle": "依賴手機與獨立思考",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「依賴、思考、弱」描述這個情境。",
+      "sceneDescription": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "左邊兩個學生用不同的方法學習：一個看手機，另一個先看筆記思考。",
+          "py": "",
+          "tr": "The two students on the left learn in different ways: one looks at a phone; the other looks at notes and thinks first.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "如果每次遇到問題都依賴手機找答案，不自己思考，解決問題的能力可能會變弱。",
+          "py": "",
+          "tr": "If one relies on a phone for answers whenever there is a problem, without thinking independently, problem-solving ability may weaken.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "依賴",
+          "py": "yīlài",
+          "tr": "to rely on"
+        },
+        {
+          "w": "思考",
+          "py": "sīkǎo",
+          "tr": "to think"
+        },
+        {
+          "w": "弱",
+          "py": "ruò",
+          "tr": "to be weak"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜依賴手機與獨立思考・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-independent-thinking",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "依賴",
+          "思考",
+          "弱"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+      "objective": "能在依賴手機與獨立思考情境中運用依賴、思考、弱。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “依賴、思考、弱”."
+    },
+    {
+      "title": "依賴手機與獨立思考",
+      "studentTitle": "依賴手機與獨立思考",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「依賴、思考、弱」。",
+      "sceneDescription": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "只看圖的左半：兩位學生正在做什麼？哪一位可能先自己思考？",
+          "answer": "一位學生看手機找資料，另一位用紙筆整理想法，可能先自己思考。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Look only at the left side. What are the two students doing? Which might be thinking independently first?",
+          "answerTr": "One is looking for information on a phone; the other organizes thoughts with pen and paper and may be thinking first."
+        },
+        {
+          "prompt": "假如左邊的學生每次遇到問題都直接找手機答案，長期下來可能怎麼樣？請用「依賴、思考、弱」。",
+          "answer": "如果他太依賴手機，不自己思考，解決問題的能力可能會變弱。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "If the student always finds answers with a phone, what may happen over time?",
+          "answerTr": "If he relies too much on his phone and does not think independently, his problem-solving ability may weaken."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "依賴",
+          "py": "yīlài",
+          "tr": "to rely on"
+        },
+        {
+          "w": "思考",
+          "py": "sīkǎo",
+          "tr": "to think"
+        },
+        {
+          "w": "弱",
+          "py": "ruò",
+          "tr": "to be weak"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜依賴手機與獨立思考・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-independent-thinking",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+      "objective": "能在依賴手機與獨立思考情境中運用依賴、思考、弱。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “依賴、思考、弱”."
+    },
+    {
+      "title": "依賴手機與獨立思考",
+      "studentTitle": "依賴手機與獨立思考",
+      "body": "",
+      "studentTask": "你的小組正在完成一份課堂報告。有位同學遇到問題就直接用手機找答案，不太參與討論。請用「依賴、思考、弱」寫一段你會對他說的合作建議，提出你希望小組採取的做法，讓大家都能學到東西。",
+      "sceneDescription": "老師與三個學生圍坐桌前，一人看手機，其餘學生使用筆電並討論。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你的小組正在完成一份課堂報告。有位同學遇到問題就直接用手機找答案，不太參與討論。請用「依賴、思考、弱」寫一段你會對他說的合作建議，提出你希望小組採取的做法，讓大家都能學到東西。",
+          "answer": "我們可以先一起思考，再用手機查證不懂的地方。如果每次都依賴手機找現成答案，自己解決問題的能力可能會變弱。等大家都提出想法之後，再一起確認資料，好不好？",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Your group is preparing a class report. One classmate immediately looks for answers on a phone instead of joining the discussion. Use the three target words to give constructive advice about how the group could work so everyone learns.",
+          "answerTr": "We can think together first and then use the phone to check things we do not understand. If we always rely on a phone for ready-made answers, our own problem-solving ability may weaken. How about checking sources together after everyone shares their ideas?"
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "依賴",
+          "py": "yīlài",
+          "tr": "to rely on"
+        },
+        {
+          "w": "思考",
+          "py": "sīkǎo",
+          "tr": "to think"
+        },
+        {
+          "w": "弱",
+          "py": "ruò",
+          "tr": "to be weak"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜依賴手機與獨立思考・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-independent-thinking",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師與三個學生圍坐桌前，一人看手機，其餘學生使用筆電並討論。",
+      "objective": "能在依賴手機與獨立思考情境中運用依賴、思考、弱。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "06a75679-57f4-5282-a79e-ea40cefac5f5",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "小組成員",
+        "audience": "習慣立刻用手機找答案的同學",
+        "purpose": "邀請同學共同思考、改變小組解題方式",
+        "product": "一段有理由且可執行的合作建議",
+        "scaffold": [
+          "先提出不責備同學的理由",
+          "建議小組如何先嘗試再查閱",
+          "說明預期的學習成效"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "Your group is working on a class report. One classmate looks up answers directly on a phone whenever there is a problem and rarely joins the discussion. Use “依賴、思考、弱” to write a suggestion you would give that classmate about working together. Propose an approach you would like the group to take so that everyone can learn something."
+    },
+    {
+      "title": "科技產品的價格與家庭選擇",
+      "studentTitle": "科技產品的價格與家庭選擇",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「價格、經濟、負擔」描述這個情境。",
+      "sceneDescription": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "這個家庭正在看帳單，討論是否要買新的手機。",
+          "py": "",
+          "tr": "This family is looking at bills and discussing whether to buy a new phone.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "如果新手機的價格太高，而家庭的經濟情況又不太好，買新手機就會成為一個負擔。",
+          "py": "",
+          "tr": "If the new phone is too expensive and the family’s financial situation is not good, buying it will be a burden.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "價格",
+          "py": "jiàgé",
+          "tr": "price"
+        },
+        {
+          "w": "經濟",
+          "py": "jīngjì",
+          "tr": "economy"
+        },
+        {
+          "w": "負擔",
+          "py": "fùdān",
+          "tr": "burden; to bear"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜科技產品的價格與家庭選擇・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-affordability",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "價格",
+          "經濟",
+          "負擔"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+      "objective": "能在科技產品的價格與家庭選擇情境中運用價格、經濟、負擔。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “價格、經濟、負擔”."
+    },
+    {
+      "title": "科技產品的價格與家庭選擇",
+      "studentTitle": "科技產品的價格與家庭選擇",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「價格、經濟、負擔」。",
+      "sceneDescription": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中一家人看著哪些物品？他們在決定要不要買手機時，需要先考慮什麼？",
+          "answer": "桌上有錢包、帳單和手機。買新手機之前，他們需要考慮價格和家庭的經濟情況。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What items are the family looking at? What should they consider before buying a phone?",
+          "answerTr": "There are a wallet, bills and phones on the table. Before buying a new phone, they need to consider the price and their financial situation."
+        },
+        {
+          "prompt": "假如手機的價格超過家庭能付的金額，對他們來說可能怎麼樣？",
+          "answer": "如果價格太高、經濟情況不好，買新手機就會成為家庭的負擔。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "If the phone costs more than the family can afford, what might happen?",
+          "answerTr": "If the price is high and finances are poor, a new phone will be a burden for the family."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "價格",
+          "py": "jiàgé",
+          "tr": "price"
+        },
+        {
+          "w": "經濟",
+          "py": "jīngjì",
+          "tr": "economy"
+        },
+        {
+          "w": "負擔",
+          "py": "fùdān",
+          "tr": "burden; to bear"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜科技產品的價格與家庭選擇・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-affordability",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+      "objective": "能在科技產品的價格與家庭選擇情境中運用價格、經濟、負擔。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “價格、經濟、負擔”."
+    },
+    {
+      "title": "科技產品的價格與家庭選擇",
+      "studentTitle": "科技產品的價格與家庭選擇",
+      "body": "",
+      "studentTask": "家人請你幫忙選手機，圖右兩支手機標價不同，家中最近也希望節省開支。請用「價格、經濟、負擔」提出你的選購建議，說明為什麼這個決定適合你們家。你可以推薦任何一支，也可以建議暫時不要購買。",
+      "sceneDescription": "圖的右半：兩位顧客比較標示 500 和 800 的手機，其中一人拿著錢包或手機。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "家人請你幫忙選手機，圖右兩支手機標價不同，家中最近也希望節省開支。請用「價格、經濟、負擔」提出你的選購建議，說明為什麼這個決定適合你們家。你可以推薦任何一支，也可以建議暫時不要購買。",
+          "answer": "目前家裡的經濟情況需要多考慮開支。如果價格較低的手機功能已經足夠，我建議選這支，才不會讓家庭增加太大的負擔。不過如果舊手機還能用，我們也可以暫時不買。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Your family asks you to help choose a phone. The two phones at the right of the picture have different prices, and the family wants to save money. Use the three target words to recommend and justify a decision suitable for the household. You can recommend either phone or postpone buying.",
+          "answerTr": "Our current financial situation means we need to consider expenses carefully. If the lower-priced phone already has enough features, I suggest choosing it to avoid adding too much burden. If the old phone still works, we can also postpone buying."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "價格",
+          "py": "jiàgé",
+          "tr": "price"
+        },
+        {
+          "w": "經濟",
+          "py": "jīngjì",
+          "tr": "economy"
+        },
+        {
+          "w": "負擔",
+          "py": "fùdān",
+          "tr": "burden; to bear"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜科技產品的價格與家庭選擇・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-affordability",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "圖的右半：兩位顧客比較標示 500 和 800 的手機，其中一人拿著錢包或手機。",
+      "objective": "能在科技產品的價格與家庭選擇情境中運用價格、經濟、負擔。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "家庭購物顧問",
+        "audience": "希望節省開支的家人",
+        "purpose": "協助家庭做出適合需要與預算的購機決定",
+        "product": "一段選購建議及理由",
+        "scaffold": [
+          "看看圖右的兩個價格",
+          "想想家人真實的使用需求",
+          "可以選較低價、較高價或暫不購買，重點是說清理由"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "Your family asks you to help choose a mobile phone. The two phones on the right side of the picture have different prices, and your family wants to reduce expenses at the moment. Use “價格、經濟、負擔” to recommend a choice and explain why it suits your family. You may recommend either phone or suggest not buying one for now."
+    },
+    {
+      "title": "產品升級與資源回收",
+      "studentTitle": "產品升級與資源回收",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「升級、造成、資源、浪費」描述這個情境。",
+      "sceneDescription": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "這個學生正在使用手機，旁邊有一箱待回收的舊電子產品。",
+          "py": "",
+          "tr": "The student is using a phone, with a box of old electronic products for recycling nearby.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "假如每次手機升級就買新的，把還能用的舊產品丟掉，可能造成資源的浪費。",
+          "py": "",
+          "tr": "If one buys a new phone after every upgrade and throws away old products that still work, it may cause a waste of resources.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "升級",
+          "py": "shēngjí",
+          "tr": "to upgrade"
+        },
+        {
+          "w": "造成",
+          "py": "zàochéng",
+          "tr": "to cause"
+        },
+        {
+          "w": "資源",
+          "py": "zīyuán",
+          "tr": "resource"
+        },
+        {
+          "w": "浪費",
+          "py": "làngfèi",
+          "tr": "to waste"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜產品升級與資源回收・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-upgrade-recycle",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "升級",
+          "造成",
+          "資源",
+          "浪費"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+      "objective": "能在產品升級與資源回收情境中運用升級、造成、資源、浪費。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “升級、造成、資源、浪費”."
+    },
+    {
+      "title": "產品升級與資源回收",
+      "studentTitle": "產品升級與資源回收",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「升級、造成、資源、浪費」。",
+      "sceneDescription": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中學生使用什麼工具？桌旁回收箱裡有哪些舊產品？",
+          "answer": "學生使用手機和電腦，回收箱裡有舊電子產品，旁邊還有電池和充電器。這些產品原本都使用了許多資源。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What tools is the student using? What old products are in the recycling box?",
+          "answerTr": "The student is using a phone and computer. The box contains old electronic devices, with batteries and chargers nearby. These products originally used many resources."
+        },
+        {
+          "prompt": "假如他每次看到手機升級就換一支新手機，卻把能用的舊手機丟掉，會造成什麼問題？",
+          "answer": "每次升級都換新手機，可能造成資源浪費；舊手機還能用時應繼續使用。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "If he replaces his phone after each upgrade and throws away usable phones, what might this cause?",
+          "answerTr": "Replacing the phone after every upgrade may waste resources; usable phones should continue to be used."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "升級",
+          "py": "shēngjí",
+          "tr": "to upgrade"
+        },
+        {
+          "w": "造成",
+          "py": "zàochéng",
+          "tr": "to cause"
+        },
+        {
+          "w": "資源",
+          "py": "zīyuán",
+          "tr": "resource"
+        },
+        {
+          "w": "浪費",
+          "py": "làngfèi",
+          "tr": "to waste"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜產品升級與資源回收・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-upgrade-recycle",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+      "objective": "能在產品升級與資源回收情境中運用升級、造成、資源、浪費。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “升級、造成、資源、浪費”."
+    },
+    {
+      "title": "產品升級與資源回收",
+      "studentTitle": "產品升級與資源回收",
+      "body": "",
+      "studentTask": "你的公司準備更新工作設備。根據圖中的視訊工作和舊電子產品回收情境，請用「升級、造成、資源、浪費」向同事提出一個兼顧工作需要與舊產品處理的方案，讓大家可以討論是否採用。",
+      "sceneDescription": "遠端工作者用電腦開會，桌旁有多個充電器、舊手機及電子產品回收箱。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你的公司準備更新工作設備。根據圖中的視訊工作和舊電子產品回收情境，請用「升級、造成、資源、浪費」向同事提出一個兼顧工作需要與舊產品處理的方案，讓大家可以討論是否採用。",
+          "answer": "我建議先檢查舊產品，只替真正有需要的設備升級。還能用的設備可以留給其他同事，不能用的再送去回收。這樣既能滿足公司的工作需要，也比較不會造成資源浪費。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Your company plans to update its equipment. Drawing on the image of remote work and old electronics being recycled, use the four target words to propose a plan balancing work needs and handling of older products for coworkers to discuss.",
+          "answerTr": "I suggest checking the old devices first and upgrading only equipment that truly needs it. Working devices can be kept for other colleagues, and unusable ones can be recycled. This meets the company’s work needs while reducing resource waste."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "升級",
+          "py": "shēngjí",
+          "tr": "to upgrade"
+        },
+        {
+          "w": "造成",
+          "py": "zàochéng",
+          "tr": "to cause"
+        },
+        {
+          "w": "資源",
+          "py": "zīyuán",
+          "tr": "resource"
+        },
+        {
+          "w": "浪費",
+          "py": "làngfèi",
+          "tr": "to waste"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜產品升級與資源回收・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-upgrade-recycle",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "遠端工作者用電腦開會，桌旁有多個充電器、舊手機及電子產品回收箱。",
+      "objective": "能在產品升級與資源回收情境中運用升級、造成、資源、浪費。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "4e235132-16bc-519e-b4e0-e0612b0d3824",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "設備管理討論成員",
+        "audience": "制定公司設備更換計畫的同事",
+        "purpose": "制定兼顧工作需求與資源的設備處理建議",
+        "product": "一段可以討論採用的設備處理方案",
+        "scaffold": [
+          "想想哪些舊設備還能用",
+          "區別真的需要更換和可以延長使用的設備",
+          "提出處理舊產品的方法及理由"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "Your company plans to replace or update its work equipment. Use the situation in the picture, with video meetings and the recycling of old electronics, as a starting point. Use “升級、造成、資源、浪費” to propose a plan to your colleagues that addresses both work needs and what to do with old products. Give everyone a proposal they can discuss before deciding whether to adopt it."
+    },
+    {
+      "title": "適應科技帶來的生活變化",
+      "studentTitle": "適應科技帶來的生活變化",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「隨著、變化、適應、挑戰」描述這個情境。",
+      "sceneDescription": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "隨著找路方式的變化，圖中的旅客開始學習使用手機地圖。",
+          "py": "",
+          "tr": "As ways of finding directions change, the traveler begins learning to use a phone map.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "適應新工具可能是一項挑戰，不過熟悉之後，他還可以幫別人找路。",
+          "py": "",
+          "tr": "Adapting to the new tool can be a challenge, but once familiar with it, he can help others find directions.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "隨著",
+          "py": "suízhe",
+          "tr": "along with"
+        },
+        {
+          "w": "變化",
+          "py": "biànhuà",
+          "tr": "change"
+        },
+        {
+          "w": "適應",
+          "py": "shìyìng",
+          "tr": "to adapt"
+        },
+        {
+          "w": "挑戰",
+          "py": "tiǎozhàn",
+          "tr": "challenge"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜適應科技帶來的生活變化・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-adaptation-change",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "隨著",
+          "變化",
+          "適應",
+          "挑戰"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+      "objective": "能在適應科技帶來的生活變化情境中運用隨著、變化、適應、挑戰。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “隨著、變化、適應、挑戰”."
+    },
+    {
+      "title": "適應科技帶來的生活變化",
+      "studentTitle": "適應科技帶來的生活變化",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「隨著、變化、適應、挑戰」。",
+      "sceneDescription": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "從左到右，旅客的找路方式有什麼變化？請用「隨著」。",
+          "answer": "隨著科技的發展，旅客從看紙本地圖變成使用手機地圖，找路方式有了變化。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "From left to right, how does the traveler’s way of finding directions change?",
+          "answerTr": "As technology advances, the traveler switches from a paper map to a phone map, changing the way he finds directions."
+        },
+        {
+          "prompt": "最後他在做什麼？剛開始學用手機地圖時可能遇到什麼挑戰？",
+          "answer": "學會操作手機地圖可能是一項挑戰。他適應新工具後，最後可以幫一位長者找路。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "What is the traveler doing in the last panel? What challenge might he have faced at first?",
+          "answerTr": "Learning to use a phone map may be a challenge. After adapting, he can help an older adult find directions."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "隨著",
+          "py": "suízhe",
+          "tr": "along with"
+        },
+        {
+          "w": "變化",
+          "py": "biànhuà",
+          "tr": "change"
+        },
+        {
+          "w": "適應",
+          "py": "shìyìng",
+          "tr": "to adapt"
+        },
+        {
+          "w": "挑戰",
+          "py": "tiǎozhàn",
+          "tr": "challenge"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜適應科技帶來的生活變化・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-adaptation-change",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+      "objective": "能在適應科技帶來的生活變化情境中運用隨著、變化、適應、挑戰。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “隨著、變化、適應、挑戰”."
+    },
+    {
+      "title": "適應科技帶來的生活變化",
+      "studentTitle": "適應科技帶來的生活變化",
+      "body": "",
+      "studentTask": "你是社區科技陪伴志工。圖中的長者想第一次用手機和遠方家人視訊，卻擔心學不會。請用「隨著、變化、適應、挑戰」對他說一段鼓勵的話，介紹你會如何陪他學會這項新工具。",
+      "sceneDescription": "學生使用電腦學習、工作者視訊開會、長者使用手機與家人視訊。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你是社區科技陪伴志工。圖中的長者想第一次用手機和遠方家人視訊，卻擔心學不會。請用「隨著、變化、適應、挑戰」對他說一段鼓勵的話，介紹你會如何陪他學會這項新工具。",
+          "answer": "隨著聯絡方式的變化，我們現在也能用手機看見遠方的家人。剛開始學視訊可能是一項挑戰，不用急，我可以先陪您練習接電話，再一起試著打一次視訊電話，您就會慢慢適應。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "You are a community technology volunteer. The older adult in the image wants to make a first video call to distant family but worries about learning. Use the four target words to offer encouragement and explain how you would help them learn.",
+          "answerTr": "As communication methods change, we can now see distant family members on our phones. Learning video calls may be a challenge at first, but there is no rush. I can practice answering calls with you and then try making a video call together; you will gradually adapt."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "隨著",
+          "py": "suízhe",
+          "tr": "along with"
+        },
+        {
+          "w": "變化",
+          "py": "biànhuà",
+          "tr": "change"
+        },
+        {
+          "w": "適應",
+          "py": "shìyìng",
+          "tr": "to adapt"
+        },
+        {
+          "w": "挑戰",
+          "py": "tiǎozhàn",
+          "tr": "challenge"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜適應科技帶來的生活變化・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-adaptation-change",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生使用電腦學習、工作者視訊開會、長者使用手機與家人視訊。",
+      "objective": "能在適應科技帶來的生活變化情境中運用隨著、變化、適應、挑戰。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "社區科技陪伴志工",
+        "audience": "第一次準備用手機視訊的長者",
+        "purpose": "幫助對方理解生活變化並有信心嘗試新科技",
+        "product": "一段親切的鼓勵與陪伴計畫",
+        "scaffold": [
+          "想像長者原本熟悉的聯絡方式",
+          "提出可以一起完成的第一步",
+          "說明如何逐漸熟悉新工具"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "You are a community volunteer who helps people use technology. The older adult in the picture wants to make a video call to family members far away for the first time but worries about being unable to learn. Use “隨著、變化、適應、挑戰” to offer a few words of encouragement and explain how you would help this person learn to use the new tool."
+    },
+    {
+      "title": "合理使用資訊與保持判斷",
+      "studentTitle": "合理使用資訊與保持判斷",
+      "body": "",
+      "studentTask": "觀察圖片，聽老師以「保持、並、合理、因此」描述這個情境。",
+      "sceneDescription": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+      "sceneRequired": true,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "他想保持獨立思考的能力，因此沒有立刻抄下網路上的答案。",
+          "py": "",
+          "tr": "He wants to maintain his ability to think independently, so he does not immediately copy answers from the internet.",
+          "g": ""
+        },
+        {
+          "sp": "",
+          "zh": "他先比較電腦上的資料，並把自己的想法寫在紙上，這是合理使用資訊的一種方法。",
+          "py": "",
+          "tr": "He first compares the material on the computer and writes down his own ideas, which is one way to use information reasonably.",
+          "g": ""
+        }
+      ],
+      "vocab": [
+        {
+          "w": "保持",
+          "py": "bǎochí",
+          "tr": "to maintain"
+        },
+        {
+          "w": "並",
+          "py": "bìng",
+          "tr": "and"
+        },
+        {
+          "w": "合理",
+          "py": "hélǐ",
+          "tr": "to be reasonable"
+        },
+        {
+          "w": "因此",
+          "py": "yīncǐ",
+          "tr": "therefore"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜合理使用資訊與保持判斷・呈現",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-reasonable-use",
+        "stage": "P1",
+        "minutes": 3,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "target",
+        "coverageTargets": [
+          "保持",
+          "並",
+          "合理",
+          "因此"
+        ],
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+      "objective": "能在合理使用資訊與保持判斷情境中運用保持、並、合理、因此。",
+      "hidePrompts": false,
+      "stage": "P1",
+      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “保持、並、合理、因此”."
+    },
+    {
+      "title": "合理使用資訊與保持判斷",
+      "studentTitle": "合理使用資訊與保持判斷",
+      "body": "",
+      "studentTask": "觀察同一張圖片，依序回答提問，運用本組詞彙「保持、並、合理、因此」。",
+      "sceneDescription": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中的學生怎麼使用電腦和紙筆？請用「保持、並」描述他的學習方法。",
+          "answer": "他先看電腦上的不同資料，並用紙筆整理自己的想法，努力保持獨立思考的能力。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "How is the student using his computer and paper? Use “maintain” and “and”.",
+          "answerTr": "He first looks at different sources on the computer and organizes his own ideas with pen and paper, trying to maintain independent thinking."
+        },
+        {
+          "prompt": "如果他直接抄下網路的答案，就不能確認自己是否理解。請用「因此、合理」提出一項建議。",
+          "answer": "直接抄答案不代表自己理解，因此他應該合理使用網路資訊，先比較資料再整理重點。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "If he simply copies answers, he cannot know whether he understands them. Offer a suggestion using the two words.",
+          "answerTr": "Copying does not mean he understands, so he should use online information reasonably, comparing sources before organizing the key points."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "保持",
+          "py": "bǎochí",
+          "tr": "to maintain"
+        },
+        {
+          "w": "並",
+          "py": "bìng",
+          "tr": "and"
+        },
+        {
+          "w": "合理",
+          "py": "hélǐ",
+          "tr": "to be reasonable"
+        },
+        {
+          "w": "因此",
+          "py": "yīncǐ",
+          "tr": "therefore"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜合理使用資訊與保持判斷・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-reasonable-use",
+        "stage": "P2",
+        "minutes": 4,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+      "objective": "能在合理使用資訊與保持判斷情境中運用保持、並、合理、因此。",
+      "hidePrompts": false,
+      "stage": "P2",
+      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “保持、並、合理、因此”."
+    },
+    {
+      "title": "合理使用資訊與保持判斷",
+      "studentTitle": "合理使用資訊與保持判斷",
+      "body": "",
+      "studentTask": "圖中的小組準備開始查資料，你是小組長。請用「保持、並、合理、因此」提出大家都可以採納的網路資訊使用約定，說明你希望成員怎麼分工查證、保有自己的判斷，讓小組能完成一份可靠的報告。",
+      "sceneDescription": "老師和學生圍坐筆電討論，一人看手機，桌上有筆記本和課本。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "圖中的小組準備開始查資料，你是小組長。請用「保持、並、合理、因此」提出大家都可以採納的網路資訊使用約定，說明你希望成員怎麼分工查證、保有自己的判斷，讓小組能完成一份可靠的報告。",
+          "answer": "網路上的資訊不一定正確，因此我們要合理使用資料，不能直接照抄。我希望每個人都保持先自己思考的習慣，並和其他組員互相查證資料來源。這樣大家的報告才會更可靠。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "The group in the image is about to research a topic, and you are its leader. Use the four target words to propose an agreement everyone can adopt about researching, checking sources and maintaining independent judgment, so the group can complete a reliable report.",
+          "answerTr": "Information online is not always correct, so we need to use it reasonably rather than copying directly. I hope everyone maintains the habit of thinking independently first and checks sources with other members. That way our report will be more reliable."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "保持",
+          "py": "bǎochí",
+          "tr": "to maintain"
+        },
+        {
+          "w": "並",
+          "py": "bìng",
+          "tr": "and"
+        },
+        {
+          "w": "合理",
+          "py": "hélǐ",
+          "tr": "to be reasonable"
+        },
+        {
+          "w": "因此",
+          "py": "yīncǐ",
+          "tr": "therefore"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜合理使用資訊與保持判斷・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocabulary-r2-reasonable-use",
+        "stage": "P3",
+        "minutes": 4,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師和學生圍坐筆電討論，一人看手機，桌上有筆記本和課本。",
+      "objective": "能在合理使用資訊與保持判斷情境中運用保持、並、合理、因此。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "06a75679-57f4-5282-a79e-ea40cefac5f5",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "小組長",
+        "audience": "即將一起查資料的組員",
+        "purpose": "協商共同遵守的網路資訊使用原則",
+        "product": "一段小組可以採納的學習約定",
+        "scaffold": [
+          "考慮資料可靠性",
+          "安排先自己想與合作查證",
+          "說明為何要採用這個約定"
+        ],
+        "referenceOptional": true
+      },
+      "studentTaskEn": "The group in the picture is about to look for information, and you are the group leader. Use “保持、並、合理、因此” to propose an agreement on using online information that everyone can follow. Explain how you would like members to divide the work of checking sources and maintain their own judgment so the group can produce a reliable report."
+    },
+    {
+      "title": "教材詞彙選擇練習",
+      "studentTitle": "教材詞彙選擇練習",
+      "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+      "studentTask": "逐題選出最適合的詞彙。",
+      "sceneDescription": "",
+      "sceneRequired": false,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "1. (   )   隨著科技的發展，我們的生活方式也產生了很大的 _______ ，變得更加便利。",
+          "py": "",
+          "tr": "1. (   ) With the development of technology, our lifestyle has undergone great _______ and become more convenient."
+        },
+        {
+          "sp": "",
+          "zh": "A.   價格   B.   變化   C.   資源",
+          "py": "",
+          "tr": "A. Price B. Change C. Resources"
+        },
+        {
+          "sp": "",
+          "zh": "2. (   )   人們可以利用網路 _______ 有用的資訊。",
+          "py": "",
+          "tr": "2. (   ) People can use the internet to _______ useful information."
+        },
+        {
+          "sp": "",
+          "zh": "A.   依賴   B.   解決   C.   獲得",
+          "py": "",
+          "tr": "A. Rely on B. Solve C. Obtain"
+        },
+        {
+          "sp": "",
+          "zh": "3. (   )   在這家公司工作不到一個月，他已經完全 _______ 了這裡的工作環境。",
+          "py": "",
+          "tr": "3. (   ) After working at this company for less than a month, he has completely _______ to the work environment here."
+        },
+        {
+          "sp": "",
+          "zh": "A.   成為   B.   適應   C.   保持",
+          "py": "",
+          "tr": "A. Become B. Adapt C. Maintain"
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜原教材詞彙選擇練習・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-source-practice",
+        "stage": "P2",
+        "minutes": 3,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "source-practice",
+        "coveragePracticeKeys": [
+          "practice-7",
+          "practice-8",
+          "practice-9"
+        ]
+      },
+      "sourceCoverage": {
+        "kind": "source-practice",
+        "practiceType": "vocab-practice",
+        "sourceRole": "exercise",
+        "refs": [
+          {
+            "id": "practice-7",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-8",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-9",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          }
+        ],
+        "needsOriginalImage": false
+      },
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
+    },
+    {
+      "title": "教材詞彙選擇練習",
+      "studentTitle": "教材詞彙選擇練習",
+      "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+      "studentTask": "逐題選出最適合的詞彙。",
+      "sceneDescription": "",
+      "sceneRequired": false,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "4. (   )   雖然科技帶來便利，但人們不應該過度 _______ 科技，而是應該學會自己思考。",
+          "py": "",
+          "tr": "4. (   ) Although technology brings convenience, people should not overly _______ technology but should learn to think for themselves."
+        },
+        {
+          "sp": "",
+          "zh": "A.   依賴   B.   獲得   C.   思考",
+          "py": "",
+          "tr": "A. Rely on B. Obtain C. Think"
+        },
+        {
+          "sp": "",
+          "zh": "5. (   )   你得 _______ 手機的系統，才能使用最新的功能。",
+          "py": "",
+          "tr": "5. (   ) You need to _______ your phone’s system to use the latest functions."
+        },
+        {
+          "sp": "",
+          "zh": "A.   負擔   B.   升級   C.   解決",
+          "py": "",
+          "tr": "A. Burden   B. Upgrade   C. Solve"
+        },
+        {
+          "sp": "",
+          "zh": "6. (   )   在經濟困難的情況下，高價的科技產品對家庭來說是一個 _______ 。",
+          "py": "",
+          "tr": "6. (   ) In difficult economic situations, high-priced technology products are a _______ for families."
+        },
+        {
+          "sp": "",
+          "zh": "A.   資源   B.   變化   C.   負擔",
+          "py": "",
+          "tr": "A. Resources   B. Changes   C. Burden"
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜原教材詞彙選擇練習・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-source-practice",
+        "stage": "P2",
+        "minutes": 3,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "source-practice",
+        "coveragePracticeKeys": [
+          "practice-10",
+          "practice-11",
+          "practice-12"
+        ]
+      },
+      "sourceCoverage": {
+        "kind": "source-practice",
+        "practiceType": "vocab-practice",
+        "sourceRole": "exercise",
+        "refs": [
+          {
+            "id": "practice-10",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-11",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-12",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          }
+        ],
+        "needsOriginalImage": false
+      },
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
+    },
+    {
+      "title": "教材詞彙選擇練習",
+      "studentTitle": "教材詞彙選擇練習",
+      "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+      "studentTask": "逐題選出最適合的詞彙。",
+      "sceneDescription": "",
+      "sceneRequired": false,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "7. (   )   合理使用科技資源，可以避免 _______ 時間和精力。",
+          "py": "",
+          "tr": "7. (   ) Reasonable use of technology resources can avoid wasting time and energy."
+        },
+        {
+          "sp": "",
+          "zh": "A.   浪費   B.   保持   C.   適應",
+          "py": "",
+          "tr": "A. Waste   B. Maintain   C. Adapt"
+        },
+        {
+          "sp": "",
+          "zh": "8. (   )   他希望在未來能 _______ 一位優秀的工程師，研究最新的科技知識。",
+          "py": "",
+          "tr": "8. (   ) He hopes to _______ an excellent engineer in the future and study the latest technological knowledge."
+        },
+        {
+          "sp": "",
+          "zh": "A.   成為   B.   依賴   C.   造成",
+          "py": "",
+          "tr": "A. Become   B. Depend   C. Cause"
+        },
+        {
+          "sp": "",
+          "zh": "9. (   )   很多學生雖然擁有最新的電子設備，但仍然不可 ______ 主動思考和探索的能力。",
+          "py": "",
+          "tr": "9. (   ) Many students have the latest electronic devices but still cannot ______ the ability to think proactively and explore."
+        },
+        {
+          "sp": "",
+          "zh": "A.   便利   B.   缺少   C.   合理",
+          "py": "",
+          "tr": "A. Convenient   B. Lack   C. Reasonable"
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜原教材詞彙選擇練習・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-source-practice",
+        "stage": "P2",
+        "minutes": 3,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "source-practice",
+        "coveragePracticeKeys": [
+          "practice-13",
+          "practice-14",
+          "practice-15"
+        ]
+      },
+      "sourceCoverage": {
+        "kind": "source-practice",
+        "practiceType": "vocab-practice",
+        "sourceRole": "exercise",
+        "refs": [
+          {
+            "id": "practice-13",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-14",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-15",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          }
+        ],
+        "needsOriginalImage": false
+      },
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
+    },
+    {
+      "title": "教材詞彙選擇練習",
+      "studentTitle": "教材詞彙選擇練習",
+      "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+      "studentTask": "逐題選出最適合的詞彙。",
+      "sceneDescription": "",
+      "sceneRequired": false,
+      "questions": [],
+      "lines": [
+        {
+          "sp": "",
+          "zh": "10. (   )   面對環境問題時，我們應該珍惜地球的 _______ ，減少不必要的浪費。",
+          "py": "",
+          "tr": "10. (   ) When facing environmental problems, we should cherish the earth’s _______ and reduce unnecessary waste."
+        },
+        {
+          "sp": "",
+          "zh": "A.   經濟   B.   負擔   C.   資源",
+          "py": "",
+          "tr": "A. Economy   B. Burden   C. Resources"
+        },
+        {
+          "sp": "",
+          "zh": "11. (   )   為了身體健康，我們應該 _______ 良好的作息習慣，避免熬夜。",
+          "py": "",
+          "tr": "11. (   ) For good health, we should _______ good daily habits and avoid staying up late."
+        },
+        {
+          "sp": "",
+          "zh": "A.   適應   B.   成為   C.   保持",
+          "py": "",
+          "tr": "A. adapt  B. become  C. maintain"
+        },
+        {
+          "sp": "",
+          "zh": "12. (   )   購物時，要 _______ 消費，不要因為促銷而買太多不需要的東西。",
+          "py": "",
+          "tr": "12. () When shopping, you should _______ your spending, don't buy too many unnecessary things because of promotions."
+        },
+        {
+          "sp": "",
+          "zh": "A.   合理   B.   便利   C.   缺少",
+          "py": "",
+          "tr": "A. reasonable  B. convenient  C. lack"
+        }
+      ],
+      "vocab": [],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜原教材詞彙選擇練習・練習",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-source-practice",
+        "stage": "P2",
+        "minutes": 3,
+        "goalIndex": 1,
+        "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "source-practice",
+        "coveragePracticeKeys": [
+          "practice-16",
+          "practice-17",
+          "practice-18"
+        ]
+      },
+      "sourceCoverage": {
+        "kind": "source-practice",
+        "practiceType": "vocab-practice",
+        "sourceRole": "exercise",
+        "refs": [
+          {
+            "id": "practice-16",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-17",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          },
+          {
+            "id": "practice-18",
+            "sectionIndex": 10,
+            "pages": [
+              11,
+              12
+            ]
+          }
+        ],
+        "needsOriginalImage": false
+      },
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
+    },
+    {
+      "title": "報告一：科技如何支援學生的學習",
+      "studentTitle": "報告一：科技如何支援學生的學習",
+      "body": "",
+      "studentTask": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。撰寫報告的開場與第一部分。以圖中老師錄製、學生看影片的情境為例，介紹科技怎樣支援學習，從日常便利、查找資料到用影片解決困難，說成一段連貫的分享稿。請使用本部分全部目標詞「科技、成為、缺少、便利、不論、獲得、資訊、下載、其次、教學、影片、甚至、解決」。",
+      "sceneDescription": "老師在錄製教學內容，學生觀看影片，桌上有學習工具。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。撰寫報告的開場與第一部分。以圖中老師錄製、學生看影片的情境為例，介紹科技怎樣支援學習，從日常便利、查找資料到用影片解決困難，說成一段連貫的分享稿。請使用本部分全部目標詞「科技、成為、缺少、便利、不論、獲得、資訊、下載、其次、教學、影片、甚至、解決」。",
+          "answer": "不論在家還是在學校，科技都帶來便利，電腦已經成為學生不可缺少的學習工具。首先，學生可以從網路獲得需要的資訊；其次，把有用的資料下載到電腦。遇到不懂的地方，也可以看老師錄製的教學影片，甚至一邊觀看一邊練習，幫助自己解決問題。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Prepare part 1 of the four-part spoken class report “Technology and everyday life: convenience, challenges and informed choices.” Use the teaching-video scene to introduce how technology supports learning, moving from convenience to finding material and solving learning problems. Use all target words for this part.",
+          "answerTr": "Whether at home or at school, technology brings convenience, and computers have become indispensable learning tools. First students can obtain needed information online; next, they can download useful material to a computer. When something is unclear, they can watch instructional videos recorded by teachers, and even practice while watching to help solve the problem."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "科技",
+          "py": "kējì",
+          "tr": "technology"
+        },
+        {
+          "w": "成為",
+          "py": "chéngwéi",
+          "tr": "to become"
+        },
+        {
+          "w": "缺少",
+          "py": "quēshǎo",
+          "tr": "to be lacking"
+        },
+        {
+          "w": "便利",
+          "py": "biànlì",
+          "tr": "convenience; convenient"
+        },
+        {
+          "w": "不論",
+          "py": "búlùn",
+          "tr": "no matter"
+        },
+        {
+          "w": "獲得",
+          "py": "huòdé",
+          "tr": "to obtain"
+        },
+        {
+          "w": "資訊",
+          "py": "zīxùn",
+          "tr": "information"
+        },
+        {
+          "w": "下載",
+          "py": "xiàzǎi",
+          "tr": "to download"
+        },
+        {
+          "w": "其次",
+          "py": "qícì",
+          "tr": "next"
+        },
+        {
+          "w": "教學",
+          "py": "jiàoxué",
+          "tr": "teaching"
+        },
+        {
+          "w": "影片",
+          "py": "yǐngpiàn",
+          "tr": "video"
+        },
+        {
+          "w": "甚至",
+          "py": "shènzhì",
+          "tr": "even"
+        },
+        {
+          "w": "解決",
+          "py": "jiějué",
+          "tr": "to solve"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜詞彙單元整合任務・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-integrated",
+        "stage": "P3",
+        "minutes": 6,
+        "goalIndex": 2,
+        "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-integrated",
+        "coverageTargets": [
+          "科技",
+          "成為",
+          "缺少",
+          "便利",
+          "不論",
+          "獲得",
+          "資訊",
+          "下載",
+          "其次",
+          "教學",
+          "影片",
+          "甚至",
+          "解決"
+        ],
+        "integratedTaskTitle": "報告一：科技如何支援學生的學習",
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師在錄製教學內容，學生觀看影片，桌上有學習工具。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活分享員",
+        "audience": "班級同學",
+        "purpose": "用學生學習情境介紹科技對生活的價值",
+        "product": "完整口頭分享報告",
+        "scaffold": [
+          "從圖中的老師與學生切入",
+          "說明科技的用途及材料準備",
+          "把便利與具體學習方法連起來"
+        ],
+        "referenceOptional": true,
+        "reportId": "vocab-report-technology-in-everyday-life",
+        "reportTitle": "科技與生活：便利、挑戰與明智選擇",
+        "partTitle": "科技如何支援學習",
+        "partIndex": 1,
+        "partTotal": 4
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Write the introduction and first part. Use the picture of a teacher recording a video and a student watching it as your example. Explain how technology supports learning, from everyday convenience and searching for information to using videos to overcome difficulties. Organize this into a coherent speaking script. Use all the target words for this part: “科技、成為、缺少、便利、不論、獲得、資訊、下載、其次、教學、影片、甚至、解決”."
+    },
+    {
+      "title": "報告二：科技使用的風險與建議",
+      "studentTitle": "報告二：科技使用的風險與建議",
+      "body": "",
+      "studentTask": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。接續前一部分說明的學習便利，利用圖片中的小組討論情境，向同學說明過度使用科技可能產生的學習風險，並提出一套兼顧查資料與獨立思考的使用原則，完成同一份報告的第二部分。請使用本部分全部目標詞「依賴、思考、弱、保持、並、合理、因此」。",
+      "sceneDescription": "老師與三名學生一起學習，一人看手機，其餘學生看筆電和筆記、一起討論。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。接續前一部分說明的學習便利，利用圖片中的小組討論情境，向同學說明過度使用科技可能產生的學習風險，並提出一套兼顧查資料與獨立思考的使用原則，完成同一份報告的第二部分。請使用本部分全部目標詞「依賴、思考、弱、保持、並、合理、因此」。",
+          "answer": "科技雖然讓學習更方便，但是學生如果太依賴手機，不自己思考，解決問題的能力可能會變弱。因此我們應該合理使用網路資訊，保持自己先思考的習慣，並在小組裡一起查證資料來源。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Prepare part 2 of the four-part spoken class report “Technology and everyday life: convenience, challenges and informed choices.” Continue the previous part by explaining risks of overreliance and proposing a way to research responsibly and think independently. Use all target words for this part.",
+          "answerTr": "Although technology makes learning more convenient, if students rely too much on phones without thinking independently, their problem-solving ability may weaken. Therefore we should use online information reasonably, maintain the habit of thinking independently first, and check sources together in the group."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "依賴",
+          "py": "yīlài",
+          "tr": "to rely on"
+        },
+        {
+          "w": "思考",
+          "py": "sīkǎo",
+          "tr": "to think"
+        },
+        {
+          "w": "弱",
+          "py": "ruò",
+          "tr": "to be weak"
+        },
+        {
+          "w": "保持",
+          "py": "bǎochí",
+          "tr": "to maintain"
+        },
+        {
+          "w": "並",
+          "py": "bìng",
+          "tr": "and"
+        },
+        {
+          "w": "合理",
+          "py": "hélǐ",
+          "tr": "to be reasonable"
+        },
+        {
+          "w": "因此",
+          "py": "yīncǐ",
+          "tr": "therefore"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜詞彙單元整合任務・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-integrated",
+        "stage": "P3",
+        "minutes": 6,
+        "goalIndex": 2,
+        "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-integrated",
+        "coverageTargets": [
+          "依賴",
+          "思考",
+          "弱",
+          "保持",
+          "並",
+          "合理",
+          "因此"
+        ],
+        "integratedTaskTitle": "報告二：科技使用的風險與建議",
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "老師與三名學生一起學習，一人看手機，其餘學生看筆電和筆記、一起討論。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "06a75679-57f4-5282-a79e-ea40cefac5f5",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活分享員",
+        "audience": "班級同學",
+        "purpose": "承接學習便利，說明依賴風險及共同查證的做法",
+        "product": "完整口頭分享報告",
+        "scaffold": [
+          "回扣前一部分的學習便利",
+          "用圖中的小組情境說明一項風險",
+          "提出可實際採用的使用原則"
+        ],
+        "referenceOptional": true,
+        "reportId": "vocab-report-technology-in-everyday-life",
+        "reportTitle": "科技與生活：便利、挑戰與明智選擇",
+        "partTitle": "學習風險與使用原則",
+        "partIndex": 2,
+        "partTotal": 4
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Build on the learning conveniences explained in the previous part. Use the group discussion in the picture to explain to your classmates the possible risks to learning from overusing technology. Propose principles for using technology that balance searching for information with independent thinking. Complete the second part of the same presentation. Use all the target words for this part: “依賴、思考、弱、保持、並、合理、因此”."
+    },
+    {
+      "title": "報告三：家庭選購及舊產品處理",
+      "studentTitle": "報告三：家庭選購及舊產品處理",
+      "body": "",
+      "studentTask": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。延續前面「合理使用」的觀點，把報告由學習延伸到家庭生活。以圖中家庭討論手機的情境，向同學提出兼顧家庭預算與電子資源的做法，說清如何考量購物和處理舊設備，完成第三部分。請使用本部分全部目標詞「價格、經濟、負擔、升級、造成、資源、浪費」。",
+      "sceneDescription": "一家三口在錢包、帳單、舊手機和新手機盒前討論手機選擇，旁邊電腦有更新圖示。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。延續前面「合理使用」的觀點，把報告由學習延伸到家庭生活。以圖中家庭討論手機的情境，向同學提出兼顧家庭預算與電子資源的做法，說清如何考量購物和處理舊設備，完成第三部分。請使用本部分全部目標詞「價格、經濟、負擔、升級、造成、資源、浪費」。",
+          "answer": "合理使用科技，也包括怎麼購買科技產品。新手機的價格有時很高，如果家庭的經濟情況不好，可能會增加負擔。手機系統升級不代表一定要換新手機；我們應該先看看舊產品還能不能繼續用，以免造成資源浪費。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Prepare part 3 of the four-part spoken class report “Technology and everyday life: convenience, challenges and informed choices.” Extend the idea of responsible use to family purchases and handling older equipment, balancing budgets and resources. Use all target words for this part.",
+          "answerTr": "Reasonable use of technology also includes how we buy technological products. New phones can be expensive and may add a burden if household finances are difficult. A system upgrade does not mean that we must replace a phone: first see if old devices can still be used to avoid resource waste."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "價格",
+          "py": "jiàgé",
+          "tr": "price"
+        },
+        {
+          "w": "經濟",
+          "py": "jīngjì",
+          "tr": "economy"
+        },
+        {
+          "w": "負擔",
+          "py": "fùdān",
+          "tr": "burden; to bear"
+        },
+        {
+          "w": "升級",
+          "py": "shēngjí",
+          "tr": "to upgrade"
+        },
+        {
+          "w": "造成",
+          "py": "zàochéng",
+          "tr": "to cause"
+        },
+        {
+          "w": "資源",
+          "py": "zīyuán",
+          "tr": "resource"
+        },
+        {
+          "w": "浪費",
+          "py": "làngfèi",
+          "tr": "to waste"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜詞彙單元整合任務・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-integrated",
+        "stage": "P3",
+        "minutes": 6,
+        "goalIndex": 2,
+        "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-integrated",
+        "coverageTargets": [
+          "價格",
+          "經濟",
+          "負擔",
+          "升級",
+          "造成",
+          "資源",
+          "浪費"
+        ],
+        "integratedTaskTitle": "報告三：家庭選購及舊產品處理",
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "一家三口在錢包、帳單、舊手機和新手機盒前討論手機選擇，旁邊電腦有更新圖示。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活分享員",
+        "audience": "班級同學",
+        "purpose": "把明智使用延伸到家庭購物與電子產品處理",
+        "product": "完整口頭分享報告",
+        "scaffold": [
+          "回扣第二部分提到的合理使用",
+          "考慮圖中家庭的預算及舊產品狀況",
+          "提出兼顧家庭與資源的決策"
+        ],
+        "referenceOptional": true,
+        "reportId": "vocab-report-technology-in-everyday-life",
+        "reportTitle": "科技與生活：便利、挑戰與明智選擇",
+        "partTitle": "消費選擇與舊產品處理",
+        "partIndex": 3,
+        "partTotal": 4
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Build on the earlier idea of using technology responsibly and extend your presentation from learning to family life. Use the picture of a family discussing mobile phones to propose an approach that balances the household budget with electronic resources. Explain what to consider when shopping and how to deal with old devices. Complete the third part. Use all the target words for this part: “價格、經濟、負擔、升級、造成、資源、浪費”."
+    },
+    {
+      "title": "報告四：適應科技新工具",
+      "studentTitle": "報告四：適應科技新工具",
+      "body": "",
+      "studentTask": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。最後以圖中旅客學用手機地圖、協助長者的情境帶出科技改變。連結報告前面所談的學習便利、獨立思考與消費選擇，向同學提出你想採取的適應做法，並用一段結論完成整份「科技與生活」分享報告。請使用本部分全部目標詞「隨著、變化、適應、挑戰」。",
+      "sceneDescription": "旅客由紙本地圖改用手機地圖，熟悉後協助長者。",
+      "sceneRequired": true,
+      "questions": [
+        {
+          "prompt": "你要為班級完成一份「科技與生活：便利、挑戰與明智選擇」口頭分享報告（共四部分）。最後以圖中旅客學用手機地圖、協助長者的情境帶出科技改變。連結報告前面所談的學習便利、獨立思考與消費選擇，向同學提出你想採取的適應做法，並用一段結論完成整份「科技與生活」分享報告。請使用本部分全部目標詞「隨著、變化、適應、挑戰」。",
+          "answer": "隨著科技的發展，生活方式不斷出現變化。圖中的旅客從看紙本地圖到使用手機地圖，學習新工具可能是一項挑戰，但多練習就能適應，還可以幫助別人。總之，我們可以利用科技帶來的便利，同時自己思考、明智地選擇產品，慢慢找到適合自己的生活方式。",
+          "promptPy": "",
+          "answerPy": "",
+          "promptTr": "Prepare part 4 of the four-part spoken class report “Technology and everyday life: convenience, challenges and informed choices.” Use the changing navigation scene to discuss adapting to technology and conclude the complete report by linking the earlier points. Use all target words for this part.",
+          "answerTr": "As technology develops, lifestyles constantly change. The traveler moves from a paper map to a phone map. Learning a new tool may be a challenge, but practice makes adaptation possible and even lets one help others. In conclusion, we can benefit from technology while thinking independently, choosing products wisely, and gradually finding a lifestyle that suits us."
+        }
+      ],
+      "lines": [],
+      "vocab": [
+        {
+          "w": "隨著",
+          "py": "suízhe",
+          "tr": "along with"
+        },
+        {
+          "w": "變化",
+          "py": "biànhuà",
+          "tr": "change"
+        },
+        {
+          "w": "適應",
+          "py": "shìyìng",
+          "tr": "to adapt"
+        },
+        {
+          "w": "挑戰",
+          "py": "tiǎozhàn",
+          "tr": "challenge"
+        }
+      ],
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜詞彙單元整合任務・產出",
+        "phaseId": "ppp-lex",
+        "groupKey": "vocab-integrated",
+        "stage": "P3",
+        "minutes": 6,
+        "goalIndex": 2,
+        "goalRef": "能結合實際生活經驗，針對科技與社會、文化的關係提出個人見解。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-integrated",
+        "coverageTargets": [
+          "隨著",
+          "變化",
+          "適應",
+          "挑戰"
+        ],
+        "integratedTaskTitle": "報告四：適應科技新工具",
+        "designRevision": 2,
+        "pedagogyRevision": 3
+      },
+      "sourceLesson": false,
+      "alt": "旅客由紙本地圖改用手機地圖，熟悉後協助長者。",
+      "hidePrompts": false,
+      "stage": "P3",
+      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活分享員",
+        "audience": "班級同學",
+        "purpose": "統整前三部分並提出能長期採取的明智科技生活態度",
+        "product": "完整口頭分享報告",
+        "scaffold": [
+          "從旅客找路方式的改變說起",
+          "回顧便利、風險及家庭選擇",
+          "提出自己的適應方式與共同結論"
+        ],
+        "referenceOptional": true,
+        "reportId": "vocab-report-technology-in-everyday-life",
+        "reportTitle": "科技與生活：便利、挑戰與明智選擇",
+        "partTitle": "適應新科技與結論",
+        "partIndex": 4,
+        "partTotal": 4
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Finally, use the picture of the traveler learning to use a phone map and helping an older adult to introduce changes brought by technology. Connect the earlier points about convenient learning, independent thinking and purchasing decisions. Tell classmates how you yourself would adapt and finish the entire presentation with a conclusion. Use all the target words for this part: “隨著、變化、適應、挑戰”."
+    }
+  ],
+  "oldPageMap": {
+    "1": [
+      1
+    ],
+    "2": [
+      3
+    ],
+    "3": [
+      3
+    ],
+    "4": [
+      4
+    ],
+    "5": [
+      5
+    ],
+    "6": [
+      6,
+      12,
+      21
+    ],
+    "7": [
+      6,
+      12,
+      21
+    ],
+    "8": [
+      7,
+      13,
+      22
+    ],
+    "9": [
+      8,
+      14,
+      23
+    ],
+    "10": [
+      9
+    ],
+    "11": [
+      9
+    ],
+    "12": [
+      10
+    ],
+    "13": [
+      11
+    ],
+    "14": [
+      6,
+      12,
+      15
+    ],
+    "15": [
+      6,
+      12,
+      15
+    ],
+    "16": [
+      7,
+      13,
+      16
+    ],
+    "17": [
+      8,
+      14,
+      17
+    ],
+    "18": [
+      15,
+      18
+    ],
+    "19": [
+      15,
+      18
+    ],
+    "20": [
+      16,
+      19
+    ],
+    "21": [
+      17,
+      20
+    ],
+    "22": [
+      3,
+      18,
+      21
+    ],
+    "23": [
+      3,
+      18,
+      21
+    ],
+    "24": [
+      4,
+      19,
+      22
+    ],
+    "25": [
+      5,
+      20,
+      23
+    ],
+    "26": [
+      24
+    ],
+    "27": [
+      24
+    ],
+    "28": [
+      25
+    ],
+    "29": [
+      26
+    ],
+    "30": [
+      21
+    ],
+    "31": [
+      21
+    ],
+    "32": [
+      22
+    ],
+    "33": [
+      23
+    ],
+    "34": [
+      6,
+      9
+    ],
+    "35": [
+      7,
+      10
+    ],
+    "36": [
+      27
+    ],
+    "37": [
+      28
+    ],
+    "38": [
+      29
+    ],
+    "39": [
+      30
+    ],
+    "40": [
+      8,
+      11
+    ]
+  },
+  "groups": [
+    {
+      "id": "vocabulary-r2-technology-use",
+      "kind": "vocabulary",
+      "title": "學習與工作中的科技工具",
+      "words": [
+        "科技",
+        "成為",
+        "缺少",
+        "便利",
+        "不論"
+      ],
+      "pattern": "",
+      "slidePages": [
+        3,
+        4,
+        5
+      ],
+      "context": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+      "practicePrompt": "左邊的學生和右邊的工作者在做什麼？他們使用的科技工具成為了什麼？",
+      "lineIndices": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "examples": [
+        "電腦已成為他們學習和工作中不可缺少的工具。",
+        "不論是在家上課還是遠端開會，科技都讓生活更便利。"
+      ],
+      "sourceExamples": [
+        3,
+        23
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-information-download",
+      "kind": "vocabulary",
+      "title": "查找與保存學習資訊",
+      "words": [
+        "獲得",
+        "資訊",
+        "下載",
+        "其次"
+      ],
+      "pattern": "",
+      "slidePages": [
+        6,
+        7,
+        8
+      ],
+      "context": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+      "practicePrompt": "她在筆電上找到什麼？透過這個影片可以獲得什麼？",
+      "lineIndices": [
+        3,
+        6,
+        10
+      ],
+      "examples": [
+        "首先，她在網路上獲得學習需要的資訊，找到一段適合的影片。",
+        "其次，她把影片下載到電腦，準備沒有網路時再複習。"
+      ],
+      "sourceExamples": [
+        7,
+        15
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-teaching-video",
+      "kind": "vocabulary",
+      "title": "用影片學習與解決問題",
+      "words": [
+        "教學",
+        "影片",
+        "甚至",
+        "解決"
+      ],
+      "pattern": "",
+      "slidePages": [
+        9,
+        10,
+        11
+      ],
+      "context": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+      "practicePrompt": "圖中老師正在進行什麼工作？學生在看什麼？",
+      "lineIndices": [
+        4,
+        5
+      ],
+      "examples": [
+        "老師正在錄製教學影片，學生可以在下課後觀看。",
+        "如果有不懂的地方，學生可以重看影片，甚至一邊看一邊做筆記，幫助自己解決學習上的問題。"
+      ],
+      "sourceExamples": [
+        11
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-independent-thinking",
+      "kind": "vocabulary",
+      "title": "依賴手機與獨立思考",
+      "words": [
+        "依賴",
+        "思考",
+        "弱"
+      ],
+      "pattern": "",
+      "slidePages": [
+        12,
+        13,
+        14
+      ],
+      "context": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+      "practicePrompt": "只看圖的左半：兩位學生正在做什麼？哪一位可能先自己思考？",
+      "lineIndices": [
+        2,
+        5,
+        10
+      ],
+      "examples": [
+        "左邊兩個學生用不同的方法學習：一個看手機，另一個先看筆記思考。",
+        "如果每次遇到問題都依賴手機找答案，不自己思考，解決問題的能力可能會變弱。"
+      ],
+      "sourceExamples": [
+        7,
+        15
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-affordability",
+      "kind": "vocabulary",
+      "title": "科技產品的價格與家庭選擇",
+      "words": [
+        "價格",
+        "經濟",
+        "負擔"
+      ],
+      "pattern": "",
+      "slidePages": [
+        15,
+        16,
+        17
+      ],
+      "context": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+      "practicePrompt": "圖中一家人看著哪些物品？他們在決定要不要買手機時，需要先考慮什麼？",
+      "lineIndices": [
+        6,
+        7
+      ],
+      "examples": [
+        "這個家庭正在看帳單，討論是否要買新的手機。",
+        "如果新手機的價格太高，而家庭的經濟情況又不太好，買新手機就會成為一個負擔。"
+      ],
+      "sourceExamples": [
+        15,
+        19
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-upgrade-recycle",
+      "kind": "vocabulary",
+      "title": "產品升級與資源回收",
+      "words": [
+        "升級",
+        "造成",
+        "資源",
+        "浪費"
+      ],
+      "pattern": "",
+      "slidePages": [
+        18,
+        19,
+        20
+      ],
+      "context": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+      "practicePrompt": "圖中學生使用什麼工具？桌旁回收箱裡有哪些舊產品？",
+      "lineIndices": [
+        8
+      ],
+      "examples": [
+        "這個學生正在使用手機，旁邊有一箱待回收的舊電子產品。",
+        "假如每次手機升級就買新的，把還能用的舊產品丟掉，可能造成資源的浪費。"
+      ],
+      "sourceExamples": [
+        19,
+        23
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-adaptation-change",
+      "kind": "vocabulary",
+      "title": "適應科技帶來的生活變化",
+      "words": [
+        "隨著",
+        "變化",
+        "適應",
+        "挑戰"
+      ],
+      "pattern": "",
+      "slidePages": [
+        21,
+        22,
+        23
+      ],
+      "context": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+      "practicePrompt": "從左到右，旅客的找路方式有什麼變化？請用「隨著」。",
+      "lineIndices": [
+        2,
+        5,
+        9,
+        11
+      ],
+      "examples": [
+        "隨著找路方式的變化，圖中的旅客開始學習使用手機地圖。",
+        "適應新工具可能是一項挑戰，不過熟悉之後，他還可以幫別人找路。"
+      ],
+      "sourceExamples": [
+        7,
+        23,
+        31
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    },
+    {
+      "id": "vocabulary-r2-reasonable-use",
+      "kind": "vocabulary",
+      "title": "合理使用資訊與保持判斷",
+      "words": [
+        "保持",
+        "並",
+        "合理",
+        "因此"
+      ],
+      "pattern": "",
+      "slidePages": [
+        24,
+        25,
+        26
+      ],
+      "context": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+      "practicePrompt": "圖中的學生怎麼使用電腦和紙筆？請用「保持、並」描述他的學習方法。",
+      "lineIndices": [
+        10
+      ],
+      "examples": [
+        "他想保持獨立思考的能力，因此沒有立刻抄下網路上的答案。",
+        "他先比較電腦上的資料，並把自己的想法寫在紙上，這是合理使用資訊的一種方法。"
+      ],
+      "sourceExamples": [
+        27
+      ],
+      "sourcePractice": [],
+      "minutes": 11
+    }
+  ],
+  "studyMapping": [
+    {
+      "newId": "vocabulary-r2-technology-use",
+      "words": [
+        "科技",
+        "成為",
+        "缺少",
+        "便利",
+        "不論"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-1-vih4p5",
+        "vocabulary-6-1i28ysa"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "左邊的學生和右邊的工作者在做什麼？他們使用的科技工具成為了什麼？",
+        "example": "學生用筆電學習，工作者用電腦開會。電腦已經成為他們不可缺少的工具。",
+        "studyCoverageId": "vocabulary-r2-technology-use",
+        "media": {
+          "stimulus": "學生在家用筆電學習，工作者使用視訊開會；兩邊都有數位工具。",
+          "material": {
+            "focus": "觀察學習與工作中的科技工具情境，學習本組詞彙：科技、成為、缺少、便利、不論。",
+            "practice": "【情境問答】\n問：左邊的學生和右邊的工作者在做什麼？他們使用的科技工具成為了什麼？\n答：學生用筆電學習，工作者用電腦開會。電腦已經成為他們不可缺少的工具。\n問：比較圖中的兩種活動，請用「不論」說明科技如何帶來便利。\n答：不論是在家學習還是遠端工作，科技都讓他們的生活更便利。",
+            "transfer": "【平行情境】\n情境：三幅生活情境：學生使用筆電、工作者視訊開會、長者使用手機與家人視訊。\n問：你要參加班上的科技生活分享活動。從圖中選擇至少兩類使用者，向沒有看過圖片的同學介紹科技如何支援他們的生活，說明共同的便利與不同的需求。可以結合自己的生活經驗。用「科技、成為、缺少、便利、不論」組織一段完整導覽詞。\n答：不論是學生在家上課，還是長者用手機跟家人視訊，科技都為生活帶來便利。對學生來說，電腦已經成為不可缺少的學習工具；對長者來說，手機讓他們不必出門，也能和家人保持聯絡。"
+          },
+          "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb",
+          "parallelImageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "左邊的學生和右邊的工作者在做什麼？他們使用的科技工具成為了什麼？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "學生用筆電學習，工作者用電腦開會。電腦已經成為他們不可缺少的工具。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "比較圖中的兩種活動，請用「不論」說明科技如何帶來便利。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "不論是在家學習還是遠端工作，科技都讓他們的生活更便利。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "你要參加班上的科技生活分享活動。從圖中選擇至少兩類使用者，向沒有看過圖片的同學介紹科技如何支援他們的生活，說明共同的便利與不同的需求。可以結合自己的生活經驗。用「科技、成為、缺少、便利、不論」組織一段完整導覽詞。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "不論是學生在家上課，還是長者用手機跟家人視訊，科技都為生活帶來便利。對學生來說，電腦已經成為不可缺少的學習工具；對長者來說，手機讓他們不必出門，也能和家人保持聯絡。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "你要參加班上的科技生活分享活動。從圖中選擇至少兩類使用者，向沒有看過圖片的同學介紹科技如何支援他們的生活，說明共同的便利與不同的需求。可以結合自己的生活經驗。用「科技、成為、缺少、便利、不論」組織一段完整導覽詞。",
+        "answer": "不論是學生在家上課，還是長者用手機跟家人視訊，科技都為生活帶來便利。對學生來說，電腦已經成為不可缺少的學習工具；對長者來說，手機讓他們不必出門，也能和家人保持聯絡。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "You are presenting at a class event about technology in everyday life. Choose at least two types of users from the image and introduce to classmates who have not seen it how technology supports their lives, including shared conveniences and different needs. You may draw on personal experience. Use the five target words to organize a complete spoken introduction.",
+        "answerTr": "Whether students attend classes at home or older adults video-call family members, technology makes life more convenient. For students, computers have become indispensable learning tools; for older adults, phones let them stay in touch with family without leaving home."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "校園科技生活導覽員",
+        "audience": "沒有看過圖片的同學",
+        "purpose": "介紹科技如何支援不同生活需求",
+        "product": "一段生活導覽詞",
+        "scaffold": [
+          "選擇圖中兩類使用者",
+          "比較科技的共同用途及不同需求",
+          "可以加入自己的生活例子"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-information-download",
+      "words": [
+        "獲得",
+        "資訊",
+        "下載",
+        "其次"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-2-4c3gn3",
+        "vocabulary-4-ocqygm",
+        "vocabulary-9-1s4aruh"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "她在筆電上找到什麼？透過這個影片可以獲得什麼？",
+        "example": "她找到老師的影片，可以從影片中獲得學習需要的資訊。",
+        "studyCoverageId": "vocabulary-r2-information-download",
+        "media": {
+          "stimulus": "女生使用筆電，上面有老師的影片、向下箭頭和進度圖示，桌上有手機和筆記本。",
+          "material": {
+            "focus": "觀察查找與保存學習資訊情境，學習本組詞彙：獲得、資訊、下載、其次。",
+            "practice": "【情境問答】\n問：她在筆電上找到什麼？透過這個影片可以獲得什麼？\n答：她找到老師的影片，可以從影片中獲得學習需要的資訊。\n問：影片旁的向下箭頭提示什麼動作？找到需要的資訊之後，她其次會做什麼？\n答：首先，她找到需要的資訊；其次，她把影片下載到電腦，準備複習。",
+            "transfer": "【平行情境】\n情境：老師在桌前錄製教學影片，另一邊的學生戴耳機看同一位老師的影片。\n問：你的同學明天要在沒有網路的地方複習，但不知道怎麼準備。參考圖中的教學影片情境，替他寫一段可以照著做的學習建議，用「獲得、資訊、下載、其次」說明你推薦的準備流程。\n答：你可以先從老師的影片獲得複習需要的資訊；其次，把需要的影片和資料下載到手機裡，並確認不用網路也能開啟。這樣明天沒有網路時也可以繼續複習。"
+          },
+          "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+          "parallelImageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "她在筆電上找到什麼？透過這個影片可以獲得什麼？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "她找到老師的影片，可以從影片中獲得學習需要的資訊。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "影片旁的向下箭頭提示什麼動作？找到需要的資訊之後，她其次會做什麼？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "首先，她找到需要的資訊；其次，她把影片下載到電腦，準備複習。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "你的同學明天要在沒有網路的地方複習，但不知道怎麼準備。參考圖中的教學影片情境，替他寫一段可以照著做的學習建議，用「獲得、資訊、下載、其次」說明你推薦的準備流程。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "你可以先從老師的影片獲得複習需要的資訊；其次，把需要的影片和資料下載到手機裡，並確認不用網路也能開啟。這樣明天沒有網路時也可以繼續複習。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "你的同學明天要在沒有網路的地方複習，但不知道怎麼準備。參考圖中的教學影片情境，替他寫一段可以照著做的學習建議，用「獲得、資訊、下載、其次」說明你推薦的準備流程。",
+        "answer": "你可以先從老師的影片獲得複習需要的資訊；其次，把需要的影片和資料下載到手機裡，並確認不用網路也能開啟。這樣明天沒有網路時也可以繼續複習。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "Your classmate needs to review in a place without internet access tomorrow but does not know how to prepare. With the teaching-video situation in the image as a starting point, write practical learning advice using the four target words to explain your recommended preparation process.",
+        "answerTr": "You can first obtain the information needed for review from the teacher’s videos. Next, download the needed videos and materials to your phone and check that they open offline. That way you can continue reviewing tomorrow without internet access."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "學習材料分享者",
+        "audience": "明天在沒有網路的地方複習的同學",
+        "purpose": "協助同學取得並保存複習材料",
+        "product": "可以直接照著做的學習建議",
+        "scaffold": [
+          "先選真正需要的學習資料",
+          "安排取得資料與保存材料的順序",
+          "讓接受者知道之後能怎麼使用"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-teaching-video",
+      "words": [
+        "教學",
+        "影片",
+        "甚至",
+        "解決"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-3-19xxxhh"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "圖中老師正在進行什麼工作？學生在看什麼？",
+        "example": "老師正在進行教學，學生在看老師錄製的影片。",
+        "studyCoverageId": "vocabulary-r2-teaching-video",
+        "media": {
+          "stimulus": "老師用相機和筆電錄製教學內容；學生在另一處戴耳機、使用筆電看影片，旁有課本與筆記。",
+          "material": {
+            "focus": "觀察用影片學習與解決問題情境，學習本組詞彙：教學、影片、甚至、解決。",
+            "practice": "【情境問答】\n問：圖中老師正在進行什麼工作？學生在看什麼？\n答：老師正在進行教學，學生在看老師錄製的影片。\n問：學生桌上還有哪些學習工具？如果她不懂某個地方，可以如何利用影片解決問題？請使用「甚至」。\n答：她旁邊有課本和筆記本。她可以重看教學影片，甚至做筆記，幫助自己解決問題。",
+            "transfer": "【平行情境】\n情境：女生坐在筆電前觀看老師的影片；桌上有手機和筆記本，螢幕有下載符號。\n問：圖中的女生正利用電腦學習。你的朋友也遇到了學習上的困難，請選一個你熟悉的問題，用「教學、影片、甚至、解決」向朋友推薦一種利用影片學習的方法，讓他知道具體可以怎麼做。\n答：如果你不會操作那個軟體，我建議先找一部清楚的教學影片，每看完一個步驟就跟著操作。你甚至可以暫停影片，把不懂的地方記下來，再重看一次。這能幫助你自己解決操作上的問題。"
+          },
+          "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+          "parallelImageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "圖中老師正在進行什麼工作？學生在看什麼？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "老師正在進行教學，學生在看老師錄製的影片。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "學生桌上還有哪些學習工具？如果她不懂某個地方，可以如何利用影片解決問題？請使用「甚至」。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "她旁邊有課本和筆記本。她可以重看教學影片，甚至做筆記，幫助自己解決問題。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "圖中的女生正利用電腦學習。你的朋友也遇到了學習上的困難，請選一個你熟悉的問題，用「教學、影片、甚至、解決」向朋友推薦一種利用影片學習的方法，讓他知道具體可以怎麼做。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "如果你不會操作那個軟體，我建議先找一部清楚的教學影片，每看完一個步驟就跟著操作。你甚至可以暫停影片，把不懂的地方記下來，再重看一次。這能幫助你自己解決操作上的問題。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "圖中的女生正利用電腦學習。你的朋友也遇到了學習上的困難，請選一個你熟悉的問題，用「教學、影片、甚至、解決」向朋友推薦一種利用影片學習的方法，讓他知道具體可以怎麼做。",
+        "answer": "如果你不會操作那個軟體，我建議先找一部清楚的教學影片，每看完一個步驟就跟著操作。你甚至可以暫停影片，把不懂的地方記下來，再重看一次。這能幫助你自己解決操作上的問題。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "The girl in the image is using a computer to study. Your friend has a learning difficulty too. Choose a familiar problem and use the four target words to recommend a video-based learning method, showing your friend what to do.",
+        "answerTr": "If you cannot operate that software, I suggest finding a clear instructional video and following each step after watching it. You can even pause it, note what you do not understand, and watch again. This can help you solve the problem yourself."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "學習方法分享者",
+        "audience": "遇到相似學習困難的朋友",
+        "purpose": "推薦能幫助朋友解決學習困難的影片學習方法",
+        "product": "一段具體的學習經驗或方法推薦",
+        "scaffold": [
+          "選一個真的可能遇到的學習困難",
+          "說明怎麼使用影片",
+          "讓朋友知道這個方法為何有用"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-independent-thinking",
+      "words": [
+        "依賴",
+        "思考",
+        "弱"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-2-4c3gn3",
+        "vocabulary-4-ocqygm"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "只看圖的左半：兩位學生正在做什麼？哪一位可能先自己思考？",
+        "example": "一位學生看手機找資料，另一位用紙筆整理想法，可能先自己思考。",
+        "studyCoverageId": "vocabulary-r2-independent-thinking",
+        "media": {
+          "stimulus": "圖的左半：一位學生看手機，另一位學生一手拿筆、正在看自己的筆記；右半購物情境留待後續詞彙。",
+          "material": {
+            "focus": "觀察依賴手機與獨立思考情境，學習本組詞彙：依賴、思考、弱。",
+            "practice": "【情境問答】\n問：只看圖的左半：兩位學生正在做什麼？哪一位可能先自己思考？\n答：一位學生看手機找資料，另一位用紙筆整理想法，可能先自己思考。\n問：假如左邊的學生每次遇到問題都直接找手機答案，長期下來可能怎麼樣？請用「依賴、思考、弱」。\n答：如果他太依賴手機，不自己思考，解決問題的能力可能會變弱。",
+            "transfer": "【平行情境】\n情境：老師與三個學生圍坐桌前，一人看手機，其餘學生使用筆電並討論。\n問：你的小組正在完成一份課堂報告。有位同學遇到問題就直接用手機找答案，不太參與討論。請用「依賴、思考、弱」寫一段你會對他說的合作建議，提出你希望小組採取的做法，讓大家都能學到東西。\n答：我們可以先一起思考，再用手機查證不懂的地方。如果每次都依賴手機找現成答案，自己解決問題的能力可能會變弱。等大家都提出想法之後，再一起確認資料，好不好？"
+          },
+          "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+          "parallelImageId": "06a75679-57f4-5282-a79e-ea40cefac5f5",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "只看圖的左半：兩位學生正在做什麼？哪一位可能先自己思考？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "一位學生看手機找資料，另一位用紙筆整理想法，可能先自己思考。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "假如左邊的學生每次遇到問題都直接找手機答案，長期下來可能怎麼樣？請用「依賴、思考、弱」。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "如果他太依賴手機，不自己思考，解決問題的能力可能會變弱。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "你的小組正在完成一份課堂報告。有位同學遇到問題就直接用手機找答案，不太參與討論。請用「依賴、思考、弱」寫一段你會對他說的合作建議，提出你希望小組採取的做法，讓大家都能學到東西。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "我們可以先一起思考，再用手機查證不懂的地方。如果每次都依賴手機找現成答案，自己解決問題的能力可能會變弱。等大家都提出想法之後，再一起確認資料，好不好？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "你的小組正在完成一份課堂報告。有位同學遇到問題就直接用手機找答案，不太參與討論。請用「依賴、思考、弱」寫一段你會對他說的合作建議，提出你希望小組採取的做法，讓大家都能學到東西。",
+        "answer": "我們可以先一起思考，再用手機查證不懂的地方。如果每次都依賴手機找現成答案，自己解決問題的能力可能會變弱。等大家都提出想法之後，再一起確認資料，好不好？",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "Your group is preparing a class report. One classmate immediately looks for answers on a phone instead of joining the discussion. Use the three target words to give constructive advice about how the group could work so everyone learns.",
+        "answerTr": "We can think together first and then use the phone to check things we do not understand. If we always rely on a phone for ready-made answers, our own problem-solving ability may weaken. How about checking sources together after everyone shares their ideas?"
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "小組成員",
+        "audience": "習慣立刻用手機找答案的同學",
+        "purpose": "邀請同學共同思考、改變小組解題方式",
+        "product": "一段有理由且可執行的合作建議",
+        "scaffold": [
+          "先提出不責備同學的理由",
+          "建議小組如何先嘗試再查閱",
+          "說明預期的學習成效"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-affordability",
+      "words": [
+        "價格",
+        "經濟",
+        "負擔"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-4-ocqygm",
+        "vocabulary-5-1extg3z"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "圖中一家人看著哪些物品？他們在決定要不要買手機時，需要先考慮什麼？",
+        "example": "桌上有錢包、帳單和手機。買新手機之前，他們需要考慮價格和家庭的經濟情況。",
+        "studyCoverageId": "vocabulary-r2-affordability",
+        "media": {
+          "stimulus": "一家三口看著桌上的錢包、帳單、舊手機與手機盒，正在討論手機選擇。",
+          "material": {
+            "focus": "觀察科技產品的價格與家庭選擇情境，學習本組詞彙：價格、經濟、負擔。",
+            "practice": "【情境問答】\n問：圖中一家人看著哪些物品？他們在決定要不要買手機時，需要先考慮什麼？\n答：桌上有錢包、帳單和手機。買新手機之前，他們需要考慮價格和家庭的經濟情況。\n問：假如手機的價格超過家庭能付的金額，對他們來說可能怎麼樣？\n答：如果價格太高、經濟情況不好，買新手機就會成為家庭的負擔。",
+            "transfer": "【平行情境】\n情境：圖的右半：兩位顧客比較標示 500 和 800 的手機，其中一人拿著錢包或手機。\n問：家人請你幫忙選手機，圖右兩支手機標價不同，家中最近也希望節省開支。請用「價格、經濟、負擔」提出你的選購建議，說明為什麼這個決定適合你們家。你可以推薦任何一支，也可以建議暫時不要購買。\n答：目前家裡的經濟情況需要多考慮開支。如果價格較低的手機功能已經足夠，我建議選這支，才不會讓家庭增加太大的負擔。不過如果舊手機還能用，我們也可以暫時不買。"
+          },
+          "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+          "parallelImageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "圖中一家人看著哪些物品？他們在決定要不要買手機時，需要先考慮什麼？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "桌上有錢包、帳單和手機。買新手機之前，他們需要考慮價格和家庭的經濟情況。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "假如手機的價格超過家庭能付的金額，對他們來說可能怎麼樣？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "如果價格太高、經濟情況不好，買新手機就會成為家庭的負擔。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "家人請你幫忙選手機，圖右兩支手機標價不同，家中最近也希望節省開支。請用「價格、經濟、負擔」提出你的選購建議，說明為什麼這個決定適合你們家。你可以推薦任何一支，也可以建議暫時不要購買。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "目前家裡的經濟情況需要多考慮開支。如果價格較低的手機功能已經足夠，我建議選這支，才不會讓家庭增加太大的負擔。不過如果舊手機還能用，我們也可以暫時不買。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "家人請你幫忙選手機，圖右兩支手機標價不同，家中最近也希望節省開支。請用「價格、經濟、負擔」提出你的選購建議，說明為什麼這個決定適合你們家。你可以推薦任何一支，也可以建議暫時不要購買。",
+        "answer": "目前家裡的經濟情況需要多考慮開支。如果價格較低的手機功能已經足夠，我建議選這支，才不會讓家庭增加太大的負擔。不過如果舊手機還能用，我們也可以暫時不買。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "Your family asks you to help choose a phone. The two phones at the right of the picture have different prices, and the family wants to save money. Use the three target words to recommend and justify a decision suitable for the household. You can recommend either phone or postpone buying.",
+        "answerTr": "Our current financial situation means we need to consider expenses carefully. If the lower-priced phone already has enough features, I suggest choosing it to avoid adding too much burden. If the old phone still works, we can also postpone buying."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "家庭購物顧問",
+        "audience": "希望節省開支的家人",
+        "purpose": "協助家庭做出適合需要與預算的購機決定",
+        "product": "一段選購建議及理由",
+        "scaffold": [
+          "看看圖右的兩個價格",
+          "想想家人真實的使用需求",
+          "可以選較低價、較高價或暫不購買，重點是說清理由"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-upgrade-recycle",
+      "words": [
+        "升級",
+        "造成",
+        "資源",
+        "浪費"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-5-1extg3z",
+        "vocabulary-6-1i28ysa"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "圖中學生使用什麼工具？桌旁回收箱裡有哪些舊產品？",
+        "example": "學生使用手機和電腦，回收箱裡有舊電子產品，旁邊還有電池和充電器。這些產品原本都使用了許多資源。",
+        "studyCoverageId": "vocabulary-r2-upgrade-recycle",
+        "media": {
+          "stimulus": "學生在書桌前使用手機和電腦；桌旁回收箱內有多件舊電子產品，地上有電池與充電器。",
+          "material": {
+            "focus": "觀察產品升級與資源回收情境，學習本組詞彙：升級、造成、資源、浪費。",
+            "practice": "【情境問答】\n問：圖中學生使用什麼工具？桌旁回收箱裡有哪些舊產品？\n答：學生使用手機和電腦，回收箱裡有舊電子產品，旁邊還有電池和充電器。這些產品原本都使用了許多資源。\n問：假如他每次看到手機升級就換一支新手機，卻把能用的舊手機丟掉，會造成什麼問題？\n答：每次升級都換新手機，可能造成資源浪費；舊手機還能用時應繼續使用。",
+            "transfer": "【平行情境】\n情境：遠端工作者用電腦開會，桌旁有多個充電器、舊手機及電子產品回收箱。\n問：你的公司準備更新工作設備。根據圖中的視訊工作和舊電子產品回收情境，請用「升級、造成、資源、浪費」向同事提出一個兼顧工作需要與舊產品處理的方案，讓大家可以討論是否採用。\n答：我建議先檢查舊產品，只替真正有需要的設備升級。還能用的設備可以留給其他同事，不能用的再送去回收。這樣既能滿足公司的工作需要，也比較不會造成資源浪費。"
+          },
+          "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459",
+          "parallelImageId": "4e235132-16bc-519e-b4e0-e0612b0d3824",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "圖中學生使用什麼工具？桌旁回收箱裡有哪些舊產品？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "學生使用手機和電腦，回收箱裡有舊電子產品，旁邊還有電池和充電器。這些產品原本都使用了許多資源。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "假如他每次看到手機升級就換一支新手機，卻把能用的舊手機丟掉，會造成什麼問題？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "每次升級都換新手機，可能造成資源浪費；舊手機還能用時應繼續使用。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "你的公司準備更新工作設備。根據圖中的視訊工作和舊電子產品回收情境，請用「升級、造成、資源、浪費」向同事提出一個兼顧工作需要與舊產品處理的方案，讓大家可以討論是否採用。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "我建議先檢查舊產品，只替真正有需要的設備升級。還能用的設備可以留給其他同事，不能用的再送去回收。這樣既能滿足公司的工作需要，也比較不會造成資源浪費。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "你的公司準備更新工作設備。根據圖中的視訊工作和舊電子產品回收情境，請用「升級、造成、資源、浪費」向同事提出一個兼顧工作需要與舊產品處理的方案，讓大家可以討論是否採用。",
+        "answer": "我建議先檢查舊產品，只替真正有需要的設備升級。還能用的設備可以留給其他同事，不能用的再送去回收。這樣既能滿足公司的工作需要，也比較不會造成資源浪費。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "Your company plans to update its equipment. Drawing on the image of remote work and old electronics being recycled, use the four target words to propose a plan balancing work needs and handling of older products for coworkers to discuss.",
+        "answerTr": "I suggest checking the old devices first and upgrading only equipment that truly needs it. Working devices can be kept for other colleagues, and unusable ones can be recycled. This meets the company’s work needs while reducing resource waste."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "設備管理討論成員",
+        "audience": "制定公司設備更換計畫的同事",
+        "purpose": "制定兼顧工作需求與資源的設備處理建議",
+        "product": "一段可以討論採用的設備處理方案",
+        "scaffold": [
+          "想想哪些舊設備還能用",
+          "區別真的需要更換和可以延長使用的設備",
+          "提出處理舊產品的方法及理由"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-adaptation-change",
+      "words": [
+        "隨著",
+        "變化",
+        "適應",
+        "挑戰"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-2-4c3gn3",
+        "vocabulary-6-1i28ysa",
+        "vocabulary-8-1el1dly"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "從左到右，旅客的找路方式有什麼變化？請用「隨著」。",
+        "example": "隨著科技的發展，旅客從看紙本地圖變成使用手機地圖，找路方式有了變化。",
+        "studyCoverageId": "vocabulary-r2-adaptation-change",
+        "media": {
+          "stimulus": "同一位旅客先看紙本地圖，再使用手機地圖，最後拿手機幫一位長者指路。",
+          "material": {
+            "focus": "觀察適應科技帶來的生活變化情境，學習本組詞彙：隨著、變化、適應、挑戰。",
+            "practice": "【情境問答】\n問：從左到右，旅客的找路方式有什麼變化？請用「隨著」。\n答：隨著科技的發展，旅客從看紙本地圖變成使用手機地圖，找路方式有了變化。\n問：最後他在做什麼？剛開始學用手機地圖時可能遇到什麼挑戰？\n答：學會操作手機地圖可能是一項挑戰。他適應新工具後，最後可以幫一位長者找路。",
+            "transfer": "【平行情境】\n情境：學生使用電腦學習、工作者視訊開會、長者使用手機與家人視訊。\n問：你是社區科技陪伴志工。圖中的長者想第一次用手機和遠方家人視訊，卻擔心學不會。請用「隨著、變化、適應、挑戰」對他說一段鼓勵的話，介紹你會如何陪他學會這項新工具。\n答：隨著聯絡方式的變化，我們現在也能用手機看見遠方的家人。剛開始學視訊可能是一項挑戰，不用急，我可以先陪您練習接電話，再一起試著打一次視訊電話，您就會慢慢適應。"
+          },
+          "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+          "parallelImageId": "53aedab1-21d0-5495-b35b-6cf4fc60087e",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "從左到右，旅客的找路方式有什麼變化？請用「隨著」。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "隨著科技的發展，旅客從看紙本地圖變成使用手機地圖，找路方式有了變化。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "最後他在做什麼？剛開始學用手機地圖時可能遇到什麼挑戰？",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "學會操作手機地圖可能是一項挑戰。他適應新工具後，最後可以幫一位長者找路。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "你是社區科技陪伴志工。圖中的長者想第一次用手機和遠方家人視訊，卻擔心學不會。請用「隨著、變化、適應、挑戰」對他說一段鼓勵的話，介紹你會如何陪他學會這項新工具。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "隨著聯絡方式的變化，我們現在也能用手機看見遠方的家人。剛開始學視訊可能是一項挑戰，不用急，我可以先陪您練習接電話，再一起試著打一次視訊電話，您就會慢慢適應。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "你是社區科技陪伴志工。圖中的長者想第一次用手機和遠方家人視訊，卻擔心學不會。請用「隨著、變化、適應、挑戰」對他說一段鼓勵的話，介紹你會如何陪他學會這項新工具。",
+        "answer": "隨著聯絡方式的變化，我們現在也能用手機看見遠方的家人。剛開始學視訊可能是一項挑戰，不用急，我可以先陪您練習接電話，再一起試著打一次視訊電話，您就會慢慢適應。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "You are a community technology volunteer. The older adult in the image wants to make a first video call to distant family but worries about learning. Use the four target words to offer encouragement and explain how you would help them learn.",
+        "answerTr": "As communication methods change, we can now see distant family members on our phones. Learning video calls may be a challenge at first, but there is no rush. I can practice answering calls with you and then try making a video call together; you will gradually adapt."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "社區科技陪伴志工",
+        "audience": "第一次準備用手機視訊的長者",
+        "purpose": "幫助對方理解生活變化並有信心嘗試新科技",
+        "product": "一段親切的鼓勵與陪伴計畫",
+        "scaffold": [
+          "想像長者原本熟悉的聯絡方式",
+          "提出可以一起完成的第一步",
+          "說明如何逐漸熟悉新工具"
+        ],
+        "referenceOptional": true
+      }
+    },
+    {
+      "newId": "vocabulary-r2-reasonable-use",
+      "words": [
+        "保持",
+        "並",
+        "合理",
+        "因此"
+      ],
+      "previousApprovedGroupIds": [
+        "vocabulary-7-s6plm3"
+      ],
+      "status": "new-pedagogy-draft-requires-media-verification",
+      "draft": {
+        "prompt": "圖中的學生怎麼使用電腦和紙筆？請用「保持、並」描述他的學習方法。",
+        "example": "他先看電腦上的不同資料，並用紙筆整理自己的想法，努力保持獨立思考的能力。",
+        "studyCoverageId": "vocabulary-r2-reasonable-use",
+        "media": {
+          "stimulus": "學生在桌前思考，電腦螢幕有兩份資料圖示，紙本筆記、收起的手機與時鐘都在旁邊。",
+          "material": {
+            "focus": "觀察合理使用資訊與保持判斷情境，學習本組詞彙：保持、並、合理、因此。",
+            "practice": "【情境問答】\n問：圖中的學生怎麼使用電腦和紙筆？請用「保持、並」描述他的學習方法。\n答：他先看電腦上的不同資料，並用紙筆整理自己的想法，努力保持獨立思考的能力。\n問：如果他直接抄下網路的答案，就不能確認自己是否理解。請用「因此、合理」提出一項建議。\n答：直接抄答案不代表自己理解，因此他應該合理使用網路資訊，先比較資料再整理重點。",
+            "transfer": "【平行情境】\n情境：老師和學生圍坐筆電討論，一人看手機，桌上有筆記本和課本。\n問：圖中的小組準備開始查資料，你是小組長。請用「保持、並、合理、因此」提出大家都可以採納的網路資訊使用約定，說明你希望成員怎麼分工查證、保有自己的判斷，讓小組能完成一份可靠的報告。\n答：網路上的資訊不一定正確，因此我們要合理使用資料，不能直接照抄。我希望每個人都保持先自己思考的習慣，並和其他組員互相查證資料來源。這樣大家的報告才會更可靠。"
+          },
+          "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314",
+          "parallelImageId": "06a75679-57f4-5282-a79e-ea40cefac5f5",
+          "record_seconds": 40,
+          "options": []
+        }
+      },
+      "voiceSlots": [
+        {
+          "slot": "m0q",
+          "text": "圖中的學生怎麼使用電腦和紙筆？請用「保持、並」描述他的學習方法。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m0a",
+          "text": "他先看電腦上的不同資料，並用紙筆整理自己的想法，努力保持獨立思考的能力。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1q",
+          "text": "如果他直接抄下網路的答案，就不能確認自己是否理解。請用「因此、合理」提出一項建議。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "m1a",
+          "text": "直接抄答案不代表自己理解，因此他應該合理使用網路資訊，先比較資料再整理重點。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0q",
+          "text": "圖中的小組準備開始查資料，你是小組長。請用「保持、並、合理、因此」提出大家都可以採納的網路資訊使用約定，說明你希望成員怎麼分工查證、保有自己的判斷，讓小組能完成一份可靠的報告。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        },
+        {
+          "slot": "p0a",
+          "text": "網路上的資訊不一定正確，因此我們要合理使用資料，不能直接照抄。我希望每個人都保持先自己思考的習慣，並和其他組員互相查證資料來源。這樣大家的報告才會更可靠。",
+          "status": "requires-synthesis",
+          "playlistIds": []
+        }
+      ],
+      "personalTransfer": {
+        "prompt": "圖中的小組準備開始查資料，你是小組長。請用「保持、並、合理、因此」提出大家都可以採納的網路資訊使用約定，說明你希望成員怎麼分工查證、保有自己的判斷，讓小組能完成一份可靠的報告。",
+        "answer": "網路上的資訊不一定正確，因此我們要合理使用資料，不能直接照抄。我希望每個人都保持先自己思考的習慣，並和其他組員互相查證資料來源。這樣大家的報告才會更可靠。",
+        "promptPy": "",
+        "answerPy": "",
+        "promptTr": "The group in the image is about to research a topic, and you are its leader. Use the four target words to propose an agreement everyone can adopt about researching, checking sources and maintaining independent judgment, so the group can complete a reliable report.",
+        "answerTr": "Information online is not always correct, so we need to use it reasonably rather than copying directly. I hope everyone maintains the habit of thinking independently first and checks sources with other members. That way our report will be more reliable."
+      },
+      "productionTask": {
+        "mode": "communicative",
+        "role": "小組長",
+        "audience": "即將一起查資料的組員",
+        "purpose": "協商共同遵守的網路資訊使用原則",
+        "product": "一段小組可以採納的學習約定",
+        "scaffold": [
+          "考慮資料可靠性",
+          "安排先自己想與合作查證",
+          "說明為何要採用這個約定"
+        ],
+        "referenceOptional": true
+      }
+    }
+  ],
+  "integratedPages": [
+    31,
+    32,
+    33,
+    34
+  ],
+  "originalVocabularyExamples": [
+    {
+      "oldPage": 3,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "科技、成為、缺少、不論",
+        "targets": [
+          "科技",
+          "成為",
+          "缺少",
+          "不論"
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜科技、成為、缺少、不論・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "科技、成為、缺少、不論",
+        "coverageExampleTargets": [
+          "科技",
+          "成為",
+          "缺少",
+          "不論"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "科技改變了我們的生活方式，人們可以利用網路做很多事。",
+          "py": "",
+          "tr": "Technology has changed our way of life, and people can do many things using the internet."
+        },
+        {
+          "sp": "",
+          "zh": "他希望成為一位優秀的電腦工程師。",
+          "py": "",
+          "tr": "He hopes to become an excellent computer engineer."
+        },
+        {
+          "sp": "",
+          "zh": "在現代生活中，網路已經成為我們工作和學習中不可缺少的工具。",
+          "py": "",
+          "tr": "In modern life, the internet has become an indispensable tool in our work and study."
+        },
+        {
+          "sp": "",
+          "zh": "不論你住在哪裡，只要有網路，就可以參加線上課程學習新知識。",
+          "py": "",
+          "tr": "No matter where you live, as long as there is internet, you can attend online courses to learn new knowledge."
+        }
+      ]
+    },
+    {
+      "oldPage": 7,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "隨著、依賴、獲得、資訊",
+        "targets": [
+          "隨著",
+          "依賴",
+          "獲得",
+          "資訊"
+        ],
+        "numbers": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜隨著、依賴、獲得、資訊・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "隨著、依賴、獲得、資訊",
+        "coverageExampleTargets": [
+          "隨著",
+          "依賴",
+          "獲得",
+          "資訊"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "隨著科技的發展，生活變得更方便。",
+          "py": "",
+          "tr": "With the development of technology, life has become more convenient."
+        },
+        {
+          "sp": "",
+          "zh": "他太依賴手機，幾乎每時每刻都在使用。",
+          "py": "",
+          "tr": "He is too dependent on his phone, using it almost every moment."
+        },
+        {
+          "sp": "",
+          "zh": "她努力學習，因此獲得了獎學金。",
+          "py": "",
+          "tr": "She studied hard, so she got a scholarship."
+        },
+        {
+          "sp": "",
+          "zh": "我們可以從網路上獲得最新的資訊。",
+          "py": "",
+          "tr": "We can obtain the latest information from the internet."
+        }
+      ]
+    },
+    {
+      "oldPage": 11,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "教學、影片、甚至、解決",
+        "targets": [
+          "教學",
+          "影片",
+          "甚至",
+          "解決"
+        ],
+        "numbers": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜教學、影片、甚至、解決・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "教學、影片、甚至、解決",
+        "coverageExampleTargets": [
+          "教學",
+          "影片",
+          "甚至",
+          "解決"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "老師錄製了教學影片，幫助學生在下課後也能複習學過的內容。",
+          "py": "",
+          "tr": "The teacher recorded teaching videos to help students review the material even after class."
+        },
+        {
+          "sp": "",
+          "zh": "我們在課堂上看了一段影片，了解了網路科技發展的過程。",
+          "py": "",
+          "tr": "We watched a video in class to learn about the development of internet technology."
+        },
+        {
+          "sp": "",
+          "zh": "這本書太有趣了，我忍不住一直看，甚至看到了半夜還捨不得放下。。",
+          "py": "",
+          "tr": "This book is so interesting that I couldn't stop reading; I even read until midnight and was reluctant to put it down."
+        },
+        {
+          "sp": "",
+          "zh": "為了避免交通堵塞，市政府正在討論如何解決上下班時間的交通問題。",
+          "py": "",
+          "tr": "To avoid traffic jams, the city government is discussing how to solve the traffic problems during rush hours."
+        }
+      ]
+    },
+    {
+      "oldPage": 15,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "思考、弱、其次、價格",
+        "targets": [
+          "思考",
+          "弱",
+          "其次",
+          "價格"
+        ],
+        "numbers": [
+          14,
+          15,
+          16,
+          17
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜思考、弱、其次、價格・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "思考、弱、其次、價格",
+        "coverageExampleTargets": [
+          "思考",
+          "弱",
+          "其次",
+          "價格"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "面對緊急情況時，一定要冷靜思考。",
+          "py": "",
+          "tr": "In emergency situations, you must think calmly."
+        },
+        {
+          "sp": "",
+          "zh": "他的中文閱讀能力比較弱，需要加強練習。",
+          "py": "",
+          "tr": "His Chinese reading ability is relatively weak and needs more practice."
+        },
+        {
+          "sp": "",
+          "zh": "在產品發表會上，手機公司首先展示新款手機的外型，其次是功能介紹，最後才公布價格。",
+          "py": "",
+          "tr": "At the product launch, the cellphone company first showed the appearance of the new phone, then introduced its functions, and finally announced the price."
+        },
+        {
+          "sp": "",
+          "zh": "科技產品的價格比日常生活用品貴許多。",
+          "py": "",
+          "tr": "The prices of technology products are much higher than daily necessities."
+        }
+      ]
+    },
+    {
+      "oldPage": 19,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "負擔、經濟、升級、造成",
+        "targets": [
+          "負擔",
+          "經濟",
+          "升級",
+          "造成"
+        ],
+        "numbers": [
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜負擔、經濟、升級、造成・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "負擔、經濟、升級、造成",
+        "coverageExampleTargets": [
+          "負擔",
+          "經濟",
+          "升級",
+          "造成"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "每個月三多萬塊的房屋貸款，是一個不小的負擔。許多人負擔不起房屋貸款，只好選擇租房子。",
+          "py": "",
+          "tr": "A housing loan of thirty thousand per month is a significant burden. Many people cannot afford the loan and have to choose to rent a house."
+        },
+        {
+          "sp": "",
+          "zh": "因為他家裡的經濟情況不好，所以得申請貸款才能念大學。",
+          "py": "",
+          "tr": "Because his family's financial situation is poor, he has to apply for a loan to attend university."
+        },
+        {
+          "sp": "",
+          "zh": "我的手機需要升級才能使用新功能。",
+          "py": "",
+          "tr": "My phone needs an upgrade to use new features."
+        },
+        {
+          "sp": "",
+          "zh": "這次颱風造成了嚴重的農業損失。",
+          "py": "",
+          "tr": "This typhoon caused severe agricultural losses."
+        }
+      ]
+    },
+    {
+      "oldPage": 23,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "便利、資源、浪費、挑戰",
+        "targets": [
+          "便利",
+          "資源",
+          "浪費",
+          "挑戰"
+        ],
+        "numbers": [
+          5,
+          22,
+          23,
+          24
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜便利、資源、浪費、挑戰・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "便利、資源、浪費、挑戰",
+        "coverageExampleTargets": [
+          "便利",
+          "資源",
+          "浪費",
+          "挑戰"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "手機的通訊軟體非常便利，讓我們隨時隨地都能與他人聯絡。",
+          "py": "",
+          "tr": "Mobile communication apps are very convenient, allowing us to contact others anytime and anywhere."
+        },
+        {
+          "sp": "",
+          "zh": "我們應該珍惜地球的資源。",
+          "py": "",
+          "tr": "We should cherish Earth's resources."
+        },
+        {
+          "sp": "",
+          "zh": "不要浪費食物，吃多少拿多少。",
+          "py": "",
+          "tr": "Don't waste food; take and eat only what you need."
+        },
+        {
+          "sp": "",
+          "zh": "用中文演講對外國學生來說是一個很大的挑戰。",
+          "py": "",
+          "tr": "Giving a speech in Chinese is a big challenge for foreign students."
+        }
+      ]
+    },
+    {
+      "oldPage": 27,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "因此、保持、並、合理",
+        "targets": [
+          "因此",
+          "保持",
+          "並",
+          "合理"
+        ],
+        "numbers": [
+          25,
+          26,
+          27,
+          28
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜因此、保持、並、合理・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "因此、保持、並、合理",
+        "coverageExampleTargets": [
+          "因此",
+          "保持",
+          "並",
+          "合理"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "他經常熬夜，因此，白天總是精神不好。",
+          "py": "",
+          "tr": "He often stays up late; therefore, he is always tired during the day."
+        },
+        {
+          "sp": "",
+          "zh": "保持良好的運動習慣有助於身體健康。",
+          "py": "",
+          "tr": "Maintaining good exercise habits helps health."
+        },
+        {
+          "sp": "",
+          "zh": "他報名了中文課程並一次付清了所有的費用。",
+          "py": "",
+          "tr": "He registered for a Chinese course and paid all the fees at once."
+        },
+        {
+          "sp": "",
+          "zh": "合理地使用網路資源，可以學到很多新知識。",
+          "py": "",
+          "tr": "Using internet resources reasonably can help learn a lot of new knowledge."
+        }
+      ]
+    },
+    {
+      "oldPage": 31,
+      "sourceCoverage": {
+        "kind": "vocab-examples",
+        "sourceRole": "example",
+        "target": "適應、變化",
+        "targets": [
+          "適應",
+          "變化"
+        ],
+        "numbers": [
+          29,
+          30
+        ]
+      },
+      "lessonTiming": {
+        "method": "溝通型",
+        "phase": "情境詞彙｜適應、變化・教材原例句",
+        "phaseId": "ppp-lex",
+        "minutes": 1,
+        "goalIndex": 0,
+        "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+        "ruleRevision": 3,
+        "coverageRevision": 1,
+        "coverageKind": "vocab-examples",
+        "coverageTarget": "適應、變化",
+        "coverageExampleTargets": [
+          "適應",
+          "變化"
+        ],
+        "sessionIndex": 1,
+        "sessionTotal": 3
+      },
+      "lines": [
+        {
+          "sp": "",
+          "zh": "他來新公司工作不到一個月，很快就適應了新環境。",
+          "py": "",
+          "tr": "He has worked at the new company for less than a month and quickly adapted to the new environment."
+        },
+        {
+          "sp": "",
+          "zh": "最近氣溫的變化很大，記得多加件衣服，免得感冒。",
+          "py": "",
+          "tr": "The temperature has changed a lot recently. Remember to wear an extra layer to avoid catching a cold."
+        }
+      ]
+    }
+  ],
+  "originalVocabActivities": [
+    {
+      "oldPage": 1,
+      "slide": {
+        "title": "先想一想",
+        "studentTitle": "先想一想",
+        "body": "原教材活動：暖身活動：科技發展對教室的影響",
+        "studentTask": "",
+        "sceneDescription": "",
+        "sceneRequired": true,
+        "questions": [],
+        "lines": [
+          {
+            "sp": "",
+            "zh": "請看這三張圖片，隨著科技的發展，教室裡有哪些地方發生了變化？這些變化對學習產生了什麼影響？",
+            "py": "",
+            "tr": "Please look at these three pictures. With the development of technology, what changes have happened in the classroom? How have these changes affected learning?"
+          }
+        ],
+        "vocab": [],
+        "lessonTiming": {
+          "method": "溝通型",
+          "phase": "情境詞彙｜科技、成為、缺少、不論・教材原活動",
+          "phaseId": "ppp-lex",
+          "minutes": 1,
+          "goalIndex": 0,
+          "goalRef": "能運用進階級的詞彙及結構討論科技對現代社會的影響。",
+          "ruleRevision": 3,
+          "coverageRevision": 1,
+          "coverageKind": "source-practice",
+          "coveragePracticeKeys": [
+            "practice-1"
+          ],
+          "sessionIndex": 1,
+          "sessionTotal": 3
+        },
+        "sourceCoverage": {
+          "kind": "source-practice",
+          "practiceType": "warmup",
+          "sourceRole": "exercise",
+          "refs": [
+            {
+              "id": "practice-1",
+              "sectionIndex": 1,
+              "pages": [
+                1
+              ]
+            }
+          ],
+          "needsOriginalImage": true
+        },
+        "sourceLesson": true,
+        "alt": "三種教室科技使用情境對照：黑板教學、電腦投影、互動與遠距教學",
+        "imageId": "76c12a4e-2920-57c3-8279-294b69e98bec"
+      }
+    },
+    {
+      "oldPage": 36,
+      "slide": {
+        "title": "選一選",
+        "studentTitle": "選一選",
+        "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+        "studentTask": "",
+        "sceneDescription": "",
+        "sceneRequired": false,
+        "questions": [],
+        "lines": [
+          {
+            "sp": "",
+            "zh": "1. (   )   隨著科技的發展，我們的生活方式也產生了很大的 _______ ，變得更加便利。",
+            "py": "",
+            "tr": "1. (   ) With the development of technology, our lifestyle has undergone great _______ and become more convenient."
+          },
+          {
+            "sp": "",
+            "zh": "A.   價格   B.   變化   C.   資源",
+            "py": "",
+            "tr": "A. Price B. Change C. Resources"
+          },
+          {
+            "sp": "",
+            "zh": "2. (   )   人們可以利用網路 _______ 有用的資訊。",
+            "py": "",
+            "tr": "2. (   ) People can use the internet to _______ useful information."
+          },
+          {
+            "sp": "",
+            "zh": "A.   依賴   B.   解決   C.   獲得",
+            "py": "",
+            "tr": "A. Rely on B. Solve C. Obtain"
+          },
+          {
+            "sp": "",
+            "zh": "3. (   )   在這家公司工作不到一個月，他已經完全 _______ 了這裡的工作環境。",
+            "py": "",
+            "tr": "3. (   ) After working at this company for less than a month, he has completely _______ to the work environment here."
+          },
+          {
+            "sp": "",
+            "zh": "A.   成為   B.   適應   C.   保持",
+            "py": "",
+            "tr": "A. Become B. Adapt C. Maintain"
+          }
+        ],
+        "vocab": [],
+        "lessonTiming": {
+          "method": "溝通型",
+          "phase": "情境詞彙｜下載・教材原活動",
+          "phaseId": "ppp-lex",
+          "minutes": 1,
+          "goalIndex": 1,
+          "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+          "ruleRevision": 3,
+          "coverageRevision": 1,
+          "coverageKind": "source-practice",
+          "coveragePracticeKeys": [
+            "practice-7",
+            "practice-8",
+            "practice-9"
+          ],
+          "sessionIndex": 1,
+          "sessionTotal": 3
+        },
+        "sourceCoverage": {
+          "kind": "source-practice",
+          "practiceType": "vocab-practice",
+          "sourceRole": "exercise",
+          "refs": [
+            {
+              "id": "practice-7",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-8",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-9",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            }
+          ],
+          "needsOriginalImage": false
+        },
+        "sourceLesson": false
+      }
+    },
+    {
+      "oldPage": 37,
+      "slide": {
+        "title": "選一選",
+        "studentTitle": "選一選",
+        "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+        "studentTask": "",
+        "sceneDescription": "",
+        "sceneRequired": false,
+        "questions": [],
+        "lines": [
+          {
+            "sp": "",
+            "zh": "4. (   )   雖然科技帶來便利，但人們不應該過度 _______ 科技，而是應該學會自己思考。",
+            "py": "",
+            "tr": "4. (   ) Although technology brings convenience, people should not overly _______ technology but should learn to think for themselves."
+          },
+          {
+            "sp": "",
+            "zh": "A.   依賴   B.   獲得   C.   思考",
+            "py": "",
+            "tr": "A. Rely on B. Obtain C. Think"
+          },
+          {
+            "sp": "",
+            "zh": "5. (   )   你得 _______ 手機的系統，才能使用最新的功能。",
+            "py": "",
+            "tr": "5. (   ) You need to _______ your phone’s system to use the latest functions."
+          },
+          {
+            "sp": "",
+            "zh": "A.   負擔   B.   升級   C.   解決",
+            "py": "",
+            "tr": "A. Burden   B. Upgrade   C. Solve"
+          },
+          {
+            "sp": "",
+            "zh": "6. (   )   在經濟困難的情況下，高價的科技產品對家庭來說是一個 _______ 。",
+            "py": "",
+            "tr": "6. (   ) In difficult economic situations, high-priced technology products are a _______ for families."
+          },
+          {
+            "sp": "",
+            "zh": "A.   資源   B.   變化   C.   負擔",
+            "py": "",
+            "tr": "A. Resources   B. Changes   C. Burden"
+          }
+        ],
+        "vocab": [],
+        "lessonTiming": {
+          "method": "溝通型",
+          "phase": "情境詞彙｜下載・教材原活動",
+          "phaseId": "ppp-lex",
+          "minutes": 1,
+          "goalIndex": 1,
+          "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+          "ruleRevision": 3,
+          "coverageRevision": 1,
+          "coverageKind": "source-practice",
+          "coveragePracticeKeys": [
+            "practice-10",
+            "practice-11",
+            "practice-12"
+          ],
+          "sessionIndex": 1,
+          "sessionTotal": 3
+        },
+        "sourceCoverage": {
+          "kind": "source-practice",
+          "practiceType": "vocab-practice",
+          "sourceRole": "exercise",
+          "refs": [
+            {
+              "id": "practice-10",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-11",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-12",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            }
+          ],
+          "needsOriginalImage": false
+        },
+        "sourceLesson": false
+      }
+    },
+    {
+      "oldPage": 38,
+      "slide": {
+        "title": "選一選",
+        "studentTitle": "選一選",
+        "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+        "studentTask": "",
+        "sceneDescription": "",
+        "sceneRequired": false,
+        "questions": [],
+        "lines": [
+          {
+            "sp": "",
+            "zh": "7. (   )   合理使用科技資源，可以避免 _______ 時間和精力。",
+            "py": "",
+            "tr": "7. (   ) Reasonable use of technology resources can avoid wasting time and energy."
+          },
+          {
+            "sp": "",
+            "zh": "A.   浪費   B.   保持   C.   適應",
+            "py": "",
+            "tr": "A. Waste   B. Maintain   C. Adapt"
+          },
+          {
+            "sp": "",
+            "zh": "8. (   )   他希望在未來能 _______ 一位優秀的工程師，研究最新的科技知識。",
+            "py": "",
+            "tr": "8. (   ) He hopes to _______ an excellent engineer in the future and study the latest technological knowledge."
+          },
+          {
+            "sp": "",
+            "zh": "A.   成為   B.   依賴   C.   造成",
+            "py": "",
+            "tr": "A. Become   B. Depend   C. Cause"
+          },
+          {
+            "sp": "",
+            "zh": "9. (   )   很多學生雖然擁有最新的電子設備，但仍然不可 ______ 主動思考和探索的能力。",
+            "py": "",
+            "tr": "9. (   ) Many students have the latest electronic devices but still cannot ______ the ability to think proactively and explore."
+          },
+          {
+            "sp": "",
+            "zh": "A.   便利   B.   缺少   C.   合理",
+            "py": "",
+            "tr": "A. Convenient   B. Lack   C. Reasonable"
+          }
+        ],
+        "vocab": [],
+        "lessonTiming": {
+          "method": "溝通型",
+          "phase": "情境詞彙｜下載・教材原活動",
+          "phaseId": "ppp-lex",
+          "minutes": 1,
+          "goalIndex": 1,
+          "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+          "ruleRevision": 3,
+          "coverageRevision": 1,
+          "coverageKind": "source-practice",
+          "coveragePracticeKeys": [
+            "practice-13",
+            "practice-14",
+            "practice-15"
+          ],
+          "sessionIndex": 1,
+          "sessionTotal": 3
+        },
+        "sourceCoverage": {
+          "kind": "source-practice",
+          "practiceType": "vocab-practice",
+          "sourceRole": "exercise",
+          "refs": [
+            {
+              "id": "practice-13",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-14",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-15",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            }
+          ],
+          "needsOriginalImage": false
+        },
+        "sourceLesson": false
+      }
+    },
+    {
+      "oldPage": 39,
+      "slide": {
+        "title": "選一選",
+        "studentTitle": "選一選",
+        "body": "原教材活動：課後練習：(二) 詞彙選擇練習",
+        "studentTask": "",
+        "sceneDescription": "",
+        "sceneRequired": false,
+        "questions": [],
+        "lines": [
+          {
+            "sp": "",
+            "zh": "10. (   )   面對環境問題時，我們應該珍惜地球的 _______ ，減少不必要的浪費。",
+            "py": "",
+            "tr": "10. (   ) When facing environmental problems, we should cherish the earth’s _______ and reduce unnecessary waste."
+          },
+          {
+            "sp": "",
+            "zh": "A.   經濟   B.   負擔   C.   資源",
+            "py": "",
+            "tr": "A. Economy   B. Burden   C. Resources"
+          },
+          {
+            "sp": "",
+            "zh": "11. (   )   為了身體健康，我們應該 _______ 良好的作息習慣，避免熬夜。",
+            "py": "",
+            "tr": "11. (   ) For good health, we should _______ good daily habits and avoid staying up late."
+          },
+          {
+            "sp": "",
+            "zh": "A.   適應   B.   成為   C.   保持",
+            "py": "",
+            "tr": "A. adapt  B. become  C. maintain"
+          },
+          {
+            "sp": "",
+            "zh": "12. (   )   購物時，要 _______ 消費，不要因為促銷而買太多不需要的東西。",
+            "py": "",
+            "tr": "12. () When shopping, you should _______ your spending, don't buy too many unnecessary things because of promotions."
+          },
+          {
+            "sp": "",
+            "zh": "A.   合理   B.   便利   C.   缺少",
+            "py": "",
+            "tr": "A. reasonable  B. convenient  C. lack"
+          }
+        ],
+        "vocab": [],
+        "lessonTiming": {
+          "method": "溝通型",
+          "phase": "情境詞彙｜下載・教材原活動",
+          "phaseId": "ppp-lex",
+          "minutes": 1,
+          "goalIndex": 1,
+          "goalRef": "能分析並說明科技對學生、工作者及長者的影響，評估科技應用的優缺點。",
+          "ruleRevision": 3,
+          "coverageRevision": 1,
+          "coverageKind": "source-practice",
+          "coveragePracticeKeys": [
+            "practice-16",
+            "practice-17",
+            "practice-18"
+          ],
+          "sessionIndex": 1,
+          "sessionTotal": 3
+        },
+        "sourceCoverage": {
+          "kind": "source-practice",
+          "practiceType": "vocab-practice",
+          "sourceRole": "exercise",
+          "refs": [
+            {
+              "id": "practice-16",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-17",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            },
+            {
+              "id": "practice-18",
+              "sectionIndex": 10,
+              "pages": [
+                11,
+                12
+              ]
+            }
+          ],
+          "needsOriginalImage": false
+        },
+        "sourceLesson": false
+      }
+    }
+  ]
+}

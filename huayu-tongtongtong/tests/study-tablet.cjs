@@ -42,11 +42,11 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  });return p;}
  async function sign(p,k){await p.locator('#who').fill(k?'h000000000000001':'teacher@fixture.test');await p.locator('#pass').fill('fixture-password');await p.getByRole('button',{name:'登入',exact:true}).click();}
  async function login(p,k){await p.goto(main+(k?'#a='+k:''));await sign(p,k);}
- const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
+ const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-module="'+id+'"]');
  const aMode=p=>p.locator('[data-study-mode="learn"]'), bMode=p=>p.locator('[data-study-mode="practice"]');
  const aPanel=p=>p.locator('[data-study-panel="learn"]'),bPanel=p=>p.locator('[data-study-panel="practice"]');
- const nav=p=>panel(p).locator('[data-journey-curriculum]');
- const revealCurriculum=async p=>{const d=nav(p);const toggle=d.locator('[data-journey-curriculum-toggle]');if(await toggle.isVisible()&&(await toggle.getAttribute('aria-expanded'))==='false')await toggle.click();};
+ const revealCurriculum=async p=>{await panel(p).locator('[data-journey-module]').first().waitFor();assert.equal(await panel(p).locator('[data-journey-curriculum]').count(),0);};
+ const openPractice=async p=>{await bMode(p).click();await panel(p).locator('[data-journey-legacy-practice]').click();};
  const equalVisible=async(p,isLearning)=>{await aMode(p).waitFor();await bMode(p).waitFor();await (isLearning?aPanel(p):bPanel(p)).waitFor();assert.equal(await aPanel(p).isVisible(),isLearning);assert.equal(await bPanel(p).isVisible(),!isLearning);};
  const fits=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflows tablet width');
  let p=await make(1180);await p.setViewportSize({width:1180,height:820});await login(p,studyKey);
@@ -55,7 +55,7 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  const box=await panel(p).locator('.j-step-dialog').boundingBox();assert.equal(Math.round(box.width),1180);assert.equal(Math.round(box.height),820);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/01-tablet-learning.png'});
  await advanceTo(panel(p),panel(p).locator('[data-journey-play-section]'));await panel(p).locator('[data-journey-play-section]').click();await p.waitForFunction(()=>document.querySelector('#study-journey audio:not([hidden])')?.currentTime>0);
- await goHome(panel(p));await bMode(p).click();await p.locator('#study-written').waitFor({state:'attached'});await equalVisible(p,false);await fits(p);
+ await goHome(panel(p));await openPractice(p);await p.locator('#study-written').waitFor({state:'attached'});await equalVisible(p,false);await fits(p);
  const [pl,pc]=await Promise.all([p.locator('#study-practice-outline').boundingBox(),p.locator('[data-study-practice-content]').boundingBox()]);assert.ok(pl&&pc&&pl.x+pl.width<pc.x);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/02-tablet-practice.png'});
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我跟朋友搭車去。');
@@ -70,23 +70,22 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
    else await d.getByText('爬山',{exact:false}).first().waitFor();
    assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');await t.click();
  }
- await aMode(p).click();await equalVisible(p,true);if(!await panel(p).locator('.j-step-dialog[open]').count())await panel(p).locator('[data-journey-start]').click();assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);await goHome(panel(p));
- await bMode(p).click();await equalVisible(p,false);assert.equal(await bPanel(p).locator('h2').filter({hasText:/搭車|她怎麼/}).last().textContent(),question);assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
+ await aMode(p).click();await equalVisible(p,true);if(!await panel(p).locator('.j-step-dialog[open]').count())await panel(p).getByRole('button',{name:'繼續學習',exact:true}).click();assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);await goHome(panel(p));
+ await openPractice(p);await equalVisible(p,false);assert.equal(await bPanel(p).locator('h2').filter({hasText:/搭車|她怎麼/}).last().textContent(),question);assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
  assert.equal(writes.length,tabBefore,'opening drawers or changing views must not submit anything');
  await p.setViewportSize({width:820,height:1180});await aMode(p).click();await equalVisible(p,true);if(await panel(p).locator('.j-step-dialog[open]').count())await goHome(panel(p));await fits(p);
- const menu=nav(p),toggle=menu.locator('[data-journey-curriculum-toggle]');await toggle.waitFor();
- if(await toggle.getAttribute('aria-expanded')==='true')await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await entry(p,'vocabulary').isVisible(),false);
- await toggle.click();await entry(p,'vocabulary').waitFor();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
- if(process.env.SHOTS){await toggle.click();await p.screenshot({path:process.env.SHOTS+'/03-tablet-portrait.png'});}
- await bMode(p).click();await equalVisible(p,false);await fits(p);assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
+ await revealCurriculum(p);assert.equal(await panel(p).locator('[data-journey-module]').count(),5);
+ await entry(p,'vocabulary').waitFor();await entry(p,'dialogue').waitFor();
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/03-tablet-portrait.png'});
+ await openPractice(p);await equalVisible(p,false);await fits(p);assert.equal(await p.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
  await p.getByRole('button',{name:'暫存並離開'}).click();await p.getByRole('heading',{name:'自學已暫存'}).waitFor();
  assert.ok(Object.values(draft.answers).some(v=>v.text==='我週末想搭車去圖書館。'));
  const m=await make(390);await login(m,studyKey);await equalVisible(m,true);await fits(m);
- await bMode(m).click();await equalVisible(m,false);assert.equal(await m.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
+ await openPractice(m);await equalVisible(m,false);assert.equal(await m.locator('#study-written').inputValue(),'我週末想搭車去圖書館。');
  const teacher=await make(1024);await login(teacher,null);await teacher.locator('#study-learner-preview').waitFor({state:'attached'});
  await teacher.evaluate(f=>{unit={...unit,title:f.title,level:f.level,tbcl:'3',goals:f.goals,goal:f.goals[0],study:f.items.map((v,i)=>({...v,media:{enabled:false},...(i?{}:{reader:f.reader})}))};syncHeader(true);renderItems();showStage('study');},weekend);
- const before=writes.length;await teacher.locator('#study-learner-preview').click();await equalVisible(teacher,true);await bMode(teacher).click();await equalVisible(teacher,false);
+ const before=writes.length;await teacher.locator('#study-learner-preview').click();await equalVisible(teacher,true);await openPractice(teacher);await equalVisible(teacher,false);
  await teacher.getByRole('button',{name:'回教師工作台'}).click();await teacher.locator('#study-learner-preview').waitFor({state:'visible'});
  assert.equal(writes.length,before);
- assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);console.log('PASS portrait/landscape two-mode tabs and collapsible curriculum; both drawers, text and cursor retained; explicit draft save, no AI.');
+ assert.deepEqual(ai,[]);assert.deepEqual(errors,[]);console.log('PASS portrait/landscape two-mode tabs and direct five-module menu; both drawers, text and cursor retained; explicit draft save, no AI.');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

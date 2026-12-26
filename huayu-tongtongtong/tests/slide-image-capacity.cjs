@@ -7,7 +7,9 @@ const html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,
  const fn=new Function('okImage','T','CLASSROOM_PALETTE','let lastArtworkRequest=0;'+src+'return enrichDraftScenes')(x=>typeof x==='string'&&x.length<550000&&/^data:image\/(jpeg|png|webp);base64,/.test(x),s=>String(s??'').trim(),'pine-paper');
  const images=Array.from({length:12},(_,j)=>{const c=document.createElement('canvas');c.width=1000;c.height=750;const x=c.getContext('2d');
  x.fillStyle='#faf6eb';x.fillRect(0,0,1000,750);let seed=j+3;const n=()=>((seed=(Math.imul(1664525,seed)+1013904223)|0)>>>0)%65521;
- for(let i=0;i<2400;i++){x.fillStyle=['#42705e','#b18667','#e0ccaf','#546457'][n()%4];x.fillRect(n()%1000,n()%750,n()%18+1,n()%11+1)}
+ // Deterministic, near-white pixel texture increases lossless PNG input size while keeping the line-art fixture compressible.
+ const data=x.getImageData(0,0,1000,750);for(let i=0;i<24000;i++){const at=(n()%750*1000+n()%1000)*4;data.data[at]=246+n()%5;data.data[at+1]=242+n()%5;}x.putImageData(data,0,0);
+ for(let i=0;i<500;i++){x.fillStyle=['#42705e','#b18667','#e0ccaf','#546457'][n()%4];x.fillRect(n()%1000,n()%750,n()%18+1,n()%11+1)}
  x.fillStyle='#212d23';x.font='bold 94px serif';x.fillText('Park '+j,140,310);x.strokeRect(140,340,420,200);return c.toDataURL('image/png');});
  const slides=images.map((_,i)=>({sceneDescription:'公園 '+i,...(i<4?{image:images[i]}:{})}));slides.push({title:'No image'}, {title:'Not a scene'});
  const audio='x'.repeat(1250000),unit={slides,study:[{audio}],exam:[{audio:'separate'}]},original=JSON.stringify(unit),calls=[];

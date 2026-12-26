@@ -1,8 +1,8 @@
-// Run with Playwright, Chromium and ffmpeg; all network calls are intercepted.
+// Run with Playwright and Chromium; reuse the existing licensed MP3 test cue; all network calls are intercepted.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const html=fs.readFileSync(__dirname+'/../launch.html','utf8');
 const vendor=fs.readFileSync(__dirname+'/../vendor/pinyin-pro-3.29.5.js');
-const audio='data:audio/mpeg;base64,'+require('node:child_process').execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=0.5','-f','mp3','pipe:1']).toString('base64');
+const audio='data:audio/mpeg;base64,'+fs.readFileSync(__dirname+'/../assets/listening-cue.mp3').toString('base64');
 const title='週末計畫',goal='可以安排週末活動',source='小安：週末去哪裡？\n小林：我想去圖書館。';
 const item={type:'listening',stimulus:source,prompt:'小林想去哪裡？',options:['公園','圖書館','車站'],answer:1,correct:1,reason:'不可朗讀解析'};
 const course={title,source:source.repeat(4),sourceChecked:true,slides:[],study:[],exam:[item],goals:[goal],goal,minutes:50,level:'A2',tbcl:'3',method:'任務型'};

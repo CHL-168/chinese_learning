@@ -8,9 +8,9 @@ begin
  select count(*) filter(where owner=me),count(*),min(created) filter(where owner=me),min(created),
    greatest(0,coalesce(ceil(1000*extract(epoch from(max(created) filter(where owner=me)+interval '2 seconds'-now())))::int,0))
  into own_count,total_count,first_at,earliest_site,cool from huayu_launch.limits where created>now()-interval '1 day';
- return jsonb_build_object('teacher',own_count,'teacher_limit',100,'site',total_count,'site_limit',500,'cooldown_ms',least(cool,2500),
-    'teacher_next',case when own_count>=100 then first_at+interval '1 day' end,
-    'site_next',case when total_count>=500 then earliest_site+interval '1 day' end);
+ return jsonb_build_object('teacher',own_count,'teacher_limit',500,'site',total_count,'site_limit',3000,'cooldown_ms',least(cool,2500),
+    'teacher_next',case when own_count>=500 then first_at+interval '1 day' end,
+    'site_next',case when total_count>=3000 then earliest_site+interval '1 day' end);
 end
 $f$;
 revoke all on function public.huayu_launch_rate_status() from public,anon,authenticated;

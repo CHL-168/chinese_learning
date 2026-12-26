@@ -93,6 +93,7 @@ const batch=readFileSync(new URL('../supabase/huayu_class_roster_history.sql',im
 await db.exec(batch.slice(batch.indexOf('create or replace function public.huayu_launch_publish_feedback_batch'),batch.lastIndexOf('commit;')));
 const scoreOnly=readFileSync(new URL('../supabase/huayu_exam_score_only.sql',import.meta.url),'utf8');
 await db.exec(scoreOnly);await db.exec(scoreOnly);
+const twice=readFileSync(new URL("../supabase/huayu_unit_listening_twice.sql",import.meta.url),"utf8");await db.exec(twice);await db.exec(twice);
 assert.match((await db.query("select pg_get_functiondef('huayu_launch.activity_media_grant_readable(text,text)'::regprocedure) d")).rows[0].d,/x.deadline_at/);
 
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
@@ -164,15 +165,18 @@ for(let i=5;i<9;i++)await forward('commit',et,work,i,1);
 const play=async(act,i)=>(await q('select public.huayu_launch_exam_play($1,$2,$3,$4) r',[act,et,work,i]))[0].r;
 const readAudio=(await q("select public.huayu_launch_activity_media_asset('read_exam',null,null,null,$1,$2,9,null) r",[et,work]))[0].r;assert.equal(readAudio.media.legacyAudio,clip);
 const openPaper=(await q("select public.huayu_launch_open($1) r",[et]))[0].r;assert.ok(openPaper.items.every(x=>Object.keys(x).length===1));
-const readState=await play('state',9);assert.equal(readState.limit,1);assert.ok(!readState.question.audio&&!readState.question.stimulus&&!readState.question.answer);
+const readState=await play('state',9);assert.equal(readState.limit,2);assert.ok(!readState.question.audio&&!readState.question.stimulus&&!readState.question.answer);
 await assert.rejects(play('review',null),/not submitted/);
 await assert.rejects(forward('commit',et,work,9,1),/Listening not yet played/);
 assert.equal((await play('reserve',9)).used,1);
-await assert.rejects(play('reserve',9),/Playback limit reached/);
+await assert.rejects(play('reserve',9),/Playback pause not elapsed/);
+await assert.rejects(forward('commit',et,work,9,1),/Listening not yet played/);
 assert.equal((await play('state',9)).used,1);
 await assert.rejects(play('state',10),/Only current/);
+const allowNextPlay=async(i)=>{await db.exec('reset role');await q("update huayu_launch.exam_forward_state set played_at=played_at||jsonb_build_object($2::int::text,clock_timestamp()-interval '6 seconds') where work_id=$1",[work,i]);await who(l1);};
+await allowNextPlay(9);assert.equal((await play('reserve',9)).used,2);await assert.rejects(play('reserve',9),/Playback limit reached/);
 await forward('commit',et,work,9,1);
-for(let i=10;i<18;i++){await play('reserve',i);await forward('commit',et,work,i,1);}
+for(let i=10;i<18;i++){await play('reserve',i);await allowNextPlay(i);await play('reserve',i);await forward('commit',et,work,i,1);}
 const readVideo=async(idx)=>(await q("select public.huayu_launch_activity_media_asset('read_exam',null,null,null,$1,$2,$3,null) r",[et,work,idx]))[0].r;
 const canReadVideo=async(path)=>{await db.exec("set test.storage_op='object.get_authenticated'");return (await q("select name from storage.objects where name=$1",[path])).length;};
 if(withVideo){
@@ -268,4 +272,19 @@ await who(l1);await forward('state',bTok,bWork);
 const bg=(await q("select public.huayu_launch_exam_group('preview',$1,$2,0,null) r",[bTok,bWork]))[0].r;
 assert.equal(bg.unique,false);assert.deepEqual(bg.rows.map(x=>x.options),bGroup.map(x=>x.options));assert.ok(bg.rows.every(x=>!('answer' in x)));
 const br=(await q("select public.huayu_launch_exam_group('commit',$1,$2,0,$3) r",[bTok,bWork,[1,1,1,1]]))[0].r;assert.equal(br.next_index,4);
-console.log('PASS: Band A 5 unique picks / 6 shared choices; Band B each blank has its own 4 choices and may reuse letter; alias media expiry guard.');
+for(let i=4;i<9;i++)await forward('commit',bTok,bWork,i,1);
+const bPlay=async(action)=>(await q("select public.huayu_launch_exam_play($1,$2,$3,9) r",[action,bTok,bWork]))[0].r;
+assert.equal((await bPlay('state')).limit,2);await bPlay('reserve');await assert.rejects(forward('commit',bTok,bWork,9,1),/Listening not yet played/);
+await db.exec('reset role');await q("update huayu_launch.exam_forward_state set played_at=played_at||jsonb_build_object('9',clock_timestamp()-interval '6 seconds') where work_id=$1",[bWork]);await who(l1);
+assert.equal((await bPlay('reserve')).used,2);await assert.rejects(bPlay('reserve'),/Playback limit reached/);await forward('commit',bTok,bWork,9,1);
+// Pure isolated fixture: review policy keeps its original subtype-specific one-pass
+// pacing. This deliberately bypasses the release generator solely to test RPC policy.
+await db.exec('reset role');
+const oldUnit=uuid(132),oldLink=uuid(133),oldWork=uuid(134),oldToken='cb'.repeat(32);
+await q("insert into huayu_launch.units(id,owner,title,data) values($1,$2,'Review pacing fixture',$3)",[oldUnit,t1,{...shell,examPaper:'review',reviewPaperId:reviewId,exam:[listening[0],...releaseItems.slice(1)]}]);
+await q("insert into huayu_launch.links(id,unit,owner,kind,hash) values($1,$2,$3,'exam',sha256(convert_to($4::text,'UTF8')))",[oldLink,oldUnit,t1,oldToken]);
+await q('insert into huayu_launch.allowed_links values($1,$2)',[oldLink,l1]);await q('insert into huayu_launch.class_invite_tokens values($1,$2)',[oldLink,oldToken]);await q('insert into huayu_launch.work(id,link,student) values($1,$2,$3)',[oldWork,oldLink,l1]);
+await who(l1);await forward('state',oldToken,oldWork);
+const oldPlay=async(action)=>(await q("select public.huayu_launch_exam_play($1,$2,$3,0) r",[action,oldToken,oldWork]))[0].r;
+assert.equal((await oldPlay('state')).limit,1);await oldPlay('reserve');await assert.rejects(oldPlay('reserve'),/Playback limit reached/);await forward('commit',oldToken,oldWork,0,1);
+console.log('PASS: Band A 5 unique picks / 6 shared choices; Band B each blank has its own 4 choices and may reuse letter; both bands unit listening twice, review subtype pacing unchanged; alias media expiry guard.');

@@ -7,20 +7,7 @@ const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 // Actual teacher navigation must reach controls/text on every continuation of
 // the same original slide, without forcing a hidden DOM click or jumping slides.
 async function seekOnOriginal(preview,target){
- const pager=preview.locator('.classroom-screen-nav'),position=preview.locator('[data-class-pos]'),original=await position.innerText();
- await pager.waitFor();await preview.page().waitForFunction(()=>{const a=document.querySelector('.classroom-slide'),n=Number(document.querySelector('.classroom-screen-nav')?.dataset.screenCount);return n>0&&a&&(a.scrollHeight<=a.clientHeight+2||n>1)});await preview.page().waitForTimeout(120);
- for(let attempts=0;attempts<35;attempts++){
-  const i=Number(await pager.getAttribute('data-screen-index')),n=Number(await pager.getAttribute('data-screen-count'));
-  if(await target.isVisible()&&await target.evaluate(e=>{const r=e.getBoundingClientRect(),a=e.closest('.classroom-slide').getBoundingClientRect();return r.top>=a.top-2&&r.bottom<=a.bottom+2}))return;
-  if(i<=1)break;
-  await preview.locator('[data-class-prev]').click();await preview.page().waitForTimeout(100);assert.equal(await position.innerText(),original);
- }
- for(let attempts=0;attempts<35;attempts++){
-  if(await target.isVisible()&&await target.evaluate(e=>{const r=e.getBoundingClientRect(),a=e.closest('.classroom-slide').getBoundingClientRect();return r.top>=a.top-2&&r.bottom<=a.bottom+2}))return;
-  const i=Number(await pager.getAttribute('data-screen-index')),n=Number(await pager.getAttribute('data-screen-count'));if(i>=n)break;
-  await preview.locator('[data-class-next]').click();await preview.page().waitForTimeout(100);assert.equal(await position.innerText(),original);
- }
- assert.fail('Target not reachable on any continuation: '+String(target));
+ const original=await preview.locator('[data-class-pos]').innerText();await target.scrollIntoViewIfNeeded();assert(await target.isVisible());assert.equal(await preview.locator('[data-class-pos]').innerText(),original);assert.equal(await preview.locator('[data-class-screen-caption]').count(),0);
 }
 async function run(browser,viewport){
  const p=await browser.newPage({viewport}),errors=[];p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
@@ -58,10 +45,10 @@ async function run(browser,viewport){
  assert.match(await p.locator('#slide-version').textContent(),/草稿/);
  await p.locator('#preview-classroom').click();
  const preview=p.locator('#classroom-presenter');await preview.waitFor();assert.equal(await preview.getByRole('button',{name:'一鍵補齊全課缺少的英文'}).count(),0);
- assert.equal(await preview.locator('.huayu-target-words').isVisible(),false);await preview.getByText('先看情境，再揭示生詞與例句',{exact:true}).click();
  assert.equal(await preview.locator('.huayu-target-words').isVisible(),true);
- const reveal=preview.locator('[data-deck-next]');await seekOnOriginal(preview,reveal);await reveal.click();await seekOnOriginal(preview,preview.getByText('你平常如何取得資訊？',{exact:true}));assert.match(await preview.innerText(),/如何取得資訊/);assert.equal(await preview.getByText('教師專屬答案').count(),0);
- const jump=preview.locator('[data-class-jump]');assert.equal(await jump.locator('optgroup').count(),3);
+ assert.equal(await preview.locator('.huayu-target-words').isVisible(),true);
+ await seekOnOriginal(preview,preview.getByText('你平常如何取得資訊？',{exact:true}));assert.match(await preview.innerText(),/如何取得資訊/);assert.equal(await preview.getByText('教師專屬答案').isVisible(),false);const reveal=preview.locator('[data-class-answer]');await reveal.click();assert.equal(await preview.getByText('教師專屬答案').isVisible(),true);await reveal.click();assert.equal(await preview.getByText('教師專屬答案').isVisible(),false);
+ const jump=preview.locator('[data-class-jump]');assert.equal(await jump.locator('optgroup').count(),4);assert(!/堂課/.test(await jump.innerHTML()));
  await jump.selectOption('2');assert.equal(await preview.locator('[data-slide-layout-key]').getAttribute('data-slide-layout-key'),'discourse-reader');
  await seekOnOriginal(preview,preview.getByText('教材原文',{exact:true}));assert.match(await preview.innerText(),/教材原文/);await seekOnOriginal(preview,preview.getByText(/人們仍須查證資訊的真偽/).first());assert.match(await preview.innerText(),/人們仍須查證資訊的真偽/);assert.equal(await preview.locator('.slide-relation-map li').count(),3);
  assert.equal(await preview.getByText('教師專屬秘密指引').count(),0);

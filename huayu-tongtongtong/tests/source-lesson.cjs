@@ -13,7 +13,7 @@ const uri='data:audio/wav;base64,'+wav.toString('base64');
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
-let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
+const privateDraft=require('./fixture-prep-drafts.cjs')();let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
 page.setDefaultTimeout(5000);page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});page.on('dialog',d=>d.accept());
 await page.route('**/*',async r=>{
  const a=r.request().url();if(a===url)return r.fulfill({body:file,contentType:'text/html; charset=utf-8'});
@@ -34,6 +34,7 @@ await page.route('**/*',async r=>{
  if(a.endsWith('_history'))json={classes:[],assignments:[],work:[]};
  if(a.endsWith('_class_links'))json={links:[]};
  if(a.endsWith('_snapshot_list'))json=[];
+ if(a.endsWith('_prep_drafts'))json=privateDraft.respond(r.request().postDataJSON());
  return r.fulfill({json,headers:cors});
 });
 await page.goto(url);await page.locator('#who').fill('teacher@example.test');await page.locator('#pass').fill('fixture');await page.locator('#form button').click();await page.waitForSelector('#prep-steps',{state:'attached'});
@@ -62,36 +63,28 @@ await page.locator('.book-audit summary').click();await page.locator('[data-book
 A.equal(await page.locator('#deck [data-book-word]').count(),18);
 await page.locator('#start-classroom').click();
 const dialog=page.locator('#classroom-presenter');
-const mainTitle=dialog.locator('[data-slide-student-title]');await mainTitle.waitFor();
-const authored=await mainTitle.textContent();
-A.equal(await dialog.locator('.slide-student-action').isVisible(),false);
-const vocabView=dialog.locator('[data-book-reader=lex]');
-A.equal(await vocabView.locator('.book-tabs').isVisible(),false);
-await vocabView.getByText('查看教材詞彙',{exact:true}).click();
-await vocabView.getByRole('button',{name:'下一詞組',exact:true}).click();
-A.match(await vocabView.locator('.book-tabs span').textContent(),/^2 /);
-A.equal(await mainTitle.textContent(),authored);
-await vocabView.getByRole('button',{name:'上一詞組',exact:true}).click();
-const jump=async k=>{for(let i=0;i<18&&!await dialog.locator(k).count();i++)await dialog.locator('[data-class-next]').click()};
-await jump('[data-book-pattern]');A.equal(await dialog.locator('[data-book-pattern]').count(),4);
-const grammarView=dialog.locator('[data-book-reader=form]');
-await grammarView.getByText('查看教材句型',{exact:true}).click();
-A.equal(await grammarView.getByRole('button',{name:'下一句型',exact:true}).isVisible(),true);
-
-await jump('[data-book=play]');A.equal(await dialog.locator('[data-book-line]').count(),13);A.equal(await dialog.locator('[data-book-line]:visible').count(),0);
-await dialog.getByText('查看原文對話',{exact:true}).click();
-await dialog.locator('[data-book=play]').click();await page.waitForFunction(()=>document.querySelector('#classroom-presenter .book-listen [role=status]')?.textContent==='播放完畢');
-await dialog.locator('[data-book=read]').click();A.equal(await dialog.locator('[data-book-line]:visible').count(),4);await dialog.locator('[data-book=repeat]').first().click();
-for(let i=0;i<3;i++)await dialog.locator('[data-book=next]').click();A.equal(await dialog.locator('[data-book-line]:visible').count(),1);
+await dialog.waitFor();A.equal(await dialog.locator('[data-slide-student-title]').count(),0);A.equal(await dialog.locator('.slide-student-action').isVisible(),true);
+await dialog.locator('[data-class-material]').click();const material=dialog.locator('.classroom-material-dialog[open]');await material.waitFor();
+A.equal(await material.locator('.classroom-material-words li').count(),18);
+A.deepEqual(await material.locator('.classroom-original-paragraph [data-original-sentence]').evaluateAll(es=>es.map(e=>e.textContent)),turns.map((t,i)=>(i%2?'小青':'和光')+'：'+t));
+A.equal(await material.locator('[data-material-seq]').count(),13);await material.locator('[data-material-play]').click();
+await page.waitForFunction(()=>document.querySelector('.classroom-material-audio [role=status]')?.textContent==='播放完畢');
+await material.locator('[data-class-material-close]').click();await material.waitFor({state:'detached'});
 const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!html.includes('教師私有'));const page2=await browser.newPage();page2.on('pageerror',e=>errors.push(e.message));await page2.route('**/*',r=>r.abort());await page2.setContent(html);
-const exportedTitle=page2.locator('section:visible [data-slide-student-title]');
-A.equal(await exportedTitle.isVisible(),true);
-await page2.getByText('查看教材詞彙',{exact:true}).first().click();
-await page2.getByRole('button',{name:'下一詞組',exact:true}).click();A.match(await page2.locator('.book-tabs span').first().textContent(),/^2 /);
+A.equal(await page2.locator('main>section:visible').count(),1);await page2.locator('#open-material').click();A.equal(await page2.locator('dialog[open] .classroom-material-words li').count(),18);A.equal(await page2.locator('dialog[open] [data-material-seq]').count(),13);
+await page2.locator('[data-class-material-close]').click();await page2.locator('#next').click();A.match(await page2.locator('#position').innerText(),/^2／/);
 await page.keyboard.press('Escape');
 await page.evaluate(()=>{unit.tbclConfirmed=true;unit.slides=[];unit.sourceChecked=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);planOK=true;approveTBCL(true);renderItems();showStage('materials');drawDeck()});
 const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
-await page.waitForFunction(()=>!busy,null,{timeout:90000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,planned.flatMap(x=>x.slots).length);A.equal(generated.h,new Set(planned.filter(x=>x.id!=='ppp-cando').map(x=>x.id)).size);A.equal(images,0);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
+await page.waitForFunction(()=>!busy,null,{timeout:90000});const generated=await page.evaluate(()=>({n:unit.slides.length,h:unit.slides.filter(x=>x.sourceLesson).length,status:document.querySelector('#slide-plan-progress').textContent}));console.log('generation',calls,images,generated);A.equal(generated.n,planned.flatMap(x=>x.slots).length);A.equal(privateDraft.snapshot.unit.slides.length,generated.n);A.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);A.equal(privateDraft.revision,planned.length+2);A.equal(generated.h,new Set(planned.filter(x=>x.id!=='ppp-cando').map(x=>x.id)).size);A.equal(images,0);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.deepEqual(errors,[]);console.log('PASS: teacher entrance, opt-in, projection, audio 13/replay, export.');
+const studyR6=await page.evaluate(async()=>{
+ active='fixture-approved-a2';slideDirtyUnits.delete(unit);unit.study=[];const requests=[],source=unit.source;const depthAid=(body,tag)=>{const targets=A(body.studyUnitWords),model=A(body.studyUnitModel).length?A(body.studyUnitModel):['vocabulary','structure'].includes(body.studyKind)?[{sp:'',zh:'同學使用'+tag+'安排活動。'},{sp:'',zh:'大家一起確認安排。'}]:[],evidence=model[0]?.zh||body.source.slice(0,25);return {words:targets.map(w=>({w,py:'cí',tr:'test gloss',meaning:'測試釋義',collocations:['使用'+w,'相關'+w]})),modelLines:model,assessment:[{id:'depth-1',kind:'single-choice',prompt:'根據本組資訊，應如何完成安排？',options:['根據教材資訊安排','不確認訊息','改用其他無關資訊'],correct:0,feedback:'應以本組教材線索完成安排。',wrongReasons:['','沒有確認訊息。','沒有使用本組資訊。'],targets,evidence}]};};
+ const result=await generateAlignedStudy(unit,async body=>{const terms=A(body.studyTargets),tag=terms.join('、')||body.studyKind+'-'+(requests.length+1),answer=terms.length?'完整回應：'+terms.join('、')+'。':'我們下午見面。';requests.push(body.studyKind);return {draft:{study:[{prompt:'你會怎麼說？（'+tag+'）',stimulus:'朋友們正在安排活動。',hint:'先想人物與目的。',example:answer,options:[],material:{focus:'觀察本組語言如何運用。',practice:'【情境問答】\n問：他們在哪裡？\n答：'+answer+'\n問：接著要做什麼？\n答：'+answer,transfer:'【平行情境】\n情境：另一組朋友安排明天活動。\n問：明天你會怎麼安排？\n答：'+answer},studyUnitAid:{productionTask:'向同伴說明新安排：'+tag,productionInstructionEn:'Explain your new plan to a partner using '+tag+'.',...depthAid(body,tag)}}]}};},()=>{},async()=>{},{useSlides:true,pedagogy:true});
+ const reader=activeStudyReader(unit),rows=A(unit.study),plan=studyAlignedPlan(unit,reader,{useSlides:true,lessonUnits:true}),all=rows.filter(r=>r.studyUnit?.designRevision===1);
+ const kinds=Object.fromEntries([...new Set(plan.map(g=>g.kind))].map(k=>[k,plan.filter(g=>g.kind===k).length]));
+ return {result,requested:requests.length,kinds,units:all.length,total:plan.length,sourceUnchanged:source===unit.source,originalDialogue:reader.lines.filter(l=>l.sp).length,extension:all.filter(r=>r.studyUnit.learning.extension).length,check:all.every(r=>r.studyUnit.production.checklist.length>0&&r.studyUnit.qualityRevision===1&&r.studyUnit.assessment.items.length>0),issues:plan.map(g=>studyUnitIssue(rows.find(r=>r.studyCoverageId===g.id)?.studyUnit,g,reader)).filter(Boolean)};
+});A.equal(studyR6.sourceUnchanged,true);A.equal(studyR6.originalDialogue,13);A.equal(studyR6.extension,0);A.equal(studyR6.units,studyR6.total);A.equal(studyR6.check,true);A.deepEqual(studyR6.issues,[]);console.log('R6 A2 actual study generation',studyR6);
+
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

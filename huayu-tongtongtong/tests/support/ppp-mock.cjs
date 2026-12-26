@@ -12,7 +12,7 @@ const patterns={
  '都':['我什麼書都喜歡。','故事書和照片我都喜歡。']
 };
 function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMissing=()=>false}={}){
- const phase=body.phase,kind=phase.id.split('-').at(-1),targets=phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[],out=[];
+ const phase=body.phase,kind=phase.id.split('-').at(-1),targets=A(phase.targets).length?phase.targets:(phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[]),out=[];
  const actualTurns=turns.map((zh,i)=>({sp:i%2?'小青':'和光',zh}));
  const defaultLex='星期六我想跟朋友去公園運動。';
  const corpus=actualTurns.map(x=>x.zh);
@@ -50,8 +50,32 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
    lines=step===3?[]:[{sp:'',zh:source}];questions=[q('原文提到什麼？',source),q('朋友做了什麼？',source)];
    if(step===3)studentTask='用學過的方式說另一個生活計畫。';
   }
+  if(phase.designRevision===2){
+   if(kind==='lex'){
+    const terms=targets.length?targets:words,first=terms.slice(0,Math.ceil(terms.length/2)),second=terms.slice(Math.ceil(terms.length/2)),example=ts=>'我和朋友一起說：「'+(ts.length?ts:terms.slice(0,1)).join('、')+'」。';
+    const firstLine=example(first),secondLine=example(second);
+    if(step===1){lines=[{sp:'',zh:firstLine},{sp:'',zh:secondLine}];vocab=terms.map(w=>({w,py:'',tr:''}));}
+    if(step===2)questions=[q('看圖第一個人說了什麼？',firstLine),q('接著另一位朋友說了什麼？',secondLine)];
+    if(step===3){studentTask='看圖描述人物，再說說自己的生活，使用全部詞：'+terms.join('、')+'。';questions=[q('看圖人物怎麼表達？',firstLine),q('換成你自己，怎麼表達？',secondLine)];}
+   }else if(kind==='form'&&step===3)studentTask='看圖用本組構式描述人物，再說說自己的生活。';
+   else if(kind==='text'){
+    const source=A(slot.sourceLines).length?slot.sourceLines:A(phase.originalLines);
+    if(step!==3&&source.length){lines=source;questions=source.map((l,i)=>q('原文第 '+(i+1)+' 句說了什麼？',l.zh));}
+    if(step===3){studentTask='看圖，用原文的觀點、例證、轉折來描述新情境。';questions=[q('圖中有什麼情況？','這是一項新的計畫。'),q('你怎麼看？','我想試一試，但要先做好準備。')];}
+   }else if(kind==='dialog'&&A(slot.sourceLines).length&&step!==3){lines=slot.sourceLines;if(step===1)questions=lines.slice(0,2).map((l,i)=>q('原文第 '+(i+1)+' 句說了什麼？',l.zh));}
+   if(step===3){lines=[];vocab=[];}
+  }
+  let productionTask;
+  if(phase.pedagogyRevision===3){
+   if(kind==='dialog'&&phase.extensionDialogue&&step!==3){lines=[{sp:'甲',zh:'你想去公園嗎？'},{sp:'乙',zh:'我想去。'},{sp:'甲',zh:'幾點見面？'},{sp:'乙',zh:'下午三點見面。'}];questions=step===1?[q('他們要去哪裡？','去公園。'),q('幾點見面？','下午三點。')]:[];}
+   if(kind==='text'&&slot.readingLead){lines=[];questions=[q('看圖，你猜文章會談什麼？','可能會談日常計畫。')];}
+   if(kind==='text'&&slot.readingComprehension){lines=[];questions=[q('全篇在談什麼？','一個共同計畫。'),q('前後如何連結？','從情況到安排。')];}
+   if(step===3){sceneDescription='不同人物在圖書館門口討論明天下午活動，背景有階梯和長椅。';if(kind==='form')studentTask='運用「'+targets.join('、')+'」向同伴說明新情境的安排與自己的計畫。';const answer=questions.map(q=>q.answer).join('');questions=[q(studentTask,answer)];productionTask={mode:'communicative',role:'學生',audience:'同伴',purpose:'交換安排',product:'完整說明安排',scaffold:kind==='text'?['先說明情況','再解釋結果']:[],referenceOptional:true};}
+  }
+  let studentTaskEn,discourseMap;
+  if(phase.assistanceRevision===1){if(step===3){const kept=targets.filter(w=>studentTask.includes(w));studentTaskEn='Describe the new situation and explain your plan to your partner.'+(kept.length?' Use '+kept.map(w=>'「'+w+'」').join(', ')+'.':'');}else studentTaskEn='';if(kind==='text'&&slot.readingComprehension&&A(phase.originalLines).length>=2){const n=phase.originalLines.length,split=Math.ceil(n/2);discourseMap={genre:'說明',title:'情境與安排',nodes:[{label:'情境',summary:'說明前段情境',icon:'context',sourceLineIndices:Array.from({length:split},(_,i)=>i)},{label:'安排',summary:'說明後續安排',icon:'process',sourceLineIndices:Array.from({length:n-split},(_,i)=>split+i)}]};}}
   if(forceMissing(slot,step))questions=[];
-  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab});
+  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{}),...(studentTaskEn!==undefined?{studentTaskEn}:{}),...(discourseMap?{discourseMap}:{})});
  }
  return {slides:out};
 }
