@@ -4967,6 +4967,11 @@ function classroomAssistanceProblem(d,slides){
  return '';
 }
 function classroomProductionTaskValid(v){return v?.mode==='communicative'&&['role','audience','purpose','product'].every(k=>!!T(v[k],300))&&Array.isArray(v.scaffold)&&v.referenceOptional===true;}
+// A map is vocabulary, not an instruction to use a supplied teaching picture.
+function classroomP3VisualTask(task,prompt){
+ const text=String(task||'')+' '+String(prompt||'');
+ return /(?:看(?:一看)?(?:情境圖|圖片|圖示|圖中|圖畫|圖(?!書|片段))|(?:觀察|描述|說明)(?:這張|這幅|圖中的|畫面中的|情境中的)?(?:情境圖|圖片|圖示|圖中|畫面|圖畫)|(?:根據|依據|參考)(?:情境圖|圖片|圖中|圖示))/u.test(text)&&/(?:再|接著|然後|接下來)/u.test(text);
+}
 function classroomDesignIssue(phase,slides){
  if(phase.designRevision!==CLASSROOM_DESIGN_REVISION)return '';
  const rows=x=>A(x?.lines).map(l=>T(l.zh,1000)).filter(Boolean), qs=x=>A(x?.questions).filter(q=>T(q.prompt,260)&&T(q.answer,440));
@@ -4984,7 +4989,7 @@ function classroomDesignIssue(phase,slides){
  }
  if(['ppp-lex','ppp-form'].includes(phase.id)){
   if(!phase.integrated&&(!first?.sceneDescription||practice.some(v=>v.sceneDescription!==first.sceneDescription)))return 'P2 須沿用 P1 同一情境圖描述（共同角色與事件），不可任意換圖或換主題';
-  if(production.some(x=>!x.sceneDescription||!T(x.studentTask,400)||!/(?:圖|圖片|情境)/u.test(T(x.studentTask,400)+' '+T(qs(x)[0]?.prompt,260))))return 'P3 必須提供實際情境圖及先描述圖再延伸的明確任務';
+  if(production.some(x=>!x.sceneDescription||!T(x.studentTask,400)||(latest?!classroomP3VisualTask(x.studentTask,qs(x)[0]?.prompt):!/(?:圖|圖片|情境)/u.test(T(x.studentTask,400)+' '+T(qs(x)[0]?.prompt,260)))))return 'P3 必須提供實際情境圖及先描述圖再延伸的明確任務；請先觀察或描述圖中情境，再完成新的自主溝通。';
  }
  if(phase.id==='ppp-form'){
   if(latest&&production.some(x=>A(phase.targets).length&&!classroomTargetMention(phase.targets[0],x.studentTask)))return 'P3 明列本循環目標構式及其溝通功能';

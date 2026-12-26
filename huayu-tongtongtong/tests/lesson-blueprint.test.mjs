@@ -245,3 +245,15 @@ test('content-only planning keeps all 130 construction cycles even beyond a lega
 });
 
 test('latest text phases present full original before practice; no source dialogue gives labelled extension and no Can-do page',()=>{const a=loadFns(),rows=[{sp:'',zh:'第一段。'},{sp:'',zh:'第二段。'}],scope={active:{text:true,dialog:false},groups:[],grammar:[],sourceBatches:{dialog:[],text:rows.map(x=>[x])},worksheet:[],vocabExamples:[],grammarExamples:[]},plan=a.scopedPppBlueprint('溝通型',null,['能表達'],scope);assert(!plan.some(p=>p.id==='ppp-cando'));const d=plan.find(p=>p.id==='ppp-dialog'),t=plan.find(p=>p.id==='ppp-text');assert(d.extensionDialogue&&d.pedagogyRevision===3);assert.match(d.title,/延伸教材，非教材原文/);assert.equal(d.slots.map(s=>s.kind).join(','),'0,1,2');assert(t.slots[0].readingLead);assert.equal(t.slots.filter(s=>s.readingSource).flatMap(s=>s.originalLines).map(x=>x.zh).join(''),rows.map(x=>x.zh).join(''));assert(t.slots.findIndex(s=>s.readingComprehension)<t.slots.findIndex(s=>s.kind===1));});
+
+test('latest P3 requires explicit visual description then autonomous transfer, not a word containing 圖',()=>{
+ const a=loadFns(),q=(prompt,answer)=>({prompt,answer}),pic='居民在電腦前登記社區活動。',newPic='兩人在新的社區服務櫃台詢問預約規則。';
+ const phase={id:'ppp-form',designRevision:2,pedagogyRevision:3,targets:['只要……就……'],slots:[{kind:0},{kind:1},{kind:2}]};
+ const intro={sceneDescription:pic,lines:[{zh:'只要先預約，就可以使用空間。'},{zh:'只要資料完整，就可以完成申請。'}],questions:[q('先做什麼？','只要先預約，就可以使用空間。')]};
+ const practice={sceneDescription:pic,questions:[q('要如何使用？','只要先預約，就可以使用空間。'),q('資料有什麼條件？','只要資料完整，就可以完成申請。')]};
+ const prod={sceneDescription:newPic,studentTask:'先觀察圖片，用「只要……就……」描述圖中規則，再向同伴說明另個空間的使用條件。',productionTask:{mode:'communicative',role:'學生',audience:'同伴',purpose:'說明條件',product:'完整口語說明',scaffold:[],referenceOptional:true},questions:[q('你會怎麼向同伴說明？','只要先在櫃台登記，就可以使用空間。')]};
+ assert.equal(a.classroomDesignIssue(phase,[intro,practice,prod]),'');
+ for(const task of ['請用「只要……就……」說明設施借用條件和結果。','請用「只要……就……」說明活動中心借用流程。','先看地圖，再用「只要……就……」說明交通條件。','用「只要……就……」在新情境向朋友說明安排。','觀察圖片，用「只要……就……」說明圖中條件。']){
+  assert.match(a.classroomDesignIssue(phase,[intro,practice,{...prod,studentTask:task}]),/先描述圖再延伸/);
+ }
+});

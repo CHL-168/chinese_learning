@@ -105,7 +105,7 @@ test('latest edge permits one complete P3 task, rejects same scene, missing task
  const body=request('ppp-lex',[slot(3)]);body.source='公園、公車是已核對教材詞。學生去公園搭公車，和同伴說明安排。';
  Object.assign(body.phase,{targets:['公園','公車'],designRevision:2,pedagogyRevision:3});
  const req=readInput(body),task={mode:'communicative',role:'學生',audience:'同學',purpose:'安排交通',product:'一段完整安排',scaffold:[],referenceOptional:true};
- const prod={...example,sceneDescription:'新車站兩位學生看路線圖。',studentTask:'向同伴使用公園、公車說明交通安排。',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園，然後在門口見面。'}]};
+ const prod={...example,sceneDescription:'新車站兩位學生看路線圖。',studentTask:'先觀察圖片，描述圖中交通，再向同伴使用公園、公車說明交通安排。',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園，然後在門口見面。'}]};
  assert.ok(shapeOutput({slidesBySlot:{s3:prod}},req));
  assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,productionTask:{...task,role:''}}}},req),null);
  assert.equal(shapeOutput({slidesBySlot:{s3:{...prod,questions:[{prompt:'說明安排。',answer:'只去公園。'}]}}},req),null);
@@ -121,7 +121,7 @@ test('R5 shares one generation response for task English; missing, placeholder o
  const body=request('ppp-lex',[slot(3)]);body.source='在公園旁邊搭公車，學生討論公園集合。其他朋友也在等。';Object.assign(body.phase,{targets:['公園','公車'],designRevision:2,pedagogyRevision:3,assistanceRevision:1});
  const req=readInput(body);assert.ok(req);const prompt=makePrompt(req);assert.ok(prompt.schema.properties.slidesBySlot.properties.s3.required.includes('studentTaskEn'));assert.match(prompt.prompt,/不翻譯課文、對話、例句、參考答案/);
  const task={mode:'communicative',role:'學生',audience:'同學',purpose:'安排',product:'完整安排',scaffold:[],referenceOptional:true};
- const prod={...example,sceneDescription:'新車站兩人看路線圖。',studentTask:'向同伴使用公園、公車說明交通安排。',studentTaskEn:'Explain your travel plan to your partner using 「公園」 and 「公車」.',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園。'}]};
+ const prod={...example,sceneDescription:'新車站兩人看路線圖。',studentTask:'先觀察圖片，描述圖中交通，再向同伴使用公園、公車說明交通安排。',studentTaskEn:'Explain your travel plan to your partner using 「公園」 and 「公車」.',productionTask:task,questions:[{prompt:'說明安排。',answer:'我們搭公車去公園。'}]};
  const out=x=>shapeOutput({slidesBySlot:{s3:x}},req);assert.equal(out(prod).slides[0].studentTaskEn,prod.studentTaskEn);for(const en of ['', '???','Use park and bus to explain your plan.'])assert.equal(out({...prod,studentTaskEn:en}),null);
  const legacy={...body,phase:{...body.phase,assistanceRevision:0}};assert.ok(shapeOutput({slidesBySlot:{s3:{...prod,studentTaskEn:''}}},readInput(legacy)));
 });
@@ -149,7 +149,7 @@ test('latest guards constrain representation of same classroom scene, preserve e
  assert.deepEqual(sp.s1.properties.studentTaskEn.enum,['']);assert.deepEqual(sp.s2.properties.sceneDescription.enum,['沿用P1情境圖']);
  const p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩個人在車站等車。',lines:[{zh:'小文搭公車去公園。'},{zh:'朋友在公園等他。'}],vocab:[{w:'公車'},{w:'公園'}]};
  const p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',questions:[{prompt:'小文搭什麼車？',answer:'他搭公車。'},{prompt:'他去哪裡？',answer:'他去公園。'}]};
- const p3={...example,studentTask:'用「公車」、「公園」向朋友說明新安排。',studentTaskEn:'Explain a new plan to your partner using 公車 and 公園.',sceneDescription:'兩人看手機交通路線。',productionTask:{mode:'communicative',role:'學生',audience:'同伴',purpose:'安排交通',product:'完整的新安排',scaffold:[],referenceOptional:true},questions:[{prompt:'和同伴說明安排。',answer:'我們搭公車去公園。'}]};
+ const p3={...example,studentTask:'先觀察圖片，描述圖中交通，再用「公車」、「公園」向朋友說明新安排。',studentTaskEn:'Explain a new plan to your partner using 公車 and 公園.',sceneDescription:'兩人看手機交通路線。',productionTask:{mode:'communicative',role:'學生',audience:'同伴',purpose:'安排交通',product:'完整的新安排',scaffold:[],referenceOptional:true},questions:[{prompt:'和同伴說明安排。',answer:'我們搭公車去公園。'}]};
  const rows={s1:p1,s2:p2,s3:p3};const out=shapeOutput({slidesBySlot:rows},req);
  assert.equal(out.slides[1].sceneDescription,p1.sceneDescription);
  for(const [slot,patch,reason] of [['s2',{sceneDescription:'別的地方。'},'scene_mismatch'],['s1',{studentTaskEn:'Look at the picture.'},'task_english'],['s3',{sceneDescription:'沿用P1情境圖'},'scene_reference_invalid'],['s3',{studentTaskEn:'Use the bus and park.'},'task_english'],['s3',{questions:[{prompt:'和同伴說明。',answer:'走路去公園。'}]},'lexical_coverage']]){
@@ -173,4 +173,20 @@ test('extension dialogue reuses exact accepted turns without model retyping; mod
  assert.deepEqual(shapeOutput({slidesBySlot:{s2:p2}},readInput(split)).slides[0].lines.map(({sp,zh})=>({sp,zh})),turns);
  const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s2:{...p2,lines:turns.slice(1)}}},readInput(split),diagnostic),null);assert.equal(diagnostic.reason,'extension_dialogue_mismatch');
  delete split.phase.dialogueAnchor;assert.equal(readInput(split),null,'extension P2-only without accepted turns stops before AI');
+ const introOnly=readInput({...b,phase:{...b.phase,slots:[slot(1)],minutes:1}});
+ for(const [lines,reason] of [[turns.slice(0,3),'extension_intro_turn_count'],[[...turns,...turns.slice(0,3)],'extension_intro_turn_count'],[turns.map(l=>({...l,sp:'甲'})),'extension_intro_roles'],[turns.map((l,i)=>i===0?{...l,sp:''}:l),'extension_intro_roles']]){
+  const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s1:{...p1,lines}}},introOnly,diagnostic),null);assert.equal(diagnostic.reason,reason);assert.equal(diagnostic.slot,'s1');
+ }
+});
+
+test('latest Edge P3 visual task must reference the actual picture and then autonomous new use; prior true B1 failure shapes reject',()=>{
+ const b=request('ppp-form',[slot(3)]);b.source='居民使用公共空間。只要先預約，就可以使用。資料完整才能完成申請。';Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,construction:'只要……就……'});
+ const req=readInput(b),row={...example,sceneDescription:'兩人在社區服務櫃台詢問預約。',studentTask:'先觀察圖片，用「只要……就……」描述圖中規則，再向同伴說明新空間的使用條件。',studentTaskEn:'First observe the picture and describe the rules using 只要……就……, then explain the new conditions to a partner.',productionTask:{mode:'communicative',role:'學生',audience:'同伴',purpose:'說明條件',product:'完整口語說明',scaffold:[],referenceOptional:true},questions:[{prompt:'你會怎麼向同伴說明？',answer:'只要先在櫃台預約，就可以使用。'}]};
+ assert.match(makePrompt(req).prompt,/先觀察圖片，描述圖中情境，再向/);
+ assert.match(makePrompt(req).prompt,/title、body 都必須非空/);
+ assert.ok(shapeOutput({slidesBySlot:{s3:row}},req));
+ for(const task of ['請用「只要……就……」說明設施借用的條件和結果。','請用「只要……就……」說明活動中心借用流程。','先看地圖，再用「只要……就……」向同伴說明交通。']){
+  const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s3:{...row,studentTask:task}}},req,diagnostic),null);assert.equal(diagnostic.reason,'production_visual_task');
+ }
+ for(const key of ['title','body']){const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s3:{...row,[key]:''}}},req,diagnostic),null);assert.equal(diagnostic.reason,'missing_'+key);assert.equal(diagnostic.slot,'s3');}
 });
