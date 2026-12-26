@@ -25,6 +25,31 @@ async function run(browser,size){
  const recovered=Number(await jump.inputValue());assert(recovered>=0);
  await d.locator('[data-class-next]').click();assert.equal(Number(await jump.inputValue()),recovered+1);
  await d.locator('[data-class-prev]').click();assert.equal(Number(await jump.inputValue()),recovered);
+ // Actual first construction P2 (B1 page 36). The original regression: a
+ // glossary-linked 不論 had 1.08 line height; unlinked 總是 inherited 1.65.
+ const anchorIndex=lesson.slides.findIndex(s=>s.lessonTiming?.phaseId==='ppp-form'&&s.lessonTiming?.pppStage==='P2'&&s.questions?.some(q=>q.prompt.includes('不論')&&q.prompt.includes('總是')));
+ assert(anchorIndex>=0);await jump.selectOption(String(anchorIndex));await d.locator('.classroom-slide .cx-fixed:visible').first().waitFor();
+ const markers=d.locator('.classroom-slide .cx-fixed:visible'),markerMetrics=()=>markers.evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect(),parent=e.closest('.classroom-slide')?.getBoundingClientRect();return {word:e.textContent,font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,pad:[c.paddingTop,c.paddingBottom,c.paddingLeft,c.paddingRight],height:r.height,width:r.width,x:r.x-parent.x,y:r.y-parent.y};}));
+ const beforeAnchors=await markerMetrics();assert.equal(beforeAnchors.length,2);assert.equal(beforeAnchors[0].word,'不論');assert.equal(beforeAnchors[1].word,'總是');
+ const styleKey=x=>JSON.stringify([x.font,x.weight,x.line,x.pad,x.height]);assert.equal(styleKey(beforeAnchors[0]),styleKey(beforeAnchors[1]));assert.equal(beforeAnchors[0].width,beforeAnchors[1].width);assert.equal(beforeAnchors[0].y,beforeAnchors[1].y);
+ const anchorGuide=d.locator('.slide-guide');await anchorGuide.locator('summary').click();
+ const beforeAid=await markerMetrics();await anchorGuide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert.deepEqual(await markerMetrics(),beforeAid);if(await anchorGuide.locator('[data-slide-guide-mode=tr] option[value=en]').count()){await anchorGuide.locator('[data-slide-guide-mode=tr]').selectOption('en');assert.deepEqual(await markerMetrics(),beforeAid);await anchorGuide.locator('[data-slide-guide-mode=tr]').selectOption('none');}
+ await anchorGuide.locator('[data-slide-guide-mode=py]').selectOption('none');await anchorGuide.locator('summary').click();
+ for(const control of await d.locator('[data-class-answer]').all())await control.click();
+ assert((await markerMetrics()).every(x=>styleKey(x)===styleKey(beforeAnchors[0])));
+ const img=d.locator('.classroom-slide .deck-scene img:not([hidden])');await img.waitFor();const zoom=d.locator('[data-class-image-zoom]');await zoom.waitFor();
+ const answersCount=await d.locator('[data-answer-content]:visible').count(),posBefore=await jump.inputValue(),originalImage=await img.evaluate(e=>({src:e.currentSrc||e.src,width:e.naturalWidth,height:e.naturalHeight}));
+ await zoom.focus();await p.keyboard.press('Enter');const zoomDialog=d.locator('.classroom-image-zoom-dialog[open]');await zoomDialog.waitFor();
+ await zoomDialog.locator('img').evaluate(e=>e.decode());const enlarged=await zoomDialog.locator('img').evaluate(e=>({src:e.currentSrc||e.src,width:e.naturalWidth,height:e.naturalHeight,fit:getComputedStyle(e).objectFit}));
+ assert.deepEqual(enlarged,{...originalImage,fit:'contain'});await p.keyboard.press('ArrowRight');assert.equal(await jump.inputValue(),posBefore);
+ if(process.env.HUAYU_PROSE_SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.HUAYU_PROSE_SCREENSHOT_DIR,'zoom-'+size.width+'.png')});
+ await p.keyboard.press('Escape');await zoomDialog.waitFor({state:'detached'});assert.equal(await jump.inputValue(),posBefore);assert.equal(await d.locator('[data-answer-content]:visible').count(),answersCount);assert(await zoom.evaluate(e=>e===document.activeElement));
+ await d.locator('[data-class-full]').click();await zoom.click();await zoomDialog.waitFor();await zoomDialog.locator('[data-class-image-zoom-close]').click();await zoomDialog.waitFor({state:'detached'});assert.equal(await jump.inputValue(),posBefore);assert.equal(await d.locator('[data-answer-content]:visible').count(),answersCount);await d.locator('[data-class-full]').click();
+ for(const control of await d.locator('[data-class-answer]').all())if(await control.getAttribute('aria-expanded')==='true')await control.click();
+ // Cover the no-picture case explicitly: no inert magnifier may be present.
+ const blankIndex=lesson.slides.findIndex(s=>!s.imageId&&!s.image);await jump.selectOption(String(blankIndex));assert.equal(await d.locator('[data-class-image-zoom]').count(),0);
+ console.log('anchor and zoom',size.width,JSON.stringify({height:beforeAnchors[0].height,font:beforeAnchors[0].font,weight:beforeAnchors[0].weight,answers:answersCount,source:originalImage.width+'x'+originalImage.height}));
+
  // All original source lines are visible together, with four original paragraphs
  // in the actual B1 lesson, no synthetic dialogue or partial excerpts.
  await d.locator('[data-class-material]').click();const material=d.locator('.classroom-material-dialog[open]');await material.waitFor();
@@ -72,7 +97,7 @@ async function run(browser,size){
  }
  const result=await p.evaluate(async ()=>{
   const modal=document.querySelector('#classroom-presenter'),shell=modal.querySelector('.classroom-shell'),slide=modal.querySelector('.classroom-slide'),footer=modal.querySelector('.classroom-screen-nav'),stage=modal.querySelector('.classroom-stage'),jump=modal.querySelector('[data-class-jump]');
-  const failures=[],stats={slides:0,images:0,questions:0,answers:0,exampleRows:0,grammarRows:0,roleRows:0,sortRows:0,scrollPages:0,initialScroll:0,initialScrollMax:0,answerScroll:0,answerScrollMax:0,newVocabularyLines:0,newVocabularyAnswers:0,newConstructionAnswers:0,teachingVideoSplit:0,productionTasks:0,extensionPages:0,extensionTurns:0};
+  const failures=[],stats={slides:0,images:0,questions:0,answers:0,exampleRows:0,grammarRows:0,roleRows:0,sortRows:0,scrollPages:0,initialScroll:0,initialScrollMax:0,answerScroll:0,answerScrollMax:0,newVocabularyLines:0,newVocabularyAnswers:0,newConstructionAnswers:0,teachingVideoSplit:0,productionTasks:0,extensionPages:0,extensionTurns:0,constructionPills:0,zoomImages:0};
   const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const wait=async(pred,what)=>{for(let k=0;k<180;k++){if(pred())return;await new Promise(r=>setTimeout(r,15))}throw Error(what)};
   const font=getComputedStyle(slide).fontSize;
@@ -85,9 +110,18 @@ async function run(browser,size){
    if(modal.querySelector('[data-class-pos]').textContent!=='第 '+num+'／'+publicB1Guest.slides.length+' 張')failures.push([num,state,'single page index']);
   };
   const isVisible=el=>!el.closest('[hidden]')&&!!el.getClientRects().length;
+  let pillContract=null;
+  const verifyPills=(num,state)=>{
+   for(const marker of slide.querySelectorAll('[data-huayu-layout=form] .cx-fixed')){
+    if(!isVisible(marker))continue;
+    const c=getComputedStyle(marker),r=marker.getBoundingClientRect(),key=JSON.stringify([c.fontSize,c.fontWeight,c.lineHeight,c.paddingTop,c.paddingBottom,c.paddingLeft,c.paddingRight,r.height]);
+    if(!pillContract)pillContract=key;else if(key!==pillContract)failures.push([num,state,'inconsistent construction pill',marker.textContent,pillContract,key]);
+    stats.constructionPills++;
+   }
+  };
   for(let i=0;i<publicB1Guest.slides.length;i++){
    jump.value=String(i);jump.dispatchEvent(new Event('change'));await tick();const s=publicB1Guest.slides[i];stats.slides++;
-   if(s.imageId){await wait(()=>{const im=slide.querySelector('.deck-scene img');return im&&im.complete&&im.naturalWidth>0&&!im.hidden},'image '+(i+1));stats.images++;}
+   if(s.imageId){await wait(()=>{const im=slide.querySelector('.deck-scene img');return im&&im.complete&&im.naturalWidth>0&&!im.hidden},'image '+(i+1));stats.images++;await wait(()=>{const z=slide.querySelector('[data-class-image-zoom]');return z&&!z.hidden},'magnifier '+(i+1));stats.zoomImages++;}else if(slide.querySelector('[data-class-image-zoom]'))failures.push([i+1,'magnifier without image']);
    const initialScene=slide.querySelector('.deck-scene'),content=slide.querySelector('.deck-learning>[data-slide-asset-dependent],.deck-learning>div');
    if(initialScene&&content&&initialScene.getBoundingClientRect().bottom>content.getBoundingClientRect().top+1)failures.push([i+1,'scene not above text']);
    if(slide.querySelector('.deck-lesson-vocabulary')||[...slide.querySelectorAll('.slide-reading-label')].some(e=>e.textContent==='延伸活動'))failures.push([i+1,'unnecessary labels']);
@@ -117,7 +151,7 @@ async function run(browser,size){
     if(raw.includes('教學影片')&&targetWords.includes('教學')&&targetWords.includes('影片')){if(marks.includes('教學')&&marks.includes('影片')&&!marks.includes('教學影片'))stats.teachingVideoSplit++;else failures.push([i+1,kind,'combined target swallowed']);}
    };
    if(slideModuleId(s)==='lex'&&slidePppStage(s)==='呈現'&&targetWords.length&&kind==='target')for(const row of text){verifyTargets(row,row.textContent,'new P1');stats.newVocabularyLines++;}
-   const overflow=slide.scrollHeight-slide.clientHeight;if(overflow>2){stats.initialScroll++;stats.initialScrollMax=Math.max(stats.initialScrollMax,overflow);}
+   verifyPills(i+1,'initial');const overflow=slide.scrollHeight-slide.clientHeight;if(overflow>2){stats.initialScroll++;stats.initialScrollMax=Math.max(stats.initialScrollMax,overflow);}
    const actual=A(s.questions).filter(q=>q?.prompt),qa=[...slide.querySelectorAll('[data-class-questions] [data-question]')];
    if(qa.length!==actual.length||qa.some(x=>!isVisible(x)))failures.push([i+1,'missing question',qa.length,actual.length]);stats.questions+=qa.length;
    const bs=[...slide.querySelectorAll('[data-class-answer]')];
@@ -146,12 +180,24 @@ async function run(browser,size){
    const role=slide.querySelector('.classroom-r2-dialogue');if(role){stats.roleRows+=role.querySelectorAll('.classroom-role-turn').length;if(!role.querySelector('.classroom-role-turn strong')||/\b\d+[.．]\s*[AB]/u.test(role.textContent)||!slide.querySelector('.slide-student-action').textContent.includes('角色 B'))failures.push([i+1,'role labeling']);}
    const sort=slide.querySelector('[data-class-sort]');if(sort){const rows=[...sort.querySelectorAll('ol>li')],count=rows.length;stats.sortRows+=count;if(count<3)failures.push([i+1,'sorting split']);const before=rows.map(r=>r.dataset.sortKey);rows[1].querySelector('[data-sort-up]').click();const after=[...sort.querySelectorAll('ol>li')].map(r=>r.dataset.sortKey);if(after[0]!==before[1]||after[1]!==before[0]||after.length!==before.length)failures.push([i+1,'sorting does not work']);}
    const answerOverflow=slide.scrollHeight-slide.clientHeight;if(answerOverflow>2){stats.scrollPages++;stats.answerScroll++;stats.answerScrollMax=Math.max(stats.answerScrollMax,answerOverflow);}
-   await tick();check(i+1,'all revealed');
+   await tick();verifyPills(i+1,'revealed');check(i+1,'all revealed');
   }
   return {stats,failures};
  });
  console.log(size.width+'x'+size.height,JSON.stringify(result));
- assert.equal(result.stats.slides,lesson.slides.length);assert.equal(result.stats.images,lesson.slides.filter(s=>s.imageId).length);assert.ok(result.stats.answers>0,'teacher projection can reveal references');assert.ok(result.stats.roleRows>0);assert.ok(result.stats.sortRows>0);assert.equal(result.stats.productionTasks,lesson.slides.filter(s=>s.productionTask?.mode==='communicative'&&s.questions?.length===1&&s.questions[0].prompt.trim()===s.studentTask.trim()).length);assert.equal(result.stats.extensionPages,lesson.slides.filter(s=>s.lessonTiming?.extensionDialogue||s.dialogueOrigin==='extension').length);assert.equal(result.stats.extensionTurns,lesson.slides.filter(s=>s.lessonTiming?.extensionDialogue||s.dialogueOrigin==='extension').reduce((n,s)=>n+s.lines.length,0));if(lesson.reader.classroomRevision){assert.ok(result.stats.newVocabularyLines>0);assert.ok(result.stats.newVocabularyAnswers>0);assert.ok(result.stats.newConstructionAnswers>0);assert.ok(result.stats.teachingVideoSplit>0);if(size.width>=820)assert(result.stats.initialScroll<=4,'ordinary initial desktop/tablet frames should fit; dense original material may scroll');}assert.equal(result.failures.length,0,JSON.stringify(result.failures.slice(0,12)));
+ assert.equal(result.stats.slides,lesson.slides.length);assert.equal(result.stats.images,lesson.slides.filter(s=>s.imageId).length);assert.ok(result.stats.answers>0,'teacher projection can reveal references');assert.ok(result.stats.constructionPills>40);assert.equal(result.stats.zoomImages,result.stats.images);assert.ok(result.stats.roleRows>0);assert.ok(result.stats.sortRows>0);assert.equal(result.stats.productionTasks,lesson.slides.filter(s=>s.productionTask?.mode==='communicative'&&s.questions?.length===1&&s.questions[0].prompt.trim()===s.studentTask.trim()).length);assert.equal(result.stats.extensionPages,lesson.slides.filter(s=>s.lessonTiming?.extensionDialogue||s.dialogueOrigin==='extension').length);assert.equal(result.stats.extensionTurns,lesson.slides.filter(s=>s.lessonTiming?.extensionDialogue||s.dialogueOrigin==='extension').reduce((n,s)=>n+s.lines.length,0));if(lesson.reader.classroomRevision){assert.ok(result.stats.newVocabularyLines>0);assert.ok(result.stats.newVocabularyAnswers>0);assert.ok(result.stats.newConstructionAnswers>0);assert.ok(result.stats.teachingVideoSplit>0);if(size.width>=820)assert(result.stats.initialScroll<=4,'ordinary initial desktop/tablet frames should fit; dense original material may scroll');}assert.equal(result.failures.length,0,JSON.stringify(result.failures.slice(0,12)));
+ // Teacher's own downloaded HTML must use the same marker/zoom contract;
+ // no server access is possible when this exported page is opened offline.
+ const exported=await p.evaluate(async i=>{const original=publicB1Guest.slides[i],s=structuredClone(original),rows=slideLessonTerms(null,original);s.slideKeywordGloss=[...rows.values()].map(x=>({w:x.zh,py:x.py,values:x.values,lessonTerm:true}));s.image=await publicB1Asset(s.imageId,'image');delete s.imageId;return deckExport('離線教師版驗收',[s],0);},anchorIndex);
+ const standalone=await browser.newPage({viewport:size}),standaloneErrors=[];standalone.on('pageerror',e=>standaloneErrors.push(e.message));await standalone.route('**/*',r=>r.abort());await standalone.setContent(exported);
+ const exportedMarkers=standalone.locator('main section:visible .cx-fixed:visible'),readExport=()=>exportedMarkers.evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return {font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,height:r.height,width:r.width,x:r.x,y:r.y};}));
+ const initialExport=await readExport();assert.equal(initialExport.length,2);assert(initialExport.every(x=>x.font===initialExport[0].font&&x.height===initialExport[0].height&&x.width===initialExport[0].width));
+ const exportGuide=standalone.locator('main section:visible .slide-guide');await exportGuide.locator('summary').click();const oldExport=await readExport();
+ await exportGuide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert.deepEqual(await readExport(),oldExport);await exportGuide.locator('[data-slide-guide-mode=py]').selectOption('none');await exportGuide.locator('summary').click();
+ for(const control of await standalone.locator('[data-class-answer]').all())await control.click();
+ assert((await readExport()).every(x=>x.height===initialExport[0].height&&x.font===initialExport[0].font));
+ await standalone.locator('[data-class-image-zoom]').click();await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor();await standalone.keyboard.press('Escape');await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor({state:'detached'});
+ assert.equal(await standalone.locator('[data-answer-content]:visible').count(),answersCount);assert.deepEqual(standaloneErrors,[]);await standalone.close();
  assert.deepEqual(posts,[]);assert.deepEqual(remote,[]);assert.deepEqual(errors,[]);await d.locator('[data-class-close]').click();await d.waitFor({state:'detached'});await p.locator('#public-b1-deck').waitFor();await p.close();
 }
 (async()=>{const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});try{for(const size of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844}])await run(browser,size);console.log('PASS actual guest classroom, one real slide per page, three viewport sizes, 3P navigation, independent reference answers, full source, target vocabulary, role and sorting activities, no remote writes.')}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
