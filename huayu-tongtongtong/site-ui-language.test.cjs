@@ -70,11 +70,11 @@ test('actual launch login, teacher controls and learner course home preserve beh
    await page.goto(app+(mode==='learner'?'#courses=1':''));
    // The exact fixed-account instruction and all landing-page guides must
    // localize before signing in. Learning strings remain untouched.
-   const introKey=mode==='learner'?'studentLoginIntro':'teacherLoginIntro';
+   const introKey=mode==='learner'?'studentLoginIntro':'loginLandingIntro';
    for(const locale of locales){
     await page.locator('#aom-interface-language').selectOption(locale);
     assert.equal(await page.locator('[data-ui-key="'+introKey+'"]').textContent(),dict[locale][introKey]);
-    if(mode==='teacher')for(const k of ['guestIntro','studentGuideIntro','studentGuide1','studentGuide2','studentGuide3','studentGuideHelp'])assert.equal(await page.locator('[data-ui-key="'+k+'"]').textContent(),dict[locale][k]);
+    if(mode==='teacher')for(const k of ['loginLandingTitle','loginDemoIntro','loginDemoCTA','loginStudentIntro','loginStudentCTA','loginStudentHelp'])assert.equal(await page.locator('[data-ui-key="'+k+'"]').textContent(),dict[locale][k]);
    }
    await page.locator('#aom-interface-language').selectOption('zh-Hant');
    await page.locator('#who').fill(mode==='teacher'?'fixture@example.test':'h000000000000001');
