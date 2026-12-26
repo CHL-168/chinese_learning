@@ -33,7 +33,7 @@ const assessment = [
 const dec23 = [
   'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs',
   'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs',
-  'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs',
+  'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs', 'assessment-audio-owner.cjs', 'assessment-pagehide.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
   // Code-only release: generic synthetic R6/R8 checks and the existing legacy public demo.
   // Full private teaching-material/asset conformance is evaluated separately; it is not included here.
