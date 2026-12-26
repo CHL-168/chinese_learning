@@ -5,7 +5,9 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  try{
-  for(const viewport of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844}]){
+  const viewports=[{width:1440,height:900},{width:820,height:1180},{width:390,height:844}];
+  const picked=process.env.HUAYU_EXAM_VIEWPORT;const variants=picked?viewports.filter(v=>v.width===Number(picked)):viewports;assert(variants.length,'unrecognized viewport');
+  for(const viewport of variants){
    const page=await browser.newPage({viewport}),errs=[],remote=[],writes=[];
    page.on('pageerror',e=>errs.push(e.message));page.setDefaultTimeout(20000);
    await page.route('**/*',async r=>{
@@ -16,11 +18,12 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     return r.fulfill({body:fs.readFileSync(f),contentType:mime[path.extname(f)]||'application/octet-stream'});
    });
    await page.goto(site+'launch.html#guest-demo');await page.locator('#public-b1-exam').click();await page.locator('#begin').click();
-   const frameHeights=[],overflows=[];let counts={reading:0,listening:0,speaking:0,compact:0,recorded:0};
+   const frameHeights=[],overflows=[];const selected=[];let counts={reading:0,listening:0,speaking:0,compact:0,recorded:0};
    for(let i=0;i<lesson.exam.length;i++){
     const q=lesson.exam[i];counts[q.type]++;
     await page.locator('#assessment-frame').waitFor();assert.equal(await page.locator('#back').count(),0);
     assert.equal(await page.locator('#assessment-frame>.step').innerText(),(i+1)+'／'+lesson.exam.length);
+    assert.equal(await page.locator('.exam-answer-receipt,.guest-exam-score').count(),0,'no answers or score during assessment');
     if(q.type==='reading'){
      const order=await page.evaluate(()=>{const x=document.querySelector('#assessment-stimulus'),h=document.querySelector('#assessment-question'),f=document.querySelector('.assessment-choices');return {order:!!(x.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(h.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING),stimulus:getComputedStyle(x).fontSize,question:getComputedStyle(h).fontSize}});
      assert(order.order);assert(parseFloat(order.stimulus)>=17&&parseFloat(order.question)>=18);
@@ -35,18 +38,34 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
      assert(await page.locator('#go').isEnabled());
     }
     if(q.type==='speaking'){
+     assert(await page.locator('#go').isDisabled());assert(await page.locator('#voice-confirm').isDisabled());
+     if(i===19){await page.locator('#voice-file').setInputFiles({name:'empty.webm',mimeType:'audio/webm',buffer:Buffer.alloc(0)});await page.waitForFunction(()=>!mediaPromise&&!busy);assert(await page.locator('#voice-confirm').isDisabled());assert(await page.locator('#go').isDisabled());}
      if(viewport.width===1440&&i===18){
       await page.locator('#record').click();await page.locator('#record[data-recording=true]').waitFor();assert.equal(await page.locator('#record').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(186, 37, 41)');
       assert(await page.locator('#stop').isEnabled());await page.waitForTimeout(1300);await page.locator('#stop').click();await page.locator('#playback').waitFor();
       assert(await page.locator('#record[data-recording=false]').count());counts.recorded++;
+      // A zero position at the start is normal; prove the captured clip
+      // actually advances before confirming rather than trusting metadata.
+      await page.locator('#playback').evaluate(async a=>{await a.play()});
+      await page.waitForFunction(()=>document.querySelector('#playback')?.currentTime>0.05);
+      await page.locator('#playback').evaluate(a=>a.pause());
      }else{
       const a=Object.values(lesson.assets).find(x=>x.mime==='audio/mpeg');await page.locator('#voice-file').setInputFiles(path.join(root,'data/guest-b1',a.path));
      }
-     await page.locator('#voice-confirm').waitFor();await page.waitForFunction(()=>!document.querySelector('#voice-confirm').disabled);await page.locator('#voice-confirm').check();
+     await page.locator('#voice-confirm').waitFor();await page.waitForFunction(()=>!document.querySelector('#voice-confirm').disabled);
+     assert(!(await page.locator('#voice-confirm').isChecked()));assert(await page.locator('#go').isDisabled());
+     assert.match(await page.locator('#exam-voice-confirm-note').innerText(),/尚未確認錄音/);
+     assert.match(await page.locator('#exam-voice-help').innerText(),/勾選/);
+     if(i===19&&process.env.HUAYU_EXAM_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.HUAYU_EXAM_SCREENSHOT_DIR,'oral-unconfirmed-'+viewport.width+'.png')});
+     await page.locator('#voice-confirm').check();assert(await page.locator('#go').isEnabled());
+     if(i===19){await page.locator('#voice-confirm').uncheck();assert(await page.locator('#go').isDisabled());await page.locator('#voice-confirm').check();}
+
     }else{
      assert.deepEqual(await page.locator('.exam-option-text').allTextContents(),q.options);const compact=await page.locator('.assessment-choices').getAttribute('data-compact');
      if(compact==='true'){const grid=await page.locator('.assessment-choices').evaluate(x=>({cols:getComputedStyle(x).gridTemplateColumns,rects:[...x.querySelectorAll('.option')].map(v=>{const a=v.getBoundingClientRect();return [a.left,a.top,a.width,a.height]})}));assert(grid.rects.length>=3&&Math.abs(grid.rects[0][1]-grid.rects[1][1])<2&&grid.rects[2][1]>grid.rects[0][1]&&grid.rects[1][0]>grid.rects[0][0],JSON.stringify(grid));counts.compact++;}
-     await page.locator('[name=choice]').nth(q.answer).check();
+     // All correct on desktop; a mixed objective score on tablet/phone.
+     const choice=viewport.width===1440||![0,9,10].includes(i)?q.answer:(q.answer+1)%q.options.length;
+     selected[i]=choice;await page.locator('[name=choice]').nth(choice).check();
     }
     if(viewport.width===1440&&[0,9,18].includes(i)&&process.env.HUAYU_EXAM_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.HUAYU_EXAM_SCREENSHOT_DIR,'assessment-'+q.type+'.png')});
     const layout=await page.evaluate(()=>{const f=document.querySelector('#assessment-frame').getBoundingClientRect(),a=document.querySelector('#assessment-scroll'),b=document.querySelector('#assessment-controls').getBoundingClientRect();return {h:Math.round(f.height),outer:document.documentElement.scrollHeight-innerHeight,wide:document.documentElement.scrollWidth-innerWidth,footer:b.bottom-innerHeight,inner:a.scrollHeight-a.clientHeight}});
@@ -55,12 +74,29 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     await page.locator('#go').click();
    }
    assert(Math.max(...frameHeights)-Math.min(...frameHeights)<=3,JSON.stringify(frameHeights));
+   assert.equal(await page.locator('.guest-exam-score,.exam-answer-receipt').count(),0,'review screen still hides score and answer key');
    await page.locator('#exam-submit').click();await page.locator('#exam-finished-screen').waitFor();
    assert.equal(await page.locator('#h').innerText(),'結束考試，請查看評量結果');assert.equal(await page.locator('.exam-answer-receipt').count(),0);
-   await page.locator('#exam-view-result').click();await page.getByText(/閱讀／聽力：答對 18／18/).waitFor();
-   assert.equal(await page.locator('.exam-answer-receipt li[data-result=correct]').count(),18);assert.equal(await page.locator('.exam-answer-receipt li').count(),18);assert.equal(await page.locator('.exam-answer-reason').count(),18);assert.deepEqual(await page.locator('.exam-answer-reason').allTextContents(),lesson.exam.filter(q=>q.type!=='speaking').map(q=>'解析：'+q.reason));assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);
+   const total=viewport.width===1440?18:15,reading=viewport.width===1440?9:8,listening=viewport.width===1440?9:7;
+   async function scoreCheck(){
+    assert.equal(await page.locator('.exam-score-total').innerText(),'閱讀／聽力：答對 '+total+'／18 題');
+    assert.equal(await page.locator('[data-score-kind=reading]').innerText(),reading+'／9 題');
+    assert.equal(await page.locator('[data-score-kind=listening]').innerText(),listening+'／9 題');
+    assert.equal(await page.locator('[data-score-kind=speaking]').innerText(),'2 題未評分');
+    const bounds=await page.evaluate(()=>({outer:document.documentElement.scrollHeight-innerHeight,wide:document.documentElement.scrollWidth-innerWidth,score:document.querySelector('.guest-exam-score').getBoundingClientRect().toJSON(),scroll:document.querySelector('#assessment-scroll').getBoundingClientRect().toJSON()}));
+    assert(bounds.outer<=1&&bounds.wide<=1&&bounds.score.left>=bounds.scroll.left-1&&bounds.score.right<=bounds.scroll.right+1,JSON.stringify(bounds));
+   }
+   await scoreCheck();
+   if(process.env.HUAYU_EXAM_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.HUAYU_EXAM_SCREENSHOT_DIR,'result-finished-'+viewport.width+'.png')});
+   await page.locator('#exam-view-result').click();await page.locator('.exam-answer-receipt').waitFor();await scoreCheck();
+   assert.equal(await page.locator('.exam-answer-receipt li[data-result=correct]').count(),total);assert.equal(await page.locator('.exam-answer-receipt li[data-result=incorrect]').count(),18-total);
+   assert.equal(await page.locator('.exam-answer-receipt li').count(),18);assert.equal(await page.locator('.exam-answer-reason').count(),18);
+   assert.deepEqual(await page.locator('.exam-answer-reason').allTextContents(),lesson.exam.filter(q=>q.type!=='speaking').map(q=>'解析：'+q.reason));
+   const receipts=await page.locator('.exam-answer-receipt li').allTextContents();for(let i=0;i<18;i++){const q=lesson.exam[i];assert(receipts[i].includes('我的答案：'+String.fromCharCode(65+selected[i])+'．'+q.options[selected[i]]));assert(receipts[i].includes('正確答案：'+String.fromCharCode(65+q.answer)+'．'+q.options[q.answer]));}
+   assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);assert.equal(await page.locator('#check-feedback').count(),0);
+   if(process.env.HUAYU_EXAM_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.HUAYU_EXAM_SCREENSHOT_DIR,'result-detail-'+viewport.width+'.png')});
    assert.deepEqual(remote,[]);assert.deepEqual(writes,[]);assert.deepEqual(errs,[]);
-   console.log('PASS actual public assessment '+viewport.width+'px',JSON.stringify({counts,frameHeights,overflows,objective:'18/18',remote,writes}));await page.close();
+   console.log('PASS actual public assessment '+viewport.width+'px',JSON.stringify({counts,frameHeights,overflows,objective:total+'/18',reading,listening,oral:'未評分',remote,writes}));await page.close();
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
