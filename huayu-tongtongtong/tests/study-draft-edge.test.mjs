@@ -167,7 +167,7 @@ test('R8 depth uses one response for vocabulary in context, distinct collocation
  const row={...item,studyUnitAid:aid},out=x=>validateStudyResponse({study:[{...row,studyUnitAid:x}]},data);
  assert.equal(out(aid).draft.study[0].studyUnitAid.assessment[0].correct,0);
  for(const x of [{...aid,words:[]},{...aid,words:[{...aid.words[0],tr:'???'}]},{...aid,words:[{...aid.words[0],collocations:['搭公車、公車站']}]},{...aid,modelLines:model.slice(1)},{...aid,assessment:[]},{...aid,assessment:[{...aid.assessment[0],evidence:'虛構資料'}]},{...aid,assessment:[{...aid.assessment[0],correct:6}]},{...aid,assessment:[{...aid.assessment[0],wrongReasons:['','','']}]},{...aid,assessment:[{...aid.assessment[0],targets:[]}]},{...aid,assessment:[{...aid.assessment[0],prompt:'接著是哪一句？'}]}])assert.equal(out(x).reason,'study_depth');
- let calls=0;const r=await generateStudyDraft(request,async(url,init)=>{calls++;const b=JSON.parse(init.body);assert.ok(b.response_format.json_schema.schema.properties.study.items.properties.studyUnitAid.required.includes('assessment'));return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};},'mock',{});
+ let calls=0;const r=await generateStudyDraft(request,async(url,init)=>{calls++;const b=JSON.parse(init.body);assert.ok(b.response_format.json_schema.schema.properties.studyUnit.properties.studyUnitAid.required.includes('assessment'));return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};},'mock',{});
  assert.equal(r.status,200);assert.equal(calls,1);
 });
 
@@ -196,7 +196,7 @@ const structuredAid={
 };
 const newMaterial={focus:'觀察位置和交通資訊。',parallelScene:'朋友到火車站準備去海邊。',parallelQA:[{question:'朋友想去海邊，要先準備什麼？',answer:'朋友要先買車票。'}]};
 const buildStructured=(req,material=newMaterial,aid=structuredAid)=>({...item,prompt:'請根據場景說出安排。',stimulus:'書市入口與公共服務臺。',hint:'先找位置，再說目的。',example:'先看活動資訊，再準備交通。',material,sourceEvidence:'',sourceEvidenceId:Object.keys(prepareStudyRequest(req).data.sourceAnchors)[0],studyUnitAid:structuredClone(aid)});
-const strictMock=(row,inspect)=>async(_url,init)=>{const b=JSON.parse(init.body);assert.equal(b.response_format.type,'json_schema');assert.equal(b.response_format.json_schema.strict,true);const schema=b.response_format.json_schema.schema.properties.study.items;inspect?.(schema,JSON.parse(b.messages[1].content),b.messages[0].content);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};};
+const strictMock=(row,inspect)=>async(_url,init)=>{const b=JSON.parse(init.body);assert.equal(b.response_format.type,'json_schema');assert.equal(b.response_format.json_schema.strict,true);const schema=b.response_format.json_schema.schema.properties.studyUnit,data=JSON.parse(b.messages[1].content);inspect?.(schema,data,b.messages[0].content);const x=structuredClone(row);if(data.unitModel.length)delete x.studyUnitAid.modelLines;if(!x.studyUnitAid.production){x.studyUnitAid.production={taskZh:x.studyUnitAid.productionTask,instructionEn:x.studyUnitAid.productionInstructionEn,targetTerms:[]};delete x.studyUnitAid.productionTask;delete x.studyUnitAid.productionInstructionEn;}return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({studyUnit:x})}}]})};};
 
 test('structured real fetch schema excludes fixed main; exact teacher QA retained with complete depth fields',async()=>{
  const row=buildStructured(structuredRequest);
@@ -259,7 +259,7 @@ test('structured repair sends narrow non-sensitive reason only once and retains 
  let calls=0;
  const r=await generateStudyDraft(structuredRequest,async(_url,init)=>{
   calls++;const b=JSON.parse(init.body);const d=JSON.parse(b.messages[1].content);
-  assert.equal(b.response_format.json_schema.schema.properties.study.items.properties.material.properties.mainQA,undefined);
+  assert.equal(b.response_format.json_schema.schema.properties.studyUnit.properties.material.properties.mainQA,undefined);
   if(calls===2){assert.equal(d.rejectionDetail,'vocabulary_parallel_answer');assert.deepEqual(d.missingTargetLiteral,[]);assert.deepEqual(d.fixedMain,teacherMain);}
   return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[buildStructured(structuredRequest,calls===1?broken:newMaterial)]})}}]})};
  },'mock',{});
@@ -368,4 +368,110 @@ test('generated task retains valid Chinese during translation-only repair; inval
  const bad=structuredClone(row);bad.studyUnitAid.words=[];calls=0;
  const invalid=await generateStudyDraft(structuredRequest,async()=>{calls++;return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[bad]})}}]})};},'mock',{});
  assert.equal(invalid.status,422);assert.equal(invalid.body.draft,undefined);assert.equal(calls,1);
+});
+
+// Provider envelope/shape failures are distinguishable without exposing raw
+// model text. Mock a true strict single-object response, not a loosened gate.
+function singleProviderRow(row,request=structuredRequest){
+ const data=prepareStudyRequest(request).data,r=structuredClone(row);
+ if(data.unitModel.length&&r.studyUnitAid)delete r.studyUnitAid.modelLines;
+ if(r.studyUnitAid&&!r.studyUnitAid.production){const a=r.studyUnitAid;
+  a.production={...(!data.fixedProduction?{taskZh:a.productionTask}:{}),...(!data.fixedProduction?.instructionEn?{instructionEn:a.productionInstructionEn}:{}),targetTerms:[]};
+  delete a.productionTask;delete a.productionInstructionEn;
+ }
+ return {studyUnit:r};
+}
+const envelope=(payload,finish_reason='stop')=>({ok:true,json:async()=>({choices:[{finish_reason,message:{content:JSON.stringify(payload)}}]})});
+test('depth provider single object excludes teacher model echo and exact words enum; canonical public activity retained',async()=>{
+ const row=buildStructured(structuredRequest),provider=singleProviderRow(row);
+ const r=await generateStudyDraft(structuredRequest,async(_url,init)=>{
+  const req=JSON.parse(init.body),schema=req.response_format.json_schema.schema;
+  assert.deepEqual(schema.required,['studyUnit']);assert.equal(schema.additionalProperties,false);assert.equal(schema.properties.study,undefined);
+  const aid=schema.properties.studyUnit.properties.studyUnitAid;
+  assert.equal(aid.properties.modelLines,undefined);assert.deepEqual(aid.properties.words.items.properties.w.enum,threeWords);
+  assert.match(req.messages[0].content,/唯一 studyUnit 物件/);assert.match(req.messages[0].content,/禁止重打、改寫或回傳此欄/);
+  assert.equal(Object.hasOwn(provider.studyUnit.studyUnitAid,'modelLines'),false);
+  return envelope(provider);
+ },'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));assert.equal(r.body.draft.study.length,1);assert.deepEqual(r.body.draft.study[0].studyUnitAid.modelLines,structuredModel);
+ assert.deepEqual(r.body.draft.study[0].studyUnitAid.words.map(w=>w.w),threeWords);
+ assert.equal(Object.hasOwn(r.body.draft,'studyUnit'),false);
+ // Supplying modified model lines in either legacy or singular input cannot
+ // overwrite teacher text; only the omitted strict field is server-derived.
+ const changed=structuredClone(provider);changed.studyUnit.studyUnitAid.modelLines=[{sp:'乙',zh:'杜撰。'}];
+ assert.equal(validateStudyResponse(changed,prepareStudyRequest(structuredRequest).data).reason,'study_depth');
+ const lost=structuredClone(provider);lost.studyUnit.studyUnitAid.words.pop();
+ assert.equal(validateStudyResponse(lost,prepareStudyRequest(structuredRequest).data).reason,'study_depth');
+ const old=structuredClone(row);delete old.studyUnitAid.modelLines;
+ assert.equal(validateStudyResponse({study:[old]},prepareStudyRequest(structuredRequest).data).reason,'study_depth');
+ // Missing source, assessment and evidence still fail exactly as before.
+ const missing=structuredClone(provider);missing.studyUnit.studyUnitAid.assessment=[];
+ assert.equal(validateStudyResponse(missing,prepareStudyRequest(structuredRequest).data).reason,'study_depth');
+ const fabricated=structuredClone(provider);fabricated.studyUnit.studyUnitAid.assessment[0].evidence='虛構教材原文';
+ assert.equal(validateStudyResponse(fabricated,prepareStudyRequest(structuredRequest).data).reason,'study_depth');
+});
+test('depth shape errors distinguish empty array, multiple, unrecognized/mixed and empty singular object',()=>{
+ const data=prepareStudyRequest(structuredRequest).data,row=buildStructured(structuredRequest);
+ for(const [p,detail] of [[{study:[]},'zero_activities'],[{study:[row,row]},'multiple_activities'],[{studyUnit:null},'zero_activities'],[{studyUnit:[]},'unrecognized_shape'],[{studyUnit:{}},'empty_study_unit'],[{studyUnit:row,study:[]},'unrecognized_shape'],[{foo:'bar'},'unrecognized_shape'],[{study:[null]},'invalid_activity_row']]){
+  assert.deepEqual(validateStudyResponse(p,data),{error:'study_incomplete',reason:'activity_count',slot:0,detail});
+ }
+});
+test('concrete transport and shape issues receive one directed repair; no raw response is echoed',async()=>{
+ const row=singleProviderRow(buildStructured(structuredRequest));
+ const rawSecret='MODEL_RAW_NOT_FOR_PUBLIC_DIAGNOSTICS';
+ for(const [first,detail,budget] of [
+  [()=>({ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'{'+rawSecret}}]})}),'provider_json_parse',10000],
+  [()=>({ok:true,json:async()=>({choices:[{finish_reason:'length',message:{content:'partial '+rawSecret}}]})}),'provider_truncated',14000],
+  [()=>({ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:''}}]})}),'provider_content_empty',10000],
+  [()=>envelope({study:[]}),'zero_activities',10000],
+  [()=>envelope({study:[row.studyUnit,row.studyUnit]}),'multiple_activities',10000],
+  [()=>envelope({unknown:rawSecret}),'unrecognized_shape',10000],
+  [()=>envelope({studyUnit:{}}),'empty_study_unit',10000]
+ ]){
+  let calls=0;
+  const r=await generateStudyDraft(structuredRequest,async(_,init)=>{
+   calls++;const b=JSON.parse(init.body);assert.deepEqual(b.response_format.json_schema.schema.required,['studyUnit']);
+   if(calls===1)return first();
+   assert.equal(b.max_completion_tokens,budget);assert.equal(JSON.parse(b.messages[1].content).shapeDetail,detail);assert(!JSON.stringify(b).includes(rawSecret));return envelope(row);
+  },'mock',{});
+  assert.equal(r.status,200,detail+JSON.stringify(r.body));assert.equal(calls,2);assert.equal(r.body.draft.study.length,1);
+ }
+});
+test('refusal, content filter, missing choice, unsupported finish and unreadable provider envelope are never retried',async()=>{
+ for(const [reply,detail] of [
+  [{choices:[{finish_reason:'stop',message:{refusal:'private model reason',content:null}}]},'provider_refusal'],
+  [{choices:[{finish_reason:'content_filter',message:{content:null}}]},'provider_content_filter'],
+  [{choices:[]},'provider_choice_missing'],
+  [{choices:[{message:{content:'{}'}},{message:{content:'{}'}}]},'provider_choice_multiple'],
+  [{choices:[{finish_reason:'tool_calls',message:{content:null}}]},'provider_finish_unrecognized']
+ ]){
+  let calls=0;const r=await generateStudyDraft(structuredRequest,async()=>{calls++;return {ok:true,json:async()=>reply}},'mock',{});
+  assert.equal(calls,1);assert.equal(r.status,422);assert.deepEqual(r.body,{error:'study_incomplete',reason:'provider_response',slot:0,detail});
+ }
+ let calls=0;const r=await generateStudyDraft(structuredRequest,async()=>{calls++;return {ok:true,json:async()=>{throw Error('private internal error')}}},'mock',{});
+ assert.equal(calls,1);assert.equal(r.body.detail,'provider_envelope_parse');assert(!JSON.stringify(r.body).includes('private'));
+});
+test('one shape repair cannot bypass subsequent pedagogical, translation, source or assessment gates',async()=>{
+ for(const [edit,reason] of [
+  [r=>{r.studyUnit.material.parallelQA=[];},'pedagogy_cycle'],
+  [r=>{r.studyUnit.studyUnitAid.production.instructionEn='???';},'study_unit_instruction'],
+  [r=>{r.studyUnit.sourceEvidenceId='e99999';},'source_evidence'],
+  [r=>{r.studyUnit.studyUnitAid.assessment=[];},'study_depth']
+ ]){
+  const row=singleProviderRow(buildStructured(structuredRequest));edit(row);let calls=0;
+  const r=await generateStudyDraft(structuredRequest,async()=>{calls++;return calls===1?envelope({study:[]}):envelope(row)},'mock',{});
+  assert.equal(calls,2);assert.equal(r.status,422);assert.equal(r.body.reason,reason);assert.equal(r.body.draft,undefined);
+ }
+});
+test('depth without fixed model must still generate and pass actual model content; nondepth API stays array schema',async()=>{
+ const req={...structuredRequest,studyUnitModel:[]},row=buildStructured(req);
+ const out=await generateStudyDraft(req,async(_,init)=>{
+  const b=JSON.parse(init.body);assert.ok(b.response_format.json_schema.schema.properties.studyUnit.properties.studyUnitAid.required.includes('modelLines'));
+  return envelope(singleProviderRow(row,req));
+ },'mock',{});
+ assert.equal(out.status,200);assert.deepEqual(out.body.draft.study[0].studyUnitAid.modelLines,structuredModel);
+ const bad=singleProviderRow(row,req);delete bad.studyUnit.studyUnitAid.modelLines;
+ assert.equal(validateStudyResponse(bad,prepareStudyRequest(req).data).reason,'study_depth');
+ const legacy=await generateStudyDraft(base,async(_,init)=>{const b=JSON.parse(init.body);assert.deepEqual(b.response_format.json_schema.schema.required,['study']);return envelope({study:[item]})},'mock',{});
+ assert.equal(legacy.status,200);
 });
