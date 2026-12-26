@@ -53,7 +53,7 @@ function readInput(b){
   const tbcl=Number(b.tbcl),minutes=Number(b.minutes),p=b.phase,source=Str(b.source,40000),method=Str(b.method,10);
   if(typeof b.source!=="string"||b.source.length>40000||source.length<25||!goals.length||!Object.hasOwn(methods,method)||!integer(tbcl,1,5)||!integer(minutes,10,360)||!p||!ident(p.id)||!integer(p.minutes,1,360))return null;
   const known=tbcl<=2?"A1":tbcl===3?"A2":tbcl===4?"B1":"B2";if(known!==level)return null;
-  const slots=arr(p.slots),ids=new Set(),phaseGoal=arr(p.goals);
+  const slots=arr(p.slots),ids=new Set(),phaseGoal=arr(p.goals),designRevision=p.designRevision===2?2:0,integrated=designRevision===2&&p.id==="ppp-lex"&&p.integrated===true;
   if(phaseGoal.some(x=>!integer(x,0,goals.length-1))||!integer(slots.length,1,6))return null;
   const normalized=[];
   for(const s of slots){
@@ -61,16 +61,19 @@ function readInput(b){
    const bodyAction=Str(s.action,400);
    const step=Object.hasOwn(CLASSROOM_STEPS,p.id)?Number(s.step??bodyAction.match(/P([123])\s*(?:呈現|操練|練習|產出|運用|加練|延續|再運用)/u)?.[1]):null;
    if(Object.hasOwn(CLASSROOM_STEPS,p.id)&&!integer(step,1,3))return null;
-   ids.add(s.id);normalized.push({id:s.id,minutes:s.minutes,action:bodyAction,goalIndex:s.goalIndex??null,...(step?{step}:{})});
+   const sourceLines=designRevision===2&&['ppp-dialog','ppp-text'].includes(p.id)?arr(s.sourceLines):[];
+   const sourceKey=t=>String(t||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
+   if(sourceLines.length&&(sourceLines.length>12||JSON.stringify(sourceLines).length>6500||sourceLines.some(x=>!x||typeof x.zh!=="string"||!Str(x.zh,1000)||x.zh.length>1000||!sourceKey(x.zh)||!sourceKey(source).includes(sourceKey(x.zh)))))return null;
+   ids.add(s.id);normalized.push({id:s.id,minutes:s.minutes,action:bodyAction,goalIndex:s.goalIndex??null,...(step?{step}:{}),...(sourceLines.length?{sourceLines:sourceLines.map(x=>({sp:p.id==='ppp-dialog'?Str(x.sp,60):'',zh:Str(x.zh,1000)}))}:{})});
   }
   if(normalized.reduce((n,s)=>n+s.minutes,0)!==p.minutes||p.minutes>minutes)return null;
   const key=w=>String(w||'').normalize('NFKC').replace(/\s+/gu,'');
   const targets=p.id==="ppp-lex"?arr(p.targets):[];
-  if(p.id==="ppp-lex"&&p.targets!==undefined&&(!Array.isArray(p.targets)||targets.length>4||targets.some(t=>typeof t!=="string"||!Str(t,40)||t.length>40||!/\p{Script=Han}/u.test(t)||!key(source).includes(key(t)))||new Set(targets.map(key)).size!==targets.length))return null;
+  if(p.id==="ppp-lex"&&p.targets!==undefined&&(!Array.isArray(p.targets)||targets.length>(integrated?8:4)||targets.some(t=>typeof t!=="string"||!Str(t,40)||t.length>40||!/\p{Script=Han}/u.test(t)||!key(source).includes(key(t)))||new Set(targets.map(key)).size!==targets.length))return null;
   const originalKind=['ppp-dialog','ppp-text'].includes(p.id), originalLines=originalKind?arr(p.originalLines):[];
   const quoteKey=x=>String(x||'').normalize('NFKC').replace(/[^\p{Script=Han}\p{L}\p{N}]/gu,'');
   if(originalKind&&p.originalLines!==undefined&&(!Array.isArray(p.originalLines)||originalLines.length>60||originalLines.some(x=>!x||typeof x.zh!=='string'||!Str(x.zh,500)||x.zh.length>500||!quoteKey(x.zh)||!quoteKey(source).includes(quoteKey(x.zh)))||JSON.stringify(originalLines).length>10000))return null;
-  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),anchor:Str(p.anchor,1500),slots:normalized,...(targets.length?{targets:targets.map(t=>Str(t,40))}:{}),...(originalLines.length?{originalLines:originalLines.map(x=>({sp:p.id==='ppp-dialog'?Str(x.sp,60):'',zh:Str(x.zh,500)}))}:{})};
+  const phase={id:p.id,label:Str(p.label,120),minutes:p.minutes,goals:phaseGoal,instruction:Str(p.instruction,1600),anchor:Str(p.anchor,1500),slots:normalized,...(designRevision?{designRevision,integrated,construction:Str(p.construction,100)}:{}),...(targets.length?{targets:targets.map(t=>Str(t,40))}:{}),...(originalLines.length?{originalLines:originalLines.map(x=>({sp:p.id==='ppp-dialog'?Str(x.sp,60):'',zh:Str(x.zh,500)}))}:{})};
   if(!phase.label||!phase.instruction)return null;
   return {action:"slides",level,tbcl,minutes,method,goals,source,phase,language,previousTitles:arr(b.previousTitles).slice(-20).map(x=>Str(x,140)).filter(Boolean)};
  }
@@ -97,6 +100,24 @@ const common=[
  "Use Hanyu Pinyin with accurate contextual tones and word spacing, tone marks, a neutral tone without marks, and careful treatment of names/polyphonic characters. Translation should be concise and natural, not word-for-word.",
  "All content is a teacher-reviewable draft. Avoid invented source quotations, unsupported correct answers, private identifying data, teacher operational language in student-facing text, and duplicate or compound questions."
 ].join("\n");
+const CONTINUOUS_CLASSROOM_STEPS={
+ "ppp-lex":[
+  "P1 教師在同一功能情境圖中自問自答；lines 必須 2–3 句，連貫描述圖中同一人物事件，完整自然運用本組全部 phase.targets，vocab 全部列入。不是列舉科技同義詞或抄無關例句。",
+  "P2 沿用 P1 完全相同 sceneDescription 逐字重複，老師在相同人物與事件中循環提出至少兩個關聯問題；參考回答合計涵蓋本組全部指定詞，不能各題換無關情境。",
+  "P3 真實溝通任務：新／平行情境圖；studentTask 明列本組全部 phase.targets，學生用數句連貫使用全部詞。第一題描述圖中情況、第二題延伸自身，questions.answer 合計涵蓋全部詞，僅為教師按需揭示的可能說法；lines、vocab 必須空陣列，不在任務前展示答案或再次教詞。"],
+ "ppp-form":[
+  "P1 單一 phase.construction 的溝通功能：圖中教師自問自答，兩句同一構式自然示範。不問學生構式本身意思或抽象規則。",
+  "P2 保留 P1 完全相同 sceneDescription，同一情境至少兩個連續提問，回應均使用該構式；不是造句或讀更多例句，不任意換情境。",
+  "P3 平行情境圖與明確功能任務，第一題以目標構式描述圖，第二題以同一構式連結自身；questions.answer 按需揭示非唯一答案，lines、vocab 空陣列。"],
+ "ppp-dialog":[
+  "P1 完整教材原對話先聽後讀，用原對話中的線索理解；沒有原對話不可杜撰。",
+  "P2 僅依指定 slot.sourceLines 的原文順序跟讀與兩輪交換扮演，不再新增對話或理解考題。",
+  "P3 同一功能之平行情境，明列角色、任務與條件；lines、vocab 空陣列，完整答案只可在 questions.answer 按需揭示。"],
+ "ppp-text":[
+  "P1 先點選教材完整閱讀全部原文，再針對全文內容使用自然的 5W1H 問句理解關鍵事實、段落關係；畫面引文只是引導，不號稱全文。",
+  "P2 依 slot.sourceLines 對應原段逐句設計連續問答；參考回答合計涵蓋本段每句完整原文（不是節錄片語），使學生的回應能重新組合成原段。不得提前要求新情境或個人表達。",
+  "P3 所有原段重述與全篇統整完成之後，擷取一至兩種篇章組織方式（例如觀點→例證→轉折），安排相關情境與集中問題，學生在平行情境用相同組織方式表達。不是只套連詞。lines、vocab 空陣列，questions.answer 按需揭示。"]
+};
 function makePrompt(req){
  if(req.action==="material_names")return {
   schema:obj({names:obj(Object.fromEntries(req.sections.map(x=>[x.id,obj({name:s,evidence:s})])))}),
@@ -107,10 +128,10 @@ function makePrompt(req){
   prompt:common+" 根據已核對教材與程度擬定三項彼此有別且能實際驗收的教學目標，教師會核對增減。不另編教材事實。title 是簡短單元名稱。understanding 指能從原文辨識或取得的實用訊息；interaction 指能與他人互動完成的具體任務；transfer 指換到與教材主題相關的新情境，可獨立完成的生活行動。每項使用「學生能…」完整短句，須具體說出本課可用的關鍵詞句、情境與一項可觀察的行動，程度符合所選級別。不要空泛動詞、編號或換行，三項合計不超過 360 字。"
  };
  if(req.action==="slides"){
-  const rules=Object.hasOwn(CLASSROOM_STEPS,req.phase.id)?CLASSROOM_STEPS[req.phase.id]:null;
-  const classroom=rules?"\n這是課堂教學；教學方法決定活動設計而非替代下列步驟。3P 指呈現、練習、運用，不是教學法，Can-do 回顧在 3P 之外。下列規則優先於一般方法及傳入資料的要求。phase.anchor 若有內容，是前一批 P1 已生成的情境、詞組或構式例句；承接同一組詞、同一構式或原對話，不以該片段取代教材原文。若 phase.targets 有值，是本循環已確認的指定詞；P1 完整帶出，P2 與 P3 的參考回應各須至少實際運用其中一詞；不要為湊詞硬寫句子。\n"+req.phase.slots.map(slot=>slot.id+"："+rules[slot.step-1]).join("\n")+"\n":"";
+  const rules=Object.hasOwn(CLASSROOM_STEPS,req.phase.id)?(req.phase.designRevision===2?CONTINUOUS_CLASSROOM_STEPS[req.phase.id]:CLASSROOM_STEPS[req.phase.id]):null;
+  const classroom=rules?"\n這是課堂教學；教學方法決定活動設計而非替代下列步驟。3P 指呈現、練習、運用，不是教學法，Can-do 回顧在 3P 之外。下列規則優先於一般方法及傳入資料的要求。phase.anchor 若有內容，是前一批 P1 已生成的情境、詞組或構式例句；承接同一組詞、同一構式或原對話，不以該片段取代教材原文。若 phase.targets 有值，是本循環已確認的指定詞；依每個步驟的明確規則完整自然運用，不要為湊詞硬寫句子。\n"+req.phase.slots.map(slot=>slot.id+"："+rules[slot.step-1]).join("\n")+"\n":"";
   return {schema:obj({slidesBySlot:obj(Object.fromEntries(req.phase.slots.map(x=>[x.id,slide])))}),prompt:common+"\n"+methods[req.method]+classroom+"\n"+
- "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Fill a short, natural student-facing title as a real question or learner instruction (e.g. 你週末想去哪裡？ or 看一看，說一說), never a teaching-stage or professional description (禁止用「呈現／練習／運用＋句型／詞彙／篇章」或「教師提問，學生回答」作標題). The practical teacher-only body contains constrained questions, expected answers and interaction script. studentTask is required only for 產出/production slots; for 呈現 and 練習 leave studentTask as an empty string and do not write 任務 or 共同行動. Presentation and practice are teacher-led, not open student tasks. Use an image where it advances the activity; whenever a question explicitly refers to a picture, supply sceneDescription (reuse the same exact description if the same picture supports several questions). Never merely ask to look at an image without describing it. Production must change the question detail, condition or communicative purpose rather than repeat every practice question and answer unchanged; vocabulary production includes sample phrases or simple sentences, not only a single target word; P2 dialogue is shadowing and role exchange, with no compulsory comprehension questions. Ground examples in the supplied source. Dialogue should use the textbook dialogue when present. Discourse should present the textbook passage first, then a parallel scenario. When phase.originalLines is provided, it is the teacher-approved original text: P1 and P2 lines must use actual verbatim selected original sentences from that array, not a summary, and must include the relevant original source lines on each practice slide. In discourse P2 every reference answer must quote a contiguous original phrase or original sentence that is directly present in that slide’s lines (do not paraphrase, invent, or ask questions needing unsupported answers); sp is empty. In dialogue P1 use original role names and exact original words; P2 follows the same dialogue for role exchange and may omit questions but does not invent dialogue. For constructions, put the formula with slots only on the construction frame; in example sentences mark only the real fixed words that naturally appear, such as [[不論]] and [[都]] or [[的話]]; never insert ellipsis patterns or slot labels into example sentences. Teach one construction per cycle; never place two unrelated patterns on one slide for comparison. Review the actual target words and grammar introduced within this cycle, including approved TBCL supplements appropriate to this phase. Weave 再用一次/換個情境 into practice and production: ensure each deliberately introduced target receives a meaningful learner-response opportunity, with a short sample answer using that target, not just repetition in titles or word lists. Do not force unrelated terms or compromise source fidelity, level constraints or the specific P2/P3 sequence. Never claim a learner has mastered a term solely from its appearance. Non-dialogue lines must leave sp empty. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."};
+ "Complete each required key in slidesBySlot using the activity of the corresponding supplied slot ID. Fill a short, natural student-facing title as a real question or learner instruction (e.g. 你週末想去哪裡？ or 看一看，說一說), never a teaching-stage or professional description (禁止用「呈現／練習／運用＋句型／詞彙／篇章」或「教師提問，學生回答」作標題). The practical teacher-only body contains constrained questions, expected answers and interaction script. studentTask is required only for 產出/production slots; for 呈現 and 練習 leave studentTask as an empty string and do not write 任務 or 共同行動. Presentation and practice are teacher-led, not open student tasks. Use an image where it advances the activity; whenever a question explicitly refers to a picture, supply sceneDescription (reuse the same exact description if the same picture supports several questions). Never merely ask to look at an image without describing it. Production must change the question detail, condition or communicative purpose rather than repeat every practice question and answer unchanged; vocabulary production includes sample phrases or simple sentences, not only a single target word; P2 dialogue is shadowing and role exchange, with no compulsory comprehension questions. Ground examples in the supplied source. Dialogue should use the textbook dialogue when present. Discourse should present the textbook passage first, then a parallel scenario. When phase.originalLines is provided, it is the teacher-approved original text: P1 and P2 lines must use actual verbatim selected original sentences from that array, not a summary, and must include the relevant original source lines on each practice slide. In discourse P2 every reference answer must quote a contiguous original phrase or original sentence that is directly present in that slide’s lines (do not paraphrase, invent, or ask questions needing unsupported answers); sp is empty. In dialogue P1 use original role names and exact original words; P2 follows the same dialogue for role exchange and may omit questions but does not invent dialogue. For constructions, put the formula with slots only on the construction frame; in example sentences mark only the real fixed words that naturally appear, such as [[不論]] and [[都]] or [[的話]]; never insert ellipsis patterns or slot labels into example sentences. Teach one construction per cycle; never place two unrelated patterns on one slide for comparison. Review the actual target words and grammar introduced within this cycle, including approved TBCL supplements appropriate to this phase. Weave 再用一次/換個情境 into practice and production: ensure each deliberately introduced target receives a meaningful learner-response opportunity, with a short sample answer using that target, not just repetition in titles or word lists. Do not force unrelated terms or compromise source fidelity, level constraints or the specific P2/P3 sequence. Never claim a learner has mastered a term solely from its appearance. Non-dialogue lines must leave sp empty. Provide pinyin and "+req.language+" translations for Chinese questions, suggested short answers, and any visible lines and vocab. Use empty arrays when lines, vocab or questions would be inappropriate. For slides with a teachable visual, describe one simple black-and-white line-art scene with concrete objects/actions supporting questions; no written clues or answers on the image. For transitions or purely instructions, use an empty sceneDescription."+(req.phase.designRevision===2?"\n【本輪連貫教學規格，若與前文泛則衝突，以此為準】標題僅是簡短功能定位，不重複任務；P3 studentTask 明示要完成的有意義溝通行動，不要求學生造句。 P3 禁止 lines 或 vocab 提前展示答案／再列生詞。P1/P2 的場景若相同，sceneDescription 必須逐字完全一致；所有練習逐步承接同一圖，不每題換情境。完整教材按鈕供原文回查，原例句並非每次必須投影。 "+(req.phase.integrated?"這是詞彙整合 P3，不教新生詞。全部指定詞跨原詞彙組，串連於一個連貫的平行情境；任務明列所有詞，參考回答合計自然涵蓋全部。 ":"")+req.phase.slots.map(x=>x.id+"："+rules[x.step-1]+(x.sourceLines?.length?" 本次原句範圍："+JSON.stringify(x.sourceLines):"")).join("\n"):"")};
  }
  return {schema:obj({fieldsById:obj(Object.fromEntries(req.fields.map(x=>[x.id,obj({py:s,tr:s})]))),questions:seq(question)}),prompt:common+"\n"+
  "Fill exactly the required object keys under fieldsById, each corresponding to the provided field ID; keep fields tied to supplied Chinese text as data. Use an empty pinyin or translation string when not requested. For tr use "+req.language+". Do not rewrite or correct the supplied Chinese. If and only if suggestQuestions=true, generate one to three teacher questions and short sample answers grounded in title/body and level. If there is not enough content for a unique answer, ask an open prompt and supply an explicitly possible answer, never a claimed hidden fact. Supply aligned pinyin and "+req.language+" translations for suggested Chinese prompts and answers."};
@@ -148,6 +169,16 @@ function shapeOutput(raw,req){
    // structurally complete generic answers that never use a target in practice or production.
    const targets=arr(req.phase.targets).map(t=>t.normalize("NFKC").replace(/\s+/gu,""));
    if(req.phase.id==="ppp-lex"&&targets.length&&slides.some((x,i)=>slots[i].step>1&&!x.questions.some(q=>q.prompt&&q.answer&&targets.some(t=>q.answer.normalize("NFKC").replace(/\s+/gu,"").includes(t)))))return null;
+   if(req.phase.designRevision===2){
+    const key=t=>String(t||'').normalize('NFKC').replace(/\s+/gu,'');
+    const answers=x=>key(x.questions.filter(q=>q.prompt&&q.answer).map(q=>q.answer).join(''));
+    const intro=slides.find((_,i)=>slots[i].step===1);
+    if(slides.some((x,i)=>slots[i].step===3&&(x.lines.length||x.vocab.length)))return null;
+    if(req.phase.id==='ppp-lex'&&targets.length&&slides.some((x,i)=>slots[i].step===1?(x.lines.length<2||x.lines.length>3||targets.some(w=>!key(x.lines.map(l=>l.zh).join('')).includes(w)||!x.vocab.some(v=>key(v.w)===w))):slots[i].step===2?(x.questions.length<2||targets.some(w=>!answers(x).includes(w))):slots[i].step===3&&(x.questions.length<2||targets.some(w=>!key(x.studentTask).includes(w)||!answers(x).includes(w)))))return null;
+    if(['ppp-lex','ppp-form'].includes(req.phase.id)&&intro&&slides.some((x,i)=>slots[i].step===2&&(!intro.sceneDescription||x.sceneDescription!==intro.sceneDescription)))return null;
+    if(req.phase.id==='ppp-form'&&slides.some((x,i)=>slots[i].step===1&&x.questions.some(q=>/(?:意思|語意|語義|什麼功能|什麼用法|什麼句型)/u.test(q.prompt))))return null;
+    if(req.phase.id==='ppp-text'&&slides.some((x,i)=>slots[i].step===2&&arr(slots[i].sourceLines).some(l=>!answers(x).includes(key(l.zh)))))return null;
+   }
   }
   return {slides};
  }

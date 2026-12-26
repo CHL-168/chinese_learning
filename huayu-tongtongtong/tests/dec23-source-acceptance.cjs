@@ -87,7 +87,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
     const plans=methods.map(method=>{
      const phases=typeof scopedPppBlueprint==='function'?scopedPppBlueprint(method,100,goals,scope):pppBlueprint(method,100,goals);
      return {method,minutes:phases.reduce((n,x)=>n+x.minutes,0),slotMinutes:phases.flatMap(x=>x.slots).reduce((n,x)=>n+x.minutes,0),
-      phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
+      phases:phases.map(x=>({id:x.id,title:x.title,minutes:x.minutes,integrated:x.integrated===true,targets:x.targets||[],stages:[...new Set(x.slots.map(s=>s.kind))],instruction:x.instruction}))};
     });
     return {vocab:survey.vocab.map(x=>x.w),origins:survey.vocab.reduce((a,w)=>(a[w.origin]=(a[w.origin]||0)+1,a),{}),grammar:survey.grammar,dialog:survey.dialog.map(x=>({sp:x.sp,zh:x.zh})),text:survey.text.map(x=>({sp:x.sp,zh:x.zh})),groups:survey.groups.flatMap(g=>g.words.map(w=>w.w)),warning:survey.warn,scope,plans};
    },f);
@@ -102,10 +102,11 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
     assert.equal(plan.minutes,100);assert.equal(plan.slotMinutes,100);
     const active=[...new Set(plan.phases.map(p=>p.id))];
     assert.deepEqual(active,expectedPlanModules(f),f.title+' must not invent nonexistent source modules');
-    for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:[0,1,2],p.title+' separate 3P steps');
-    const terms=plan.phases.filter(x=>x.id==='ppp-lex').flatMap(x=>x.targets.map(normalize));
+    for(const p of plan.phases)assert.deepEqual([...p.stages].sort(),p.id==='ppp-cando'?[3]:p.integrated?[2]:[0,1,2],p.title+' separate 3P steps');
+    const terms=plan.phases.filter(x=>x.id==='ppp-lex'&&!x.integrated).flatMap(x=>x.targets.map(normalize));
     const patterns=plan.phases.filter(x=>x.id==='ppp-form').flatMap(x=>x.targets.map(normalize));
     assert.deepEqual(terms.sort(),f.vocab.map(normalize).sort(),'complete vocabulary cycles in confirmed plan');
+    assert.deepEqual(plan.phases.filter(x=>x.integrated).flatMap(x=>x.targets.map(normalize)).sort(),f.vocab.map(normalize).sort(),'full unit vocabulary integration');
     assert.deepEqual(patterns.sort(),f.grammar.map(normalize).sort(),'complete construction cycles in confirmed plan');
    }
    assert.equal(new Set(report.plans.map(x=>x.phases[0].instruction)).size,3,'methods have distinct rules (not proof of generated activities)');
@@ -120,7 +121,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form',...(x.dialog.length?['ppp-dia
    const numeric=cycleRecurrenceGaps({id:'ppp-lex',targets:['205 大樓','公園'],slots:[{kind:0},{kind:1},{kind:2}]},[{vocab:[{w:'205 大樓'},{w:'公園'}]},{questions:[{prompt:'想去哪裡？',answer:'我要去公園。'}]},{questions:[{prompt:'跟朋友說地點。',answer:'公園入口。'}]}]);
    return {lex:plan(onlyWords),form:plan(onlyGrammar),fail,numeric};
   });
-  assert.deepEqual(lists.lex,['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
+  assert.deepEqual([...new Set(lists.lex)],['ppp-lex','ppp-cando'],'no invented source module for vocabulary-only material');
   assert.deepEqual(lists.form,['ppp-form','ppp-cando'],'no invented source module for construction-only material');
   assert.match(lists.fail,/未能辨識原文/,'explicit dialogue that cannot be read must stop with a source correction');
   assert.deepEqual(lists.numeric.words,['205 大樓'],'numbered place-name targets also get recurrence repair');

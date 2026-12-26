@@ -58,7 +58,7 @@ async function run(browser, viewport){
  await page.locator('.slide-module-group').first().waitFor();
  assert.match(await page.locator('#slide-thumbnails > summary').innerText(),/模塊導覽/);
  assert.equal(await page.locator('.slide-module-group').count(),5);
- assert.match(await page.locator('#slide-thumb-list').innerText(),/情境詞彙 × 呈現/);
+ assert.match(await page.locator('#slide-thumb-list').innerText(),/詞彙 × P1 呈現/);
  await page.locator('#slide-outline-toggle').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'collapsed');
  await page.locator('#slide-outline-expand').click();
@@ -94,9 +94,9 @@ async function run(browser, viewport){
  assert.equal(await preview.locator('.slide-line-flow').filter({hasText:'本來約兩點。'}).isVisible(),false);
  await preview.getByText('聽完再看對話',{exact:true}).click();
  assert.equal(await preview.locator('.slide-line-flow').filter({hasText:'本來約兩點。'}).isVisible(),true);
- await preview.locator('[data-deck-next]').click();
  assert.match(await preview.innerText(),/後來改成幾點？/);
- assert.equal(await preview.locator('[data-answer-content]').count(),0);
+ assert.equal(await preview.locator('[data-answer-content]').isVisible(),false);
+ await preview.locator('[data-class-answer]').click();assert.equal(await preview.locator('[data-answer-content]').isVisible(),true);
  await preview.locator('[data-class-close]').click();
  assert.equal(await page.locator('[data-staff-tab="guide"]').innerText(),'設計理念與使用說明');
  await page.locator('[data-staff-tab="tbcl"]').click();

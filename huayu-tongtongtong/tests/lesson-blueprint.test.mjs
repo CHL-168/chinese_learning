@@ -19,6 +19,8 @@ function loadFns() {
   const ctx = {
     T: (x, n = 1200) => typeof x === 'string' ? x.trim().slice(0, n) : '',
     A: x => Array.isArray(x) ? x : [],
+    studyReaderKey: x=>String(x||'').normalize('NFKC').replace(/\s+/gu,''),
+    grammarFormKey: x=>String(x||''),
     okImage: () => false,
     okAudio: () => false,
     normalizedSlideQuestions: value => (Array.isArray(value) ? value : []).filter(q => q && q.prompt).map(q => ({prompt: String(q.prompt), answer: String(q.answer || '')})),
@@ -26,8 +28,8 @@ function loadFns() {
   };
   vm.createContext(ctx);
   vm.runInContext(script.slice(start, end) + '\n' + script.slice(normStart, normEnd) + '\n' + script.slice(helpersStart, helpersEnd) +
-    '\n;({pppBlueprint,pppCheck,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
-  return vm.runInContext('({pppBlueprint,pppCheck,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+    '\n;({pppBlueprint,pppCheck,classroomRelatedVocabulary,scopedPppBlueprint,classroomDesignIssue,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
+  return vm.runInContext('({pppBlueprint,pppCheck,classroomRelatedVocabulary,scopedPppBlueprint,classroomDesignIssue,classroomSourceQuoteIssue,candoReviewSlide,normalizedSlides,lessonPlanSlots,lessonModuleGroups,slideModuleId,slidePppStage})', ctx);
 }
 
 test('100-minute communicative blueprint keeps four PPP modules and adds Can-do review', () => {
@@ -80,18 +82,18 @@ test('blueprint keeps tasks in production only and forbids dual-pattern comparis
   assert.match(form.instruction, /禁止同頁比較兩個無關句型/);
   assert.doesNotMatch(form.instruction, /並比較不同說法/);
   const action = (id, step) => plan.find(p => p.id === id).slots.find(s => s.kind === step).action;
-  assert.match(action('ppp-lex',0), /功能的情境圖.*問答帶出一組相關詞彙/);
-  assert.match(action('ppp-lex',1), /提取、搭配與操練/);
-  assert.match(action('ppp-lex',2), /詞組或簡單句回答/);
-  assert.match(action('ppp-form',1), /新情境並提問.*同一目標構式回答/);
-  assert.match(action('ppp-form',2), /一至兩個.*反覆使用同一目標構式/);
+  assert.match(action('ppp-lex',0), /功能的具體情境圖.*自問自答.*完整自然運用所有本組指定詞/);
+  assert.match(action('ppp-lex',1), /完全相同的 sceneDescription.*參考回應合計自然使用全部本組詞/);
+  assert.match(action('ppp-lex',2), /明列本組所有目標詞.*先描述新／平行情境圖/);
+  assert.match(action('ppp-form',1), /沿用 P1 完全相同情境圖.*反覆運用同一目標構式/);
+  assert.match(action('ppp-form',2), /第一題運用指定構式描述圖中事件.*第二題/);
   assert.match(action('ppp-dialog',0), /先不看文本聽.*搭配原文本聽.*原對話線索/);
   assert.match(action('ppp-dialog',1), /逐句跟讀.*教師演 A、學生演 B.*教師演 B、學生演 A/);
   assert.match(action('ppp-dialog',2), /平行情境/);
-  assert.match(action('ppp-text',0), /完整原課文/);
-  assert.match(action('ppp-text',1), /老師針對原課文相關段落提問，學生用原段/);
+  assert.match(action('ppp-text',0), /教材按鈕全文閱讀/);
+  assert.match(action('ppp-text',1), /本頁指定原課文段落.*參考回答使用完整原句/);
   assert.doesNotMatch(action('ppp-text',1), /轉到平行情境/);
-  assert.match(action('ppp-text',2), /一部分篇章組織方式.*換平行情境/);
+  assert.match(action('ppp-text',2), /一至兩種篇章組織方式.*平行情境/);
   const review = api.candoReviewSlide({method: '構式型'}, plan[4], ['能用本課構式說明條件']);
   assert.doesNotMatch(review.teacherNotes, /週末計畫/);
   const phase = {id: 'ppp-form', slots: [{kind: 0}, {kind: 1}, {kind: 2}]};
@@ -192,4 +194,41 @@ test('discourse practice reference returns the displayed original wording, not o
  const base=[{lines:[{zh:'小島上有一座燈塔。'}]},{lines:[{zh:'海邊有許多小船。'}],questions:[{prompt:'海邊有什麼？',answer:'許多小船。'}]},{lines:[]}];
  assert.equal(api.classroomSourceQuoteIssue({id:'ppp-text',slots},base,survey),'');
  for(const answer of ['有一座燈塔。','有很多火車。']){base[1].questions[0].answer=answer;assert.match(api.classroomSourceQuoteIssue({id:'ppp-text',slots},base,survey),/定位至本頁原課文/);}
+});
+
+test('revision2 vocabulary grouping follows source relationship and not list neighbors',()=>{
+ const a=loadFns(),v=['春天','醫院','開花','醫生','花朵','掛號','看病','獨立詞'].map(w=>({w}));
+ const groups=a.classroomRelatedVocabulary(v,[{zh:'春天到了，花朵開花。'},{zh:'在醫院先掛號，再找醫生看病。'}]);
+ const array=JSON.parse(JSON.stringify(groups));
+ assert.deepEqual(array.flatMap(g=>g.targets).sort(),v.map(x=>x.w).sort());
+ assert.ok(array.some(g=>g.targets.includes('春天')&&g.targets.includes('開花')&&g.targets.includes('花朵')));
+ assert.ok(array.some(g=>g.targets.includes('醫院')&&g.targets.includes('掛號')&&g.targets.includes('醫生')));
+ assert.ok(array.some(g=>g.targets.length===1&&g.targets[0]==='獨立詞'));
+});
+test('revision2 confirmed planning uses independent cycles, whole-text cycle and complete lexical synthesis without sessions',()=>{
+ const a=loadFns(),rows=['明天去公園。','我們坐公車。','如果下雨，就在家。','下雨也能看書。'].map(zh=>({sp:'',zh}));
+ const scope={active:{text:true,dialog:false},groups:[{targets:['公園','公車'],context:['明天坐公車去公園。']},{targets:['下雨','看書'],context:['下雨在家看書。']}],grammar:['如果……就……'],sourceBatches:{dialog:[],text:[rows.slice(0,2),rows.slice(2)]},vocabExamples:[],grammarExamples:[],worksheet:[],sessionMinutes:10};
+ const plan=a.scopedPppBlueprint('溝通型',60,['能說出計畫'],scope);
+ assert.equal(plan.reduce((s,p)=>s+p.minutes,0),60);assert(plan.every(p=>p.sessionIndex===1&&p.sessionTotal===1));
+ const lex=plan.filter(p=>p.id==='ppp-lex'&&!p.integrated),synthesis=plan.filter(p=>p.integrated);
+ assert.equal(lex.length,2);assert.equal(synthesis.length,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(synthesis[0].targets)),['公園','公車','下雨','看書']);
+ assert.equal(lex[0].slots.filter(s=>s.overview).length,1);
+ assert.equal(plan.filter(p=>p.id==='ppp-text').length,1);assert(!plan.some(p=>p.id==='ppp-dialog'));
+ const text=plan.find(p=>p.id==='ppp-text');
+ assert.equal(text.slots.filter(s=>s.kind===1&&!s.integration).length,2);
+ assert.equal(text.slots.filter(s=>s.integration).length,1);
+ assert.equal(text.slots.at(-1).kind,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(text.slots.filter(s=>s.kind===1&&!s.integration).flatMap(s=>s.originalLines))),rows);
+});
+test('revision2 rejects disconnected scene practice, partial target use, and pre-shown P3 answers',()=>{
+ const a=loadFns(),q=(prompt,answer)=>({prompt,answer}),pic='小明和朋友坐公車到公園，公園裡有人走路。',scene2='小美和朋友坐公車去市場，市場旁有公園。';
+ const phase={id:'ppp-lex',designRevision:2,targets:['公車','公園'],slots:[{kind:0},{kind:1},{kind:2}]};
+ const slides=[{sceneDescription:pic,lines:[{zh:'小明坐公車。'},{zh:'他去公園找朋友。'}],vocab:[{w:'公車'},{w:'公園'}],questions:[q('小明怎麼去？','坐公車。')]},{sceneDescription:pic,questions:[q('小明坐什麼車？','他坐公車。'),q('他去哪裡？','他去公園。')]},{sceneDescription:scene2,studentTask:'看圖描述情境，再運用公車、公園說自己的生活。',questions:[q('圖中小美怎麼去？','她坐公車。'),q('你會去哪裡？','我會去公園。')]}];
+ assert.equal(a.classroomDesignIssue(phase,slides),'');
+ assert.match(a.classroomDesignIssue(phase,[slides[0],{...slides[1],sceneDescription:scene2},slides[2]]),/同一情境圖/);
+ assert.match(a.classroomDesignIssue(phase,[slides[0],slides[1],{...slides[2],studentTask:'用公車說一說。'}]),/全部目標詞/);
+ assert.match(a.classroomDesignIssue(phase,[slides[0],slides[1],{...slides[2],lines:[{zh:'預先給答案。'}]}]),/不可預先投影/);
+ const text={id:'ppp-text',designRevision:2,slots:[{kind:0},{kind:1,originalLines:[{zh:'今天下雨。'},{zh:'我們在家。'}]},{kind:2}]};
+ assert.match(a.classroomDesignIssue(text,[{}, {questions:[q('天氣怎樣？','下雨。')]}, {sceneDescription:pic,studentTask:'用原文組織方式描述新情境。',questions:[q('如何？','很好。'),q('為什麼？','很方便。')]}]),/完整涵蓋本段/);
 });

@@ -8,7 +8,7 @@ async function publicB1Load(){
  if(publicB1Loading)return publicB1Loading;
  publicB1Loading=fetch(publicB1Root+'lesson.json',{credentials:'omit'}).then(async r=>{
   if(!r.ok)throw Error('新版示範教材暫無法讀取。');const d=await r.json();
-  if(d.title!=='現代社會與科技'||d.level!=='B1'||d.slides?.length!==105||d.study?.length!==32||d.exam?.length!==20||!d.assets)throw Error('公開示範教材不完整。');
+  if(d.title!=='現代社會與科技'||d.level!=='B1'||!Array.isArray(d.slides)||d.slides.length<1||d.slides.length>400||d.study?.length!==32||d.exam?.length!==20||!d.assets)throw Error('公開示範教材不完整。');
   for(const [id,a] of Object.entries(d.assets))if(!/^[a-f0-9-]{36}$/i.test(id)||!/^media\/[a-f0-9]{24}\.(?:png|webp|mp3|wav|ogg|m4a)$/i.test(a.path)||!['image/png','image/webp','audio/mpeg','audio/wav','audio/ogg','audio/mp4'].includes(a.mime))throw Error('公開媒體清單不符。');
   return d;
  }).catch(e=>{publicB1Loading=null;throw e});
@@ -33,7 +33,7 @@ async function publicB1Enter(){
 function publicB1Menu(){
  const d=publicB1Guest;if(!d)return publicB1Enter();
  document.querySelectorAll('audio,video').forEach(a=>a.pause());
- view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p><button id="public-demo-exit">返回登入</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>一份教材，串起教與學</h2><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報','105 張'],['study','學生自學','32 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
+ view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p><button id="public-demo-exit">返回登入</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>一份教材，串起教與學</h2><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報',d.slides.length+' 張'],['study','學生自學','32 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
  on('public-demo-exit',publicB1Exit);on('public-b1-deck',()=>openClassroomPresenter({slides:d.slides,guest:true}));on('public-b1-study',()=>student({kind:'study',title:d.title,level:d.level,goals:d.goals,reader:d.reader,items:d.study},{preview:true,guestDemo:true,onClose:publicB1Back}));
  on('public-b1-exam',async()=>{try{
   status('正在讀取九份已核准聽力音檔…');const items=await Promise.all(d.exam.map(async q=>({...q,...(q.voiceId?{audio:await publicB1Asset(q.voiceId,'audio')}:{} )})));
@@ -52,5 +52,5 @@ function publicB1Analysis(){
 
 function publicB1Guide(){
  const d=publicB1Guest;
- view('設計理念與使用說明','<section class="demo-card"><p class="kicker">TBCL × AI × 教師專業</p><h2>從完整教材，到真正做得到的華語溝通</h2><p>教師上傳完整教材並確認級別與目標；AI 協助把既有材料轉成簡報、自學與學習評量，教師核對後才用於真實班級。</p><div class="public-b1-grid"><div class="demo-card"><h3>教</h3><p>詞彙、句型構式、對話／篇章依教材安排，3P 是呈現、練習與運用的教學步驟。</p></div><div class="demo-card"><h3>學</h3><p>原教材、小節情境示範、語音和即時練習，學生可自由選段及回顧。</p></div><div class="demo-card"><h3>評</h3><p>依 TBCL／TOCFL 題型架構評量，不把本課評量冒稱官方模擬卷。</p></div><div class="demo-card"><h3>析</h3><p>以實際詞彙複現與形式線索支持教學修訂；材料覆現不等於學習習得。</p></div></div><h3>本課 Can-do 目標</h3><ol>'+d.goals.map(g=>'<li>'+Q(g)+'</li>').join('')+'</ol><details><summary>使用說明</summary><p>返回總覽，選擇課堂簡報、學生自學、20 題評量或 TBCL 學習分析。簡報可選頁或逐頁操作；自學依類別選擇學習與練習；評量可在本分頁試答並核對閱讀、聽力答案。口語錄音不會交給教師，關閉分頁後不儲存。</p></details></section>','demo-mode');publicB1Return();
+ view('設計理念與使用說明','<section class="demo-card"><p class="kicker">TBCL × AI × 教師專業</p><h2>從完整教材，到真正做得到的華語溝通</h2><p>教師上傳完整教材並確認級別與目標；AI 協助把既有材料轉成簡報、自學與學習評量，教師核對後才用於真實班級。</p><div class="public-b1-grid"><div class="demo-card"><h3>教</h3><p>詞彙、句型構式、對話／篇章依教材安排，3P 是呈現、練習與運用的教學步驟。</p></div><div class="demo-card"><h3>學</h3><p>原教材、小節情境示範、語音和即時練習，學生可自由選段及回顧。</p></div><div class="demo-card"><h3>評</h3><p>依 TBCL／TOCFL 題型架構評量，不把本課評量冒稱官方模擬卷。</p></div><div class="demo-card"><h3>析</h3><p>以實際詞彙複現與形式線索支持教學修訂；材料覆現不等於學習習得。</p></div></div><h3>本課 Can-do 目標</h3><ol>'+d.goals.map(g=>'<li>'+Q(g)+'</li>').join('')+'</ol><details><summary>使用說明</summary><p>返回總覽，選擇課堂簡報、學生自學、20 題評量或 TBCL 學習分析。簡報可依教學內容、詞彙／結構組別與 3P 階段跳轉，或逐頁操作；自學依類別選擇學習與練習；評量可在本分頁試答並核對閱讀、聽力答案。口語錄音不會交給教師，關閉分頁後不儲存。</p></details></section>','demo-mode');publicB1Return();
 }

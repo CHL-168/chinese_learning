@@ -12,7 +12,7 @@ const patterns={
  '都':['我什麼書都喜歡。','故事書和照片我都喜歡。']
 };
 function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMissing=()=>false}={}){
- const phase=body.phase,kind=phase.id.split('-').at(-1),targets=phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[],out=[];
+ const phase=body.phase,kind=phase.id.split('-').at(-1),targets=A(phase.targets).length?phase.targets:(phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[]),out=[];
  const actualTurns=turns.map((zh,i)=>({sp:i%2?'小青':'和光',zh}));
  const defaultLex='星期六我想跟朋友去公園運動。';
  const corpus=actualTurns.map(x=>x.zh);
@@ -49,6 +49,21 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
    title=step===1?'讀一讀本課':step===2?'根據原文回答':'換個情境說一說';
    lines=step===3?[]:[{sp:'',zh:source}];questions=[q('原文提到什麼？',source),q('朋友做了什麼？',source)];
    if(step===3)studentTask='用學過的方式說另一個生活計畫。';
+  }
+  if(phase.designRevision===2){
+   if(kind==='lex'){
+    const terms=targets.length?targets:words,first=terms.slice(0,Math.ceil(terms.length/2)),second=terms.slice(Math.ceil(terms.length/2)),example=ts=>'我和朋友一起說：「'+(ts.length?ts:terms.slice(0,1)).join('、')+'」。';
+    const firstLine=example(first),secondLine=example(second);
+    if(step===1){lines=[{sp:'',zh:firstLine},{sp:'',zh:secondLine}];vocab=terms.map(w=>({w,py:'',tr:''}));}
+    if(step===2)questions=[q('看圖第一個人說了什麼？',firstLine),q('接著另一位朋友說了什麼？',secondLine)];
+    if(step===3){studentTask='看圖描述人物，再說說自己的生活，使用全部詞：'+terms.join('、')+'。';questions=[q('看圖人物怎麼表達？',firstLine),q('換成你自己，怎麼表達？',secondLine)];}
+   }else if(kind==='form'&&step===3)studentTask='看圖用本組構式描述人物，再說說自己的生活。';
+   else if(kind==='text'){
+    const source=A(slot.sourceLines).length?slot.sourceLines:A(phase.originalLines);
+    if(step!==3&&source.length){lines=source;questions=source.map((l,i)=>q('原文第 '+(i+1)+' 句說了什麼？',l.zh));}
+    if(step===3){studentTask='看圖，用原文的觀點、例證、轉折來描述新情境。';questions=[q('圖中有什麼情況？','這是一項新的計畫。'),q('你怎麼看？','我想試一試，但要先做好準備。')];}
+   }else if(kind==='dialog'&&A(slot.sourceLines).length&&step!==3){lines=slot.sourceLines;if(step===1)questions=lines.slice(0,2).map((l,i)=>q('原文第 '+(i+1)+' 句說了什麼？',l.zh));}
+   if(step===3){lines=[];vocab=[];}
   }
   if(forceMissing(slot,step))questions=[];
   out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab});

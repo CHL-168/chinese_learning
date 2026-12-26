@@ -70,3 +70,33 @@ test('teacher-approved original lines are passed to model as source evidence and
  body.phase.originalLines[0].zh='教材沒有的原文。';
  assert.equal(readInput(body),null);
 });
+
+test('revision2 edge requires complete target use, same picture and deferred production',()=>{
+ const body=request('ppp-lex',[slot(1),slot(2),slot(3)]);
+ body.source='在公園旁邊搭公車，學生討論在公園集合。其他朋友也在等他們。';
+ body.phase.targets=['公園','公車'];body.phase.designRevision=2;
+ const req=readInput(body);assert.equal(req.phase.designRevision,2);
+ assert.match(makePrompt(req).prompt,/完全相同 sceneDescription/);
+ assert.match(makePrompt(req).prompt,/studentTask 明列本組全部/);
+ const q=(prompt,answer)=>({prompt,answer}),pic='公園旁的兩個學生在公車站討論集合。';
+ const intro={...example,sceneDescription:pic,lines:[{zh:'學生搭公車。'},{zh:'他們到公園。'}],vocab:[{w:'公車'},{w:'公園'}]};
+ const practice={...example,sceneDescription:pic,questions:[q('他們怎麼去？','搭公車。'),q('他們去哪裡？','到公園。')]};
+ const prod={...example,sceneDescription:'小美在公園外等公車。',studentTask:'看圖說明，再談自己怎麼使用公車到公園。',questions:[q('看圖她在等什麼？','她在等公車。'),q('你想去哪裡？','我想去公園。')]};
+ const output=(s2=practice,s3=prod)=>shapeOutput({slidesBySlot:{s1:intro,s2,s3}},req);
+ assert.ok(output());
+ assert.equal(output({...practice,sceneDescription:'另一張無關圖片'}),null);
+ assert.equal(output(practice,{...prod,studentTask:'用公園說話'}),null);
+ assert.equal(output(practice,{...prod,lines:[{zh:'這裡提前顯示答案。'}]}),null);
+ const integrated=request('ppp-lex',[slot(3)]);integrated.source='公園、公車、商場、圖書館、咖啡。這些是本課已核對的五個詞。學生正在練習共同情境。';
+ integrated.phase.targets=['公園','公車','商場','圖書館','咖啡'];integrated.phase.designRevision=2;integrated.phase.integrated=true;
+ assert.ok(readInput(integrated));delete integrated.phase.integrated;assert.equal(readInput(integrated),null);
+});
+test('revision2 prose practice must return each complete source sentence, not unrelated fragments',()=>{
+ const body=request('ppp-text',[slot(2)]);body.source='先買菜，再回家洗菜。洗完菜以後，大家一起做飯。最後大家一起吃飯。';
+ body.phase.designRevision=2;body.phase.slots[0].sourceLines=[{zh:'先買菜，再回家洗菜。'},{zh:'洗完菜以後，大家一起做飯。'}];
+ const req=readInput(body);assert.ok(req);assert.equal(req.phase.slots[0].sourceLines.length,2);
+ const candidate={...example,lines:body.phase.slots[0].sourceLines,questions:[{prompt:'先做什麼？',answer:'先買菜，再回家洗菜。'},{prompt:'接著做什麼？',answer:'洗完菜以後，大家一起做飯。'}]};
+ assert.ok(shapeOutput({slidesBySlot:{s2:candidate}},req));
+ assert.equal(shapeOutput({slidesBySlot:{s2:{...candidate,questions:[{prompt:'先做什麼？',answer:'買菜。'}]}}},req),null);
+ body.phase.slots[0].sourceLines=[{zh:'這句不在原文裡。'}];assert.equal(readInput(body),null);
+});

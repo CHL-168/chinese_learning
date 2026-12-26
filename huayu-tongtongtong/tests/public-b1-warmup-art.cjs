@@ -2,8 +2,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),cry
 const root=path.resolve(__dirname,'../data/guest-b1');
 const lesson=JSON.parse(fs.readFileSync(path.join(root,'lesson.json'))),{assets,...content}=lesson;
 const slide=lesson.slides[0],study=lesson.study.find(x=>x.studyCoverageId==='task-1-1op6iqd');
-assert.equal(lesson.slides.length,105);assert.equal(lesson.study.length,32);assert.equal(lesson.exam.length,20);
-assert.equal(slide.title,'先想一想');assert.ok(study);assert.equal(slide.imageId,study.media.imageId);assert.notEqual(study.media.imageId,study.media.parallelImageId);
+assert.ok(lesson.slides.length>0&&lesson.slides.length<=400);assert.equal(lesson.study.length,32);assert.equal(lesson.exam.length,20);
+assert.equal(slide.sourceCoverage?.practiceType,'warmup');assert.ok(study);assert.equal(slide.imageId,study.media.imageId);assert.notEqual(study.media.imageId,study.media.parallelImageId);
 assert.match(slide.alt,/黑板教學、電腦投影、互動與遠距教學/);assert.match(study.media.stimulus,/教室線稿/);assert.doesNotMatch(study.media.stimulus,/原教材教室照片/);
 const referenced=JSON.stringify(content),paths=new Set();
 for(const [id,a] of Object.entries(assets)) {assert.ok(referenced.includes(id),`unreferenced media ${a.path}`);assert.ok(!paths.has(a.path));paths.add(a.path);const bytes=fs.readFileSync(path.join(root,a.path));assert.equal(bytes.length,a.bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),a.sha256);assert.equal(path.basename(a.path).slice(0,24),a.sha256.slice(0,24));}

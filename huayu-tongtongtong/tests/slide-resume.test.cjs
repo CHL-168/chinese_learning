@@ -50,7 +50,7 @@ function slides(parameter){
  }
  await p.goto(app);await login();
  const seed=await p.evaluate(()=>{
-  active='frozen';unit.title='寒假計畫';unit.source='我寒假想跟朋友一起到臺中玩。我們打算坐公車去公園運動，下午一起吃飯。';
+  active='frozen';unit.title='寒假計畫';unit.source=['【對話】','小青：你想跟朋友搭公車去公園嗎？','和光：如果下雨，我們就在家看書。','---','【篇章】','寒假我要跟朋友坐公車去公園玩。下午我們一起吃飯。','如果下雨，我們就去圖書館。晚上我們回家。','---','【詞彙】','詞語 | 拼音 | 釋義','公車 | gōngchē | bus','公園 | gōngyuán | park','朋友 | péngyou | friend','---','【語法點】','(一) 如果……就……'].join('\n');
   unit.tbcl='3';unit.level='A2';unit.method='溝通型';unit.minutes=100;unit.goals=['能說出計畫','能詢問行程','能改變地點再說'];unit.goal=unit.goals.join('\n');
   unit.slides=[{title:'原簡報',studentTitle:'原簡報',lines:[],vocab:[],questions:[],body:'',sceneDescription:''}];
   syncHeader(true);$('minutes').value='100';planOK=true;sourceReview.checked=sourceReview.parts.map(()=>true);unit.sourceChecked=true;
@@ -59,16 +59,16 @@ function slides(parameter){
  });
  A.equal(seed.goals.length,3);console.log('Seed',seed);
  const plan=await p.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
- const expectedSlides=plan.flatMap(x=>x.slots).length,lexCount=plan.find(x=>x.id==='ppp-lex').slots.length,formCount=plan.find(x=>x.id==='ppp-form').slots.length;
+ const expectedSlides=plan.flatMap(x=>x.slots).length,lexCount=plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.slots).filter(s=>!s.sourceOnly).length,formCount=plan.find(x=>x.id==='ppp-form').slots.length,finishedPhases=plan.findIndex(x=>x.id==='ppp-text');
  await p.locator('#generate').click();
  await p.waitForFunction(()=>document.querySelector('#resume-slide-plan')&&!document.querySelector('#resume-slide-plan').hidden,{},{timeout:42000});
  A.equal(await p.evaluate(()=>unit.slides[0].title),'原簡報');
- A.equal(await p.locator('#slide-plan-meter').evaluate(v=>v.value),3);
+ A.equal(await p.locator('#slide-plan-meter').evaluate(v=>v.value),finishedPhases);
  A.deepEqual(calls.filter(x=>x[0]==='ppp-form').map(x=>x[1].length),[3,1]);
  A.deepEqual(calls.filter(x=>x[0]==='ppp-text').map(x=>x[1].length),[4,2]);
  A.match(await p.locator('#slide-feedback').innerText(),/篇章與表達/);
  const expected=(await p.evaluate(()=>draftCheckpointKey(unit)));
- A.equal(await p.evaluate(async k=>(await draftCheckpoint('read',k)).stages.length,expected),3);
+ A.equal(await p.evaluate(async k=>(await draftCheckpoint('read',k)).stages.filter(Boolean).length,expected),finishedPhases);
  await p.reload();await login();
  const data=await p.evaluate(()=>({active,goals:goalRows(),planOK,step:prepAt,tbclApproved:!!tbclReview?.approved}));
  console.log('Restored form',data);
@@ -76,7 +76,7 @@ function slides(parameter){
  sectionBlocked=false;imageBlocked=true;
  await p.locator('#generate').click();
  await p.waitForFunction(n=>unit.slides.length===n,expectedSlides,{timeout:42000});
- A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-form','ppp-form','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
+ A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-lex','ppp-form','ppp-form','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
  A.equal(imageCalls,0,'text generation never calls image provider');
  await p.locator('[data-scene-phase="lex"] summary').click();
  await p.getByRole('button',{name:'詞彙教學：生成這階段的圖'}).click();
@@ -95,7 +95,7 @@ function slides(parameter){
  await p.getByRole('button',{name:'句型教學：生成這階段的圖'}).click();
  await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n,formCount);
  A.equal(imageCalls,2,'same scene reused in a different phase without another AI request');
- A.equal(calls.length,9);
+ A.equal(calls.length,10);
  if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
  const before=await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title));
  await p.getByRole('button',{name:'後移第 1 張',exact:true}).click();
@@ -103,28 +103,18 @@ function slides(parameter){
  await p.evaluate(()=>moveSlide(0));
  await p.locator('#start-classroom').click();
  const modal=p.getByRole('dialog',{name:'課堂簡報'});
- await modal.waitFor();A.equal(await modal.locator('h2').innerText(),before[0]);
- // Right arrow advances fixed continuation screens before the next original page.
- await p.waitForFunction(()=>Number(document.querySelector('.classroom-screen-nav')?.dataset.screenCount)>0);
- await p.waitForTimeout(250);
- await modal.locator('[data-class-next]').focus();
- let moved=false;for(let i=0;i<20;i++){
-  const screen=Number(await modal.locator('.classroom-screen-nav').getAttribute('data-screen-index'));
-  await p.keyboard.press('ArrowRight');
-  await p.waitForTimeout(30);
-  const current=await modal.locator('h2').innerText();
-  if(current===before[1]){moved=true;break}
-  A.equal(current,before[0]);A.ok(Number(await modal.locator('.classroom-screen-nav').getAttribute('data-screen-index'))>screen,'must advance a continuation screen');
- }
- A.equal(moved,true,'exact original next slide reached by keyboard');
+ await modal.waitFor();A.match(await modal.locator('[data-class-pos]').innerText(),/^第 1／/);
+ const first=await modal.locator('[data-class-jump]').inputValue();A.equal(first,'0');
+ await modal.locator('[data-class-next]').focus();await p.keyboard.press('ArrowRight');
+ A.equal(await modal.locator('[data-class-jump]').inputValue(),'1');A.match(await modal.locator('[data-class-pos]').innerText(),/^第 2／/);
  await p.keyboard.press('Escape');await modal.waitFor({state:'hidden'});
  await p.evaluate(()=>{$('title').value='新測試課程';});
  rate=true;
  await p.evaluate(()=>prepShow(4,false));
  await p.locator('#generate').click();
  await p.waitForFunction(()=>document.querySelector('#slide-feedback').textContent.includes('24 小時用量'),{},{timeout:20000});
- A.equal(calls.length,10);
+ A.equal(calls.length,11);
  A.equal(await p.evaluate(()=>unit.slides.length),expectedSlides); A.deepEqual(faults,[]);
- console.log('PASS: quality repaired one slot; simulated service failure and reload restored 3 teaching sections; only missing section retried, applied text before images, recovered from mock image failure and reloaded completed pictures, reused image across stages, reorder, quota stops without extra requests, untouched fixture and no release');
+ console.log('PASS: quality repaired one slot; simulated service failure and reload restored completed teaching cycles; only missing section retried, applied text before images, recovered from mock image failure and reloaded completed pictures, reused image across stages, reorder, quota stops without extra requests, untouched fixture and no release');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

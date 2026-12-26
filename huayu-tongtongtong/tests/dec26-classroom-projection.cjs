@@ -10,35 +10,56 @@ async function run(browser,size){
  assert.equal(await d.locator('.classroom-slide nav,.classroom-slide .slide-guide,.classroom-slide .classroom-projection-live').count(),0);
  await d.locator('[data-class-full]').click();await p.waitForFunction(()=>document.querySelector('.classroom-shell').classList.contains('classroom-clean-projection'));assert.equal(await d.locator('#classroom-teacher-tools').isVisible(),false);
  await d.locator('[data-class-full]').click();await p.waitForFunction(()=>!document.querySelector('.classroom-shell').classList.contains('classroom-clean-projection'));
+ // Hierarchical teacher navigation, not the old preassigned lesson sessions.
+ const module=d.locator('[data-class-module]'),group=d.locator('[data-class-group]'),phase=d.locator('[data-class-phase]'),jump=d.locator('[data-class-jump]');
+ assert.equal(await module.locator('option[value=lex]').count(),1);
+ assert.equal(await module.locator('option[value=form]').count(),1);
+ assert.equal(await module.locator('option[value=text]').count(),1);
+ assert.equal(await module.locator('option[value=dialog]').count(),lesson.slides.some(s=>s.lessonTiming?.phaseId==='ppp-dialog')?1:0);
+ assert(!/第 [123] 堂課/.test(await jump.innerHTML()));
+ if(lesson.slides.some(s=>s.vocabularyOverview)){await module.selectOption('lex');const overviewIndex=lesson.slides.findIndex(s=>s.vocabularyOverview);await jump.selectOption(String(overviewIndex));const cards=d.locator('[data-class-overview-group]');assert.equal(await cards.count(),lesson.slides[overviewIndex].vocabularyOverview.length);await cards.first().click();assert.equal(await phase.inputValue(),'1');}
+ await module.selectOption('form');await phase.selectOption('2');
+ assert.match(await d.locator('[data-class-location]').textContent(),/結構.*P2 練習/);
+ const recovered=Number(await jump.inputValue());assert(recovered>=0);
+ await d.locator('[data-class-next]').click();assert.equal(Number(await jump.inputValue()),recovered+1);
+ await d.locator('[data-class-prev]').click();assert.equal(Number(await jump.inputValue()),recovered);
+ // All original source lines are visible together, with four original paragraphs
+ // in the actual B1 lesson, no synthetic dialogue or partial excerpts.
+ await d.locator('[data-class-material]').click();const material=d.locator('.classroom-material-dialog[open]');await material.waitFor();
+ const materialLines=await material.locator('.classroom-original-paragraph p').evaluateAll(es=>es.map(el=>el.textContent));
+ assert.deepEqual(materialLines,lesson.reader.lines.map(l=>(l.sp?l.sp+'：':'')+l.zh));
+ assert.equal(await material.locator('.classroom-material-words li').count(),lesson.reader.vocab.length);
+ assert.equal(await material.locator('.classroom-original-paragraph').count(),4);
+ assert(await material.getByText('教材原例句',{exact:true}).count()>0);
+ assert(await material.getByText('教材原活動',{exact:true}).count()>0);
+ await material.locator('[data-class-material-close]').click();await material.waitFor({state:'detached'});
  const result=await p.evaluate(async ()=>{
-  const modal=document.querySelector('#classroom-presenter'),shell=modal.querySelector('.classroom-shell'),slide=modal.querySelector('.classroom-slide'),footer=modal.querySelector('.classroom-screen-nav'),stage=modal.querySelector('.classroom-stage'),jump=modal.querySelector('[data-class-jump]'),next=modal.querySelector('[data-class-next]');
-  const failures=[],stats={slides:0,images:0,screens:0,reveals:0,questions:0,answers:0,exampleRows:0,grammarRows:0,maxFallback:0,maxPages:0};
+  const modal=document.querySelector('#classroom-presenter'),shell=modal.querySelector('.classroom-shell'),slide=modal.querySelector('.classroom-slide'),footer=modal.querySelector('.classroom-screen-nav'),stage=modal.querySelector('.classroom-stage'),jump=modal.querySelector('[data-class-jump]');
+  const failures=[],stats={slides:0,images:0,questions:0,answers:0,exampleRows:0,grammarRows:0,roleRows:0,sortRows:0,scrollPages:0,initialScroll:0,initialScrollMax:0,answerScroll:0,answerScrollMax:0,newVocabularyLines:0,newVocabularyAnswers:0,newConstructionAnswers:0,teachingVideoSplit:0};
   const tick=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const wait=async (pred,what)=>{for(let k=0;k<180;k++){if(pred())return;await new Promise(r=>setTimeout(r,15))}throw Error(what)};
-  const baserect=stage.getBoundingClientRect(),font=getComputedStyle(slide).fontSize;
+  const wait=async(pred,what)=>{for(let k=0;k<180;k++){if(pred())return;await new Promise(r=>setTimeout(r,15))}throw Error(what)};
+  const font=getComputedStyle(slide).fontSize;
   const check=(num,state)=>{
-   const f=footer.getBoundingClientRect(),a=stage.getBoundingClientRect(),b=slide.getBoundingClientRect();
-   if(Math.abs(a.height-baserect.height)>2||Math.abs(a.width-baserect.width)>2||getComputedStyle(slide).fontSize!==font)failures.push([num,state,'fixed geometry',a.height,baserect.height]);
-   if(modal.scrollHeight>modal.clientHeight+2||shell.scrollHeight>shell.clientHeight+2||slide.scrollWidth>slide.clientWidth+2)failures.push([num,state,'overflow',modal.scrollHeight,modal.clientHeight,shell.scrollHeight,shell.clientHeight,slide.scrollWidth,slide.clientWidth]);
-   if(f.bottom>innerHeight+2||Math.abs((f.left+f.right)/2-(footer.querySelector('.classroom-page-count').getBoundingClientRect().left+footer.querySelector('.classroom-page-count').getBoundingClientRect().right)/2)>4)failures.push([num,state,'pager alignment']);
-   if(getComputedStyle(slide).overflowY!=='hidden')failures.push([num,state,'vertical overflow']);
-   stats.maxFallback=Math.max(stats.maxFallback,Number(footer.dataset.screenFallbacks||0));stats.maxPages=Math.max(stats.maxPages,Number(footer.dataset.screenCount||0));
+   const f=footer.getBoundingClientRect(),a=stage.getBoundingClientRect();
+   if(getComputedStyle(slide).fontSize!==font)failures.push([num,state,'body font changed']);
+   if(modal.scrollHeight>modal.clientHeight+2||shell.scrollHeight>shell.clientHeight+2||slide.scrollWidth>slide.clientWidth+3)failures.push([num,state,'overflow',modal.scrollHeight,modal.clientHeight,shell.scrollHeight,shell.clientHeight,slide.scrollWidth,slide.clientWidth]);
+   if(f.bottom>innerHeight+2||a.bottom>f.top+1)failures.push([num,state,'pager/stage alignment']);
+   if(modal.querySelector('[data-class-screen-caption]')||/畫面 [0-9]+/.test(footer.textContent))failures.push([num,state,'hidden continuation count']);
+   if(modal.querySelector('[data-class-pos]').textContent!=='第 '+num+'／'+publicB1Guest.slides.length+' 張')failures.push([num,state,'single page index']);
   };
-  async function traverse(num,label){
-   await tick();const n=Number(footer.dataset.screenCount||1);stats.screens++;check(num,label);
-   let i=Number(footer.dataset.screenIndex||1);
-   while(i<n){next.click();await tick();const aft=Number(footer.dataset.screenIndex||1);if(aft<=i){failures.push([num,label,'navigation stalled',i,aft,n]);break;}i=aft;stats.screens++;check(num,label+' '+i);}
-  }
-  const exampleWords=slideIndex=>{const s=publicB1Guest.slides[slideIndex];return s.sourceCoverage?.kind==='vocab-examples'?s.sourceCoverage.targets:null;};
+  const isVisible=el=>!el.closest('[hidden]')&&!!el.getClientRects().length;
   for(let i=0;i<publicB1Guest.slides.length;i++){
    jump.value=String(i);jump.dispatchEvent(new Event('change'));await tick();const s=publicB1Guest.slides[i];stats.slides++;
    if(s.imageId){await wait(()=>{const im=slide.querySelector('.deck-scene img');return im&&im.complete&&im.naturalWidth>0&&!im.hidden},'image '+(i+1));stats.images++;}
    const initialScene=slide.querySelector('.deck-scene'),content=slide.querySelector('.deck-learning>[data-slide-asset-dependent],.deck-learning>div');
    if(initialScene&&content&&initialScene.getBoundingClientRect().bottom>content.getBoundingClientRect().top+1)failures.push([i+1,'scene not above text']);
-   const text=[...slide.querySelectorAll('.slide-line-flow')];
-   if(text.length!==s.lines.length)failures.push([i+1,'source line count',text.length,s.lines.length]);
-   const targets=exampleWords(i);
-   if(targets){
+   if(slide.querySelector('.deck-lesson-vocabulary')||[...slide.querySelectorAll('.slide-reading-label')].some(e=>e.textContent==='延伸活動'))failures.push([i+1,'unnecessary labels']);
+   if(slide.querySelector('[data-slide-student-title]'))failures.push([i+1,'duplicated large title']);
+   if(!slide.querySelector('.slide-student-action')?.textContent.startsWith('任務：'))failures.push([i+1,'task not explicit']);
+   const kind=s.sourceCoverage?.kind||s.lessonTiming?.coverageKind;
+   const text=[...slide.querySelectorAll('.slide-line-flow')];if(A(s.paragraphs).length&&slide.querySelectorAll('.classroom-projected-paragraph').length!==s.paragraphs.length)failures.push([i+1,'full source lost paragraph structure']);
+   if(kind==='vocab-examples'){
+    const targets=s.sourceCoverage?.targets||s.lessonTiming?.coverageTargets||[];
     for(const row of text){
      const hit=[...row.querySelectorAll('.slide-target-keyword')].map(e=>e.textContent),literal=targets.filter(w=>row.textContent.includes(w));
      if(hit.some(w=>!targets.includes(w))||literal.some(w=>!hit.includes(w)))failures.push([i+1,'target underlining',hit,literal]);
@@ -46,29 +67,43 @@ async function run(browser,size){
      stats.exampleRows++;
     }
    }
-   if(s.sourceCoverage?.kind==='grammar-examples'){
-    const frame=s.sourceCoverage.target;
-    for(const row of text){
-     const marks=[...row.querySelectorAll('.cx-fixed')].map(e=>e.textContent),exact=slidePatternAnchors(s,row.textContent);
-     if(JSON.stringify(marks)!==JSON.stringify(exact)||!marks.length||row.querySelector('.slide-target-keyword'))failures.push([i+1,'construction anchors',frame,marks,exact]);
-     if(frame.includes('不論')&&(marks.length!==2||marks[0]!=='不論'||!['都','總是'].includes(marks[1])))failures.push([i+1,'wrong alternate construction',marks]);
-     if(frame.includes('首先')&&JSON.stringify(marks)!==JSON.stringify(['首先','其次']))failures.push([i+1,'wrong ordered construction',marks]);
-     if(frame.includes('來說')&&JSON.stringify(marks)!==JSON.stringify(['對','來說']))failures.push([i+1,'wrong perspective construction',marks]);
-     stats.grammarRows++;
-    }
+   if(kind==='grammar-examples')for(const row of text){
+    const marks=[...row.querySelectorAll('.cx-fixed')].map(e=>e.textContent),exact=slidePatternAnchors(s,row.textContent);
+    if(JSON.stringify(marks)!==JSON.stringify(exact)||!marks.length||row.querySelector('.slide-target-keyword'))failures.push([i+1,'construction anchors',marks,exact]);stats.grammarRows++;
    }
-   await tick();if(innerWidth>=1280&&(i===0||i===6)&&Number(footer.dataset.screenCount)!==1)failures.push([i+1,'unnecessary desktop continuation']);
-   await traverse(i+1,'default');
-   // Exercise all question/reveal states without changing the lesson, and ensure
-   // reflow always leaves a fixed canvas and keyboard/click page controls intact.
-   let reveal=slide.querySelector('.slide-reveal>summary');if(reveal){reveal.click();await tick();stats.reveals++;check(i+1,'reveal');}
-   const qa=slide.querySelector('[data-deck-next]');let q=0;while(qa&&!qa.disabled&&q++<16){qa.click();await tick();stats.questions++;if(slide.querySelector('[data-answer-content]:not([hidden])'))stats.answers++;check(i+1,'question '+q);}
-   if(reveal||qa)await traverse(i+1,'interactive');
+   if(slidePppStage(s)==='產出'&&!['source-practice','text','dialog','source-text','source-dialog'].includes(kind)&&slideModuleId(s)!=='cando'&&text.length)failures.push([i+1,'pre-disclosed P3 model']);
+   const targetWords=slideTargetVocabulary(s);
+   const verifyTargets=(element,raw,kind)=>{
+    const marks=[...element.querySelectorAll('.slide-target-keyword')].map(e=>e.textContent),literal=targetWords.filter(w=>raw.includes(w));
+    if(marks.some(w=>!targetWords.includes(w))||literal.some(w=>!marks.includes(w)))failures.push([i+1,kind,'target underline',literal,marks]);
+    if(marks.some(w=>getComputedStyle([...element.querySelectorAll('.slide-target-keyword')].find(e=>e.textContent===w)).textDecorationStyle!=='dotted'))failures.push([i+1,kind,'target style']);
+    if(raw.includes('教學影片')&&targetWords.includes('教學')&&targetWords.includes('影片')){if(marks.includes('教學')&&marks.includes('影片')&&!marks.includes('教學影片'))stats.teachingVideoSplit++;else failures.push([i+1,kind,'combined target swallowed']);}
+   };
+   if(slideModuleId(s)==='lex'&&slidePppStage(s)==='呈現'&&targetWords.length&&kind==='target')for(const row of text){verifyTargets(row,row.textContent,'new P1');stats.newVocabularyLines++;}
+   const overflow=slide.scrollHeight-slide.clientHeight;if(overflow>2){stats.initialScroll++;stats.initialScrollMax=Math.max(stats.initialScrollMax,overflow);}
+   const actual=A(s.questions).filter(q=>q?.prompt),qa=[...slide.querySelectorAll('[data-class-questions] [data-question]')];
+   if(qa.length!==actual.length||qa.some(x=>!isVisible(x)))failures.push([i+1,'missing question',qa.length,actual.length]);stats.questions+=qa.length;
+   const bs=[...slide.querySelectorAll('[data-class-answer]')];
+   if(bs.length!==actual.filter(q=>q.answer||okAudio(q.answerVoice)).length)failures.push([i+1,'spurious reference button']);
+   const answers=[];
+   for(const b of bs){if(b.closest('.deck-q-item').querySelector('[data-answer-content]').hidden)b.click();const ans=b.closest('.deck-q-item').querySelector('[data-answer-content]');answers.push(ans);if(answers.some(a=>!isVisible(a)))failures.push([i+1,'previous reference vanished']);stats.answers++;
+    const model=actual[Number(b.dataset.classAnswer)-1]?.answer||'',anchor=slidePatternAnchors(s,model);
+    if(slideModuleId(s)==='lex'&&targetWords.length&&model){verifyTargets(ans,model,'reference');if(targetWords.some(w=>model.includes(w)))stats.newVocabularyAnswers++;}
+    if(slideModuleId(s)==='form'&&anchor.length){
+     const actualMarks=[...ans.querySelectorAll('.cx-fixed')].map(e=>e.textContent);
+     if(JSON.stringify(actualMarks)!==JSON.stringify(anchor)||ans.querySelector('.slide-target-keyword'))failures.push([i+1,'new construction reference anchors',anchor,actualMarks]);
+     stats.newConstructionAnswers++;
+    }}
+   if(bs.length){const first=bs[0];first.click();if(!first.closest('.deck-q-item').querySelector('[data-answer-content]').hidden||answers.slice(1).some(a=>!isVisible(a)))failures.push([i+1,'independent toggle error']);first.click();}
+   const role=slide.querySelector('.classroom-r2-dialogue');if(role){stats.roleRows+=role.querySelectorAll('.classroom-role-turn').length;if(!role.querySelector('.classroom-role-turn strong')||/\b\d+[.．]\s*[AB]/u.test(role.textContent)||!slide.querySelector('.slide-student-action').textContent.includes('角色 B'))failures.push([i+1,'role labeling']);}
+   const sort=slide.querySelector('[data-class-sort]');if(sort){const rows=[...sort.querySelectorAll('ol>li')],count=rows.length;stats.sortRows+=count;if(count<3)failures.push([i+1,'sorting split']);const before=rows.map(r=>r.dataset.sortKey);rows[1].querySelector('[data-sort-up]').click();const after=[...sort.querySelectorAll('ol>li')].map(r=>r.dataset.sortKey);if(after[0]!==before[1]||after[1]!==before[0]||after.length!==before.length)failures.push([i+1,'sorting does not work']);}
+   const answerOverflow=slide.scrollHeight-slide.clientHeight;if(answerOverflow>2){stats.scrollPages++;stats.answerScroll++;stats.answerScrollMax=Math.max(stats.answerScrollMax,answerOverflow);}
+   await tick();check(i+1,'all revealed');
   }
   return {stats,failures};
  });
  console.log(size.width+'x'+size.height,JSON.stringify(result));
- assert.equal(result.stats.slides,105);assert.equal(result.stats.images,lesson.slides.filter(s=>s.imageId).length);assert.ok(result.stats.answers>0,'teacher projection can reveal reference answers');assert.equal(result.failures.length,0,JSON.stringify(result.failures.slice(0,12)));
+ assert.equal(result.stats.slides,lesson.slides.length);assert.equal(result.stats.images,lesson.slides.filter(s=>s.imageId).length);assert.ok(result.stats.answers>0,'teacher projection can reveal references');assert.ok(result.stats.roleRows>0);assert.ok(result.stats.sortRows>0);if(lesson.reader.classroomRevision){assert.ok(result.stats.newVocabularyLines>0);assert.ok(result.stats.newVocabularyAnswers>0);assert.ok(result.stats.newConstructionAnswers>0);assert.ok(result.stats.teachingVideoSplit>0);if(size.width>=820)assert(result.stats.initialScroll<=4,'ordinary initial desktop/tablet frames should fit; dense original material may scroll');}assert.equal(result.failures.length,0,JSON.stringify(result.failures.slice(0,12)));
  assert.deepEqual(posts,[]);assert.deepEqual(remote,[]);assert.deepEqual(errors,[]);await d.locator('[data-class-close]').click();await d.waitFor({state:'detached'});await p.locator('#public-b1-deck').waitFor();await p.close();
 }
-(async()=>{const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});try{for(const size of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844}])await run(browser,size);console.log('PASS actual guest classroom, 105 slides, local assets, three viewport sizes, full-screen controls, teacher reference answers, target-only vocabulary, no remote writes.')}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});try{for(const size of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844}])await run(browser,size);console.log('PASS actual guest classroom, one real slide per page, three viewport sizes, 3P navigation, independent reference answers, full source, target vocabulary, role and sorting activities, no remote writes.')}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

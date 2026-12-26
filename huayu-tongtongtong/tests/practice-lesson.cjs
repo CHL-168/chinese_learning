@@ -86,12 +86,12 @@ const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minu
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
 await page.waitForFunction(()=>!busy,null,{timeout:90000});
 const got=await page.evaluate(()=>({n:unit.slides.length,minutes:unit.slides.reduce((a,s)=>a+s.lessonTiming.minutes,0),lex:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='lex')?.lessonPractice||{}).length,form:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='form')?.lessonPractice||{}).length,enabled:unit.slides.flatMap(s=>Object.values(s.lessonPractice||{})).some(x=>x.enabled),leak:unit.slides.some(s=>A(s.lines).some(l=>/^[VG]\d+$/.test(l.sp))) }));
-A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
+console.log("Generation outcome",await page.locator("#slide-feedback").textContent(),calls);A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,100);A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
 A.equal(await page.locator('.book-practice-editor').count(),0);
 A.equal(await page.locator('.book-practice').count(),0);
 A.equal(await page.locator('#slide-stage').innerText().then(t=>t.includes('生成這一階段的延伸練習')||t.includes('延伸練習｜')),false);
 const blueprint=await page.evaluate(()=>pppBlueprint('溝通型',100,['安排活動','告訴朋友理由','換個時間']).map(p=>p.instruction+' '+p.slots.map(s=>s.action).join(' ')).join('\n'));
-A.match(blueprint,/反覆使用同一目標構式/);A.match(blueprint,/新情境|平行情境/);A.match(code,/再用一次\/換個情境/);
+A.match(blueprint,/反覆運用同一目標構式/);A.match(blueprint,/新情境|平行情境/);A.match(code,/再用一次\/換個情境/);
 const html=await page.evaluate(()=>deckExport('測試',unit.slides,0));A.ok(!html.includes('教室私人備註'));A.ok(!html.includes('延伸練習（不是課文原文）'));
 A.deepEqual(errors,[]);console.log({report,got,calls,images},'PASS: existing phase RPC, extension woven into blueprint, no slide-stage practice plugin.');
 }finally{await browser.close()}
