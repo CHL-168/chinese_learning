@@ -1360,7 +1360,7 @@ async function req(path,data,use=true,signal){
  try{
   const r=await fetch(P+path,{method:'POST',headers,body:JSON.stringify(data??{}),signal:deadline});
   let j;try{j=await r.json()}catch(e){if(deadline.aborted||requestTimedOut(e))throw e}
-  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);if(path==='/functions/v1/huayu-teaching-draft'&&e.code==='draft_shape_rejected'&&/^[a-z_]{1,50}$/.test(j?.reason||''))e.draftReason=j.reason;if(path==='/functions/v1/huayu-launch'&&['source_evidence','activity_fields','guidance_fields','activity_count'].includes(j?.reason)){e.studyIssue=j.reason;if(Number.isInteger(j?.slot)&&j.slot>=1&&j.slot<=30)e.studySlot=j.slot;}if(path==='/functions/v1/huayu-slide-media'&&Number.isFinite(j?.retry_after_ms)&&j.retry_after_ms>0)e.retryAfterMs=Math.min(86400000,j.retry_after_ms);throw e}
+  if(!r.ok){const e=Error(T(j?.error,70)||'HTTP '+r.status);e.status=r.status;e.code=T(j?.code??j?.error_code??j?.error?.code??j?.type??j?.error?.type,70);if(path==='/functions/v1/huayu-teaching-draft'&&e.code==='draft_shape_rejected'&&/^[a-z_]{1,50}$/.test(j?.reason||''))e.draftReason=j.reason;if(path==='/functions/v1/huayu-launch'&&['source_evidence','activity_fields','guidance_fields','activity_count'].includes(j?.reason)){e.studyIssue=j.reason;if(Number.isInteger(j?.slot)&&j.slot>=1&&j.slot<=30)e.studySlot=j.slot;}if(path==='/functions/v1/huayu-launch'&&j?.error==='study_block_incomplete'){if(/^(?:preflight|plan|practice|words(?:-[1-9][0-9]?)?|production|discourse|assemble|assessment-[1-9][0-9]?)$/.test(j?.block||''))e.studyBlock=j.block;if(/^[a-z0-9_:-]{1,100}$/.test(j?.detail||''))e.studyBlockDetail=j.detail;}if(path==='/functions/v1/huayu-slide-media'&&Number.isFinite(j?.retry_after_ms)&&j.retry_after_ms>0)e.retryAfterMs=Math.min(86400000,j.retry_after_ms);throw e}
   return j;
  }catch(e){
   if(!requestTimedOut(e)&&!requestTimedOut(deadline.reason))throw e;
@@ -1373,10 +1373,11 @@ async function guardedGeneration(run,scope,{retained=' 原內容未更動。',si
  try{return await run();}
  catch(e){
   if(signal?.aborted)throw e;
-  const rejected=m=>{const err=Error(m+retained);err.status=e?.status;err.code=e?.code;throw err;};
+  const rejected=m=>{const err=Error(m+retained);err.status=e?.status;err.code=e?.code;err.studyBlock=e?.studyBlock;err.studyBlockDetail=e?.studyBlockDetail;throw err;};
   const code=String(e?.code||e?.message||'').trim().toLowerCase();
   if(requestTimedOut(e))rejected(scope+'回應逾時，伺服器可能仍在處理；請稍候檢查進度，不要連續送出。');
   if(e?.status===401)rejected('登入已失效，請重新登入教師工作台後再試。');
+  if(code==='study_block_incomplete')rejected(studyModularErrorText(e.studyBlock,e.studyBlockDetail));
   if(e?.status===422&&code==='study_incomplete')rejected(scope+'未完成：'+(e.studySlot?'第 '+e.studySlot+' 項，':'')+({activity_count:'生成活動數不足或超出範圍',source_evidence:'生成內容缺少可核對的教材線索',activity_fields:'生成活動缺少必要的情境或提問',guidance_fields:'生成引導缺少完整的三項內容'}[e.studyIssue]||'生成活動未通過完整性檢查')+'，可重試。');
   if(/^(?:insufficient_quota|billing_hard_limit_reached)$/.test(code))rejected('AI 服務回報帳務額度不可用；請由管理員檢查，不需調整教師上限。');
   if(/^(?:rate_limit_exceeded|upstream_rate_limit|provider_rate_limit)$/.test(code))rejected('AI 服務暫時繁忙，請稍候再試。');
@@ -1428,9 +1429,9 @@ function workHint(trigger,text,kind=operationStatusKind(text)){
  }
  hint.dataset.kind=kind;hint.textContent=kind==='progress'&&!/處理中/u.test(text)?'處理中 · '+text:text;
 }
-async function work(msg,f){
+async function work(msg,f,{readOnly=false}={}){
  const trigger=workClick||(document.activeElement?.matches('button,input[type="submit"]')?document.activeElement:null);
- if(busy){
+ if(busy||(!readOnly&&prepBatchBusy())){
   const note='另一個操作仍在處理'+(workLabel?'（'+workLabel.replace(/[.…]+$/u,'')+'）':'')+'；本次未送出。完成後再試。';
   status(note,'warning',false);if(trigger&&trigger.getAttribute('aria-busy')!=='true'){workHint(trigger,note,'warning');deferredWorkHints.add(trigger);}return;
  }
@@ -4575,6 +4576,25 @@ function prepShow(n,focus=true){
 // Only the authenticated teacher's preparation state is retained in this tab.
 // Neither access/refresh tokens nor student submissions are part of the draft.
 let prepUserKey='',prepTimer=0,prepHistoryRun='',prepHistoryReplay=false, durablePrep=null, resumedMaterialSummary=null;
+// All AI/media batches share a single whole-preparation CAS snapshot.
+// A lease is tab-private, never serialized or sent with approved content.
+let prepBatchLease=null,prepCheckpointFlight=null;
+function beginPrepBatch(owner,kind){
+ if(prepBatchLease||prepCheckpointFlight||owner!==unit||!prepUserKey||!jwt||seatSession)return null;
+ const lease={owner,kind,auth:prepUserKey,teacher:slideAssetOwner,ref:durablePrep,source:owner.source,sourceControl:$('source')?.value,cancelled:false};
+ prepBatchLease=lease;return lease;
+}
+function prepBatchLive(lease){
+ return !!lease&&prepBatchLease===lease&&!lease.cancelled&&unit===lease.owner&&prepUserKey===lease.auth&&slideAssetOwner===lease.teacher&&!!jwt&&!seatSession&&durablePrep===lease.ref&&unit.source===lease.source&&($('source')?.value??(studyAudioTeacherPreview?.owner===lease.owner?studyAudioTeacherPreview.snapshot.controls.source:undefined))===lease.sourceControl;
+}
+function endPrepBatch(lease){if(prepBatchLease===lease)prepBatchLease=null;}
+function resetPrepBatch(){
+ if(prepBatchLease)prepBatchLease.cancelled=true;
+ prepBatchLease=null;
+ sceneBatchRun?.controller.abort();
+}
+function prepBatchBusy(){return !!prepBatchLease||!!prepCheckpointFlight;}
+
 function prepSnapshot(){
  return {unit,active,step:prepAt,deckIndex,goals:goalRows(),planOK,tbclReview,reviewOrder,durablePrep,
   imported:materialResult?.pageTexts?materialResult:null,fileLabel:$('file-name').textContent,
@@ -4584,7 +4604,7 @@ function prepSnapshot(){
   pending:A(unit.exam).map(x=>[pendingAssessmentAudio(x),assessmentPendingChoice.has(x)])};
 }
 async function savePrepAndLeave(){
- if(studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)||sceneBatchRun||slideGenerationActive)throw Error('批次仍在處理，請先暫停或等候完成，再暫存並離開。');
+ if(prepBatchBusy()||studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)||sceneBatchRun||slideGenerationActive)throw Error('批次仍在處理，請先暫停或等候完成，再暫存並離開。');
  const before=JSON.stringify(prepSnapshot());
  if(new TextEncoder().encode(before).length>12000000)throw Error('教材庫草稿超過 12 MB；原內容仍在此頁。請先把舊內嵌圖片移至圖片庫，再試一次。');
  const data=JSON.parse(before);
@@ -4685,7 +4705,7 @@ function storePrepDraft(){
  }catch{prepNotice('本分頁無法暫存，離開或重新整理前，請用「暫存並離開」存到教材庫。');return false;}
 }
 function prepForget(){
- clearTimeout(prepTimer);
+ resetPrepBatch();clearTimeout(prepTimer);
  try{if(prepUserKey)sessionStorage.removeItem(prepUserKey)}catch{}
  prepUserKey='';slideAssetOwner='';prepHistoryRun='';durablePrep=null;resumedMaterialSummary=null;reviewOrder=[];prepAt=1;sceneBatchRun?.controller.abort();slideMemoryCheckpoints.clear();
 }
@@ -4693,7 +4713,7 @@ function validPrepSnapshot(x){
  return x&&x.unit&&x.controls&&Array.isArray(x.unit.slides)&&Array.isArray(x.unit.study)&&Array.isArray(x.unit.exam);
 }
 function restorePrepSnapshot(x,d){
-   const u=x.unit;let pendingMaterialEdit;
+   resetPrepBatch();const u=x.unit;let pendingMaterialEdit;
    durablePrep=x.durablePrep||null;releaseEditorSnapshot=null;explicitReleaseVersion='';
    upload=null;materialResult=x.imported||null;materialRun=null;materialPending=false;$('upload').value='';
    $('file-name').textContent=x.fileLabel||'';$('material-info').replaceChildren();
@@ -4722,7 +4742,7 @@ function restorePrepSnapshot(x,d){
    return pendingMaterialEdit;
 }
 function prepBoot(id,d){
- slideAssetOwner=slideAssetId(id);
+ resetPrepBatch();slideAssetOwner=slideAssetId(id);
  prepUserKey='huayu.prep.1:'+location.pathname+':'+id;
  prepHistoryRun=crypto.randomUUID?.()||String(Date.now());
  const mount=$('prepare');
@@ -6180,12 +6200,13 @@ async function generateSlideScenarioImage(brief,signal){
 
 async function runSceneBatch(owner,phase,label,targets){
  if(sceneBatchRun||busy||mic||mediaPromise||owner!==unit)return;
+ const lease=beginPrepBatch(owner,'scene');if(!lease){status('另一項備課批次仍在處理，完成或暫停後再試。');return;}
  const controller=new AbortController(),signal=controller.signal,state=sceneBatchRun={owner,phase,controller};
- const settings=owner.slides.slice(),groups=new Map(), teacher=prepUserKey, durable={auth:teacher,durable:false,storageIssue:''};
+ const settings=owner.slides.slice(),groups=new Map(), teacher=prepUserKey, durable={auth:teacher,lease,durable:false,storageIssue:''};
  for(const s of targets){const k=sceneKey(s);if(k&&!slideHasImage(s)&&!s.scenePause){if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s);}}
  if(!sceneAssetCaches.has(owner))sceneAssetCaches.set(owner,new Map());
  const cache=sceneAssetCaches.get(owner);
- const same=()=>owner===unit&&teacher===prepUserKey&&settings.some(s=>owner.slides.includes(s));
+ const same=()=>prepBatchLive(lease)&&settings.some(s=>owner.slides.includes(s));
  const select=(rows,k)=>rows.filter(s=>owner.slides.includes(s)&&sceneKey(s)===k&&!slideHasImage(s)&&!s.scenePause);
  const update=(caption,changed=false)=>{
   if(!same())return;
@@ -6246,6 +6267,7 @@ async function runSceneBatch(owner,phase,label,targets){
    const note=label+'：'+(signal.aborted?'已停止；':safeStop?safeStop+'；':'本批已結束；')+'新增 '+done+' 頁，'+(left?'尚有 '+left+' 頁可續做。':'此批已無待做頁面。')+(failed?' '+failed+' 組未完成，請看對應頁面的原因。':'')+(durable.storageIssue?' '+durable.storageIssue:durable.durable?' 已完成圖片可從教材庫草稿接續。':'');
    update(note);status(note);
   }else if($('slide-scene-board'))sceneBoard();
+  endPrepBatch(lease);
  }
 }
 function slideProgress(completed,total,caption) {
@@ -6253,9 +6275,15 @@ function slideProgress(completed,total,caption) {
  if(p)p.textContent=caption;
  if(meter){meter.hidden=false;meter.max=Math.max(1,total);meter.value=completed;meter.setAttribute('aria-valuetext',caption);}
 }
+// This scope is independent of the changing draft revision. Exact checked
+// material/controls bind every classroom block and every await to this job.
+function classroomGenerationScope(u){
+ return JSON.stringify([active,u.title,u.source,A(u.sourceMeta),A(reviewOrder),u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,A(u.goals),A(u.tbclExtras),u.translationLanguage,prepMinuteBooks.get(u)||null,A(sourceReview.checked),sourceReview.text,$('title')?.value,$('source')?.value,$('method')?.value,$('tbcl')?.value,goalRows()]);
+}
 async function draftCheckpointKey(u) {
  if(!prepUserKey)return '';
- const raw=JSON.stringify(['content-only-3p-v5',location.pathname,active,u.title,u.source,u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE]);
+ const plan=slideMethodBlueprint(u.method,null,A(u.goals));
+ const raw=JSON.stringify(['content-only-3p-block-v1',location.pathname,active,durablePrep?.id||null,u.title,u.source,A(u.sourceMeta),A(reviewOrder),u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE,plan]);
  if(!crypto.subtle)return '';
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  return prepUserKey+':slides:v'+PPP_RULE_REVISION+'-design'+CLASSROOM_DESIGN_REVISION+'-sourcecoverage1:'+Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
@@ -6296,19 +6324,20 @@ function slideResumeButton(show,label='續跑未完成段落'){
  const b=$('resume-slide-plan');if(b){b.hidden=!show;b.textContent=label;}
 }
 async function restoreSlideCheckpoint(){
- const candidate=unit,id=active;
+ const candidate=unit,id=active,auth=prepUserKey,ref=durablePrep,scope=classroomGenerationScope(candidate);
+ const current=()=>unit===candidate&&active===id&&prepUserKey===auth&&durablePrep===ref&&classroomGenerationScope(candidate)===scope;
  const key=await draftCheckpointKey(candidate);
- if(!key)return;
+ if(!key||!current())return;
  const checkpoint=slideMemoryCheckpoints.get(key)||(candidate.slideDraftCheckpoint?.key===key?candidate.slideDraftCheckpoint.value:null)||await draftCheckpoint('read',key);
- if(busy||unit!==candidate||active!==id||prepAt!==4||!checkpoint)return;
+ if(busy||prepBatchBusy()||!current()||prepAt!==4||!checkpoint)return;
  if(checkpoint.illustrated?.length){
   showSlideCheckpoint([checkpoint.illustrated]);slideResumeButton(true,'套用已完成的文字草稿');
   slideProgress(1,1,'已讀回文字草稿。可先套用，再選要處理的情境圖階段。');
- }else if(checkpoint.stages?.length){
+ }else if(checkpoint.stages?.length||Object.keys(checkpoint.blocks||{}).length){
   const phases=slideMethodBlueprint(candidate.method,candidate.minutes,A(candidate.goals));
   const count=checkpoint.stages.filter(Boolean).length;
-  showSlideCheckpoint(checkpoint.stages,phases.flatMap(x=>x.slots).length);slideResumeButton(true);
-  slideProgress(count,phases.length,'教學內容 '+count+'／'+phases.length+' 段。已讀回生成進度。');
+  showSlideCheckpoint(classroomPartialPreview(checkpoint.stages,checkpoint.blocks),phases.flatMap(x=>x.slots).length);slideResumeButton(true);
+  slideProgress(count,phases.length,'教學內容 '+count+'／'+phases.length+' 段，另有 '+Object.keys(checkpoint.blocks||{}).length+' 個區塊已完成。已讀回生成進度。');
  }
 }
 // Find gaps only in targets actually introduced by this newly generated cycle.
@@ -6326,30 +6355,94 @@ function cycleRecurrenceGaps(phase,slides,grammar=[]){
 function isSlideServiceRepairable(e){
  return [502,504].includes(e?.status)||e?.name==='TimeoutError';
 }
-async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}}={}){
- const oldId=active,oldUnit=u;
+// Within a source-grounded dialogue/discourse phase, each model-facing slot
+// has a stable identity. The outer draftCheckpointKey SHA-256 binds the material,
+// level, method, goals and approved vocabulary; this inner fingerprint also
+// binds the exact slot source and accepted dependencies (P1 turns/scene, map).
+function classroomSlotFingerprint(phase,slot,preceding){
+ const p1=A(preceding).find(x=>x?.slotId&&x.slotId.endsWith('-s1'));
+ const map=A(preceding).find(x=>x?.discourseMap)?.discourseMap;
+ return JSON.stringify([2,phase.id,phase.cycle||0,slot.id,A(phase.targets),slot.readingLead===true,slot.readingComprehension===true,A(slot.sourceLines).map(x=>[x.sp||'',x.zh]),p1?[p1.sceneDescription,A(p1.lines).map(x=>[x.sp||'',x.zh]),A(p1.vocab).map(x=>x.w)]:null,map||null,A(preceding).map(x=>[x.slotId,A(x.questions).map(q=>[q.prompt,q.answer])])]);
+}
+function classroomSourceBlockIssue(u,phase,slot,rawRow,preceding){
+ if(!rawRow||rawRow.slotId!==slot.id||!T(rawRow.title,120)||!T(rawRow.body,2000))return '缺頁名或教師操作指引';
+ const sub={...phase,slots:[{...slot,kind:slot.step-1,originalLines:A(slot.sourceLines)}]},n=classroomGroundedSlides(u,sub,normalizedSlides([rawRow],[]))[0];
+ if(!n)return '活動區塊內容缺漏';
+ const qs=A(n.questions).filter(q=>T(q.prompt,260)&&T(q.answer,440)),key=studyReaderKey,scene=T(n.sceneDescription,450),prior=A(preceding)[0];
+ const student=T(n.studentTitle||n.title,120)+' '+T(n.studentTask,400)+' '+qs.map(q=>q.prompt).join(' ');
+ if(/(?:詞彙示範|語法教學|句型教學|篇章教學|教師(?:須|應|先|請|操作|備註|播放)|引導(?:學生|學習者)|教學(?:策略|目標|演示|操練|運用)|活動時間|參考教案|共同行動|本頁詞語：|比較句型|找出兩個句型)/u.test(student))return '學生畫面混入教師註記或任務套語';
+ if(slot.step!==3&&/任務|共同行動/u.test(T(n.studentTitle||n.title,120)))return '呈現及操練不應投影任務指令';
+ const pairKey=q=>key(q.prompt)+'|'+key(q.answer),used=new Set(A(preceding).flatMap(x=>A(x.questions).filter(q=>T(q.prompt,260)&&T(q.answer,440)).map(pairKey)));
+ if(slot.step===3&&['ppp-lex','ppp-form'].includes(phase.id)&&qs.length&&qs.every(q=>used.has(pairKey(q))))return '自主運用與前面所有問答完全重複';
+
+ if(phase.assistanceRevision===1&&!classroomTaskEnglishValid(n.studentTask,n.studentTaskEn,A(phase.targets)))return '任務中英指令未完整對應';
+ if(n.discourseMap&&(!slot.readingComprehension||!classroomDiscourseMapValid(n.discourseMap,A(phase.originalLines).length)))return '篇章圖式未完整對應原文索引';
+ if(A(slot.sourceLines).length&&slot.step!==3){const actual=A(rawRow.lines).map(l=>key((l.sp||'')+'：'+l.zh)),expected=slot.sourceLines.map(l=>key((l.sp||'')+'：'+l.zh));if(actual.join('|')!==expected.join('|'))return '原文句及說話者不符核對資料';}
+ if(['ppp-lex','ppp-form'].includes(phase.id)){
+  const targets=A(phase.targets),covers=(words,txt)=>words.every(w=>key(txt).includes(key(w))),answers=qs.map(q=>q.answer).join('');
+  if(slot.step===1&&(!scene||scene.length<15||!qs.length))return '呈現須有可畫的功能情境及教師示範問答';
+  if(slot.step===2&&(!prior||scene!==prior.sceneDescription||qs.length<2||new Set(qs.map(q=>key(q.prompt))).size<2))return '練習須沿用已核對P1情境且提供兩組不同問答';
+  if(phase.id==='ppp-lex'){
+   if(slot.step===1&&(A(n.lines).length<2||A(n.lines).length>3||!covers(targets,A(n.lines).map(l=>l.zh).join(''))||A(n.vocab).length!==targets.length||targets.some(w=>!A(n.vocab).some(v=>key(v.w)===key(w)))))return '詞彙呈現須連貫示範本組全部已核對詞';
+   if(slot.step===2&&!covers(targets,answers))return '詞彙練習須涵蓋全部已核對目標詞';
+   if(slot.step===3&&(!covers(targets,n.studentTask)||!covers(targets,answers)||!qs.some(q=>targets.some(w=>key(q.answer).includes(key(w))&&key(q.answer)!==key(w)))))return '詞彙自主運用須明列全部目標及完整詞組／句子參考';
+  }else{
+   const target=targets[0],trace=target?tbclPatternTraces(target,[]):null;
+   if(slot.step===1&&(new Set(A(n.lines).map(l=>key(l.zh))).size<2||qs.some(q=>/(?:意思|語意|語義|什麼功能|什麼用法|什麼句型)/u.test(q.prompt))))return '構式須從實際情境教師示範、至少兩句同構式，不問抽象語意';
+   if(slot.step===1&&trace&&!trace.manual&&tbclPatternTraces(target,A(n.lines).map(l=>({text:l.zh}))).strong.length<2)return '示範未提供兩句指定構式';
+   if(slot.step===3&&target&&!classroomTargetMention(target,n.studentTask))return '自主運用須明列本組構式功能';
+   if(slot.step!==1&&trace&&!trace.manual&&!tbclPatternTraces(target,qs.map(q=>({text:q.answer,role:'expected'}))).expected.length)return '練習／運用缺同一指定構式參考回應';
+  }
+  if(slot.step===3&&!classroomP3VisualTask(n.studentTask,qs[0]?.prompt))return '先觀察圖中資訊，再在新情境完成自主溝通';
+ }
+ if(phase.id==='ppp-dialog'){
+  if(slot.step===1){
+   if(!scene||new Set(A(n.lines).map(l=>T(l.sp,80)).filter(Boolean)).size<2||A(n.lines).length<2||qs.length<2||new Set(qs.map(q=>key(q.prompt))).size<2)return '呈現缺完整對話角色、場景或兩個理解線索';
+   if(phase.extensionDialogue&&(A(n.lines).length<4||A(n.lines).length>6||A(n.lines).some(l=>!T(l.sp,80))))return '延伸對話須四至六個完整話輪與角色';
+   for(const q of qs){const evidence=T(q.sourceEvidence,440);if(!evidence||!A(n.lines).some(l=>key(l.zh).includes(key(evidence)))||!key(evidence).includes(key(q.answer)))return '理解問答缺可逐字核對的原文證據';if(/為什麼|為何|什麼原因|原因是什麼/u.test(q.prompt)&&!/(?:因為|由於|原因是|為了)/u.test(evidence))return '原文沒有明示原因，請改問可確認資訊';}
+  }
+  if(slot.step===2&&(!prior||scene!==prior.sceneDescription))return '跟讀須沿用已完成的原對話場景';
+  if(slot.step===2&&phase.extensionDialogue&&(!prior||scene!==prior.sceneDescription||A(n.lines).map(l=>key((l.sp||'')+'：'+l.zh)).join('|')!==A(prior.lines).map(l=>key((l.sp||'')+'：'+l.zh)).join('|')))return '跟讀必須沿用已完成同一對話與場景';
+ }else if(phase.id==='ppp-text'){
+  if(slot.readingLead&&(!scene||!qs.length||A(n.lines).length))return '情境預測缺圖片、實際理解問題，或提前展示原文';
+  if(slot.readingComprehension&&(!qs.length||A(n.lines).length||qs.length>4))return '全文理解缺問題或數量不符';
+  if(slot.step===2){const answer=qs.map(q=>key(q.answer)).join('');if(!qs.length||A(slot.sourceLines).some(l=>!answer.includes(key(l.zh))))return '逐段問答未涵蓋本段所有原句';}
+ }
+ if(slot.step===3){if(!scene||!T(n.studentTask,400)||!classroomProductionTaskValid(n.productionTask)||!qs.length||A(n.lines).length||A(n.vocab).length||A(preceding).some(x=>T(x.sceneDescription,450)===scene))return '自主產出須具新情境、完整任務與按需參考，不能先展示例句或詞卡';if(phase.id==='ppp-text'&&A(n.productionTask.scaffold).filter(x=>T(x,200)).length<2)return '篇章自主產出缺原文兩項有序組織線索';}
+ const quote=classroomSourceQuoteIssue(sub,[n],lessonSurvey(u));if(quote)return quote;
+ return '';
+}
+function classroomPartialPreview(stages,blocks){
+ const rows=Object.values(blocks||{}).filter(x=>x&&x.row&&x.fingerprint).map(x=>x.row);
+ return A(stages).concat(rows.length?[rows]:[]);
+}
+async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=async()=>{},lease,guard}={}){
+ const same=()=>prepBatchLive(lease)&&guard();
+ const requireCurrent=()=>{if(!same())throw Error('授課設定已變更；原簡報不變。');};
+ requireCurrent();
  const ev=await lessonEvidence(u).catch(()=>({cap:u.tbcl,allow:[]}));
+ requireCurrent();
  const brief='面向學生的問題只用 TBCL 第'+ev.cap+'級以下（含本級），一次只問一件事。'+(ev.allow.length?'優先使用已核對詞：'+ev.allow.join('、')+'。':'')+'呈現與操練由教師以情境圖和限制性提問帶領，studentTask 留空；產出才寫任務。問答型練習須在 questions 提供情境 prompt 與非空 answer；對話跟讀及交換角色不硬加理解題。禁止共同行動、本頁詞語清單、同頁雙句型比較。教材原文另由系統逐段呈現，不冒稱原文。';
  const goals=A(u.goals).slice(),method=u.method,raw=T(source,40000);
  if(!raw||raw.length!==String(source).trim().length)throw Error('教材超出此生成服務可處理的長度，已保留原簡報。');
  const phases=slideMethodBlueprint(method,null,goals);
  const language=T(u.translationLanguage,20)||'en';
  const b=$('cancel-slide-plan'),control=new AbortController(),expected=phases.flatMap(x=>x.slots).length;
- const same=()=>unit===oldUnit&&active===oldId&&$('method').value===method&&$('tbcl').value===u.tbcl&&JSON.stringify(goalRows().map(x=>x.trim()).filter(Boolean))===JSON.stringify(goals)&&$('source').value.trim()===u.source;
  let last=0,current='',failure='';
- const cache=stages.slice();
+ const cache=stages.slice(),blockCache={...(blocks&&typeof blocks==='object'?blocks:{})};
  b.hidden=false;b.disabled=false;b.onclick=()=>{control.abort();b.disabled=true;};
  try{
-  showSlideCheckpoint(cache,expected);
+  showSlideCheckpoint(classroomPartialPreview(cache,blockCache),expected);
   for(const [i,fullPhase] of phases.entries()){
    const phase={...fullPhase,slots:fullPhase.slots.filter(s=>!s.sourceOnly)};
+   const splitSource=phase.pedagogyRevision===3&&['ppp-lex','ppp-form','ppp-dialog','ppp-text'].includes(phase.id);
    if(control.signal.aborted)return null;
    if(!same())throw Error('設定已變更，未取代原簡報；請重新生成。');
    if(cache[i])continue;
    current=phase.title;
    if(phase.id==='ppp-cando'){
     cache[i]=[candoReviewSlide(u,phase,goals)];
-    await onCheckpoint({stages:cache});
+    await onCheckpoint({stages:cache});requireCurrent();
     showSlideCheckpoint(cache,expected);
     slideProgress(i+1,phases.length,'教學內容 '+(i+1)+'／'+phases.length+' 段');
     continue;
@@ -6362,7 +6455,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
    async function ask(wanted,reason='',preceding=[]){
     const first=slots.find(x=>x.step===1);
     const priorIntro=first&&!wanted.some(x=>x.id===first.id)?preceding.find(x=>x.slotId===first.id):null;
-    if(phase.pedagogyRevision===3&&(['ppp-lex','ppp-form'].includes(phase.id)||phase.extensionDialogue)&&wanted.some(s=>s.step===2)&&!wanted.some(s=>s.step===1)&&!T(priorIntro?.sceneDescription,450))throw Error('P1 情境尚未核對完成，暫不生成 P2；請先續作 P1。');
+    if(phase.pedagogyRevision===3&&(['ppp-lex','ppp-form'].includes(phase.id)||phase.extensionDialogue||splitSource&&phase.id==='ppp-dialog')&&wanted.some(s=>s.step===2)&&!wanted.some(s=>s.step===1)&&!T(priorIntro?.sceneDescription,450))throw Error('P1 情境尚未核對完成，暫不生成 P2；請先續作 P1。');
     const previousMap=preceding.find(s=>s.discourseMap&&classroomDiscourseMapValid(s.discourseMap,A(phase.originalLines).length))?.discourseMap;
     const mapAnchor=previousMap?'原文篇章組織圖：'+previousMap.genre+'｜'+previousMap.nodes.map(n=>n.label+' '+n.summary).join('→'):'';
     const anchor=T([mapAnchor,...(priorIntro?[priorIntro.title,priorIntro.sceneDescription,...A(priorIntro.lines).map(l=>(l.sp?l.sp+'：':'')+l.zh),...A(priorIntro.vocab).map(w=>w.w)]:[])].filter(Boolean).join('\n'),1500);
@@ -6375,15 +6468,31 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
     const {source:phaseInput,originalLines}=classroomPhaseEvidence(u,phase,raw);
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,...(priorIntro&&T(priorIntro.sceneDescription,450)?{sceneAnchor:T(priorIntro.sceneDescription,450)}:{}),...(priorIntro&&phase.extensionDialogue?{dialogueAnchor:A(priorIntro.lines).map(l=>({sp:l.sp||'',zh:l.zh}))}:{}),slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,assistanceRevision:phase.assistanceRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&originalLines.length<=60&&JSON.stringify(originalLines).length<=10000?{originalLines,...(phase.assistanceRevision===1&&phase.id==='ppp-text'?{sourceGroups:A(phase.sourceBatches).map((rows,i,all)=>{const start=all.slice(0,i).reduce((n,g)=>n+g.length,0);return rows.map((_,j)=>start+j)})}:{})}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,...(splitSource?{blockRevision:1}:{}),...(priorIntro&&T(priorIntro.sceneDescription,450)?{sceneAnchor:T(priorIntro.sceneDescription,450)}:{}),...(priorIntro&&phase.extensionDialogue?{dialogueAnchor:A(priorIntro.lines).map(l=>({sp:l.sp||'',zh:l.zh}))}:{}),slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,assistanceRevision:phase.assistanceRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&originalLines.length<=60&&JSON.stringify(originalLines).length<=10000?{originalLines,...(phase.assistanceRevision===1&&phase.id==='ppp-text'?{sourceGroups:A(phase.sourceBatches).map((rows,i,all)=>{const start=all.slice(0,i).reduce((n,g)=>n+g.length,0);return rows.map((_,j)=>start+j)})}:{})}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    requireCurrent();if(control.signal.aborted)throw new DOMException('Aborted','AbortError');
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
     return wanted.map(x=>byId.get(x.id));
    }
    let batch;
-   try{if(slots.length<=6)batch=await ask(slots);else{batch=[];for(let j=0;j<slots.length;j+=4)batch.push(...await ask(slots.slice(j,j+4),'依同一篇原文接續',batch));}}
+   if(splitSource){
+    batch=[];
+    for(const [j,slot] of slots.entries()){
+     const fingerprint=classroomSlotFingerprint(phase,slot,batch),stored=blockCache[slot.id];
+     if(stored?.fingerprint===fingerprint&&!classroomSourceBlockIssue(u,phase,slot,stored.row,batch)){batch.push(stored.row);continue;}
+     if(stored)delete blockCache[slot.id];
+     slideProgress(i,phases.length,current+'｜區塊 '+(j+1)+'／'+slots.length+'（已保留 '+batch.length+' 個有效區塊）');
+     const [row]=await ask([slot],'只完成本區塊；其他已完成活動與原文不改',batch);
+     if(!same()||control.signal.aborted)throw Error('教材或教學設定已變更；本次區塊未儲存，原簡報不變。');
+     const invalid=classroomSourceBlockIssue(u,phase,slot,row,batch);if(invalid)throw Error('第 '+(j+1)+' 區塊：'+invalid);
+     blockCache[slot.id]={fingerprint,row};batch.push(row);
+     await onCheckpoint({stages:cache,blocks:blockCache});
+     if(!same()||control.signal.aborted)throw Error('教材或教學設定已變更；停止生成。');
+     showSlideCheckpoint(classroomPartialPreview(cache,blockCache),expected);
+    }
+   }else try{if(slots.length<=6)batch=await ask(slots);else{batch=[];for(let j=0;j<slots.length;j+=4)batch.push(...await ask(slots.slice(j,j+4),'依同一篇原文接續',batch));}}
    catch(e){
-    if(!isSlideServiceRepairable(e)||slots.length<2||control.signal.aborted)throw e;
+    if(!same()||!isSlideServiceRepairable(e)||slots.length<2||control.signal.aborted)throw e;
     slideProgress(i,phases.length,current+'：整段未完成，正在用較小批次補救…');
     batch=[];
     const mid=phase.pedagogyRevision===3?1:Math.ceil(slots.length/2);
@@ -6414,6 +6523,12 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     return '';
    };
    let norm=normalize(batch),problem=issues(batch,norm);
+   if(problem&&splitSource){
+    if(problem==='活動重複'){
+     const seen=new Set();for(let j=0;j<norm.length;j++){const k=T(batch[j]?.title,120)+'\0'+T(norm[j]?.studentTitle,120)+'\0'+A(batch[j]?.lines).map(l=>l.zh).join('|');if(seen.has(k)){delete blockCache[slots[j].id];await onCheckpoint({stages:cache,blocks:blockCache});throw Error('第 '+(j+1)+' 區塊和前面重複；其餘已核對區塊保留，可續跑此區塊。');}seen.add(k);}
+    }
+    throw Error('各區塊已保留，整組核對未通過：'+problem+'。請核對教材及活動設定，不自動重做已完成區塊');
+   }
    if(problem){
     const need=norm.length===batch.length&&phase.designRevision===CLASSROOM_DESIGN_REVISION&&['ppp-lex','ppp-form'].includes(phase.id)&&norm.some((v,j)=>phase.slots[j]?.kind===1&&A(v.questions).filter(q=>T(q.prompt,200)&&T(q.answer,200)).length<2)?slots.filter((s,j)=>phase.slots[j].kind===1&&A(norm[j]?.questions).filter(q=>T(q.prompt,200)&&T(q.answer,200)).length<2):problem==='練習缺具體提問與參考答案'&&norm.length===batch.length?slots.filter((s,j)=>phase.slots[j].kind===1&&!A(norm[j]?.questions).some(q=>T(q.prompt,200)&&T(q.answer,200))):slots;
     slideProgress(i,phases.length,current+'：正在補齊 '+need.length+' 張活動。');
@@ -6424,7 +6539,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
    if(problem)throw Error(problem);
    // One bounded improvement pass, never invalidate a usable stage on a recurrence-only failure.
    const gap=cycleRecurrenceGaps(phase,norm,grammar),gapCount=gap.words.length+gap.grammar.length;
-   if(gapCount&&['ppp-lex','ppp-form'].includes(phase.id)){
+   if(!splitSource&&gapCount&&['ppp-lex','ppp-form'].includes(phase.id)){
     const practice=slots.filter(x=>x.step===2||x.step===3);
     if(practice.length&&practice.length<=5){
      try{
@@ -6433,7 +6548,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
       const patches=new Map((await ask(practice,'複現補強：'+focus+'。保留 P1 與原教材；只用原循環的相關情境和同構式，提問與參考回應自然合用，不為次數堆疊用詞',batch)).map(x=>[x.slotId,x]));
       const candidate=batch.map(x=>patches.get(x.slotId)||x),candidateNorm=normalize(candidate),candidateGap=cycleRecurrenceGaps(phase,candidateNorm,grammar);
       if(!issues(candidate,candidateNorm)&&candidateGap.words.length+candidateGap.grammar.length<gapCount){batch=candidate;norm=candidateNorm;}
-     }catch(e){if(control.signal.aborted)return null;/* keep the validated stage on service/quality failure */}
+     }catch(e){if(control.signal.aborted)return null;requireCurrent();/* keep the validated stage on service/quality failure */}
     }
    }
    if(control.signal.aborted)return null;
@@ -6445,6 +6560,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if([0,1].includes(x.kind)&&A(x.originalLines).length&&A(phase.originalLines).length)entry.sourceCoverage={kind:phase.id.slice(4),sourceRole:'original',segmentIndex:x.segmentIndex||1,segmentTotal:x.segmentTotal||A(phase.sourceBatches).length||1,sourceKeys:(phase.designRevision===CLASSROOM_DESIGN_REVISION?A(x.originalLines):phase.originalLines).map(l=>studyReaderKey((l.sp||'')+'：'+l.zh))};
     if(x.kind===0&&(remainingGap.words.length||remainingGap.grammar.length))entry.lessonTiming.recurrenceMissing=[...remainingGap.words,...remainingGap.grammar];
     if(phase.extensionDialogue){entry.title='情境對話（延伸教材，非教材原文）｜'+entry.title;entry.studentTitle='情境對話（延伸教材，非教材原文）｜'+entry.studentTitle;entry.sourceCoverage={kind:'dialogue-extension',sourceRole:'extension'};}
+    if(splitSource&&phase.id==='ppp-dialog'&&x.kind===0){const evidence=A(entry.questions).filter(q=>T(q.sourceEvidence,440)).map((q,i)=>'第 '+(i+1)+' 題原文依據：'+q.sourceEvidence);if(evidence.length)entry.teacherNotes=[T(entry.teacherNotes,1200),'教師請核對理解問題與原文線索，避免無根據的因果推論。',...evidence].filter(Boolean).join('\n');}
     if(phase.id==='ppp-dialog'&&x.kind===0)entry.teacherGuide={lead:'請先讓學生不看文本聽這段對話。',steps:['先聽本頁完整對話；有核准音檔可播放，沒有則由老師朗讀。','再打開對話文本，搭配文本聽一次。','依序提問，請學生用本頁對話的線索回答。']};
     if(phase.id==='ppp-dialog'&&x.kind===1){
      entry.lines=(phase.designRevision===CLASSROOM_DESIGN_REVISION&&!phase.extensionDialogue?A(x.originalLines):A(norm.find((_,i)=>phase.slots[i].kind===0)?.lines)).map(l=>({...l}));
@@ -6455,27 +6571,29 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if(phase.assistanceRevision===1&&x.kind!==2)delete entry.studentTaskEn;
     if(earlier.has(entry.title+'\0'+(entry.studentTitle||'')+'\0'+A(entry.lines).map(l=>l.zh).join('|')))throw Error('與前一段活動重複');return entry;
    });
-   let aiIndex=0;cache[i]=fullPhase.slots.map(slot=>slot.sourceOnly?(slot.sourcePractice?classroomSourcePracticeSlide(u,fullPhase,slot,goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(u,fullPhase,slot,goals):classroomSourceExampleSlide(u,fullPhase,slot,goals)):ready[aiIndex++]);if(fullPhase.assistanceRevision===1&&fullPhase.id==='ppp-text'){const mapPage=cache[i].find(s=>s.discourseMap),reading=cache[i].find(s=>s.lessonTiming?.readingStage==='source');if(mapPage&&reading){reading.discourseMap=mapPage.discourseMap;reading.discourseMapSourceLineCount=A(fullPhase.originalLines).length;let sourceIndex=0;for(const page of cache[i].filter(s=>s.lessonTiming?.readingStage==='source')){page.sourceLineIndices=A(page.lines).map(()=>sourceIndex++);}delete mapPage.discourseMap;for(const s of cache[i].filter(v=>['P2','P3'].includes(v.lessonTiming?.stage)&&v.lessonTiming?.coverageKind!=='source-practice')){s.discourseMapRef=reading.lessonTiming.groupKey;s.teacherNotes=[T(s.teacherNotes,1600),'需要時回查 P1 原文閱讀的篇章結構圖，依同一組織方式'+(s.lessonTiming.stage==='P2'?'重構原文。':'在平行情境表達。')].filter(Boolean).join('\n');}}}await onCheckpoint({stages:cache});
-   showSlideCheckpoint(cache,expected);
+   let aiIndex=0;cache[i]=fullPhase.slots.map(slot=>slot.sourceOnly?(slot.sourcePractice?classroomSourcePracticeSlide(u,fullPhase,slot,goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(u,fullPhase,slot,goals):classroomSourceExampleSlide(u,fullPhase,slot,goals)):ready[aiIndex++]);if(fullPhase.assistanceRevision===1&&fullPhase.id==='ppp-text'){const mapPage=cache[i].find(s=>s.discourseMap),reading=cache[i].find(s=>s.lessonTiming?.readingStage==='source');if(mapPage&&reading){reading.discourseMap=mapPage.discourseMap;reading.discourseMapSourceLineCount=A(fullPhase.originalLines).length;let sourceIndex=0;for(const page of cache[i].filter(s=>s.lessonTiming?.readingStage==='source')){page.sourceLineIndices=A(page.lines).map(()=>sourceIndex++);}delete mapPage.discourseMap;for(const s of cache[i].filter(v=>['P2','P3'].includes(v.lessonTiming?.stage)&&v.lessonTiming?.coverageKind!=='source-practice')){s.discourseMapRef=reading.lessonTiming.groupKey;s.teacherNotes=[T(s.teacherNotes,1600),'需要時回查 P1 原文閱讀的篇章結構圖，依同一組織方式'+(s.lessonTiming.stage==='P2'?'重構原文。':'在平行情境表達。')].filter(Boolean).join('\n');}}}if(splitSource)for(const slot of slots)delete blockCache[slot.id];await onCheckpoint({stages:cache,blocks:blockCache});requireCurrent();
+   showSlideCheckpoint(classroomPartialPreview(cache,blockCache),expected);
    slideProgress(i+1,phases.length,'教學內容 '+(i+1)+'／'+phases.length+' 段');
   }
-  const completed=cache.flat(),coverage=classroomCoverageProblem(u,completed);if(coverage)throw Error(coverage);
+  requireCurrent();const completed=cache.flat(),coverage=classroomCoverageProblem(u,completed);if(coverage)throw Error(coverage);
   return completed;
  }catch(e){
   if(control.signal.aborted)return null;
+  requireCurrent();
   if(e?.name==='TimeoutError'||e?.status===504)failure='等待服務逾時';
   else if(e?.status===502)failure='生成服務未回傳可用的完整內容'+(e.code?'（'+e.code+'）':'');
   else if(e?.status===404)failure='找不到簡報生成服務';
   else if(e?.status===400)failure=describeSlideRequestRejection(e);
   else if(e?.status||e instanceof TypeError){
    try{await guardedGeneration(()=>Promise.reject(e),'簡報生成',{retained:'',signal:control.signal});}catch(x){failure=x.message;}
+   requireCurrent();
   }else failure=e?.message||'未完成';
   const detail=(current?current+'：':'')+failure;
-  showSlideCheckpoint(cache,expected,detail);
-  const canResume=cache.some(Boolean)&&![400,401,403,404].includes(e?.status);
-  slideProgress(cache.filter(Boolean).length,phases.length,'已完成 '+cache.filter(Boolean).length+'／'+phases.length+' 段，原簡報未變更。');
+  showSlideCheckpoint(classroomPartialPreview(cache,blockCache),expected,detail);
+  const canResume=(cache.some(Boolean)||Object.keys(blockCache).length>0)&&![400,401,403,404].includes(e?.status);
+  slideProgress(cache.filter(Boolean).length,phases.length,'已完成 '+cache.filter(Boolean).length+'／'+phases.length+' 段，另有 '+Object.keys(blockCache).length+' 個區塊已完成暫存，原簡報未變更。');
   slideResumeButton(canResume);throw Error(detail+'。原簡報未變更。'+(canResume?'已完成段落已保留，可續跑。':''));
- }finally{b.hidden=true;b.onclick=null;if(control.signal.aborted){slideResumeButton(true);slideProgress(cache.filter(Boolean).length,phases.length,'已停止。原簡報不變，可從未完成段接續。');}}
+ }finally{b.hidden=true;b.onclick=null;if(control.signal.aborted&&same()){slideResumeButton(true);slideProgress(cache.filter(Boolean).length,phases.length,'已停止。原簡報不變，可從未完成段接續。');}}
 }
 
 // Keep the assisted draft's student-facing question and listening script distinct.
@@ -6841,7 +6959,7 @@ function teacher(d,authenticatedTeacher){
  function verifyMaterialLimit(){if(materialPending)throw Error('系統正在處理教材；完成後再核對。');if(sourceForAI().length>40000||unit.source.length>40000)throw Error('教材已完整讀取。請從教材區選一個分析段落，或保留需要備課的文字。');}
  on('analyze',()=>work('AI 正在讀教材與擬定三項目標…',async()=>{takeHeader();verifyMaterialLimit();await prepareGoals()}));
  async function slideWork(buttonId,run){
-  if(busy||mic||mediaPromise){if(!slideGenerationActive)slideFeedback('另一項作業正在進行，完成後再試。');return;}
+  if(prepBatchBusy()||busy||mic||mediaPromise){if(!slideGenerationActive)slideFeedback('另一項作業正在進行，完成後再試。');return;}
   takeHeader();
   const problem=slidePrerequisite();
   if(problem){slideFeedback(problem.message,'error',problem);return;}
@@ -6878,20 +6996,28 @@ function teacher(d,authenticatedTeacher){
   if(scope==='slides'&&unit.fromOriginal){showStage('materials');status('此單元沿用已匯入簡報，可直接編修。');return;}
   const existing=A(unit[scope]).length;
   if(scope==='slides'){
-   const u=unit,key=await draftCheckpointKey(u), prior=slideMemoryCheckpoints.get(key)||(u.slideDraftCheckpoint?.key===key?u.slideDraftCheckpoint.value:null)||await draftCheckpoint('read',key)||{}, durable={auth:prepUserKey,durable:false,storageIssue:''};
-   if(existing&&!prior.stages?.length&&!prior.illustrated?.length&&!confirm('只重做互動簡報草稿；完成前不會取代現有簡報。繼續嗎？'))return;
-   slideResumeButton(false);
-   const checkpoint=async()=>{if(!await checkpointFullStudyBatch(u,durable,{markReview:false}))throw Error(durable.storageIssue||'私有簡報草稿暫存未確認；保留本頁已完成階段。');};
+   const u=unit,lease=beginPrepBatch(u,'classroom-generation');if(!lease)throw Error('另一項備課批次仍在處理，請暫停或完成後再生成。');
+   const scope=classroomGenerationScope(u),guard=()=>prepBatchLive(lease)&&classroomGenerationScope(u)===scope;
+   const requireCurrent=()=>{if(!guard())throw Error('授課設定已變更；原簡報不變。');};
+   const durable={auth:prepUserKey,lease,durable:false,storageIssue:''};
+   try{
+   // Establish the private draft identity first. The identity (not its changing
+   // revision) participates in the checkpoint key across browsers/devices.
+   const checkpoint=async()=>{requireCurrent();if(!await checkpointFullStudyBatch(u,durable,{markReview:false}))throw Error(durable.storageIssue||'私有簡報草稿暫存未確認；保留本頁已完成階段。');requireCurrent();};
    await checkpoint();
+   const key=await draftCheckpointKey(u);requireCurrent();
+   const prior=slideMemoryCheckpoints.get(key)||(u.slideDraftCheckpoint?.key===key?u.slideDraftCheckpoint.value:null)||await draftCheckpoint('read',key)||{};requireCurrent();
+   if(existing&&!prior.stages?.length&&!Object.keys(prior.blocks||{}).length&&!prior.illustrated?.length&&!confirm('只重做互動簡報草稿；完成前不會取代現有簡報。繼續嗎？'))return;
+   slideResumeButton(false);
    async function persist(update){
-    Object.assign(prior,update);if(key){slideMemoryCheckpoints.set(key,prior);u.slideDraftCheckpoint={key,value:prior};}
-    await draftCheckpoint('save',key,prior);
-    // Only completed, validated phases are durable. Incomplete raw model
-    // output is never presented or saved as a usable teaching slide.
+    requireCurrent();Object.assign(prior,update);if(key){slideMemoryCheckpoints.set(key,prior);u.slideDraftCheckpoint={key,value:prior};}
+    await draftCheckpoint('save',key,prior);requireCurrent();
+    // Completed phases and independently validated source blocks are durable;
+    // a partial checkpoint remains a private preview, never a released deck.
     await checkpoint();
    }
-   const baseRun=prior.illustrated?.length?prior.illustrated:await generateMethodSlides(u,tbclDraftSource(sourceForAI(),A(u.tbclExtras)),{stages:prior.stages,onCheckpoint:persist});
-   if(!baseRun)return;
+   const baseRun=prior.illustrated?.length?prior.illustrated:await generateMethodSlides(u,tbclDraftSource(sourceForAI(),A(u.tbclExtras)),{stages:prior.stages,blocks:prior.blocks,onCheckpoint:persist,lease,guard});
+   requireCurrent();if(!baseRun)return;
    const run=recoverDeckSceneBriefs(lessonPlanSlots(baseRun),u.slides);
 
    u.slides=run;prepMinuteEdits.delete(u);u.tbclConfirmed=true;deckIndex=0;slideDirtyUnits.add(u);slideEditMode=false;$('reviewed').checked=false;
@@ -6901,10 +7027,11 @@ function teacher(d,authenticatedTeacher){
    // the fully applied slide deck is itself saved and read back.
    delete u.slideDraftCheckpoint;
    const saved=storePrepDraft();let durableNote='';
-   try{await checkpoint();if(key){slideMemoryCheckpoints.delete(key);await draftCheckpoint('remove',key);}}catch(e){if(key)u.slideDraftCheckpoint={key,value:prior};storePrepDraft();durableNote=' '+T(e.message,200);}
+   try{await checkpoint();if(key){slideMemoryCheckpoints.delete(key);await draftCheckpoint('remove',key);requireCurrent();}}catch(e){if(!guard())throw e;if(key)u.slideDraftCheckpoint={key,value:prior};storePrepDraft();durableNote=' '+T(e.message,200);}
    if(!durableNote&&durable.durable)durableNote=' 已同步暫存至教材庫，可從其他分頁或裝置接續。';
    const gaps=run.reduce((n,s)=>n+A(s.lessonTiming?.recurrenceMissing).length,0);
    status('已生成 '+run.length+' 張完整教材簡報文字草稿。'+(gaps?'有 '+gaps+' 個詞句尚缺參考回應，請在教案查看複現補強結果。':'')+'情境圖可分階段處理。'+(saved?'':' 此分頁無法自動暫存；離開前請用「暫存並離開」。')+durableNote+' 自學和評量未更動。');return;
+   }finally{endPrepBatch(lease);}
   }
   if(existing&&scope!=='study'&&!confirm('只重做這個工作區的草稿，會取代目前未儲存的內容。繼續嗎？')){if(scope==='study')studyGenerationNote('已取消，原有草稿未更動。');return;}
   if(scope==='study'){
@@ -6951,7 +7078,7 @@ function teacher(d,authenticatedTeacher){
  function startSlideGeneration(buttonId){return generateOne('slides',(_,run)=>slideWork(buttonId,run));}
  on('generate',()=>startSlideGeneration('generate'));on('study-generate',async()=>{
   const b=$('study-generate');
-  if(busy||mic||mediaPromise||studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)){studyGenerationNote('有其他作業進行中，請完成後再生成。');return;}
+  if(prepBatchBusy()||busy||mic||mediaPromise||studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)){studyGenerationNote('有其他作業進行中，請完成後再生成。');return;}
   b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='正在生成自學草稿…';studyGenerationNote('正在依已核對的教材生成自學草稿。');
   try{await generateOne('study');const note=$('note')?.textContent;if(note?.startsWith('未完成：'))studyGenerationNote(note);}
   finally{b.disabled=false;b.removeAttribute('aria-busy');b.textContent='依核對教材生成自學草稿';syncStudyReferenceChoice();}
@@ -7016,7 +7143,7 @@ function teacher(d,authenticatedTeacher){
  });});
 
 }
-function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=null;explicitReleaseVersion='';delete unit.materialLibraryId;delete unit.sourceAttribution;
+function newSource(t,name,sections=[]){resetPrepBatch();durablePrep=null;releaseEditorSnapshot=null;explicitReleaseVersion='';delete unit.materialLibraryId;delete unit.sourceAttribution;
  delete unit.materialReviewAudit;delete unit.sourceRawReview;
  if(sections.length){
   const raw=A(materialResult?.pageTexts).length?materialResult.text:sections.map(x=>x.text).join('\n\n');
@@ -7024,7 +7151,7 @@ function newSource(t,name,sections=[]){durablePrep=null;releaseEditorSnapshot=nu
   const excluded=[...A(materialResult?.prepared?.removedItems),...c.ignored];
   if(excluded.length){unit.sourceRawReview=raw;unit.materialReviewAudit={mode:'import',omitted:excluded};sections=c.sections;t=formatMaterialSections(sections);}
  }
- tbclReview=null;unit.tbcl='';unit.level='';unit.tbclTheme='';unit.tbclThemes=[];unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];delete unit.slideDraftCheckpoint;delete unit.studyAudioScope;delete unit.studyAudioNextAt;planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
+ tbclReview=null;unit.tbcl='';unit.level='';unit.tbclTheme='';unit.tbclThemes=[];unit.tbclExtras=[];unit.tbclConfirmed=false;unit.sourceMeta=toSourceMeta(sections);sourceReview={text:null,parts:[],checked:[],at:0};unit.sourceChecked=false;unit.source=t;unit.title=name.replace(/\.[^.]+$/,'').slice(0,120);unit.goal='';unit.goals=[];unit.evidence='';unit.fromOriginal=false;unit.textLines=[];unit.slides=[];unit.study=[];unit.exam=[];delete unit.slideDraftCheckpoint;delete unit.studyDraftCheckpoint;delete unit.studyAudioScope;delete unit.studyAudioNextAt;planOK=false;syncHeader();renderItems();drawDeck();$('reviewed').checked=false}
 function standaloneMaterialData(){
  const title=T($('title').value,120)||T(unit.title,120),source=$('source').value.trim();
  if(!title||!source||sourceReview.text!==source||!sourceReview.parts.length||!sourceReview.checked.every(Boolean)||$('source-sections').querySelector('.unit-editor,.material-structure-form'))throw Error('請填教材名稱、套用文字修改並完成全部分區核對，再存入教材庫。');
@@ -7548,7 +7675,7 @@ function slideDirectTitle(s){
 }
 function normalizedSlideQuestions(value){
  return A(value).filter(q=>q&&typeof q==='object').map(q=>({
-  prompt:T(q.prompt??q.q,800),answer:T(q.answer??q.a,1200),...Object.fromEntries(['promptPy','promptTr','answerPy','answerTr'].filter(k=>T(q[k],1600)).map(k=>[k,k.endsWith('Tr')?slideEnglish(q[k],k==='promptTr'?(q.prompt??q.q):(q.answer??q.a)):T(q[k],1600)])),
+  prompt:T(q.prompt??q.q,800),answer:T(q.answer??q.a,1200),...(T(q.sourceEvidence,440)?{sourceEvidence:T(q.sourceEvidence,440)}:{}),...Object.fromEntries(['promptPy','promptTr','answerPy','answerTr'].filter(k=>T(q[k],1600)).map(k=>[k,k.endsWith('Tr')?slideEnglish(q[k],k==='promptTr'?(q.prompt??q.q):(q.answer??q.a)):T(q[k],1600)])),
   ...(okAudio(q.promptVoice)?{promptVoice:q.promptVoice}:{}),...(okAudio(q.answerVoice)?{answerVoice:q.answerVoice}:{})
  })).filter(q=>q.prompt);
 }
@@ -8123,7 +8250,7 @@ function studyApprovedSlideReference(d){
 function syncStudyReferenceChoice(){
  const input=$('study-use-slides'),note=$('study-reference-state');if(!input||!note)return;
  const owner=unit,available=studyApprovedSlideReference(owner);
- input.disabled=!available;input.checked=available&&(studyReferenceChoices.get(owner)!==false);
+ input.disabled=!available;const savedChoice=owner.studyDraftCheckpoint?.revision===STUDY_BLOCK_REVISION?owner.studyDraftCheckpoint.useSlides:undefined;input.checked=available&&(studyReferenceChoices.has(owner)?studyReferenceChoices.get(owner)!==false:savedChoice!==false);
  input.onchange=()=>{studyReferenceChoices.set(owner,input.checked);syncStudyReferenceChoice();};
  note.textContent=available?(input.checked?'將依核准簡報與完整原教材逐組轉化，已完成自學不重做。':'此次僅依完整核對教材設計，不帶入簡報。'):'尚無可沿用的核准簡報；仍可依完整核對教材獨立生成，未核准的簡報不會帶入。';
 }
@@ -8637,7 +8764,7 @@ function slideGlossApprovalPayload(d){
   }
   return terms.length?{...transport,slideKeywordGloss:terms}:transport;
  });
- const packet={...d,slides,study:studyGlossActivities(d.study)};delete packet.studyAudioNextAt;delete packet.studyAudioScope;delete packet.slideDraftCheckpoint;
+ const packet={...d,slides,study:studyGlossActivities(d.study)};delete packet.studyAudioNextAt;delete packet.studyAudioScope;delete packet.slideDraftCheckpoint;delete packet.studyDraftCheckpoint;
  if(new TextEncoder().encode(JSON.stringify(packet)).length>1850000)throw Error('本單元的圖音與語言輔助超過後台容量；請縮小檔案後再儲存。');
  return packet;
 }
@@ -9905,7 +10032,7 @@ window.huayuBandDraftContext=function(u){
 function bandBlueprintPanel(){
  const el=document.createElement('section');el.className='goal-block';el.dataset.examBlueprint='';el.innerHTML='<label class="field">參照 Band<select data-exam-band aria-label="參照 Band"><option value="A">Band A／A1–A2</option><option value="B">Band B／B1–B2</option></select></label><p class="small" data-band-status role="status"></p>';
  const select=el.querySelector('[data-exam-band]');select.value=bandSelected(unit);
- select.onchange=()=>{if(busy){select.value=bandSelected(unit);return;}unit.examBand=select.value;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-band]')?.focus();};
+ select.onchange=()=>{if(prepBatchBusy()||busy){select.value=bandSelected(unit);return;}unit.examBand=select.value;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-band]')?.focus();};
  const b=bandSelected(unit),p=BAND_BLUEPRINT[b],opt=el.querySelector('[data-band-status]');
  opt.textContent=bandChosenLevel(unit,b)?'教材難度固定：'+unit.level+'（TBCL '+unit.tbcl+'） · 題型參照 Band '+b+'。改 Band 或題數不改教材難度。':'請先回備課核對教師預選的教材級別。';
  return el;
@@ -10433,10 +10560,16 @@ function studyAudioBatchItems(d,{includeSilent=false}={}){
    if(studyOriginalAudioMatches(stored,part.text,reader)){readyCount++;continue;}
    if(stored?.base===part.text&&stored.audioStatus!=='pending'&&(!stored.voice||stored.voice===voice)&&(!stored.voiceName||stored.voiceName===STUDY_TAIWAN_VOICES[voice])&&ids(stored).length){ready(part.text,stored.voice===voice?voice:'',ids(stored));continue;}
    let observed=stamp(stored);
-   const assign=(list,status)=>{v.cycleVoice={...v.cycleVoice,[part.slot]:{base:part.text,voice,voiceName:STUDY_TAIWAN_VOICES[voice],audioStatus:status,playlistIds:list}};observed=stamp(v.cycleVoice[part.slot]);};
-   tasks.push({kind:'cycle',item:v,label:'第 '+(i+1)+' 組情境問答 '+part.slot,parts:studySpeechSegments(part.text,voice),
+   let segments=[],blocked='';
+   try{if(!part.text||part.text.length>200)throw Error('情境問答單句須為1–200字，請先核對文字。');segments=studySpeechSegments(part.text,voice,{max:4});if(!segments.length||segments.length>4)throw Error('情境問答最多4個音檔片段。');}catch(e){blocked=e.message;}
+   // The formal media guard requires 1–4 owned IDs for every cycleVoice entry.
+   // Pending exact segments live only in private audioJobAssets; omit the slot
+   // until all have been read back. Never checkpoint an empty playlist.
+   const omit=()=>{if(v.cycleVoice&&Object.hasOwn(v.cycleVoice,part.slot)){const next={...v.cycleVoice};delete next[part.slot];if(Object.keys(next).length)v.cycleVoice=next;else delete v.cycleVoice;}observed=stamp(v.cycleVoice?.[part.slot]);};
+   const assign=list=>{if(!Array.isArray(list)||list.length<1||list.length>4||teacherStudyStorageIds(list).length!==list.length)throw Error('情境問答音檔尚未完成讀回。');v.cycleVoice={...v.cycleVoice,[part.slot]:{base:part.text,voice,voiceName:STUDY_TAIWAN_VOICES[voice],audioStatus:'ready',playlistIds:list}};observed=stamp(v.cycleVoice[part.slot]);};
+   tasks.push({kind:'cycle',item:v,label:'第 '+(i+1)+' 組情境問答 '+part.slot,parts:segments,blocked,
     current:()=>d.study.includes(v)&&studyCycleVoiceParts(v.material).some(q=>q.slot===part.slot&&q.text===part.text&&q.voice===voice)&&stamp(v.cycleVoice?.[part.slot])===observed,
-    prepare:()=>assign([],'pending'),apply:list=>{assign(list,'ready');storeKnown(part.text,voice,list);},reuse:()=>known.get(studySpeechKey(part.text,voice))});
+    prepare:omit,apply:list=>{assign(list);storeKnown(part.text,voice,list);},reuse:()=>{const list=known.get(studySpeechKey(part.text,voice));return list?.length<=4?list:null;}});
   }
   const e=T(v.example,1200);
   if(e){
@@ -10485,11 +10618,13 @@ async function studyBatchState(action,scope,run=null,total=null,done=null,detail
 const studyAudioPacing=new Map();
 async function studyAudioRun(d,tasks,paint=()=>{},afterItem=null){
  if(studyAudioRuns.has(d)||!tasks.length)return false;
- const auth=prepUserKey,run={stop:false,done:0,caption:'',auth,durable:false,storageIssue:''};studyAudioRuns.set(d,run);
+ const parent=afterItem?studyFullCourseRuns.get(d):null,lease=parent?.lease||beginPrepBatch(d,'study-audio'),ownsLease=!parent;
+ if(!prepBatchLive(lease)){if(ownsLease&&lease)endPrepBatch(lease);throw Error('另一項備課批次仍在處理，完成或暫停後再試。');}
+ const auth=prepUserKey,run={stop:false,done:0,caption:'',auth,lease,durable:false,storageIssue:''};studyAudioRuns.set(d,run);
  let failure=null,progressFailure=null,claimed=false,scope='',lastTick=0,currentLabel='開始合成',localOK=false;
  const blocked=[];
  const report=s=>{run.caption=s;showStudyAudioNotice(d,s);paint(s);};
- const queueId=crypto.randomUUID(),live=()=>unit===d&&prepUserKey===auth;
+ const queueId=crypto.randomUUID(),live=()=>prepBatchLive(lease);
  // Every paid clip and completed slot must be checkpointed before another
  // request. On a revision conflict or an unconfirmed save stop rather than
  // continue spending quota or overwrite work from a second tab.
@@ -10551,6 +10686,7 @@ async function studyAudioRun(d,tasks,paint=()=>{},afterItem=null){
       if(!verifiedAzureStudyAudio(response,part))throw Error('未收到指定臺灣華語聲線的可播放 Azure MP3 音檔。');
       audio=response.audio;
      }
+     if(!live()||!t.current())throw Error('教材或登入已切換；未儲存到其他教材。');
      id=await storeActivityMedia(audio,{scope:'study'});
      if(!activityMediaId(id))throw Error('後台未確認音檔已儲存。');
      if(!anchor||!d.study.includes(anchor)||!live())throw Error('教材已切換；已寫入的音檔未套用至其他教材。');
@@ -10569,7 +10705,7 @@ async function studyAudioRun(d,tasks,paint=()=>{},afterItem=null){
   }
  }catch(e){failure=e;if(live()&&d.studyAudioNextAt>Date.now()&&!run.storageIssue&&[429,502,503].includes(e?.status))try{await checkpoint()}catch{};}finally{
   if(live()&&(run.done||localOK))localOK=checkpointStudyAudio(d)||localOK;
-  if(claimed){
+  if(claimed&&prepUserKey===auth&&slideAssetOwner===lease.teacher&&jwt&&!seatSession){
    const outcome=failure||run.done<tasks.length?'pause':'done';
    try{
     const end=await studyBatchState(outcome,scope,queueId,tasks.length,run.done,T(currentLabel,120));
@@ -10577,7 +10713,7 @@ async function studyAudioRun(d,tasks,paint=()=>{},afterItem=null){
     progressFailure=null;
    }catch(e){progressFailure=e;}
   }
-  studyAudioRuns.delete(d);
+  studyAudioRuns.delete(d);if(ownsLease)endPrepBatch(lease);
  }
  const remaining=Math.max(0,tasks.length-run.done);
  const note='音檔已備妥 '+run.done+'／'+tasks.length+' 項'+(run.done?'（已驗證媒體庫讀回）':'')+'。'
@@ -10594,11 +10730,16 @@ const studyAudioNotices=new WeakMap(), studyFullCourseRuns=new WeakMap(), studyF
 // revision-checked preparation draft. Any ambiguous/concurrent write disables
 // automatic server checkpoints; the teacher retains the local draft.
 async function checkpointFullStudyBatch(d,run,{markReview=true}={}){
- if(unit!==d||prepUserKey!==run.auth)return false;
+ const lease=run.lease||null,teacher=slideAssetOwner,source=d.source;
+ const sourceControl=()=>$('source')?.value??(studyAudioTeacherPreview?.owner===d?studyAudioTeacherPreview.snapshot.controls.source:undefined);
+ const originalControl=sourceControl();
+ const live=()=>unit===d&&prepUserKey===run.auth&&slideAssetOwner===teacher&&d.source===source&&sourceControl()===originalControl&&!!jwt&&!seatSession&&(lease?prepBatchLive(lease):!prepBatchLease);
+ if(!live()||prepCheckpointFlight){run.durable=false;run.storageIssue='另一項備課批次或草稿身分已切換；未繼續送出。';return false;}
+ const flight={};prepCheckpointFlight=flight;
  const saveLocal=()=>markReview?checkpointStudyAudio(d):storePrepDraft();
- saveLocal();
- if(run.storageIssue)return false;
  try{
+  if(run.storageIssue)return false;
+  saveLocal();
   const ref=durablePrep,preview=studyAudioTeacherPreview;
   const snapshot=$('reviewed')?prepSnapshot():preview?.owner===d&&preview.auth===run.auth?{...preview.snapshot,unit:d,saved:false}:null;
   if(!snapshot)throw Error('無法確認草稿');
@@ -10606,14 +10747,18 @@ async function checkpointFullStudyBatch(d,run,{markReview=true}={}){
   if(new TextEncoder().encode(JSON.stringify(data)).length>12000000)throw Error('草稿過大');
   const saved=await api('prep_drafts',{p_action:'save',p_id:ref?.id||null,p_revision:ref?.revision||null,p_data:data});
   if(!slideAssetId(saved?.id)||!Number.isInteger(saved?.revision)||saved.revision<1||ref&&(saved.id!==ref.id||saved.revision!==ref.revision+1))throw Error('未確認草稿儲存');
-  if(unit!==d||prepUserKey!==run.auth||durablePrep!==ref)throw Error('草稿身分或版本已切換');
-  durablePrep={id:saved.id,revision:saved.revision};run.durable=true;run.lastSaved=JSON.stringify(studyDraftCanonical(data));
+  if(!live()||durablePrep!==ref)throw Error('草稿身分或版本已切換');
+  const savedRef={id:saved.id,revision:saved.revision};
+  durablePrep=savedRef;if(lease)lease.ref=savedRef;
+  run.durable=false;const expected=JSON.stringify(studyDraftCanonical(data));
   if(preview?.owner===d&&preview.auth===run.auth)preview.snapshot.durablePrep=durablePrep;
   saveLocal();
   const proof=await api('prep_drafts',{p_action:'read',p_id:saved.id});
-  if(proof?.id!==saved.id||proof.revision!==saved.revision||JSON.stringify(studyDraftCanonical(proof.snapshot))!==run.lastSaved)throw Error('草稿讀回未確認一致');
- }catch(e){run.storageIssue=e?.code==='40001'?'另一分頁已更新教材庫草稿，未覆蓋；請保留此分頁並比對。':'教材庫暫存未確認；請保留此分頁並手動暫存。';}
- return !run.storageIssue&&run.durable===true;
+  if(!live()||durablePrep!==savedRef||proof?.id!==saved.id||proof.revision!==saved.revision||JSON.stringify(studyDraftCanonical(proof.snapshot))!==expected)throw Error('草稿讀回未確認一致');
+  run.lastSaved=expected;run.durable=true;
+ }catch(e){run.durable=false;run.storageIssue=(e?.code==='40001'||e?.status===409)?'另一分頁已更新教材庫草稿，未覆蓋；請保留此分頁並比對。':'教材庫暫存未確認；請保留此分頁並手動暫存。';}
+ finally{if(prepCheckpointFlight===flight)prepCheckpointFlight=null;}
+ return !run.storageIssue&&run.durable===true&&live();
 }
 function studyGuideBatchItems(d){
  return A(d.study).map((row,index)=>({row,index})).filter(t=>studyGuidanceEmpty(t.row.material).length>0);
@@ -10622,18 +10767,18 @@ async function runStudyGuideBatch(d,run,report,checkpoint){
  const pending=studyGuideBatchItems(d);let complete=0,lastSent=0;
  const issues=[];
  for(const {row,index} of pending){
-  if(run.stop||d!==unit||prepUserKey!==run.auth)break;
+  if(run.stop||!prepBatchLive(run.lease))break;
   if(!d.study.includes(row))continue;
   if(!studyGuidanceEmpty(row.material).length){complete++;continue;}
   if(!T(row.prompt,800)){issues.push('第 '+(index+1)+' 題缺學生提問');continue;}
   const delay=lastSent+2200-Date.now();if(delay>0)await new Promise(resolve=>setTimeout(resolve,delay));
-  if(run.stop||d!==unit||prepUserKey!==run.auth)break;
+  if(run.stop||!prepBatchLive(run.lease))break;
   report('引導處理中 '+(complete+1)+'／'+pending.length+'：第 '+(index+1)+' 題。');
   lastSent=Date.now();
   try{
-   await regenerateStudyGuidance(row,d,true,{onlyBlank:true});complete++;
+   await regenerateStudyGuidance(row,d,true,{onlyBlank:true});
    if(!await checkpoint())throw Object.assign(Error(run.storageIssue||'教材庫暫存未確認'),{code:'checkpoint_failed'});
-   report('引導已備妥 '+complete+'／'+pending.length+' 項。');
+   complete++;report('引導已備妥 '+complete+'／'+pending.length+' 項。');
   }catch(e){
    issues.push('第 '+(index+1)+' 題：'+T(e.message,150));
    // A quota, network or authorization interruption applies to the remaining
@@ -10663,13 +10808,14 @@ function mountStudyAudioBatch(head,d){
   stop.hidden=!run;stop.disabled=!!run?.stop;
  };
  const go=srButton('',async()=>{
-  if(studyFullCourseRuns.has(d)||studyAudioRuns.has(d)||busy||mic||mediaPromise){tell('另一項工作仍在進行，完成或暫停後再試。');return;}
+  if(prepBatchBusy()||studyFullCourseRuns.has(d)||studyAudioRuns.has(d)||busy||mic||mediaPromise){tell('另一項工作仍在進行，完成或暫停後再試。');return;}
   const guideCount=guide.checked?studyGuideBatchItems(d).length:0,needsGuide=guideCount>0;
   let count=0,existingAudio=0;
   try{if(audio.checked){const inventory=studyAudioBatchItems(d,{includeSilent:includeSilent.checked});count=inventory.length;existingAudio=inventory.readyCount;}if(needsGuide){takeHeader();verifyStudyGeneration();}}
   catch(e){tell(T(e.message,160));return;}
   if(!needsGuide&&!count){tell('沒有待合成項目或空白引導；已存在的內容不會重做。'+(audio.checked?' 本課已有 '+existingAudio+' 項對應音檔。':'')+' 重複引導可由本題編輯處調整。');return;}
-  const run={auth:prepUserKey,stop:false,guide:guide.checked,audio:audio.checked,includeSilent:includeSilent.checked,durable:false,storageIssue:'',guideTotal:guideCount,audioTotal:count,guideDone:0,audioDone:0,phase:'guide'};
+  const lease=beginPrepBatch(d,'study-full-course');if(!lease){tell('另一項備課批次仍在處理，完成或暫停後再試。');return;}
+  const run={auth:prepUserKey,lease,stop:false,guide:guide.checked,audio:audio.checked,includeSilent:includeSilent.checked,durable:false,storageIssue:'',guideTotal:guideCount,audioTotal:count,guideDone:0,audioDone:0,phase:'guide'};
   studyFullCourseRuns.set(d,run);update();go.setAttribute('aria-busy','true');
   const checkpoint=()=>checkpointFullStudyBatch(d,run);
   const report=(s,final=false)=>{
@@ -10689,7 +10835,7 @@ function mountStudyAudioBatch(head,d){
     const r=await runStudyGuideBatch(d,run,report,checkpoint);
     run.guideDone=r.complete;result.push('引導已備妥 '+r.complete+'／'+r.total+' 項。'+(r.issues.length?' '+r.issues.join('；'):''));
    }
-   if(run.audio&&!run.stop&&unit===d&&prepUserKey===run.auth){
+   if(run.audio&&!run.stop&&!run.storageIssue&&prepBatchLive(lease)){
     // Audio can continue while the teacher previews student-facing material.
     busy=false;ownsBusy=false;
     const pendingTasks=studyAudioBatchItems(d,{includeSilent:run.includeSilent}),tasks=pendingTasks.slice(0,360);run.phase='audio';run.audioTotal=pendingTasks.length;report('已有 '+pendingTasks.readyCount+' 項，待補 '+pendingTasks.length+' 項。');
@@ -10700,13 +10846,13 @@ function mountStudyAudioBatch(head,d){
    }
   }catch(e){result.push(T(e.message,200)||'目前無法完成，已儲存的項目保留。');}
   finally{
-   if(unit===d&&prepUserKey===run.auth&&run.durable&&!run.storageIssue){
+   if(prepBatchLive(lease)&&run.durable&&!run.storageIssue){
     try{
      const ref=durablePrep,proof=await api('prep_drafts',{p_action:'read',p_id:ref.id});
-     if(proof?.id!==ref.id||proof.revision!==ref.revision||JSON.stringify(studyDraftCanonical(proof.snapshot))!==run.lastSaved)throw Error();
+     if(!prepBatchLive(lease)||durablePrep!==ref||proof?.id!==ref.id||proof.revision!==ref.revision||JSON.stringify(studyDraftCanonical(proof.snapshot))!==run.lastSaved)throw Error();
     }catch{run.storageIssue='教材庫已回應儲存，但讀回未確認一致。請保留目前分頁，檢查草稿。';}
    }
-   if(ownsBusy)busy=false;studyFullCourseRuns.delete(d);go.removeAttribute('aria-busy');update();
+   if(ownsBusy)busy=false;studyFullCourseRuns.delete(d);endPrepBatch(lease);go.removeAttribute('aria-busy');update();
    if(unit===d){
     if(run.stop)result.push('已暫停；下一次只處理未完成項目。');
     if(run.audio){const inventory=studyAudioBatchItems(d,{includeSilent:run.includeSilent});result.push('全課 '+inventory.readyCount+'／'+(inventory.readyCount+inventory.length)+' 項具有對應音檔（包含原有音檔）。');}if(run.storageIssue)result.push(run.storageIssue);else if(run.durable){for(let i=0;i<result.length;i++)result[i]=result[i].replace(' 此分頁草稿已暫存；跨分頁保留請儲存私人自學草稿。','');result.push('已同步暫存至教材庫，可離開後接續。');}
@@ -10763,7 +10909,7 @@ function studyMediaEditor(v,wrap){
  function remember(){studyAssistChanged();storePrepDraft();}
  async function run(target,label,workItem){
   if(!live())return;
-  if(working||busy||studyAudioRuns.has(d)){target.textContent='目前有其他工作正在處理，完成或暫停後再試。';return;}
+  if(working||busy||prepBatchBusy()||studyAudioRuns.has(d)){target.textContent='目前有其他工作正在處理，完成或暫停後再試。';return;}
   working=true;target.textContent=label;refresh(false);
   try{await workItem();}
   catch(e){if(live())target.textContent=T(e?.message,180)||'這次未完成，請稍後再試；既有音檔未變更。';}
@@ -10890,7 +11036,8 @@ function unitAssessmentCounts(u){
  const counts={reading:0,listening:0,speaking:0};for(const q of A(u.exam))if(Object.hasOwn(counts,q.type))counts[q.type]++;
  return counts.reading===9&&counts.listening===9&&counts.speaking===2;
 }
-const examDraftRevision=new WeakMap(),examPaperWorking=new WeakMap();
+const examDraftRevision=new WeakMap(),examPaperWorking=new WeakMap(),examCheckpointIssues=new WeakMap();
+function paperCheckpointIssues(u){if(!examCheckpointIssues.has(u))examCheckpointIssues.set(u,new Map());return examCheckpointIssues.get(u);}
 function paperWork(u){
  if(!examPaperWorking.has(u))examPaperWorking.set(u,new Map());
  return examPaperWorking.get(u);
@@ -10909,31 +11056,37 @@ function assertPrivateActivityDraftSize(value,caption){
  if(new TextEncoder().encode(JSON.stringify(value)).byteLength>PRIVATE_ACTIVITY_DRAFT_MAX_BYTES)
   throw Error(caption+'超過 20 MB；目前編輯及已存版本皆未更動。請先轉存仍內嵌的舊圖音，再試一次。');
 }
-async function privateActivityDraftRPC(rpc,data){
+async function privateActivityDraftRPC(rpc,data,{lease}={}){
  await seatGuard();
+ if(lease&&!prepBatchLive(lease))throw Error('教材或登入已切換，未送出私人草稿請求。');
  try{return await req('/rest/v1/rpc/huayu_launch_'+rpc,data,true,AbortSignal.timeout(85000));}
  catch(e){
   if(e?.status===413)throw Error('伺服器暫不接受這份草稿的檔案大小；目前編輯及已存版本皆未更動。');
   throw e;
  }
 }
-const paperEndpoint=(action,id,paper,more={})=>privateActivityDraftRPC('exam_paper_draft',{p_action:action,p_unit:id,p_paper:paper,...more});
-async function savePaperWorking(u,paper,{firstOnly=false}={}){
- const id=draftAuthVersion();
+const paperEndpoint=(action,id,paper,more={},lease)=>privateActivityDraftRPC('exam_paper_draft',{p_action:action,p_unit:id,p_paper:paper,...more},{lease});
+async function savePaperWorking(u,paper,{firstOnly=false,lease}={}){
+ const id=draftAuthVersion(),auth=prepUserKey;
+ const live=()=>prepBatchLive(lease)&&prepUserKey===auth&&unit===u&&examPaperPlan(u)===paper&&draftAuthVersion()===id;
+ if(!live())throw Error('教材、登入或卷型已切換，未儲存。');
  if(!id)throw Error('請先開啟已核准單元；目前題目仍留在此分頁。');
  let rev=paperRevision(u,paper,id);
  if(firstOnly||rev===null){
-  const old=await paperEndpoint('load',id,paper);
+  const old=await paperEndpoint('load',id,paper,{},lease);
+  if(!live())throw Error('教材、登入或卷型已切換，未儲存。');
   if(firstOnly&&old?.data)return false;
   if(rev===null&&old?.data)throw Error('這個卷型已有草稿。請先讀回核對，不會覆寫已存試卷。');
   if(rev===null)rev=0;
  }
- if(unit!==u||examPaperPlan(u)!==paper||draftAuthVersion()!==id)throw Error('課程或卷型已切換，未儲存。');
+ if(!live())throw Error('課程或卷型已切換，未儲存。');
  const payload=draftExamPayload();
  assertPrivateActivityDraftSize(payload,'本卷私人草稿');
- const saved=await paperEndpoint('save',id,paper,{p_rev:firstOnly?0:rev,p_data:payload});
- if(!saved?.rev)throw Error('未確認儲存結果；目前題目仍保留。');
+ const saved=await paperEndpoint('save',id,paper,{p_rev:firstOnly?0:rev,p_data:payload},lease);
+ if(!live()||!Number.isInteger(saved?.rev)||saved.rev!==(firstOnly?0:rev)+1)throw Error('未確認儲存結果；目前題目仍保留。');
  rememberPaperRevision(u,paper,id,saved.rev);
+ const proof=await paperEndpoint('load',id,paper,{},lease);
+ if(!live()||proof?.rev!==saved.rev||JSON.stringify(studyDraftCanonical(proof.data))!==JSON.stringify(studyDraftCanonical(payload)))throw Error('評量草稿讀回未確認一致；請保留本頁並讀回核對。');
  return true;
 }
 const draftAuthVersion=()=>active&&releaseEditorSnapshot?.id===active?active:null;
@@ -10942,10 +11095,33 @@ const EXAM_CHOICE_IMG=new Set(['a-read-sentence','a-list-qa','a-list-dialogue-pi
 const EXAM_GROUP=new Set(['a-read-cloze','a-read-complete','b-read-cloze']);
 const examMediaAlt=(m,label)=>String(m?.alt||'').trim()||label;
 const examNewId=()=>globalThis.crypto?.randomUUID?.()||'i-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+// Exact context is compared while a batch is running. A compact, deterministic
+// non-security fingerprint on each generated row survives private draft reload.
+function examGenerationContext(u){return JSON.stringify([u.source||'',u.goal||'',bandGoals(u),String(u.tbcl||''),u.level||'',bandSelected(u),u.method||'',u.minutes??null,A(u.tbclExtras),u.tbclConfirmed===true]);}
+function examSourceFingerprint(context){let h=14695981039346656037n;for(const b of new TextEncoder().encode(context)){h=BigInt.asUintN(64,(h^BigInt(b))*1099511628211n);}return 'v1:'+h.toString(16).padStart(16,'0');}
+function staleExamSourceRows(u){const rows=A(u.exam);if(examPaperPlan(u)!=='half'&&!rows.some(q=>q.sourceBinding))return [];const key=examSourceFingerprint(examGenerationContext(u));return rows.filter(q=>q.sourceBinding!==key);}
+function reviewExamSource(u,item,onDone){
+ if(prepBatchBusy()||busy||mic||mediaPromise||unit!==u){status('另一項備課批次仍在處理，請暫停或完成後再核對。');return;}takeHeader();if(!u.sourceChecked||!planOK){status('請先核對目前教材與教學目標。');return;}
+ const context=examGenerationContext(u),level=u.level,tbcl=String(u.tbcl),auth=prepUserKey,version=draftAuthVersion(),paper=examPaperPlan(u);
+ const box=document.createElement('dialog');box.className='exam-theatre';box.setAttribute('aria-label','核對評量題與目前教材');
+ const node=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;return n;};
+ const cancel=examDraftButton('取消',()=>box.close());
+ const approve=examDraftButton('確認本題仍適用目前教材',()=>{
+  if(prepBatchBusy()||busy||mic||mediaPromise){status('另一項備課批次仍在處理，請暫停或完成後再核對。');return;}
+  if(unit!==u||prepUserKey!==auth||draftAuthVersion()!==version||examPaperPlan(u)!==paper||!A(u.exam).includes(item)||!u.sourceChecked||!planOK||context!==examGenerationContext(u)){box.close();status('教材或目標已變更，請重新核對。');return;}
+  const lease=beginPrepBatch(u,'assessment-source-review');if(!lease)return;
+  try{item.sourceBinding=examSourceFingerprint(context);item.sourceLevel=level;item.sourceTbcl=tbcl;$('reviewed').checked=false;box.close();onDone();storePrepDraft();status('已核對本題來源。原試題與圖音參照保留；仍須完成正解及圖音核對。');}
+  finally{endPrepBatch(lease);}
+ });
+ box.append(node('h2','核對評量題與目前教材'),node('p','確認本題的題材、難度與教師選定教材及目標相符。不會修改題目、答案或圖音。'),node('h3','目前教材與目標'),node('p',level+' · TBCL '+tbcl+'｜'+bandGoals(u).join('；')),node('div',u.source||''),node('h3','原評量題'),node('p',item.stimulus||''),node('p',item.prompt||''),node('p',A(item.options).join('／')),node('p',Number.isInteger(item.answer)?'正確選項：'+A(item.options)[item.answer]:''),node('p',item.reason||''),cancel,approve);
+ document.body.append(box);box.onclose=()=>box.remove();box.showModal();
+}
 function assertExamReleaseReady(u){
  const paper=examPaperPlan(u);
  if(paper==='half'){
   if(A(u.exam).length!==20||!unitAssessmentCounts(u))throw Error('單元評量需要完整 20 題：閱讀 9、聽力 9、口語 2 題。');
+  if(paperCheckpointIssues(u).has(paper))throw Error('評量草稿暫存未確認，請先儲存評量草稿並確認讀回，再核准發放。');
+  if(staleExamSourceRows(u).length)throw Error('評量題來源未確認或教材、教學目標已變更。原題保留；請逐題核對目前教材，不能直接發放。');
   for(const [i,q] of A(u.exam).entries()){
    if(EXAM_PROMPT_IMG.has(q.tocflType)&&!activityMediaId(q.imageId)||EXAM_CHOICE_IMG.has(q.tocflType)&&(!A(q.choiceImageIds).length||A(q.choiceImageIds).length!==A(q.options).length||!A(q.choiceImageIds).every(activityMediaId))||q.tocflType==='a-speak-video'&&!activityMediaId(q.videoId)||q.videoUrl)throw Error('第 '+(i+1)+' 題指定圖音／影片尚未完整儲存，不能發放。');
    if(q.imageMedia&&!activityMediaId(q.imageId)||A(q.choiceMedia).some((m,j)=>m&&!activityMediaId(A(q.choiceImageIds)[j])))throw Error('第 '+(i+1)+' 題請先儲存圖片。');
@@ -11646,7 +11822,7 @@ return (area,paper,u)=>{
  }
  const goalCounts=ExamRules.profile(bandSelected(u),mode).counts,total=goalCounts.reduce((a,b)=>a+b,0);
  const makeStage=async(stage)=>{
-  if(busy||mic||mediaPromise)return;
+  if(prepBatchBusy()||busy||mic||mediaPromise){status('另一項備課批次仍在處理，請暫停或完成後再生成。');return;}
   const stageButtons=[...stages.querySelectorAll('button')];
   stageButtons.forEach(x=>x.disabled=true);inspect.disabled=tryout.disabled=true;
   const target=stage.count, subtype=stage.subtype, label=BAND_SKILLS[stage.type];
@@ -11656,15 +11832,35 @@ return (area,paper,u)=>{
   if(stage.group&&existing){state.textContent='本題組已有部分題目。請先檢視；須共用同一素材，不會把另篇文章補進原題組。';stageButtons.forEach(x=>x.disabled=false);inspect.disabled=tryout.disabled=false;return;}
   let message='';
   await work('正在生成 '+label+'｜'+stageTitle(stage)+'…',async()=>{
-   try{
-    const plan=current(),difficulty=paperDifficultyContract(u,plan.band),{level,tbcl,goals}=difficulty;
-    if(!u.sourceChecked||!goals.length||!u.goal)throw Error('請先確認教材與教學目標。');
+   let lease=null;try{
+    takeHeader();const plan=current(),difficulty=paperDifficultyContract(u,plan.band),{level,tbcl,goals}=difficulty;
+    if(!u.sourceChecked||!goals.length||!u.goal||!planOK)throw Error('請先確認教材與教學目標。');
+    if(staleExamSourceRows(u).length)throw Error('原評量題來源未確認或教材、教學目標已變更。請先核對原題與目前教材，不會混用不同來源。');
+    const context=examGenerationContext(u),sourceBinding=examSourceFingerprint(context);
     if(A(u.exam).length+target-existing>total)throw Error('本卷已有其他題目，請先刪除或調整題型；不能超過 '+total+' 題。');
+    lease=beginPrepBatch(u,'assessment-generation');if(!lease)throw Error('另一項備課批次仍在處理，請暫停或完成後再生成。');
+    const auth=prepUserKey,approvedId=draftAuthVersion(),durable={auth,lease,durable:false,storageIssue:''};
+    const checkpoint=async()=>{
+     if(!prepBatchLive(lease)||unit!==u||prepUserKey!==auth||draftAuthVersion()!==approvedId||examPaperPlan(u)!==paper||context!==examGenerationContext(u))throw Error('教材、登入或卷型已切換，未確認暫存。');
+     try{
+      if(approvedId)await savePaperWorking(u,paper,{lease});
+      else {if(!await checkpointFullStudyBatch(u,durable,{markReview:false}))throw Error(durable.storageIssue||'教材庫暫存未確認。');}
+      paperCheckpointIssues(u).delete(paper);return true;
+     }catch(e){paperCheckpointIssues(u).set(paper,T(e?.message,180)||'暫存未確認');throw e;}
+    };
+    // Do not make another paid request until any previous failed checkpoint
+    // is confirmed, or the new material has acquired its private draft.
+    if(approvedId){
+     const rev=paperRevision(u,paper,approvedId),old=await paperEndpoint('load',approvedId,paper,{},lease);
+     if(!prepBatchLive(lease)||draftAuthVersion()!==approvedId||examPaperPlan(u)!==paper||context!==examGenerationContext(u))throw Error('教材、登入或卷型已切換，未確認暫存。');
+     if(rev===null&&old?.data||rev!==null&&((old?.rev??0)!==rev||rev>0&&!old?.data))throw Error('這個卷型已有私人草稿或已在其他視窗更新。請先讀回核對後再補做；不會重生成或覆寫已存題目。');
+    }
+    if(paperCheckpointIssues(u).has(paper)||!approvedId)await checkpoint();
     const source=tbclDraftSource(sourceForAI(),A(u.tbclExtras));
     if(!source.trim())throw Error('已核對教材沒有可用文字。');
     let readingRecovery=null;
     const batches=[{...stage,count:paperStageRequestCount(stage,existing)}],items=[...A(u.exam)],keys=new Set(items.map(q=>paperRowKey(q.type,q.stimulus,q.prompt,q.options)));const originalCount=items.length;
-    const stillCurrent=()=>unit===u&&examPaperPlan(u)===paper&&bandSelected(u)===plan.band&&u.level===level&&String(u.tbcl)===tbcl&&ctl.isConnected;
+    const stillCurrent=()=>prepBatchLive(lease)&&unit===u&&examPaperPlan(u)===paper&&bandSelected(u)===plan.band&&u.level===level&&String(u.tbcl)===tbcl&&u.sourceChecked&&planOK&&prepUserKey===auth&&draftAuthVersion()===approvedId&&examGenerationContext(u)===context&&ctl.isConnected;
     for(const {type,subtype,count,optionCount,group} of batches){
      if(!stillCurrent())throw Error('工作區已變更，停止製作。');
      const label=BAND_SKILLS[type];
@@ -11711,7 +11907,7 @@ return (area,paper,u)=>{
        }
        if(subtype==='b-list-monologue'&&stimulus.split(/\r?\n/).filter(l=>/^\s*(?:男生|女生|男|女|甲|乙|A|B|[\p{Script=Han}]{2,5})[：:]/u.test(l)).length>=2)break;
        batchKeys.add(key);
-       const row={type,tocflType:subtype,itemId:examNewId(),paperBatch:stage.stageKey,...assessmentAuthorNotes(q),prompt,stimulus,reason,options,answer:type==='speaking'?null:answer,sourceLevel:level,sourceTbcl:tbcl};
+       const row={type,tocflType:subtype,itemId:examNewId(),paperBatch:stage.stageKey,...assessmentAuthorNotes(q),prompt,stimulus,reason,options,answer:type==='speaking'?null:answer,sourceLevel:level,sourceTbcl:tbcl,sourceBinding};
        if(groupId)row.group=groupId;
        if(EXAM_PROMPT_IMG.has(subtype))row.imageBrief=stimulus;
        if(EXAM_CHOICE_IMG.has(subtype))row.choiceBriefs=options.slice();
@@ -11747,16 +11943,18 @@ return (area,paper,u)=>{
     });
     for(const row of newRows){if(row.type!=='speaking')assessmentPendingChoice.add(row);}
     assessmentEditorUnit=u;assessmentEditorIndex=Math.max(0,u.exam.indexOf(newFirst));$('reviewed').checked=false;renderItems();
+    const tabSaved=storePrepDraft();
     try{
-     const saved=await savePaperWorking(u,paper);
+     const saved=await checkpoint();
      const stageDone=existing+newRows.length, remaining=target-stageDone;
      const autoFixed=Number(readingRecovery?.repaired)||0;
      const note=readingRecovery?.issues?.[0]?.reason;
      message='本批 '+stageDone+'／'+target+' 題完成，整卷 '+items.length+'／'+total+' 題。'+(saved?'已存為私人草稿。':'已保留在本分頁。')+(autoFixed?' 已自動補好 '+autoFixed+' 題。':'')+
       (remaining?' 尚缺 '+remaining+' 題'+(note?'（'+T(note,75)+'）':'')+'，可按「補做未完成」，已存題目不會重出。':' 請逐題核對。');
-    }catch(err){message='本批已保留，尚未寫入資料庫：'+T(err?.message,130);}
+    }catch(err){message='本批已保留'+(tabSaved?'並暫存於此分頁':'於目前畫面')+'，資料庫暫存尚未確認。確認暫存前會停止下一批生成：'+T(err?.message,130);}
     if(unit===u&&examPaperPlan(u)===paper){status(message);document.querySelector('[data-exam-paper-progress]')?.replaceChildren(message);}
    }catch(e){message='未完成：'+T(e.message,155);status(message);}
+   finally{if(lease)endPrepBatch(lease);}
   });
   if(ctl.isConnected){state.textContent=message||'尚未開始生成。';stageButtons.forEach(x=>x.disabled=false);inspect.disabled=tryout.disabled=false;showStages();}
  };
@@ -11774,10 +11972,10 @@ return (area,paper,u)=>{
  function showStages(){
   stages.replaceChildren();
   for(const stage of paperBookletPlan(bandSelected(u),paper)){
-   const rows=paperStageRows(u,stage);
-   const reviewed=rows.filter(q=>!assessmentPendingChoice.has(q)&&!pendingAssessmentAudio(q)&&!draftAssessmentIssue(q)&&(q.type!=='listening'||teacherActivityAudioKey(q))).length;
+   const rows=paperStageRows(u,stage),stale=new Set(staleExamSourceRows(u));
+   const reviewed=rows.filter(q=>!stale.has(q)&&!assessmentPendingChoice.has(q)&&!pendingAssessmentAudio(q)&&!draftAssessmentIssue(q)&&(q.type!=='listening'||teacherActivityAudioKey(q))).length;
    const wrap=document.createElement('div');wrap.className='flexrow';
-   const summary=document.createElement('span');summary.textContent=BAND_SKILLS[stage.type]+'｜'+stageTitle(stage)+'：'+rows.length+'／'+stage.count+' 題 · '+reviewed+' 題已具核對條件'+(paperStageRequestCount(stage,0)<stage.count?' · 每次生成 1 題':'');
+   const summary=document.createElement('span');summary.textContent=BAND_SKILLS[stage.type]+'｜'+stageTitle(stage)+'：'+rows.length+'／'+stage.count+' 題 · '+reviewed+' 題已具核對條件'+(rows.some(q=>stale.has(q))?' · 教材已變更，原題已失效':'')+(paperStageRequestCount(stage,0)<stage.count?' · 每次生成 1 題':'');
    const generate=examDraftButton(rows.length?'補做未完成':'生成本題型',()=>makeStage(stage));generate.disabled=rows.length>=stage.count;
    generate.setAttribute('aria-label',(rows.length?'補做未完成':'生成本題型')+'：'+stageTitle(stage));
    const review=examDraftButton('檢視本批',()=>{
@@ -11976,7 +12174,7 @@ function mountExamAuthorTools(host){
  if(examPaperPlan(unit)==='lesson'||paperWork(unit).has('lesson'))pick.append(new Option(EXAM_PAPER.lesson,'lesson'));
  if(examPaperPlan(unit)==='full')pick.append(new Option('既有單元 50 題草稿（僅供檢視）','full'));pick.value=examPaperPlan(unit);
  pick.onchange=()=>{
-  if(busy||mic||mediaPromise){pick.value=examPaperPlan(unit);return;}
+  if(prepBatchBusy()||busy||mic||mediaPromise){pick.value=examPaperPlan(unit);return;}
   const prior=examPaperPlan(unit),next=pick.value;if(prior===next)return;
   const cache=paperWork(unit);cache.set(prior,{items:unit.exam,band:unit.examBand,index:assessmentEditorIndex});
   const restore=cache.get(next);unit.examPaper=next;unit.exam=restore?.items||[];unit.examBand=restore?.band||unit.examBand;
@@ -12015,11 +12213,17 @@ function mountExamAuthorTools(host){
   document.body.append(box);box.showModal();status('已讀回既有 50 題草稿。');
  })));
  const add=document.createElement('select');add.setAttribute('aria-label','新增題目類型');for(const k of Object.keys(BAND_SKILLS))add.append(new Option(BAND_SKILLS[k],k));
- const addBtn=examDraftButton('新增評量題',()=>{if(busy||mic||mediaPromise)return;const max=paper==='lesson'?12:paper==='half'?20:50;if(unit.exam.length>=max){status('已達本卷草稿可儲存的題數。');return;}const v={itemId:examNewId(),type:add.value,prompt:'',stimulus:'',options:[],answer:null,reason:''};unit.exam.push(v);assessmentEditorUnit=unit;assessmentEditorIndex=unit.exam.length-1;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-next=picker]')?.focus();});
+ const addBtn=examDraftButton('新增評量題',()=>{if(prepBatchBusy()||busy||mic||mediaPromise)return;const max=paper==='lesson'?12:paper==='half'?20:50;if(unit.exam.length>=max){status('已達本卷草稿可儲存的題數。');return;}const v={itemId:examNewId(),type:add.value,prompt:'',stimulus:'',options:[],answer:null,reason:''};unit.exam.push(v);assessmentEditorUnit=unit;assessmentEditorIndex=unit.exam.length-1;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-next=picker]')?.focus();});
  area.append(add,addBtn);
  const save=examDraftButton('儲存評量草稿',()=>work('正在儲存這個卷型…',async()=>{
-  const u=unit,paper=examPaperPlan(u);await savePaperWorking(u,paper);
-  status(EXAM_PAPER[paper]+'已儲存，不影響其他卷型、已核准或已發放的活動。');
+  const u=unit,paper=examPaperPlan(u);
+  const lease=beginPrepBatch(u,'assessment-save');if(!lease)throw Error('另一項備課批次仍在處理，請暫停或完成後再儲存。');
+  try{
+   if(draftAuthVersion())await savePaperWorking(u,paper,{lease});
+   else{const durable={auth:prepUserKey,lease,durable:false,storageIssue:''};if(!await checkpointFullStudyBatch(u,durable,{markReview:false}))throw Error(durable.storageIssue||'教材庫暫存未確認。');}
+   paperCheckpointIssues(u).delete(paper);status(EXAM_PAPER[paper]+'已儲存並核對讀回，不影響已核准或已發放的活動。');
+  }catch(e){paperCheckpointIssues(u).set(paper,T(e?.message,180)||'暫存未確認');throw e;}
+  finally{endPrepBatch(lease);}
  }));
  const load=examDraftButton('讀回評量草稿',()=>work('正在讀取這個卷型…',async()=>{
   const u=unit,paper=examPaperPlan(u),id=draftAuthVersion();
@@ -12029,15 +12233,15 @@ function mountExamAuthorTools(host){
   if(unit!==u||examPaperPlan(u)!==paper||draftAuthVersion()!==id)throw Error('課程或卷型已切換，未載入。');
   if(A(u.exam).length&&!confirm('讀回這個卷型會取代此卷目前的編輯。其他卷型不受影響。確定讀回？'))return;
   u.exam=r.data.items.map(({reviewAudio,reviewKey,...v})=>{if(reviewAudio)markAssessmentAudio(v);if(reviewKey)assessmentPendingChoice.add(v);return v;});u.examBand=r.data.band;
-  rememberPaperRevision(u,paper,id,r.rev||0);assessmentEditorIndex=0;$('reviewed').checked=false;renderItems();status('已讀回 '+EXAM_PAPER[paper]+'，不必再生成。'+(r.data.level&&r.data.level!==u.level?' 這份卷的原教材級別是 '+r.data.level+'，並未自動更改。':''));
+  rememberPaperRevision(u,paper,id,r.rev||0);paperCheckpointIssues(u).delete(paper);assessmentEditorIndex=0;$('reviewed').checked=false;renderItems();status('已讀回 '+EXAM_PAPER[paper]+'，不必再生成。'+(r.data.level&&r.data.level!==u.level?' 這份卷的原教材級別是 '+r.data.level+'，並未自動更改。':''));
  }));
  area.append(save,load);host.append(area);
 }
 function appendExamItemOrder(host,i,item){
  const a=document.createElement('div');a.className='flexrow';
- function move(n){if(busy||mic||mediaPromise||n<0||n>=unit.exam.length)return;[unit.exam[i],unit.exam[n]]=[unit.exam[n],unit.exam[i]];assessmentEditorIndex=n;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-next=picker]')?.focus();}
+ function move(n){if(prepBatchBusy()||busy||mic||mediaPromise||n<0||n>=unit.exam.length)return;[unit.exam[i],unit.exam[n]]=[unit.exam[n],unit.exam[i]];assessmentEditorIndex=n;$('reviewed').checked=false;renderItems();document.querySelector('[data-exam-next=picker]')?.focus();}
  const up=examDraftButton('將本題往前移',()=>move(i-1)),down=examDraftButton('將本題往後移',()=>move(i+1));up.disabled=i===0;down.disabled=i===unit.exam.length-1;
- const drop=examDraftButton('從草稿刪除本題',()=>{if(busy||mic||mediaPromise||!confirm('從目前草稿移除此題？已發放考卷不受影響。'))return;unit.exam.splice(i,1);assessmentEditorIndex=Math.max(0,Math.min(i,unit.exam.length-1));$('reviewed').checked=false;renderItems();status('已從草稿刪除本題。')});
+ const drop=examDraftButton('從草稿刪除本題',()=>{if(prepBatchBusy()||busy||mic||mediaPromise||!confirm('從目前草稿移除此題？已發放考卷不受影響。'))return;unit.exam.splice(i,1);assessmentEditorIndex=Math.max(0,Math.min(i,unit.exam.length-1));$('reviewed').checked=false;renderItems();status('已從草稿刪除本題。')});
  a.append(up,down,drop);host.append(a);
 }
 function appendExamMedia(v,preview,staff){
@@ -12189,6 +12393,8 @@ function mountAssessmentEditor(host,renderRow){
  }
  if(item.type!=='speaking')student.append(options,keyNote,checkKey);
  else{const hint=document.createElement('p');hint.className='small';hint.textContent='口語短答。正式作答時可錄音與回放；預覽不使用麥克風。';const b=document.createElement('button');b.type='button';b.disabled=true;b.textContent='開始錄音';student.append(hint,b);}
+ const sourceReviewButton=examDraftButton('核對本題與目前教材',()=>reviewExamSource(unit,item,()=>renderItems()));
+ sourceReviewButton.hidden=examPaperPlan(unit)!=='half'||!staleExamSourceRows(unit).includes(item);student.append(sourceReviewButton);
  const invalid=document.createElement('p');invalid.dataset.examInvalid='';invalid.setAttribute('role','status');invalid.className='small';student.prepend(invalid);
  const refresh=()=>{
   if(activeEdit)activeEdit.cancel();
@@ -13335,7 +13541,7 @@ function studyAlignedTitle(kind,index,{title='',words=[],pattern='',matches=[]}=
  return label+'｜第 '+(index+1)+' 組';
 }
 function studyAlignedReader(d,{useSlides=true}={}){
- const old=activeStudyReader(d),read=readApprovedStudy(useSlides?d:{...d,slides:[]}).reader,key=x=>studyReaderKey((x?.sp||'')+'：'+(x?.zh||''));
+ const old=activeStudyReader(d),read=readApprovedStudy(useSlides?d:{...d,slides:[]}).reader,key=x=>JSON.stringify([x?.sp||'',x?.zh||'']);
  const prior=new Map(A(old?.lines).map(x=>[key(x),x]));
  read.lines=read.lines.map(x=>({...x,...(prior.get(key(x))||{}),sp:x.sp,zh:x.zh}));
  const terms=new Map(A(old?.vocab).map(x=>[studyReaderKey(x.w),x]));
@@ -13481,7 +13687,7 @@ function studyBuildUnit(group,row,reader,aid=null,depth=false){
  const type=kind==='dialogue'?(group.extension?'先閱讀情境對話（延伸教材，非教材原文），留意人物的溝通目的。':'先聽或讀原對話，理解角色及訊息。'):kind==='text'?'先讀本段原文，從教材回查整篇，觀察前後關係。':'先觀察情境及示範，留意目標語言如何運用。';
  const typeEn=kind==='dialogue'?(group.extension?'Read the supplementary dialogue (not the original textbook text) and identify the speakers’ purpose.':'Listen to or read the original dialogue and identify the speakers’ roles and information.'):kind==='text'?'Read this passage, refer to the complete text and notice how its ideas connect.':'Observe the situation and examples and notice how the target language is used.';
  const cycle=studyCycleRead(row.material),{task,eng}=studyProductionPair(group,row,aid,depth);
- const map=kind==='text'?matches.find(x=>x.slide.discourseMap)?.slide.discourseMap:null,proseIndices=A(reader.lines).flatMap((l,i)=>!l.sp?[i]:[]);const discourseMap=map&&classroomDiscourseMapValid(map,proseIndices.length)?{...map,nodes:A(map.nodes).map(n=>({...n,sourceLineIndices:A(n.sourceLineIndices).map(i=>proseIndices[i])}))}:null;const organizer=A(discourseMap?.nodes).map(n=>({label:T(n.label,80),text:T(n.summary,300),icon:n.icon,sourceLineIndices:n.sourceLineIndices}));
+ const map=studyFixedDiscourse(group,reader),proseIndices=A(reader.lines).flatMap((l,i)=>!l.sp?[i]:[]);let discourseMap=map?{...map,nodes:A(map.nodes).map(n=>({...n,sourceLineIndices:A(n.sourceLineIndices).map(i=>proseIndices[i])}))}:null;if(!discourseMap&&kind==='text'&&aid?.discourseMap){const local=aid.discourseMap,indices=A(group.lineIndices);const nodes=A(local.nodes).map(n=>({...n,icon:'sequence',sourceLineIndices:A(n.sourceLineIndices)}));if(indices.length===model.length&&classroomDiscourseMapValid({...local,nodes},indices.length))discourseMap={...local,nodes:nodes.map(n=>({...n,sourceLineIndices:n.sourceLineIndices.map(i=>indices[i])}))};}const organizer=A(discourseMap?.nodes).map(n=>({label:T(n.label,80),text:T(n.summary,300),icon:n.icon,sourceLineIndices:n.sourceLineIndices}));
  const checklist=[...(group.words.length?['確認是否自然運用本組全部指定詞：'+group.words.join('、')]:group.pattern?['確認是否依情境運用「'+group.pattern+'」完成溝通目的。']:[]),...(A(prod?.productionTask?.scaffold).length?A(prod.productionTask.scaffold).map(v=>'確認：'+T(v,200)):[]),'先獨立完成，再比較參考說法。','確認是否向指定對象傳達完整且連貫的資訊。'].slice(0,6);
  const items=depth?A(aid?.assessment):[];if(!depth&&['dialogue','text'].includes(kind)&&model.length>=3){const first=model[0],correct=model[1],others=model.slice(2).filter(x=>T(x.zh,1000)!==T(correct.zh,1000)&&T(x.zh,1000)!==T(first.zh,1000));if(others.length&&T(first.zh,1000)&&T(correct.zh,1000)){const options=[T(others[0].zh,300),T(correct.zh,300),...others.slice(1,2).map(x=>T(x.zh,300))].filter((x,i,a)=>x&&a.indexOf(x)===i);const at=options.indexOf(T(correct.zh,300));if(options.length>=2&&at>=0&&correct.zh.length<=300&&first.zh.length<=400&&others[0].zh.length<=300)items.push({id:'source-sequence-1',kind:'single-choice',prompt:'依'+(group.extension?'這段延伸對話':'本段原文')+'的順序，「'+first.zh+'」之後接著是哪一句？',options,correct:at,feedback:'依本文順序，接下來是「'+correct.zh+'」。',wrongReasons:options.map((_,i)=>i===at?'':'這句不是原文中緊接前一句的語句。'),targets:[],evidence:correct.zh});}}
  const sourceExercises=A(group.sourcePractice).map((raw,i)=>({id:'source-'+(i+1),lines:String(raw).split(/\n/u).filter(Boolean).map(zh=>{const r=zh.match(/^\s*(?:\d+[.．、]\s*)?([ABＡＢ甲乙])\s*[：:]\s*(.*)$/u);return r?{sp:r[1].normalize('NFKC'),zh:r[2]}:{sp:'',zh};}),instruction:kind==='structure'?'扮演角色 B，運用本組構式完成教材原練習。':'完成教材原練習。',instructionEn:kind==='structure'?'Play role B and complete the original exercise using the target construction.':'Complete the original textbook exercise.'}));
@@ -13600,18 +13806,106 @@ async function studyPedagogyFillImage(row,group,d,guard,parallel=false,allowReus
  if(!activityMediaId(id)||!okImage(await readActivityMedia(id)))throw Error('圖片庫尚未確認讀回');
  guard();row[field]=id;row[alt]=T(context,220);return true;
 }
-async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpoint=null,{useSlides=studyApprovedSlideReference(d),pedagogy=false}={}){
+const STUDY_BLOCK_REVISION=1;
+function studyModularLabel(key){return ({preflight:'教材前置核對',plan:'區塊規劃',practice:'情境問答與引導',words:'詞彙輔助',production:'任務中英指令',discourse:'篇章結構',assemble:'單元完整核對'}[key?.startsWith('words-')?'words':key]||(/^assessment-[0-9]+$/.test(key||'')?'即時評量第 '+key.slice(11)+' 題':'自學區塊'));}
+function studyModularErrorText(key,detail){
+ const reason={input_changed:'教材、目標或核准任務已變更，請重新生成此組。',checkpoint_hash_mismatch:'暫存資料與教材不一致，請重新核對。',source_anchors_missing:'缺可核對的原文線索。',fixed_model_invalid:'核准示範的原句格式需核對。',fixed_model_required:'缺原文／核准對話示範。',fixed_discourse_invalid:'已核准篇章結構圖待核對。',fixed_model_target_coverage:'已核准示範未涵蓋全部指定詞；請先修正P1簡報，不重寫原句。',targets_invalid:'指定詞不完整或重複。',source_evidence:'缺原文證據。',word_keys:'指定詞未完整對應。',word_auxiliary:'拼音、詞義或個別搭配未完整。',model_coverage:'示範未涵蓋指定語言。',objective_fields:'題幹、互斥選項、正解或逐項錯因未完整。',objective_target_missing:'題目未實際使用指定詞。',evidence_id:'評量證據無法對回教材。',discourse_shape:'篇章結構節點不完整。',discourse_coverage:'篇章結構未依序完整對應原句。',block_missing:'仍有區塊待完成。',english_missing:'英文任務指令尚缺。',english_placeholder:'英文指令仍是占位文字。',english_not_instruction:'英文指令不完整。',english_untranslated_text:'英文含未翻譯的內容。',same_scene:'平行情境不能與原情境相同。',cross_scene_duplicate:'平行問答重複主情境。',provider_truncated:'AI回應未完整，稍後僅續補此區塊。',provider_refusal:'AI未提供可用內容。'}[detail]||'未通過品質檢查，保留其他已完成區塊；只需續補本區。';
+ return studyModularLabel(key)+'：'+reason;
+}
+async function studyModularDigest(x){
+ const bytes=new TextEncoder().encode(JSON.stringify(studyDraftCanonical(x)));
+ return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function studyFixedDiscourse(group,reader){
+ const map=group.kind==='text'?A(group.slides).find(x=>x.slide.discourseMap)?.slide.discourseMap:null,count=A(reader.lines).filter(l=>!l.sp).length;
+ return map&&classroomDiscourseMapValid(map,count)?map:null;
+}
+async function studyModularGroup(d,group,base,request,persist,guard,report){
+ const sourceRevision=await studyModularDigest(d.source),scope=await studyModularDigest({base,sourceRevision});
+ guard();
+ let store=d.studyDraftCheckpoint;
+ if(!store||store.revision!==STUDY_BLOCK_REVISION||store.sourceRevision!==sourceRevision||!store.groups||typeof store.groups!=='object'){
+  if(store)report('教材原文已變更，原自學區塊暫存已失效；已核准的活動不改寫。');
+  store=d.studyDraftCheckpoint={revision:STUDY_BLOCK_REVISION,sourceRevision,useSlides:base.studyUseSlides===true,activeVersion:base.studyActiveVersion||'',groups:{}};
+ }
+ if(store.useSlides!==(base.studyUseSlides===true)||store.activeVersion!==(base.studyActiveVersion||'')){store=d.studyDraftCheckpoint={revision:STUDY_BLOCK_REVISION,sourceRevision,useSlides:base.studyUseSlides===true,activeVersion:base.studyActiveVersion||'',groups:{}};report('核准簡報參照已變更；原自學區塊暫存已失效。');}
+ let saved=store.groups[group.id];
+ if(saved&&saved.scope!==scope){delete store.groups[group.id];saved=null;report(group.title+' 的目標、示範或任務已變更，舊區塊暫存已失效。');}
+ const call=async payload=>{guard();const current=await studyModularDigest({base,sourceRevision:await studyModularDigest(d.source)});guard();if(current!==scope)throw Error('教材已變更，停止本組生成。');const response=await request({...base,studySourceRevision:sourceRevision,...payload});guard();return response;};
+ const durable=async()=>{guard();if(await persist()===false){const e=Error('私有教材草稿暫存未確認；已保留本機成果，停止下一區塊，請重新登入或確認草稿版本。');e.code='study_checkpoint_unconfirmed';throw e;}guard();};
+ const checkedPart=async(record,key,part)=>{
+  if(part?.key!==key||part.hash!==record.hash||!/^[0-9a-f]{64}$/.test(part.digest||'')||!part.raw||typeof part.raw!=='object')throw Error(studyModularLabel(key)+'未回傳已驗證區塊。');
+  const dependency=key.startsWith('assessment-')?record.parts.practice?.digest:null;
+  if(part.dependency!==dependency||await studyModularDigest({hash:record.hash,key,dependency,raw:part.raw})!==part.digest)throw Error(studyModularLabel(key)+'暫存校驗不一致。');
+  return {hash:part.hash,raw:part.raw,dependency:part.dependency,digest:part.digest};
+ };
+ // Claim/confirm the current private revision before resuming any paid block.
+ await durable();
+ if(!saved){
+  // Planning and a fully approved P3 translation are deterministic work in
+  // this already-gated practice request, not additional provider/gate calls.
+  const response=await call({studyBlock:'practice',studyBlockPiggyback:true}),plan=response?.studyBlockPlan;
+  if(plan?.revision!==STUDY_BLOCK_REVISION||!/^[0-9a-f]{64}$/.test(plan.hash||'')||!Array.isArray(plan.blocks)||!plan.blocks.includes('practice')||!plan.blocks.includes('production')||new Set(plan.blocks).size!==plan.blocks.length||plan.blocks.some(k=>! /^(?:practice|words(?:-[1-9][0-9]?)?|production|discourse|assessment-[1-9][0-9]?)$/.test(k)))throw Error('未收到有效的自學區塊規劃；未完成任何活動。');
+  const next={scope,hash:plan.hash,blocks:plan.blocks.slice(),parts:{}};
+  next.parts.practice=await checkedPart(next,'practice',response.studyBlock);
+  if(response.studyBlockFixed)next.parts.production=await checkedPart(next,'production',response.studyBlockFixed);
+  saved=store.groups[group.id]=next;await durable();
+ }
+ let discarded=false;
+ for(const key of Object.keys(saved.parts)){if(!saved.blocks.includes(key)){delete saved.parts[key];discarded=true;}}
+ for(const key of saved.blocks){
+  const part=saved.parts[key];if(!part)continue;
+  const dependency=key.startsWith('assessment-')?saved.parts.practice?.digest:null;
+  if(part.hash!==saved.hash||part.dependency!==dependency||part.digest!==await studyModularDigest({hash:saved.hash,key,dependency,raw:part.raw})){
+   delete saved.parts[key];discarded=true;if(key==='practice')for(const k of saved.blocks.filter(x=>x.startsWith('assessment-')))delete saved.parts[k];
+  }
+ }
+ if(discarded){report(group.title+'：失效的暫存區塊已移除，其他合格區塊保留。');await durable();}
+ for(const key of saved.blocks){
+  if(saved.parts[key]?.hash===saved.hash)continue;
+  report(group.title+'：'+studyModularLabel(key)+'（'+Object.keys(saved.parts).length+'／'+saved.blocks.length+' 區塊）');
+  const response=await call({studyBlock:key,studyBlockHash:saved.hash,studyBlockParts:saved.parts,studyBlockPiggyback:true});
+  saved.parts[key]=await checkedPart(saved,key,response?.studyBlock);
+  await durable();
+  // Only apply assembled content after the last raw block has been confirmed
+  // on the same revision-checked private draft. Network loss uses the old
+  // deterministic assemble path on the next login; no paid block is repeated.
+  if(response.assemblyError)throw Error(studyModularErrorText(response.assemblyError.block,response.assemblyError.detail));
+  if(response.draft){
+   if(!saved.blocks.every(k=>saved.parts[k]?.hash===saved.hash)||!Array.isArray(response.draft.study)||response.draft.study.length!==1)throw Error('單元未完整核對，不列為完成。');
+   return {draft:response.draft};
+  }
+ }
+ const response=await call({studyBlock:'assemble',studyBlockHash:saved.hash,studyBlockParts:saved.parts});
+ if(!Array.isArray(response?.draft?.study)||response.draft.study.length!==1)throw Error('完整單元仍未通過核對，不列為完成。');
+ return response;
+}
+function studyMergeExactUnitMedia(old,next){
+ const copy=(prior,target,text,speaker,allowOriginal=false)=>{
+  if(!prior||!target||prior.base!==text||prior.audioStatus==='pending'||!teacherStudyStorageIds(prior.playlistIds).length||!(['female','male'].includes(prior.voice)||allowOriginal&&prior.voice==='original-article')||speaker!==undefined&&prior.audioSpeaker!==undefined&&prior.audioSpeaker!==speaker)return;
+  for(const k of ['base','voice','voiceName','audioSpeaker','audioStatus','playlistIds','voicePlan'])if(prior[k]!==undefined)target[k]=structuredClone(prior[k]);
+ };
+ for(const w of A(next.words)){const v=A(old?.words).find(x=>x.w===w.w);copy(v,w,w.w);}
+ for(const l of A(next.learning?.modelLines)){const v=A(old?.learning?.modelLines).find(x=>x.zh===l.zh&&T(x.sp,80)===T(l.sp,80));copy(v,l,l.zh,T(l.sp,80));}
+ for(const e of A(next.practice?.sourceExercises)){const prev=A(old?.practice?.sourceExercises).find(x=>x.id===e.id&&x.reference===e.reference&&T(x.role,80)===T(e.role,80));if(prev?.referenceAudio){const a={};copy(prev.referenceAudio,a,e.reference,T(e.role,80),true);if(a.playlistIds)e.referenceAudio=a;}}
+ if(old?.production&&old.production.reference===next.production?.reference){const a={};copy(old.production.referenceAudio,a,next.production.reference);if(a.playlistIds)next.production.referenceAudio=a;}
+ return next;
+}
+async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpoint=null,{useSlides=studyApprovedSlideReference(d),pedagogy=false,modular=pedagogy}={}){
  const depth=pedagogy;const auth=prepUserKey,reader=studyAlignedReader(d,{useSlides}),plan=studyAlignedPlan(d,reader,{useSlides,lessonUnits:pedagogy});
- const durableRun={auth,storageIssue:'',durable:false};checkpoint=checkpoint||(()=>checkpointFullStudyBatch(d,durableRun));
+ const parent=studyFullCourseRuns.get(d),lease=parent?.lease||beginPrepBatch(d,'study-generation'),ownsLease=!parent?.lease;
+ if(!lease||!prepBatchLive(lease))throw Error('另一項備課批次仍在處理，完成或暫停後再生成。');
+ try{
+ const durableRun={auth,lease,storageIssue:'',durable:false};checkpoint=checkpoint||(()=>checkpointFullStudyBatch(d,durableRun));
  if(!plan.length)throw Error('沒有已核對的教學內容可安排自學。');
- const blank=x=>![x.prompt,x.stimulus,x.hint,x.example].some(v=>T(v))&&!A(x.options).length&&!Object.keys(studyMaterialFields(x.material)).length&&!x.media?.enabled;
+ const blank=x=>![x.prompt,x.stimulus,x.hint,x.example].some(v=>T(v))&&!A(x.options).length&&!Object.keys(studyMaterialFields(x.material)).length&&!x.media?.enabled&&!x.studyCoverageId&&!x.imageId&&!x.parallelImageId&&!x.referenceVoice&&!x.cycleVoice&&!x.audioJobAssets&&!x.studyUnit;
  const items=A(d.study).filter(x=>!blank(x));
  const valid=group=>items.find(x=>x.studyCoverageId===group.id&&T(x.prompt)&&T(x.example)&&T(x.stimulus)&&!studyGuidanceMissing(x.material).length);
  const needed=plan.filter(g=>!valid(g)||pedagogy&&(!valid(g).studyUnit||studyUnitIssue(valid(g).studyUnit,g,reader))||pedagogy&&studyPedagogyCycleRequired(g)&&(!studyCycleMatchesGroup(studyCycleRead(valid(g).material),g)||studyPedagogyImageRequired(g)&&(!activityMediaId(valid(g).imageId)||!activityMediaId(valid(g).parallelImageId)||valid(g).imageId===valid(g).parallelImageId)));
  if(items.length+needed.filter(g=>!valid(g)).length>120)throw Error('完整教材需 '+plan.length+' 組自學，現有草稿 '+items.length+' 項。超過單份核准活動 120 項上限，請保留完整原教材並分堂建立自學。');
- const guard=()=>{if(d!==unit||prepUserKey!==auth)throw Error('教材或登入狀態已變更，停止處理；已完成內容保留。');};
- const sync=async()=>{guard();reader.learningPlan=studyAlignedPublic(plan,items);if(!items.length)items.push(studyNewActivity());if(pedagogy)for(const item of items){const g=plan.find(x=>x.id===item.studyCoverageId);if(g){item.studyPedagogyRequired=studyPedagogyCycleRequired(g);item.studySceneRequired=studyPedagogyCycleRequired(g)&&studyPedagogyImageRequired(g);}}d.study=items;attachStudyReader(items,reader);await checkpoint();};
- let done=plan.length-needed.length,issue='',last=0,imagePending=0,mediaBlocked=false;const contentIssues=[];
+ const guard=()=>{if(d!==unit||prepUserKey!==auth||!prepBatchLive(lease))throw Error('教材、草稿或登入狀態已變更，停止處理；已完成內容保留。');};
+ const sync=async()=>{guard();reader.learningPlan=studyAlignedPublic(plan,items);if(!items.length)items.push(studyNewActivity());if(pedagogy)for(const item of items){const g=plan.find(x=>x.id===item.studyCoverageId);if(g){item.studyPedagogyRequired=studyPedagogyCycleRequired(g);item.studySceneRequired=studyPedagogyCycleRequired(g)&&studyPedagogyImageRequired(g);}}d.study=items;attachStudyReader(items,reader);if(await checkpoint()===false){const e=Error('私有教材草稿暫存未確認；原成果已保留，停止後續生成。');e.code='study_checkpoint_unconfirmed';throw e;}};
+ let done=plan.length-needed.length,issue='',last=0,imagePending=0,mediaBlocked=false,abortedCheckpoint=false;const contentIssues=[];
  // Prepare and persist the group list before the first model request; a later
  // failure leaves a visible checkpoint rather than a seemingly complete draft.
  await sync();if(items.length===1&&blank(items[0]))items.pop();
@@ -13624,15 +13918,19 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
   const primary=candidatePrimary&&(group.kind!=='structure'||studyCycleMatchesGroup({complete:true,main:candidatePrimary.main,parallel:[candidatePrimary.main[0]]},group))?candidatePrimary:null;
   let row=studyAlignedFromSlides(group);
   if(structured&&existing&&studyCycleMatchesGroup(studyCycleRead(existing.material),group))row=existing;
-  if(depth||!row||structured&&!studyCycleMatchesGroup(studyCycleRead(row.material),group)){
+  const contentReady=!!(existing?.studyUnit&&!studyUnitIssue(existing.studyUnit,group,reader)&&(!structured||studyCycleMatchesGroup(studyCycleRead(existing.material),group)));
+  if(contentReady)row=existing;
+  if(!contentReady&&(depth||!row||structured&&!studyCycleMatchesGroup(studyCycleRead(row.material),group))){
    const before=last+2200-Date.now();if(before>0)await new Promise(r=>setTimeout(r,before));guard();last=Date.now();
    try{
     const raw=T(group.source,12000),fixedProduction=pedagogy?studyFixedProduction(group):null;
-    const response=await request({draftScope:'study',studyKind:group.kind,...(pedagogy?{studyUnitDesign:true,studyDepth:1,studyUnitWords:group.kind==='vocabulary'?A(group.words):[],studyUnitModel:studyDepthModel(group,reader),studyExtension:group.extension===true,studyProductionTargets:group.kind==='vocabulary'?A(group.words):group.kind==='structure'&&group.pattern?[group.pattern]:[],...(fixedProduction?{studyFixedProduction:fixedProduction}:{})}:{}),...(structured?{studyPedagogy:true,studyTargets:group.kind==='vocabulary'?group.words:group.kind==='structure'?[group.pattern]:[],...(primary?{studyFixedMain:primary.main,studyMainScene:T(primary.scene.sceneDescription,500)}:{})}:{}),studyReference:T(group.reference||group.title,11000),goals:A(d.goals),source:raw.length>=30?raw:raw+'\n'+T(d.source,2000),level:d.level,tbcl:d.tbcl,...studyTransportFields(d,true),goal:d.goal,evidence:'依本組已核對教材，設計自學與練習',approved:true});
+    const payload={draftScope:'study',studyKind:group.kind,...(pedagogy?{studyUnitDesign:true,studyDepth:1,studyUnitWords:group.kind==='vocabulary'?A(group.words):[],studyUnitModel:studyDepthModel(group,reader),studyExtension:group.extension===true,studyProductionTargets:group.kind==='vocabulary'?A(group.words):group.kind==='structure'&&group.pattern?[group.pattern]:[],...(fixedProduction?{studyFixedProduction:fixedProduction}:{})}:{}),...(structured?{studyPedagogy:true,studyTargets:group.kind==='vocabulary'?group.words:group.kind==='structure'?[group.pattern]:[],...(primary?{studyFixedMain:primary.main,studyMainScene:T(primary.scene.sceneDescription,500)}:{})}:{}),studyReference:T(group.reference||group.title,11000),studyUseSlides:useSlides===true,studyActiveVersion:active||'',goals:A(d.goals),source:raw.length>=30?raw:raw+'\n'+T(d.source,2000),level:d.level,tbcl:d.tbcl,...studyTransportFields(d,true),goal:d.goal,evidence:'依本組已核對教材，設計自學與練習',approved:true,...(studyFixedDiscourse(group,reader)?{studyFixedDiscourse:studyFixedDiscourse(group,reader)}:{})};
+    const throttled=async input=>{const wait=last+2200-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));guard();last=Date.now();return request(input);};
+    const response=modular&&depth?await studyModularGroup(d,group,payload,throttled,checkpoint,guard,report):await request(payload);
     guard();const candidates=A(response?.draft?.study).map(v=>studyAlignedRow(v,group)).filter(Boolean);
     row=candidates.find(v=>(!structured||studyCycleMatchesGroup(studyCycleRead(v.material),group))&&(existing||!items.some(old=>studyReaderKey(old.prompt)===studyReaderKey(v.prompt))));
     if(!row)throw Error('沒有可核對的本組活動');
-   }catch(e){issue=group.title+'：'+T(e.message,150);contentIssues.push(issue);if(!structured||/額度|quota|429|rate.limit|登入|token|401|403/i.test(e.message||''))break;report('本組待補，先處理其他組：'+issue);continue;}
+   }catch(e){if(e.code==='study_checkpoint_unconfirmed')abortedCheckpoint=true;issue=group.title+'：'+T(e.message,150);contentIssues.push(issue);if(modular||!structured||/額度|quota|429|rate.limit|登入|token|401|403/i.test(e.message||''))break;report('本組待補，先處理其他組：'+issue);continue;}
   }
   if(structured&&existing){
    if(!studyCycleMatchesGroup(studyCycleRead(existing.material),group)){
@@ -13640,14 +13938,16 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
     if(!merged||!studyCycleMatchesGroup(studyCycleRead(merged),group)){issue=group.title+'：既有引導或目標詞句需核對，原內容保留。';contentIssues.push(issue);report('本組待補，先處理其他組：'+issue);continue;}
     existing.material=merged;existing.studyMainContext=T(row.stimulus,350);
    }
-   if(pedagogy){const candidate=studyBuildUnit(group,existing,reader,row.studyUnitAid,depth);const invalid=studyUnitIssue(candidate,group,reader);if(invalid){contentIssues.push(group.title+'：'+invalid);continue;}existing.studyUnit=candidate;}
+   if(pedagogy&&!contentReady){const candidate=studyMergeExactUnitMedia(existing.studyUnit,studyBuildUnit(group,existing,reader,row.studyUnitAid,depth));const invalid=studyUnitIssue(candidate,group,reader);if(invalid){contentIssues.push(group.title+'：'+invalid);continue;}existing.studyUnit=candidate;}
+   if(d.studyDraftCheckpoint?.groups)delete d.studyDraftCheckpoint.groups[group.id];
+   await sync();
    if(studyPedagogyImageRequired(group))for(const parallel of [false,true]){
     try{if(mediaBlocked){imagePending++;continue;}report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(existing,group,d,guard,parallel,useSlides))imagePending++;await sync();}
-    catch(e){guard();imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
+    catch(e){guard();if(e.code==='study_checkpoint_unconfirmed'||durableRun.storageIssue)throw e;imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
    }
-   done++;await sync();continue;
+   await sync();done++;continue;
   }
-  if(pedagogy&&existing&&!structured){const candidate=studyBuildUnit(group,existing,reader,row.studyUnitAid,depth);const invalid=studyUnitIssue(candidate,group,reader);if(invalid){contentIssues.push(group.title+'：'+invalid);continue;}existing.studyUnit=candidate;done++;await sync();continue;}
+  if(pedagogy&&existing&&!structured){const candidate=contentReady?existing.studyUnit:studyMergeExactUnitMedia(existing.studyUnit,studyBuildUnit(group,existing,reader,row.studyUnitAid,depth));const invalid=studyUnitIssue(candidate,group,reader);if(invalid){contentIssues.push(group.title+'：'+invalid);continue;}existing.studyUnit=candidate;if(d.studyDraftCheckpoint?.groups)delete d.studyDraftCheckpoint.groups[group.id];await sync();done++;continue;}
   if(pedagogy){row.studyUnit=studyBuildUnit(group,row,reader,row.studyUnitAid,depth);delete row.studyUnitAid;const invalid=studyUnitIssue(row.studyUnit,group,reader);if(invalid){contentIssues.push(group.title+'：'+invalid);continue;}}
   if(items.some(x=>studyReaderKey(x.prompt)===studyReaderKey(row.prompt))){
    // Keep the original question untouched and distinguish a duplicate generated
@@ -13659,18 +13959,19 @@ async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpo
   }
   // Missing or inaccessible media does not erase a completed activity.
   if(!structured&&useSlides){try{await studyAlignedLinkApprovedImage(row,group,d,guard)}catch(e){guard();imagePending++;}}
-  items.push(row);await sync();
+  items.push(row);if(d.studyDraftCheckpoint?.groups)delete d.studyDraftCheckpoint.groups[group.id];await sync();
   if(structured&&studyPedagogyImageRequired(group))for(const parallel of [false,true]){
    try{if(mediaBlocked){imagePending++;continue;}report('自學：'+group.title+'，'+(parallel?'平行情境圖':'主要情境圖'));if(!await studyPedagogyFillImage(row,group,d,guard,parallel,useSlides))imagePending++;await sync();}
-   catch(e){guard();imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
+   catch(e){guard();if(e.code==='study_checkpoint_unconfirmed'||durableRun.storageIssue)throw e;imagePending++;if(/額度|quota|429|rate.limit/i.test(e.message||''))mediaBlocked=true;report(group.title+' 圖片待補：'+T(e.message,120));}
   }
-  done++;await sync();
+  await sync();done++;
  }
- if(!items.length)items.push(studyNewActivity());await sync();
+ if(!items.length)items.push(studyNewActivity());if(durableRun.storageIssue||abortedCheckpoint){d.study=items;attachStudyReader(items,reader);storePrepDraft();}else await sync();
  if(contentIssues.length)issue='有 '+contentIssues.length+' 組待補：'+contentIssues.slice(0,3).join('、')+(contentIssues.length>3?' 等':'');
  $('reviewed').checked=false;renderItems();showStage('study');
  report('完整教材自學：'+done+'／'+plan.length+' 組已備妥。'+(durableRun.storageIssue?' '+durableRun.storageIssue:'')+(issue?' '+issue+'；原成果已保留，再按生成可續跑。':' 每組可直接進入對應練習；請使用全課一鍵補齊 Azure 音檔，再進行預覽與核對。')+(imagePending?' 有 '+imagePending+' 張情境圖待補；可續跑缺圖或從活動中選用原圖。':''));
  return {done,total:plan.length,issue};
+ }finally{if(ownsLease)endPrepBatch(lease);}
 }
 
 function studyTransportFields(d=unit, preserve=false){
@@ -13815,7 +14116,7 @@ function previewStudyAsLearner(){
    (focus?.isConnected?focus:$('study-learner-preview'))?.focus({preventScroll:true});
   };
   try{student({kind:'study',title:current.title,level:current.level,goals:A(current.goals).slice(0,4),items,dialogue,reader,sourceAttribution:normalizeMaterialSourceAttribution(current.sourceAttribution)},{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
- });
+},{readOnly:true});
 }
 // Read-only quick preview: same learner question renderer, original teacher
 // media references, no attempt, grade, student session, release or write RPC.
@@ -14152,7 +14453,7 @@ function examTimeSelector(host){
  const hint=document.createElement('p');hint.className='small';hint.dataset.timedHint='true';hint.textContent='限時模式非官方華測；開始後持續計時，到時只提交已確認的答案。補考須經教師核准。';host.append(hint);return select;
 }
 function showIndependentRelease(kind){
- if(busy||mic||mediaPromise||studyAudioRuns.has(unit)||!['study','exam'].includes(kind)||teacherStage!==kind){if(studyAudioRuns.has(unit))status('音檔仍在合成，請等候完成或先暫停再核准。');return;}
+ if(prepBatchBusy()||busy||mic||mediaPromise||studyAudioRuns.has(unit)||!['study','exam'].includes(kind)||teacherStage!==kind){if(studyAudioRuns.has(unit))status('音檔仍在合成，請等候完成或先暫停再核准。');return;}
  if($('independent-release-dialog'))return;
  const activity=kind==='study'?'自學':'評量';
  let capture,problem;
