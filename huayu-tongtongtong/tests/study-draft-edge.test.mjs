@@ -170,3 +170,113 @@ test('R8 depth uses one response for vocabulary in context, distinct collocation
  let calls=0;const r=await generateStudyDraft(request,async(url,init)=>{calls++;const b=JSON.parse(init.body);assert.ok(b.response_format.json_schema.schema.properties.study.items.properties.studyUnitAid.required.includes('assessment'));return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};},'mock',{});
  assert.equal(r.status,200);assert.equal(calls,1);
 });
+
+// Original synthetic textbook, no private source, actual provider is mocked.
+const structuredSource='週六書市在公園舉辦。小青先在入口看指示牌，再到服務臺買車票去市區。回家前，她把書放進背包。';
+const structuredModel=[{sp:'',zh:'小青先在入口看指示牌。'},{sp:'',zh:'她到服務臺買車票。'}];
+const teacherMain=[
+ {question:'小青先去哪裡？',answer:'她先到入口。'},
+ {question:'她在哪裡看活動資訊？',answer:'她在入口看指示牌。'},
+ {question:'她到服務臺做什麼？',answer:'她買車票， 準備去市區。'}
+];
+const threeWords=['入口','指示牌','車票'];
+const structuredRequest={...base,source:structuredSource,goal:'能看指示並安排出門',studyKind:'vocabulary',studyUnitDesign:true,studyDepth:1,studyPedagogy:true,studyUnitWords:threeWords,studyTargets:threeWords,studyUnitModel:structuredModel,studyFixedMain:teacherMain,studyMainScene:'書市入口與服務臺。'};
+const structuredAid={
+ productionTask:'向同伴說明從展覽大門到服務臺的路線。',productionInstructionEn:'Explain the route from the exhibition entrance to the information desk to a partner.',
+ words:[
+  {w:'入口',py:'rùkǒu',tr:'entrance',meaning:'進入場所的地方',collocations:['展覽入口','入口附近']},
+  {w:'指示牌',py:'zhǐshìpái',tr:'sign',meaning:'提醒方向或規定的牌子',collocations:['看指示牌','方向指示牌']},
+  {w:'車票',py:'chēpiào',tr:'ticket',meaning:'搭車前取得的票',collocations:['買車票','單程車票']}
+ ],
+ modelLines:structuredModel,
+ assessment:[
+  {prompt:'小青在入口做什麼？',options:['看指示牌','買衣服','領書包'],correct:0,feedback:'她先在入口看指示牌。',wrongReasons:['','不是買衣服。','沒有領書包。'],targets:['入口','指示牌'],evidence:'小青先在入口看指示牌。'},
+  {prompt:'她去服務臺買什麼？',options:['車票','食物','雨傘'],correct:0,feedback:'她到服務臺買車票。',wrongReasons:['','不是買食物。','不是買雨傘。'],targets:['車票'],evidence:'她到服務臺買車票。'}
+ ]
+};
+const newMaterial={focus:'觀察位置和交通資訊。',parallelScene:'朋友到火車站準備去海邊。',parallelQA:[{question:'朋友想去海邊，要先準備什麼？',answer:'朋友要先買車票。'}]};
+const buildStructured=(req,material=newMaterial,aid=structuredAid)=>({...item,prompt:'請根據場景說出安排。',stimulus:'書市入口與公共服務臺。',hint:'先找位置，再說目的。',example:'先看活動資訊，再準備交通。',material,sourceEvidence:'',sourceEvidenceId:Object.keys(prepareStudyRequest(req).data.sourceAnchors)[0],studyUnitAid:aid});
+const strictMock=(row,inspect)=>async(_url,init)=>{const b=JSON.parse(init.body);assert.equal(b.response_format.type,'json_schema');assert.equal(b.response_format.json_schema.strict,true);const schema=b.response_format.json_schema.schema.properties.study.items;inspect?.(schema,JSON.parse(b.messages[1].content),b.messages[0].content);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};};
+
+test('structured real fetch schema excludes fixed main; exact teacher QA retained with complete depth fields',async()=>{
+ const row=buildStructured(structuredRequest);
+ const r=await generateStudyDraft(structuredRequest,strictMock(row,(schema,data,system)=>{
+  const material=schema.properties.material;assert.deepEqual(material.required,['focus','parallelScene','parallelQA']);assert.equal(material.additionalProperties,false);
+  assert.deepEqual(material.properties.parallelQA.items.required,['question','answer']);assert.equal(material.properties.parallelQA.items.additionalProperties,false);
+  assert.equal(material.properties.mainQA,undefined);assert.equal(material.properties.practice,undefined);assert.equal(material.properties.transfer,undefined);
+  assert.deepEqual(data.fixedMain,teacherMain);assert.ok(system.includes('系統逐字保留'));assert.ok(system.includes('不要重打 mainQA'));
+  assert.ok(schema.properties.studyUnitAid.required.includes('assessment'));
+ }), 'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));
+ const got=r.body.draft.study[0];
+ assert.equal(got.material.practice,['【情境問答】',...teacherMain.flatMap(q=>['問：'+q.question,'答：'+q.answer])].join('\n'));
+ assert.equal(got.material.transfer,'【平行情境】\n情境：朋友到火車站準備去海邊。\n問：朋友想去海邊，要先準備什麼？\n答：朋友要先買車票。');
+ assert.deepEqual(got.studyUnitAid.modelLines,structuredModel);assert.equal(got.studyUnitAid.words.length,3);assert.equal(got.studyUnitAid.assessment.length,2);
+ assert.equal(Object.hasOwn(got.material,'parallelQA'),false);
+});
+test('no fixed main: strict provider schema requires structured main and server renders legacy learner contract',async()=>{
+ const req={...structuredRequest,studyFixedMain:[]};
+ const row=buildStructured(req,{...newMaterial,mainQA:teacherMain.slice(0,2),parallelQA:[{question:'朋友要搭火車，應先去哪裡？',answer:'到入口看指示牌，再買車票。'}]});
+ const r=await generateStudyDraft(req,strictMock(row,schema=>{const m=schema.properties.material;assert.deepEqual(m.required,['focus','mainQA','parallelScene','parallelQA']);assert.deepEqual(m.properties.mainQA.items.required,['question','answer']);}), 'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));assert.ok(r.body.draft.study[0].material.practice.endsWith('答：她在入口看指示牌。'));
+});
+test('structured cycle rejects malformed, duplicate, same scene, uncovered targets, and non-target parallel answer',()=>{
+ const validate=(req,mat)=>validateStudyResponse({study:[buildStructured(req,mat)]},prepareStudyRequest(req).data);
+ const noFixed={...structuredRequest,studyFixedMain:[]};
+ const validNoFixed={...newMaterial,mainQA:teacherMain};
+ for(const [req,mat,detail] of [
+  [structuredRequest,{...newMaterial,parallelQA:[]},'parallel_shape'],
+  [structuredRequest,{...newMaterial,parallelQA:[...newMaterial.parallelQA,...newMaterial.parallelQA,...newMaterial.parallelQA]},'parallel_shape'],
+  [structuredRequest,{...newMaterial,parallelQA:[{question:'問：朋友要去哪裡？',answer:'朋友買車票。'}]},'parallel_shape'],
+  [structuredRequest,{...newMaterial,parallelQA:[{question:'朋友要去哪裡？\n答：',answer:'買車票。'}]},'parallel_shape'],
+  [structuredRequest,{...newMaterial,parallelScene:'新家'},'parallel_scene'],
+  [structuredRequest,{...newMaterial,mainQA:teacherMain},'fixed_main_unexpected'],
+  [structuredRequest,{...newMaterial,practice:'不應混用'},'mixed_representation'],
+  [structuredRequest,{...newMaterial,parallelQA:[teacherMain[0]]},'cross_scene_duplicate'],
+  [structuredRequest,{...newMaterial,parallelQA:[...newMaterial.parallelQA,...newMaterial.parallelQA]},'parallel_duplicate'],
+  [structuredRequest,{...newMaterial,parallelScene:structuredRequest.studyMainScene},'same_scene'],
+  [structuredRequest,{...newMaterial,parallelQA:[{question:'朋友想去海邊，要先準備什麼？',answer:'朋友先準備午餐。'}]},'vocabulary_parallel_answer'],
+  [noFixed,{...validNoFixed,mainQA:[teacherMain[0],teacherMain[0]]},'main_duplicate'],
+  [noFixed,{...validNoFixed,mainQA:[teacherMain[0]]},'main_shape'],
+  [noFixed,{...validNoFixed,mainQA:[teacherMain[0],teacherMain[2]]},'vocabulary_target_coverage']
+ ]){
+  const r=validate(req,mat);assert.deepEqual(r,{error:'study_incomplete',reason:'pedagogy_cycle',slot:1,detail});assert.equal(r.draft,undefined);
+ }
+});
+test('fixed main malformed teacher input stops without paying provider; legacy generated main never overrides approved source',async()=>{
+ let served=false;const fail=()=>{served=true;throw Error('must not call provider');};
+ for(const invalid of [[teacherMain[0]],[teacherMain[0],{question:'問題',answer:''}],{question:'問題',answer:'答案'}]){
+  const r=await generateStudyDraft({...structuredRequest,studyFixedMain:invalid},fail,'mock',{});
+  assert.equal(r.status,400);assert.equal(r.body.error,'study_fixed_main_invalid');
+ }
+ assert.equal(served,false);
+ const legacy={focus:newMaterial.focus,practice:'【情境問答】\n問：AI改寫的提問？\n答：AI改寫示範。\n問：不應保留？\n答：不保留。',transfer:'【平行情境】\n情境：朋友到火車站準備去海邊。\n問：朋友想去海邊，要先準備什麼？\n答：朋友要先買車票。'};
+ const r=validateStudyResponse({study:[buildStructured(structuredRequest,legacy)]},prepareStudyRequest(structuredRequest).data);
+ assert.equal(r.draft.study[0].material.practice,['【情境問答】',...teacherMain.flatMap(q=>['問：'+q.question,'答：'+q.answer])].join('\n'));
+});
+test('structured repair sends narrow non-sensitive reason only once and retains all exact depth gates',async()=>{
+ const broken={...newMaterial,parallelQA:[{question:'朋友想去海邊，要先準備什麼？',answer:'朋友要先準備午餐。'}]};
+ let calls=0;
+ const r=await generateStudyDraft(structuredRequest,async(_url,init)=>{
+  calls++;const b=JSON.parse(init.body);const d=JSON.parse(b.messages[1].content);
+  assert.equal(b.response_format.json_schema.schema.properties.study.items.properties.material.properties.mainQA,undefined);
+  if(calls===2){assert.equal(d.rejectionDetail,'vocabulary_parallel_answer');assert.deepEqual(d.missingTargetLiteral,[]);assert.deepEqual(d.fixedMain,teacherMain);}
+  return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[buildStructured(structuredRequest,calls===1?broken:newMaterial)]})}}]})};
+ },'mock',{});
+ assert.equal(r.status,200,JSON.stringify(r.body));assert.equal(calls,2);
+ const data=prepareStudyRequest(structuredRequest).data;
+ for(const brokenAid of [{...structuredAid,modelLines:structuredModel.slice(1)},{...structuredAid,words:structuredAid.words.slice(1)},{...structuredAid,assessment:structuredAid.assessment.slice(1)},{...structuredAid,assessment:[{...structuredAid.assessment[0],evidence:'捏造資料'},structuredAid.assessment[1]]}]){
+  assert.equal(validateStudyResponse({study:[buildStructured(structuredRequest,newMaterial,brokenAid)]},data).reason,'study_depth');
+ }
+ const invalid=buildStructured(structuredRequest,newMaterial);invalid.sourceEvidenceId='e99999';
+ assert.equal(validateStudyResponse({study:[invalid]},data).reason,'source_evidence');
+});
+test('structured construct preserves actual repeated functional targets, not only question mentions',()=>{
+ const req={...base,studyKind:'structure',studyPedagogy:true,studyTargets:['如果……就……']};
+ const data=prepareStudyRequest(req).data;
+ const m={focus:'觀察條件和結果。',mainQA:[
+ {question:'如果下午下雨，你會怎麼去公園？',answer:'如果下雨，我就搭公車。'},
+ {question:'如果忘記帶雨傘，你會怎麼辦？',answer:'如果忘記帶傘，我就先回家拿。'}],parallelScene:'準備晚餐時發現冰箱沒有菜。',parallelQA:[{question:'如果沒有菜，你怎麼辦？',answer:'如果沒有菜，我就去市場。'}]};
+ assert.ok(validateStudyResponse({study:[{...item,material:m}]},data).draft);
+ assert.equal(validateStudyResponse({study:[{...item,material:{...m,parallelQA:[{...m.parallelQA[0],answer:'我去市場。'}]}}]},data).detail,'structure_target_use');
+});
