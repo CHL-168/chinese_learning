@@ -72,8 +72,10 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
    if(kind==='text'&&slot.readingComprehension){lines=[];questions=[q('全篇在談什麼？','一個共同計畫。'),q('前後如何連結？','從情況到安排。')];}
    if(step===3){sceneDescription='不同人物在圖書館門口討論明天下午活動，背景有階梯和長椅。';if(kind==='form')studentTask='運用「'+targets.join('、')+'」向同伴說明新情境的安排與自己的計畫。';const answer=questions.map(q=>q.answer).join('');questions=[q(studentTask,answer)];productionTask={mode:'communicative',role:'學生',audience:'同伴',purpose:'交換安排',product:'完整說明安排',scaffold:kind==='text'?['先說明情況','再解釋結果']:[],referenceOptional:true};}
   }
+  let studentTaskEn,discourseMap;
+  if(phase.assistanceRevision===1){if(step===3){const kept=targets.filter(w=>studentTask.includes(w));studentTaskEn='Describe the new situation and explain your plan to your partner.'+(kept.length?' Use '+kept.map(w=>'「'+w+'」').join(', ')+'.':'');}else studentTaskEn='';if(kind==='text'&&slot.readingComprehension&&A(phase.originalLines).length>=2){const n=phase.originalLines.length,split=Math.ceil(n/2);discourseMap={genre:'說明',title:'情境與安排',nodes:[{label:'情境',summary:'說明前段情境',icon:'context',sourceLineIndices:Array.from({length:split},(_,i)=>i)},{label:'安排',summary:'說明後續安排',icon:'process',sourceLineIndices:Array.from({length:n-split},(_,i)=>split+i)}]};}}
   if(forceMissing(slot,step))questions=[];
-  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{})});
+  out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{}),...(studentTaskEn!==undefined?{studentTaskEn}:{}),...(discourseMap?{discourseMap}:{})});
  }
  return {slides:out};
 }

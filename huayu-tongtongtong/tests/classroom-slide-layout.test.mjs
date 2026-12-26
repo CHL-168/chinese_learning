@@ -18,7 +18,7 @@ const A=x=>Array.isArray(x)?x:[],T=(x,m=10000)=>String(x??'').trim().slice(0,m);
 const LESSON_MODULES=['lex','form','dialog','text','cando'].map(id=>({id})),PPP_RULE_REVISION=3;
 const slideGuideVocab=v=>typeof v==='string'?{w:v}:v;
 const slideEnglish=(v,source)=>typeof v==='string'&&v!==source&&/[A-Za-z]/.test(v)?v:'';
-const slideGuideText=(s,zh,py,tr)=>'<span data-test-guide="'+Q(py||'')+'">'+Q(zh)+'<small>'+Q(tr||'')+'</small></span>';
+let classroomProjectionRendering=false;const slideGuideText=(s,zh,py,tr)=>'<span data-test-guide="'+Q(py||'')+'">'+Q(zh)+'<small>'+Q(tr||'')+'</small></span>';
 const sceneNeedsImage=s=>s.sceneRequired===true,slideHasImage=s=>!!s.imageId;
 const slideAssetId=id=>id||'', slideDirectTitle=s=>s.studentTitle||s.title;
 const lessonSourceMarkup=s=>'<details data-book-reader>'+Q(s.sourceText)+'</details>';

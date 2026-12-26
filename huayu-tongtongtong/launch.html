@@ -682,7 +682,17 @@ body.staff.slide-deck-active .wrap{max-width:1680px}
 #classroom-presenter .slide-student-action .classroom-aid,#classroom-presenter .slide-student-action .classroom-aid-zh{display:inline}
 #classroom-presenter .huayu-classroom-layout .deck-scene{padding:.2em}
 #classroom-presenter .huayu-classroom-layout .deck-scene img{max-height:min(25dvh,17rem)}
-#classroom-presenter .huayu-classroom-layout .huayu-target-words{padding:.1em 0 .15em}
+#classroom-presenter .classroom-task-en-button,.classroom-map-toggle{display:inline-block;font:600 .62em/1.3 system-ui;margin-inline-start:.55em;padding:.25em .5em;border:1px solid currentColor;border-radius:.35em;color:inherit;background:transparent;cursor:pointer;vertical-align:middle}
+.classroom-task-en{font:500 .76em/1.45 system-ui;margin:.2em 0 .45em;padding:.25em .6em;border-inline-start:2px solid currentColor;text-align:left}
+.classroom-projected-original .classroom-source-target{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.22em}
+.classroom-map-view{display:grid;gap:.6em;min-width:0}.classroom-map-view:has(.classroom-map-nodes:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,2.5fr);align-items:start}.classroom-map-view:has(.classroom-map-nodes:not([hidden])) .classroom-projected-original{font-size:max(18px,.88em);line-height:1.52}.classroom-map-view:has(.classroom-map-nodes:not([hidden])) .classroom-projected-paragraph{line-height:1.52;margin-bottom:.45em}
+.classroom-map-nodes{display:grid;gap:.15em;min-width:0;align-self:start}.classroom-map-nodes[hidden],.classroom-task-en[hidden]{display:none!important}
+.classroom-map-node{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:.35em;align-items:start;width:100%;text-align:left;font:inherit;font-size:.68em;white-space:normal;padding:.4em;background:transparent;color:inherit;border:1px solid currentColor;border-radius:.45em;cursor:pointer}
+.classroom-map-node svg{width:1.5em;height:1.5em;stroke:currentColor;fill:none;stroke-width:1.4}.classroom-map-node strong,.classroom-map-node span{display:block}.classroom-map-arrow{text-align:center;font-size:.74em;line-height:1}
+.classroom-map-node[aria-pressed=true],.classroom-projected-paragraph[data-map-active]{background:#f3e8d6;box-shadow:inset 3px 0 #a78960;color:#332a20}
+.classroom-map-dialog{box-sizing:border-box;width:min(94vw,70rem);max-width:94vw;max-height:90dvh;overflow:auto;padding:.7rem;background:#fffdf7;color:#193c32;border:1px solid #9ab9a9;border-radius:.6rem;font:clamp(18px,1.8vw,26px)/1.6 system-ui}.classroom-map-dialog::backdrop{background:#173f32aa}
+@media(max-width:680px){.classroom-map-view:has(.classroom-map-nodes:not([hidden])){grid-template-columns:minmax(0,1fr)}}
+.huayu-classroom-layout .huayu-target-words{padding:.1em 0 .15em}
 #classroom-presenter .huayu-classroom-layout .huayu-target-words h3{margin:0 0 .2em}
 #classroom-presenter .huayu-classroom-layout .huayu-target-words li{padding:.12em .4em;line-height:1.4}
 #classroom-presenter .classroom-slide .huayu-slide-lines{gap:.18em}
@@ -4920,7 +4930,34 @@ function pppStudentTitle(slide){
  if(clean.length>=3&&clean!=='語言'&&clean!=='學生'&&!teacherHeading.test(clean))return clean;
  return T(A(slide.questions).find(q=>q?.prompt)?.prompt,80)||(A(slide.vocab).length?'用這些詞說一說':A(slide.lines).length?'讀一讀，說一說':'想一想，說一說');
 }
-function classroomTargetMention(target,text){if(studyReaderKey(text).includes(studyReaderKey(target))||grammarFormKey(target)&&grammarFormKey(text).includes(grammarFormKey(target)))return true;const trace=tbclPatternTraces(target,[{text,role:'input'}]);return trace.strong.length>0||trace.manual===true&&trace.possible.length>0;}
+function classroomTargetMention(target,text){if(studyReaderKey(text).includes(studyReaderKey(target))||grammarFormKey(target)&&grammarFormKey(text).includes(grammarFormKey(target)))return true;const trace=tbclPatternTraces(target,[{text,role:'input'}]);return trace.strong.length>0||trace.manual===true&&(trace.possible.length>0||/\b[A-Z][A-Za-z]*\b/u.test(target)&&!!lessonExample(target,[{zh:text}]));}
+const CLASSROOM_MAP_ICONS=new Set(['context','topic','event','problem','cause','process','evidence','example','examples','comparison','contrast','result','solution','conclusion','idea','sequence','detail','change','character','setting','challenge','step','summary','development','turn','outcome','benefit']);
+function classroomTaskEnglishValid(task,en,targets=[]){
+ const text=T(task,2000),translation=T(en,4000);if(!text)return !translation;
+ if(!translation||!/[A-Za-z]{2,}/u.test(translation)||/^(?:N\/?A|none|translation pending|待翻譯|未翻譯|[?？]+)$/iu.test(translation)||translation===text)return false;
+ const key=x=>String(x||'').normalize('NFKC').replace(/\s+/gu,'').replace(/[⋯…]+/gu,'…').replace(/[／/]/gu,'/');
+ const norm=key(text),out=key(translation),terms=A(targets).map(key).filter(Boolean);
+ if(terms.some(w=>norm.includes(w)&&!out.includes(w)))return false;
+ for(const m of text.matchAll(/[「『]([^」』]+)[」』]/gu)){const w=key(m[1]);if(terms.some(t=>t.includes(w))&&!out.includes(w))return false;}
+ return true;
+}
+function classroomDiscourseMapValid(map,count){
+ if(!map||!Number.isInteger(count)||count<2||!T(map.genre,80)||!T(map.title,120)||!Array.isArray(map.nodes)||map.nodes.length<2||map.nodes.length>Math.min(count,12))return false;
+ const indices=[];for(const node of map.nodes){if(!T(node?.label,80)||!T(node?.summary,300)||!CLASSROOM_MAP_ICONS.has(node.icon)||!Array.isArray(node.sourceLineIndices)||!node.sourceLineIndices.length||node.sourceLineIndices.some(n=>!Number.isInteger(n)||n<0||n>=count))return false;indices.push(...node.sourceLineIndices);}
+ return indices.length===count&&indices.every((n,i)=>n===i);
+}
+function classroomAssistanceProblem(d,slides){
+ const all=A(slides),enabled=all.some(s=>s.lessonTiming?.assistanceRevision===1);
+ if(!enabled&&!all.some(s=>s.discourseMap||s.studentTaskEn))return '';
+ for(const s of all){const t=s.lessonTiming||{},group=all.filter(x=>x.lessonTiming?.groupKey&&x.lessonTiming.groupKey===t.groupKey),targets=A(t.targetTerms).length?A(t.targetTerms):A(t.coverageTargets).length?A(t.coverageTargets):A(group.find(x=>x.lessonTiming.coverageKind==='target')?.lessonTiming.coverageTargets);
+  if(s.studentTaskEnOmitted==='teacher-edited'&&!T(s.studentTaskEn,4000))continue;
+  if((t.assistanceRevision===1||T(s.studentTaskEn,4000))&&!classroomTaskEnglishValid(s.studentTask,s.studentTaskEn,targets))return '任務指令英文待核對：須有可讀英文，保留指定華語詞句，不翻譯其他教材。';
+ }
+ const mapped=all.filter(s=>s.discourseMap);if(!mapped.length)return '';
+ const scope=materialTeachingScope(d),count=A(scope?.sourceBatches?.text).flat().length;
+ if(mapped.length!==1||mapped.some(s=>s.lessonTiming?.phaseId!=='ppp-text'||!(s.lessonTiming?.readingStage==='source'||s.activityRole==='whole-text-reading')||s.discourseMapSourceLineCount!==undefined&&s.discourseMapSourceLineCount!==count||!classroomDiscourseMapValid(s.discourseMap,count)))return '篇章結構圖待核對：須附於P1原文閱讀頁，每節點對應原文句索引，依序完整且不重複。';
+ return '';
+}
 function classroomProductionTaskValid(v){return v?.mode==='communicative'&&['role','audience','purpose','product'].every(k=>!!T(v[k],300))&&Array.isArray(v.scaffold)&&v.referenceOptional===true;}
 function classroomDesignIssue(phase,slides){
  if(phase.designRevision!==CLASSROOM_DESIGN_REVISION)return '';
@@ -5290,7 +5327,7 @@ function classroomSourcePracticeSlide(u,phase,slot,goals){
  }));
  const refs=items.map(x=>({id:x.id,sectionIndex:x.sectionIndex,pages:A(x.pages)}));
  const picture=type==='warmup'&&lines.some(l=>/看.{0,6}圖|圖中|圖片|照片/u.test(l.zh));
- return {title:labels[type]||'教材練習',studentTitle:labels[type]||'教材練習',body:'原教材活動：'+T(first.label,160),teacherNotes:'教材原活動。依學生需要分配時間並參照核對過的原教材。'+(picture?' 原教材需圖片；請教師補上原圖，若用替代情境圖須註明為改編。':''),studentTask:type==='dialogue-practice'?'請扮演角色 B，運用「'+(T(first.target,120)||A(phase.targets).join('、'))+'」完成對話。':type==='order'?'請閱讀所有待排序段落，再依文章脈絡排列。':'',sceneDescription:'',sceneRequired:picture,questions:[],lines,vocab:[],
+ return {title:labels[type]||'教材練習',studentTitle:labels[type]||'教材練習',body:'原教材活動：'+T(first.label,160),teacherNotes:'教材原活動。依學生需要分配時間並參照核對過的原教材。'+(picture?' 原教材需圖片；請教師補上原圖，若用替代情境圖須註明為改編。':''),studentTask:type==='dialogue-practice'?'請扮演角色 B，運用「'+(T(first.target,120)||A(phase.targets).join('、'))+'」完成對話。':type==='order'?'請閱讀所有待排序段落，再依文章脈絡排列。':'',...(phase.assistanceRevision===1?{studentTaskEn:type==='dialogue-practice'?'Play role B and complete the dialogue using 「'+(T(first.target,120)||A(phase.targets).join('、'))+'」.':type==='order'?'Read all the paragraphs, then put them in the order that makes the text coherent.':''}:{}),sceneDescription:'',sceneRequired:picture,questions:[],lines,vocab:[],
  lessonTiming:{...classroomSlideDesignTiming(phase,slot),method:u.method,phase:phase.title+'・教材原活動',phaseId:phase.id,minutes:slot.minutes,goalIndex:slot.goalIndex,goalRef:goals[slot.goalIndex],ruleRevision:PPP_RULE_REVISION,coverageRevision:1,coverageKind:'source-practice',coveragePracticeKeys:items.map(x=>x.id),sessionIndex:phase.sessionIndex||1,sessionTotal:phase.sessionTotal||1},
  sourceCoverage:{kind:'source-practice',practiceType:type,sourceRole:'exercise',refs,needsOriginalImage:picture,...(type==='dialogue-practice'?{exerciseNumber:first.number}: {})}};
 }
@@ -5336,12 +5373,12 @@ function classroomAssignSessions(phases,total,cap){
  return phases;
 }
 function classroomSlideDesignTiming(phase,slot){
- return phase.designRevision===CLASSROOM_DESIGN_REVISION?{designRevision:CLASSROOM_DESIGN_REVISION,...(phase.pedagogyRevision===3?{pedagogyRevision:3,...(phase.extensionDialogue&&!slot.sourcePractice?{extensionDialogue:true}:{}),...(A(phase.targets).length?{targetTerms:A(phase.targets)}:{}),...(slot.readingLead?{readingStage:'prediction'}:slot.readingSource?{readingStage:'source'}:slot.readingComprehension?{readingStage:'comprehension'}:{})}:{}),groupIndex:phase.groupIndex||1,groupTotal:phase.groupTotal||1,groupKey:phase.id+'-'+(phase.groupIndex||1),stageIndex:slot.kind+1,stage:slot.overview?'overview':'P'+(slot.kind+1),...(phase.integrated?{integrated:true}:{}),...(slot.integration?{wholeTextIntegration:true}:{}),...(slot.fullSource?{fullSource:true}:{})}:{};
+ return phase.designRevision===CLASSROOM_DESIGN_REVISION?{designRevision:CLASSROOM_DESIGN_REVISION,...(phase.pedagogyRevision===3?{pedagogyRevision:3,...(phase.assistanceRevision===1?{assistanceRevision:1}:{}),...(phase.extensionDialogue&&!slot.sourcePractice?{extensionDialogue:true}:{}),...(A(phase.targets).length?{targetTerms:A(phase.targets)}:{}),...(slot.readingLead?{readingStage:'prediction'}:slot.readingSource?{readingStage:'source'}:slot.readingComprehension?{readingStage:'comprehension'}:{})}:{}),groupIndex:phase.groupIndex||1,groupTotal:phase.groupTotal||1,groupKey:phase.id+'-'+(phase.groupIndex||1),stageIndex:slot.kind+1,stage:slot.overview?'overview':'P'+(slot.kind+1),...(phase.integrated?{integrated:true}:{}),...(slot.integration?{wholeTextIntegration:true}:{}),...(slot.fullSource?{fullSource:true}:{})}:{};
 }
 function classroomDesignSourceSlide(u,phase,slot,goals){
  if(slot.readingSource||slot.dialogueReading)return {title:'閱讀教材原文｜第 '+slot.segmentIndex+' 段',studentTitle:'閱讀第 '+slot.segmentIndex+' 段',body:'閱讀完整原文；依段落順序呈現。',studentTask:'',sceneDescription:'',questions:[],lines:A(slot.originalLines).map(l=>({...l,sp:slot.dialogueReading?l.sp:''})),vocab:[],lessonTiming:{...classroomSlideDesignTiming(phase,slot),method:u.method,phase:phase.title+'・呈現',phaseId:phase.id,minutes:slot.minutes,goalIndex:slot.goalIndex,goalRef:goals[slot.goalIndex],ruleRevision:PPP_RULE_REVISION,coverageRevision:1},sourceCoverage:{kind:slot.dialogueReading?'dialog-reading':'text-reading',sourceRole:'original',segmentIndex:slot.segmentIndex,segmentTotal:slot.segmentTotal,sourceKeys:A(slot.originalLines).map(l=>studyReaderKey('：'+l.zh))}};
  const overview=slot.overview===true,task=overview?'本課詞彙依共同情境分組；依序學習並練習運用。':'根據前面各段問答，依原文順序重述並整合完整課文；需要時回查教材。';
- return {title:overview?'本課詞彙總覽':'整合完整課文',studentTitle:overview?'本課詞彙總覽':'整合完整課文',body:task,studentTask:task,sceneDescription:'',questions:[],lines:overview?A(slot.groups).map((g,i)=>({sp:'',zh:'第 '+(i+1)+' 組：'+A(g.targets).join('、'),py:'',tr:''})):[],vocab:[],
+ return {title:overview?'本課詞彙總覽':'整合完整課文',studentTitle:overview?'本課詞彙總覽':'整合完整課文',body:task,studentTask:task,...(phase.assistanceRevision===1?{studentTaskEn:overview?'The vocabulary is grouped by shared situations. Learn and practise each group in order.':'Use the earlier paragraph responses to retell and combine the complete text in its original order. Consult the material if needed.'}:{}),sceneDescription:'',questions:[],lines:overview?A(slot.groups).map((g,i)=>({sp:'',zh:'第 '+(i+1)+' 組：'+A(g.targets).join('、'),py:'',tr:''})):[],vocab:[],
  lessonTiming:{...classroomSlideDesignTiming(phase,slot),method:u.method,phase:overview?'詞彙總覽・呈現':phase.title+'・練習',phaseId:phase.id,minutes:slot.minutes,goalIndex:slot.goalIndex,goalRef:goals[slot.goalIndex],ruleRevision:PPP_RULE_REVISION,coverageRevision:1},
  sourceCoverage:overview?{kind:'lex-overview',groups:slot.groups}:{kind:'text-integration',sourceRole:'original',sourceKeys:A(phase.originalLines).map(l=>studyReaderKey((l.sp||'')+'：'+l.zh))}};
 }
@@ -5412,7 +5449,7 @@ function classroomLatestCoverageProblem(d,slides){
  return '';
 }
 function classroomCoverageProblem(d,slides){
- const latest=classroomLatestCoverageProblem(d,slides);if(latest)return latest;
+ const latest=classroomLatestCoverageProblem(d,slides);if(latest)return latest;const assist=classroomAssistanceProblem(d,slides);if(assist)return assist;
  if(!A(slides).some(x=>x?.lessonTiming?.coverageRevision===1))return '';
  const r=classroomSlideCoverage(d,slides);if(!r||r.ok)return '';
  const missed=[r.missingWords.length?'詞彙 '+r.missingWords.join('、'):'',r.missingGrammar.length?'構式 '+r.missingGrammar.join('、'):'',r.missingExamples.length?'原語法例句 '+r.missingExamples.length+' 則':'',r.missingVocabExamples.length?'原生詞例句 '+r.missingVocabExamples.length+' 則':'',r.missingPractice.length?'原教材練習 '+r.missingPractice.length+' 組':'',...r.passage.filter(x=>!x.match).map(x=>(x.kind==='dialog'?'原對話':'原課文')+' 次序或篇幅 '+x.actual+'/'+x.total)].filter(Boolean);
@@ -5550,7 +5587,7 @@ function scopedPppBlueprint(method,minutes,goals,scope){
    const focus=target?'本循環必須教的已核對目標：'+target+'。'+(cycle.context.length?'教材共同情境證據：'+cycle.context.join('；')+'。':'')+(cycle.supplement?'教師已採用的 TBCL 或自補詞句；以本課目標與相關情境設計，不冒稱教材原文。':'')+
     (k==='lex'?'P1 連貫句涵蓋全組目標，P2 同圖反覆問答涵蓋全組，P3 任務明列且參考回應涵蓋全組全部詞；同情境自然使用，不照教材詞表排序，不足三詞以本組全部為準。':'本循環只教這一項構式，先情境功能再同圖循環問答，不轉換成其他構式。'):'';
    const sourceFocus=sourceBatches.length?'先完整閱讀原文，再依指定原段依序練習，完成所有原文後才運用；教材按鈕為全篇入口。':'';
-   plan.push({...original,designRevision:rev,...(contentOnly?{pedagogyRevision:3,extensionDialogue}:{}),cycle:idx+1,groupIndex:idx+1,groupTotal:cycles.length,title:extensionDialogue?'情境對話（延伸教材，非教材原文）':original.title+suffix,targets:cycle.targets,originalLines:cycle.originalLines,sourceBatches:cycle.sourceBatches,sourceExamples,slots,instruction:(extensionDialogue?'新編情境對話是延伸教材、非教材原文；建立於本課核對詞句情境，不虛構教材來源。 ':sourceFocus)+' '+focus+' '+(contentOnly?'P2 沿用 P1 同一情境反覆操練；P3 必須換新或平行情境，角色、對象、目的與成果清楚；一個完整任務即可，參考非唯一答案。 ':'')+original.instruction,weight:original.minutes/cycles.length,minutes:slots.length});
+   plan.push({...original,designRevision:rev,...(contentOnly?{pedagogyRevision:3,assistanceRevision:1,extensionDialogue}:{}),cycle:idx+1,groupIndex:idx+1,groupTotal:cycles.length,title:extensionDialogue?'情境對話（延伸教材，非教材原文）':original.title+suffix,targets:cycle.targets,originalLines:cycle.originalLines,sourceBatches:cycle.sourceBatches,sourceExamples,slots,instruction:(extensionDialogue?'新編情境對話是延伸教材、非教材原文；建立於本課核對詞句情境，不虛構教材來源。 ':sourceFocus)+' '+focus+' '+(contentOnly?'P2 沿用 P1 同一情境反覆操練；P3 必須換新或平行情境，角色、對象、目的與成果清楚；一個完整任務即可，參考非唯一答案。 ':'')+original.instruction,weight:original.minutes/cycles.length,minutes:slots.length});
   }
   if(k==='lex'){
    const words=cycles.flatMap(g=>g.targets);
@@ -5560,7 +5597,7 @@ function scopedPppBlueprint(method,minutes,goals,scope){
     const batches=[];for(let i=0;i<cycles.length;i+=2)batches.push(cycles.slice(i,i+2).flatMap(g=>g.targets));
     for(const [idx,targets] of batches.entries()){
      const slot={kind:2,minutes:1,goalIndex:idx%goals.length,action:'產出：P3 詞彙統整 '+(idx+1)+'／'+batches.length+'，將前面不同詞彙組串連於一個有意義的新情境，運用全部指定詞，不重教生詞。'};
-     plan.push({...original,designRevision:rev,...(contentOnly?{pedagogyRevision:3}:{}),integrated:true,cycle:cycles.length+idx+1,groupIndex:cycles.length+idx+1,groupTotal:cycles.length+batches.length,title:'詞彙統整｜第 '+(idx+1)+' 組',targets,context:cycles.slice(idx*2,idx*2+2).flatMap(g=>A(g.context)),slots:[slot],instruction:'全詞彙單元的整合運用，不是再教一組生詞。讓學生觀察圖、運用全部指定詞，完成自然連貫的情境任務，參考回應只按需揭示；lines、vocab 留空。'+original.instruction,weight:1,minutes:1});
+     plan.push({...original,designRevision:rev,...(contentOnly?{pedagogyRevision:3,assistanceRevision:1}:{}),integrated:true,cycle:cycles.length+idx+1,groupIndex:cycles.length+idx+1,groupTotal:cycles.length+batches.length,title:'詞彙統整｜第 '+(idx+1)+' 組',targets,context:cycles.slice(idx*2,idx*2+2).flatMap(g=>A(g.context)),slots:[slot],instruction:'全詞彙單元的整合運用，不是再教一組生詞。讓學生觀察圖、運用全部指定詞，完成自然連貫的情境任務，參考回應只按需揭示；lines、vocab 留空。'+original.instruction,weight:1,minutes:1});
     }
    }
   }
@@ -6160,7 +6197,7 @@ function slideProgress(completed,total,caption) {
 }
 async function draftCheckpointKey(u) {
  if(!prepUserKey)return '';
- const raw=JSON.stringify(['content-only-3p-v3',location.pathname,active,u.title,u.source,u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE]);
+ const raw=JSON.stringify(['content-only-3p-v5',location.pathname,active,u.title,u.source,u.tbcl,u.level,u.method,u.minutes,u.sessionMinutes||0,u.goals,u.tbclExtras,u.translationLanguage,prepMinuteBooks.get(u)||null,CLASSROOM_PALETTE]);
  if(!crypto.subtle)return '';
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  return prepUserKey+':slides:v'+PPP_RULE_REVISION+'-design'+CLASSROOM_DESIGN_REVISION+'-sourcecoverage1:'+Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
@@ -6267,7 +6304,9 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
    async function ask(wanted,reason='',preceding=[]){
     const first=slots.find(x=>x.step===1);
     const priorIntro=first&&!wanted.some(x=>x.id===first.id)?preceding.find(x=>x.slotId===first.id):null;
-    const anchor=priorIntro?T([priorIntro.title,priorIntro.sceneDescription,...A(priorIntro.lines).map(l=>(l.sp?l.sp+'：':'')+l.zh),...A(priorIntro.vocab).map(w=>w.w)].filter(Boolean).join('\n'),1500):'';
+    const previousMap=preceding.find(s=>s.discourseMap&&classroomDiscourseMapValid(s.discourseMap,A(phase.originalLines).length))?.discourseMap;
+    const mapAnchor=previousMap?'原文篇章組織圖：'+previousMap.genre+'｜'+previousMap.nodes.map(n=>n.label+' '+n.summary).join('→'):'';
+    const anchor=T([mapAnchor,...(priorIntro?[priorIntro.title,priorIntro.sceneDescription,...A(priorIntro.lines).map(l=>(l.sp?l.sp+'：':'')+l.zh),...A(priorIntro.vocab).map(w=>w.w)]:[])].filter(Boolean).join('\n'),1500);
     const pause=Math.max(0,2300-(Date.now()-last));
     if(pause)await new Promise(resolve=>{const clock=setTimeout(done,pause);function done(){clearTimeout(clock);control.signal.removeEventListener('abort',done);resolve();}control.signal.addEventListener('abort',done,{once:true});});
     if(control.signal.aborted)throw new DOMException('Aborted','AbortError');
@@ -6277,7 +6316,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
     const {source:phaseInput,originalLines}=classroomPhaseEvidence(u,phase,raw);
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&JSON.stringify(originalLines).length<=10000?{originalLines}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,assistanceRevision:phase.assistanceRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&originalLines.length<=60&&JSON.stringify(originalLines).length<=10000?{originalLines,...(phase.assistanceRevision===1&&phase.id==='ppp-text'?{sourceGroups:A(phase.sourceBatches).map((rows,i,all)=>{const start=all.slice(0,i).reduce((n,g)=>n+g.length,0);return rows.map((_,j)=>start+j)})}:{})}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
     return wanted.map(x=>byId.get(x.id));
@@ -6302,6 +6341,7 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
     if(n.length!==b.length||b.some((v,j)=>!T(v?.title,120)||(phase.slots[j]?.kind===2&&!T(v?.studentTask,400))||!(T(v?.teacherNotes,2000)||T(v?.body,2000))))return '活動內容缺漏';
     if(new Set(b.map((x,j)=>T(x.title,120)+'\0'+T(n[j]?.studentTitle,120)+'\0'+A(x.lines).map(l=>l.zh).join('|'))).size!==b.length)return '活動重複';
     const problem=pppCheck(phase,n);if(problem)return problem;
+    if(phase.assistanceRevision===1){if(n.some((v,i)=>!classroomTaskEnglishValid(v.studentTask,v.studentTaskEn,A(phase.targets))))return '任務指令英文缺漏或未保留指定華語詞句';const maps=n.filter(v=>v.discourseMap);if(maps.some(v=>!phase.slots[n.indexOf(v)]?.readingComprehension||!classroomDiscourseMapValid(v.discourseMap,A(phase.originalLines).length))||maps.length>1)return '篇章圖式索引未依序完整對應原文';}
     if(['ppp-dialog','ppp-text'].includes(phase.id)){
      const survey=lessonSurvey(u),quoteIssue=classroomSourceQuoteIssue(phase,n,survey);if(quoteIssue)return quoteIssue;
      // Unclassified legacy material lacks a verifiable original-reader boundary.
@@ -6353,9 +6393,10 @@ async function generateMethodSlides(u,source,{stages=[],onCheckpoint=async()=>{}
      entry.teacherGuide={lead:'用同一份對話逐句跟讀，接著交換角色。',steps:['逐句跟讀。兩輪使用本頁同一份對話；再依順序練習後續段落。','第一輪：老師演「'+first+'」，學生演「'+second+'」。','第二輪交換：老師演「'+second+'」，學生演「'+first+'」。']};
      entry.questions=[]; // P2 practice is turn-taking, not another comprehension check.
     }
+    if(phase.assistanceRevision===1&&x.kind!==2)delete entry.studentTaskEn;
     if(earlier.has(entry.title+'\0'+(entry.studentTitle||'')+'\0'+A(entry.lines).map(l=>l.zh).join('|')))throw Error('與前一段活動重複');return entry;
    });
-   let aiIndex=0;cache[i]=fullPhase.slots.map(slot=>slot.sourceOnly?(slot.sourcePractice?classroomSourcePracticeSlide(u,fullPhase,slot,goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(u,fullPhase,slot,goals):classroomSourceExampleSlide(u,fullPhase,slot,goals)):ready[aiIndex++]);await onCheckpoint({stages:cache});
+   let aiIndex=0;cache[i]=fullPhase.slots.map(slot=>slot.sourceOnly?(slot.sourcePractice?classroomSourcePracticeSlide(u,fullPhase,slot,goals):slot.overview||slot.integration||slot.readingSource||slot.dialogueReading?classroomDesignSourceSlide(u,fullPhase,slot,goals):classroomSourceExampleSlide(u,fullPhase,slot,goals)):ready[aiIndex++]);if(fullPhase.assistanceRevision===1&&fullPhase.id==='ppp-text'){const mapPage=cache[i].find(s=>s.discourseMap),reading=cache[i].find(s=>s.lessonTiming?.readingStage==='source');if(mapPage&&reading){reading.discourseMap=mapPage.discourseMap;reading.discourseMapSourceLineCount=A(fullPhase.originalLines).length;let sourceIndex=0;for(const page of cache[i].filter(s=>s.lessonTiming?.readingStage==='source')){page.sourceLineIndices=A(page.lines).map(()=>sourceIndex++);}delete mapPage.discourseMap;for(const s of cache[i].filter(v=>['P2','P3'].includes(v.lessonTiming?.stage)&&v.lessonTiming?.coverageKind!=='source-practice')){s.discourseMapRef=reading.lessonTiming.groupKey;s.teacherNotes=[T(s.teacherNotes,1600),'需要時回查 P1 原文閱讀的篇章結構圖，依同一組織方式'+(s.lessonTiming.stage==='P2'?'重構原文。':'在平行情境表達。')].filter(Boolean).join('\n');}}}await onCheckpoint({stages:cache});
    showSlideCheckpoint(cache,expected);
    slideProgress(i+1,phases.length,'教學內容 '+(i+1)+'／'+phases.length+' 段');
   }
@@ -7949,7 +7990,7 @@ function openClassroomPresenter({slides,start=0,preview=false,guest=false,course
  if(!A(slides).length||$('classroom-presenter'))return;
  ensureTaskCardCss();
  for(const page of slides)slideViewDecks.set(page,slides);
- const groups=classroomProjectionGroups(slides),sourceSnapshot=classroomSourceSnapshot(slides,guest),answersByPage=new Map();
+ const groups=classroomProjectionGroups(slides),sourceSnapshot=classroomSourceSnapshot(slides,guest),answersByPage=new Map();for(const page of slides)slideViewSources.set(page,sourceSnapshot);
  const modal=document.createElement('dialog');modal.id='classroom-presenter';modal.className='classroom-presenter';modal.setAttribute('aria-label','課堂簡報');
  modal.innerHTML='<div class="classroom-shell"><header class="classroom-tool-dock"><span class="classroom-dock-title">課堂簡報 <small class="classroom-position-tag" data-class-location></small></span><button type="button" data-class-material>教材</button><button type="button" data-class-tools aria-expanded="true" aria-controls="classroom-teacher-tools">教學工具</button><button type="button" data-class-full>全螢幕</button><button type="button" data-class-close>結束投影</button></header><nav id="classroom-teacher-tools" aria-label="教師簡報操作"><div class="classroom-phase-navigation"><label>單元 <select data-class-module aria-label="選擇教學單元"></select></label><label data-class-group-field>組別 <select data-class-group aria-label="選擇教學組別"></select></label><label>步驟 <select data-class-phase aria-label="選擇教學步驟"></select></label></div><label class="slide-jump"><select data-class-jump aria-label="選擇簡報頁面"></select></label><span class="class-guide-anchor" data-class-guide></span></nav><div class="classroom-stage"><div class="classroom-slide"></div></div><footer class="classroom-screen-nav"><button type="button" data-class-prev>上頁</button><div class="classroom-page-count"><span data-class-pos aria-live="polite"></span></div><button type="button" data-class-next>下頁</button></footer></div>';
  if(preview)modal.querySelector('[data-class-close]').textContent='關閉預覽';
@@ -7963,7 +8004,7 @@ function openClassroomPresenter({slides,start=0,preview=false,guest=false,course
  function show(i){
   countdown.hide();at=Math.max(0,Math.min(i,slides.length-1));slide.querySelectorAll('audio').forEach(a=>a.pause());
   slide.innerHTML=slideMarkup(slides[at],{learnerView:true,projectionView:true,presenter:true});applySlideTheme(currentSlideTheme(),false);mountSlideLaser(slide,true);
-  const guide=slide.querySelector('.slide-guide');modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);const remembered=answersByPage.get(at)||new Set();answersByPage.set(at,remembered);bindClassroomProjectedQuestions(slide,remembered);mountClassroomSort(slide);for(const b of slide.querySelectorAll('[data-class-overview-group]')){const m=groups.find(x=>x.id==='lex'),g=m?.groups.find(x=>x.id===b.dataset.classOverviewGroup||x.label===b.dataset.classOverviewLabel);if(g)b.onclick=()=>show((g.rows.find(r=>r.stage===1)||g.rows[0]).i);else b.disabled=true;}mountSlideGuide(modal,guideState);mountSlideImages(slide);mountClassroomImageZoom(slide,shell);
+  const guide=slide.querySelector('.slide-guide');modal.querySelector('[data-class-guide]').replaceChildren(...(guide?[guide]:[]));mountSlideQA(slide);const remembered=answersByPage.get(at)||new Set();answersByPage.set(at,remembered);bindClassroomProjectedQuestions(slide,remembered);mountClassroomSort(slide);mountClassroomReadingTools(slide);if(!guide){guideState.py='none';guideState.tr='none';}for(const b of slide.querySelectorAll('[data-class-overview-group]')){const m=groups.find(x=>x.id==='lex'),g=m?.groups.find(x=>x.id===b.dataset.classOverviewGroup||x.label===b.dataset.classOverviewLabel);if(g)b.onclick=()=>show((g.rows.find(r=>r.stage===1)||g.rows[0]).i);else b.disabled=true;}mountSlideGuide(modal,guideState);mountSlideImages(slide);mountClassroomImageZoom(slide,shell);
   for(const b of slide.querySelectorAll('[data-task-card-seconds]')){b.hidden=false;b.onclick=()=>countdown.set(Number(b.dataset.taskCardSeconds));}
   position.textContent='第 '+(at+1)+'／'+slides.length+' 張';const jump=modal.querySelector('[data-class-jump]');jump.innerHTML=classroomProjectionJumpOptions(slides,at,groups);jump.onchange=()=>show(Number(jump.value));modal.querySelector('[data-class-location]').textContent=bindClassroomArchitecture(nav,groups,at,show);previous.disabled=at===0;next.disabled=at===slides.length-1;
   slide.scrollTop=0;modal.scrollTop=0;projectionLive.switchPage();
@@ -8240,7 +8281,7 @@ function editSlideInline(host,s){
  if(s.lessonTiming||s.studentTask){
   const carry=el('details');carry.append(el('summary','活動指令與教學階段'));
   if(s.lessonTiming){const m=el('p',s.lessonTiming.phase+(Number.isInteger(s.lessonTiming.goalIndex)?'；對應教學目標 '+(s.lessonTiming.goalIndex+1):''));m.className='small';carry.append(m);}
-  const [action]=field('投影給學生的活動指令',s.studentTask,400,v=>{s.studentTask=v;const p=$('slide-live-preview')?.querySelector('.slide-student-action');if(p){p.textContent=v;p.hidden=!T(v,400)}});action.querySelector('textarea').dataset.auditTask='';carry.append(action);host.append(carry);
+  const [action]=field('投影給學生的活動指令',s.studentTask,400,v=>{if(v!==s.studentTask){delete s.studentTaskEn;s.studentTaskEnOmitted='teacher-edited';}s.studentTask=v;const p=$('slide-live-preview')?.querySelector('.slide-student-action');if(p){p.textContent=v;p.hidden=!T(v,400)}});action.querySelector('textarea').dataset.auditTask='';carry.append(action);host.append(carry);
  }
  const note=[s.body,s.teacherNotes].filter(x=>typeof x==='string'&&x.trim()).join('\n\n');
  if(note){const d=el('details'),p=el('p',note);p.className='slide-teacher-reference';d.append(el('summary','教師備註（不投影）'),p);host.append(d);}
@@ -8260,7 +8301,7 @@ function normalizedSlides(value, fallbackLines){
   const body=T(v.body??v.prompt,2000),title=T(v.title,120);
   const kept={};
   if(['comparison','live-response'].includes(T(v.layoutKey,60)))kept.layoutKey=T(v.layoutKey,60);
-  for(const k of ['studentTask','lessonTiming','taskCard','sourceLesson','sourceCoverage','lessonPractice','imageId','sceneRequired','imagePalette','imageSceneKey','slideKeywordGloss','teacherGuide','activityRole','vocabularyOverview','paragraphs','sourceLineIndices','sourceOriginalLines','productionTask','dialogueOrigin'])if(v[k]!=null)kept[k]=v[k];
+  for(const k of ['studentTask','lessonTiming','taskCard','sourceLesson','sourceCoverage','lessonPractice','imageId','sceneRequired','imagePalette','imageSceneKey','slideKeywordGloss','teacherGuide','activityRole','vocabularyOverview','paragraphs','sourceLineIndices','sourceOriginalLines','productionTask','dialogueOrigin','studentTaskEn','studentTaskEnOmitted','discourseMap','discourseMapRef','discourseMapSourceLineCount'])if(v[k]!=null)kept[k]=v[k];
   if(T(v.studentTask,400))kept.studentTask=T(v.studentTask,400);
   return {title,body,studentTitle:T(v.studentTitle,120),sceneDescription:T(v.sceneDescription??v.scene,450),teacherNotes:T(v.teacherNotes??v.notes,2000),questions,lines,vocab,stage:T(v.stage,80),objective:T(v.objective,250),hidePrompts:v.hidePrompts===true,...kept,...(okImage(v.image)?{image:v.image,alt:T(v.alt,160)}:{}),...(okAudio(v.voice)?{voice:v.voice}:{} )};
  }).filter(v=>v.title||v.body||v.questions.length||v.lines.length||v.vocab.length||v.image||v.voice||v.studentTask).map((v,i)=>({...v,title:v.title||'投影片 '+(i+1)}));
@@ -8332,14 +8373,14 @@ function paintInlineGuides(root,state){
 const slideGuideTeacher={};
 function guideLanguagePicker(){return '<label data-guide-lang-wrap hidden>關鍵詞翻譯語言<select data-guide-lang aria-label="關鍵詞翻譯語言">'+Object.entries(GUIDE_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label>';}
 const SLIDE_KEYWORD_LANGS=Object.freeze({en:'English 英文',ja:'日本語 日文',vi:'Tiếng Việt 越南語',id:'Bahasa Indonesia 印尼語'});
-function slideGuideControls(){
- return '<details class="slide-guide"><summary>語言輔助</summary><div class="slide-guide-controls"><label>關鍵詞拼音<select aria-label="關鍵詞拼音" data-slide-guide-mode="py"><option value="none">不顯示</option><option value="keyword">顯示</option></select></label><label>關鍵詞翻譯<select aria-label="關鍵詞翻譯" data-slide-guide-mode="tr"><option value="none">不顯示</option>'+Object.entries(SLIDE_KEYWORD_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label><p data-slide-guide-empty aria-live="polite">移到已呈現的詞彙查看詞義；觸控可點選。</p></div></details>';
+function slideGuideControls(projectionLex=false){
+ return '<details class="slide-guide"'+(projectionLex?' data-projection-lex':'')+'><summary>語言輔助</summary><div class="slide-guide-controls"><label>關鍵詞拼音<select aria-label="關鍵詞拼音" data-slide-guide-mode="py"><option value="none">不顯示</option><option value="keyword">顯示</option></select></label><label>關鍵詞翻譯<select aria-label="關鍵詞翻譯" data-slide-guide-mode="tr"><option value="none">不顯示</option>'+Object.entries(SLIDE_KEYWORD_LANGS).map(([k,v])=>'<option value="'+k+'">'+Q(v)+'</option>').join('')+'</select></label><p data-slide-guide-empty aria-live="polite">移到已呈現的詞彙查看詞義；觸控可點選。</p></div></details>';
 }
 // Deliberately self-contained: deckExport embeds this function in local HTML.
 function mountSlideGuide(root,state){
+ root?._slideKeywordCleanup?.();
  const box=root?.querySelector('.slide-guide');if(!box)return;
- root._slideKeywordCleanup?.();
- const langs={en:'English',ja:'日本語',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
+ const langs=box.hasAttribute('data-projection-lex')?{en:'English'}:{en:'English',ja:'日本語',vi:'Tiếng Việt',id:'Bahasa Indonesia'};
  state.py=state.py==='keyword'||state.py==='full'?'keyword':'none';
  state.tr=Object.hasOwn(langs,state.tr)?state.tr:state.tr==='keyword'||state.tr==='full'?'en':'none';
  const host=root.querySelector('.classroom-shell')||root.closest?.('dialog')||root,tip=document.createElement('div');
@@ -8416,7 +8457,7 @@ function slideGlossValue(value,code,w){
  return '';
 }
 function slideGlossValues(values,w){return Object.fromEntries(Object.keys(SLIDE_KEYWORD_LANGS).map(k=>[k,slideGlossValue(values?.[k],k,w)]).filter(([,v])=>v));}
-const slideViewDecks=new WeakMap();
+const slideViewDecks=new WeakMap(),slideViewSources=new WeakMap();
 function slideLessonTerms(d,s,review=null){
  const reader=review||activeStudyReader(d),source=slideSourceEnglish(d),deck=A(d?.slides).length?d.slides:(slideViewDecks.get(s)||[s]),rows=new Map();
  const add=(w,py,values)=>{if(!w)return;const prior=rows.get(w)||{zh:w,py:'',values:{}};rows.set(w,{zh:w,py:prior.py||py||'',values:{...prior.values,...slideGlossValues(values,w)}})};
@@ -8557,7 +8598,13 @@ function slideTargetVocabulary(s){
  if(kind==='vocab-examples')return [...new Set([...A(s?.sourceCoverage?.targets),...A(s?.lessonTiming?.coverageExampleTargets)].filter(x=>typeof x==='string'&&x.trim()))];
  return [...new Set([...A(s?.vocab).map(slideGuideVocab).map(v=>v.w),...A(s?.sourceCoverage?.targets),...A(s?.lessonTiming?.coverageTargets)].filter(x=>typeof x==='string'&&x.trim()))];
 }
+let classroomProjectionRendering=false;
 function slideGuideText(s,zh,py,tr,{lexeme=false,context=false,review=null,fixed=[]}={}){
+ if(classroomProjectionRendering&&slideModuleId(s)!=='lex'){
+  const raw=String(zh??'');let out='',at=0;
+  for(const a of fixed.slice().sort((a,b)=>a.i-b.i)){if(a.i<at||!raw.startsWith(a.w,a.i))continue;out+=Q(raw.slice(at,a.i))+'<span class="classroom-aid-token"><span class="cx-fixed">'+Q(a.w)+'</span></span>';at=a.i+a.w.length;}
+  return '<span class="classroom-aid"><span class="classroom-aid-zh">'+out+Q(raw.slice(at))+'</span></span>';
+ }
  const d=unit?.slides?.includes(s)?unit:null,terms=slideLessonTerms(d,s,review),raw=String(zh??'');
  for(const v of slideApprovedGlosses(s,raw,{lexeme,review}))if(terms.has(v.w)){
   const r=terms.get(v.w);r.values={...r.values,...slideGlossValues(v.values,v.w)};
@@ -9543,6 +9590,64 @@ function classroomRoleExercise(s){
  if(s.exerciseNumber&&!rows.some(r=>r.num))rows[0].num=String(s.exerciseNumber);
  return '<div class="classroom-r2-dialogue">'+rows.map(row=>(row.num?'<p class="deck-q-number">第 '+Q(row.num)+' 題</p>':'')+(row.role?'<div class="classroom-role-turn'+(row.role==='B'&&/^_{3,}$/u.test(row.zh.trim())?' classroom-role-blank':'')+'"><strong>'+Q(row.role)+'</strong><p>'+slideGuideText(s,row.zh,'','')+'</p></div>':'<p>'+Q(row.zh)+'</p>')).join('')+'</div>';
 }
+function classroomTaskEnglish(s){
+ const en=T(s?.studentTaskEn,1800);return T(s?.studentTask,1200)&&/[A-Za-z]{3}/u.test(en)&&!/[<>\u0000-\u001f]/u.test(en)&&!/^[-?？\s]+$/u.test(en)?en:'';
+}
+function classroomSourceAnnotations(s,lines){
+ const known=slideViewDecks.get(s)||[],owned=slideViewSources.get(s)?.reader||(unit?.slides?.includes(s)?activeStudyReader(unit):publicB1Guest?.slides?.includes(s)?publicB1Guest.reader:null);
+ const vocab=A(s.targetVocabulary).length?A(s.targetVocabulary):A(owned?.vocab).length?A(owned.vocab).map(v=>v.w):known.flatMap(p=>A(p.targetVocabulary));
+ const forms=A(s.targetStructures).length?A(s.targetStructures):A(owned?.grammar).length?A(owned.grammar).map(g=>g?.label??g?.pattern??g):known.flatMap(p=>A(p.targetStructures));
+ const keys=[...new Set(vocab.filter(w=>typeof w==='string'&&/^[\p{Script=Han}]{1,15}$/u.test(w)))].sort((a,b)=>b.length-a.length);
+ const across=lines.map(l=>l.zh).join(''), pairedSequence=across.includes('首先')&&across.indexOf('其次')>across.indexOf('首先');
+ return lines.map(l=>{
+  const z=String(l.zh),hits=[];
+  for(let i=0;i<z.length;){const w=keys.find(w=>z.startsWith(w,i));if(w){hits.push({i,w});i+=w.length;}else i++;}
+  for(const f of new Set(forms.filter(x=>typeof x==='string'))){
+   let matches=[];
+   if(/首先/u.test(f)&&/其次/u.test(f)){if(pairedSequence)matches=[...z.matchAll(/(?:^|[。！？；])(?:首先|其次)(?=，|、)/gu)].map(m=>({i:m.index+m[0].length-2,w:m[0].slice(-2)}))}
+   else if(/^(隨著|總之)/u.test(f)){const a=f.startsWith('隨著')?'隨著':'總之';matches=[...z.matchAll(new RegExp(a+'(?=.{2,})','gu'))].map(m=>({i:m.index,w:a}));}
+   else if(/^(?:[…⋯.]+)[，,]?(?:甚至|因此)/u.test(f)){const a=f.includes('甚至')?'甚至':'因此';matches=[...z.matchAll(new RegExp(a+'(?=.{2,})','gu'))].filter(m=>a==='因此'||m.index>0).map(m=>({i:m.index,w:a}));}
+   else{const t=tbclPatternTraces(f,[{text:z}]);if(t.strong.length)matches=slidePatternMatches({cx:f},z);}
+   for(const m of matches){const prior=hits.find(h=>h.i===m.i&&h.w===m.w);if(prior)prior.structure=true;else hits.push({...m,structure:true});}
+  }
+  hits.sort((a,b)=>a.i-b.i||b.w.length-a.w.length);
+  let at=0,out='';for(const h of hits){if(h.i<at)continue;out+=Q(z.slice(at,h.i))+'<span class="classroom-source-target" data-source-target="'+Q(h.w)+'"'+(h.structure?' data-source-structure':'')+'>'+Q(h.w)+'</span>';at=h.i+h.w.length;}return out+Q(z.slice(at));
+ });
+}
+function classroomDiscourseMarkup(s,{mapOnly=false}={}){
+ let lines=A(s.lines),groups=A(s.paragraphs).map(p=>A(p?.lineIndices??p));
+ const nodes=A(s.discourseMap?.nodes),count=Number(s.discourseMapSourceLineCount)||lines.length;
+ // Future generated decks may have source sentences on several consecutive
+ // slides. Only a checked, complete source snapshot can supply the missing
+ // text; never fabricate a reading or reconstruct sentences from prompts.
+ if(mapOnly&&count!==lines.length){
+  const paragraphs=A(slideViewSources.get(s)?.chart).filter(p=>!p.spoken);
+  const full=paragraphs.flatMap(p=>A(p.lines));if(full.length!==count)return '';
+  let at=0;lines=full;groups=paragraphs.map(p=>p.lines.map(()=>at++));
+ }
+ const flat=groups.flat(),mapped=nodes.flatMap(n=>A(n.sourceLineIndices));
+ if(!groups.length||flat.length!==lines.length||flat.some((i,k)=>i!==k)||lines.some(l=>!l?.zh))return '';
+ const valid=count===lines.length&&nodes.length>0&&mapped.length===count&&mapped.every((n,i)=>n===i)&&nodes.every(n=>T(n?.label,200)&&T(n?.summary,400)&&A(n.sourceLineIndices).length);
+ if(mapOnly&&!valid)return '';
+ const annotations=classroomSourceAnnotations(s,lines);
+ const paths=['<path d="M4 4h16v16H4zM7 8h10M7 12h10M7 16h7"/>','<path d="M3 17l5-6 4 4 7-8M15 7h4v4"/>','<path d="M4 18h16M6 15l4-5 4 3 5-7M15 6h4v4"/>','<path d="M4 4h16v16H4zM7 12l3 3 7-7"/>'];
+ const article='<article class="classroom-projected-original" aria-label="完整篇章">'+groups.map((g,i)=>'<p class="classroom-projected-paragraph" data-map-paragraph="'+i+'" data-map-nodes-for-paragraph="'+nodes.map((n,k)=>A(n.sourceLineIndices).some(a=>g.includes(a))?k:-1).filter(k=>k>=0).join(' ')+'">'+g.map(n=>'<span data-source-sentence>'+annotations[n]+'</span>').join('')+'</p>').join('')+'</article>';
+ const map=valid?'<aside class="classroom-map-nodes" data-map-nodes'+(mapOnly?'':' hidden')+' aria-label="篇章結構">'+nodes.map((n,i)=>(i?'<span class="classroom-map-arrow" aria-hidden="true">↓</span>':'')+'<button type="button" class="classroom-map-node" data-map-node="'+i+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">'+paths[({topic:0,context:0,idea:0,setting:0,character:0,examples:1,example:1,evidence:1,process:1,event:1,sequence:1,detail:1,change:1,challenge:2,problem:2,comparison:2,contrast:2,cause:2,result:2,solution:3,conclusion:3})[n.icon]??i%paths.length]+'</svg><span><strong>'+Q(n.label)+'</strong>'+Q(n.summary)+'</span></button>').join('')+'</aside>':'';
+ return '<div data-map-widget>'+(!mapOnly&&valid?'<button type="button" class="classroom-map-toggle" data-map-toggle aria-expanded="false">篇章結構</button>':'')+'<div class="classroom-map-view">'+map+article+'</div></div>';
+}
+function mountClassroomReadingTools(root){
+ for(const t of root.querySelectorAll('[data-task-en-toggle]')){const p=t.closest('.slide-student-action')?.nextElementSibling;if(!p?.matches('[data-task-en-content]'))continue;t.onclick=()=>{p.hidden=!p.hidden;t.setAttribute('aria-expanded',String(!p.hidden));};}
+ function bind(widget){
+  const map=widget.querySelector('[data-map-nodes]'),toggle=widget.querySelector('[data-map-toggle]');if(!map)return;
+  const clear=()=>{widget.querySelectorAll('[data-map-active]').forEach(p=>p.removeAttribute('data-map-active'));map.querySelectorAll('[data-map-node]').forEach(n=>n.setAttribute('aria-pressed','false'));};
+  function set(open){map.hidden=!open;toggle?.setAttribute('aria-expanded',String(open));if(toggle)toggle.textContent=open?'返回全文':'篇章結構';if(!open)clear();}
+  if(toggle)toggle.onclick=()=>set(map.hidden);
+  widget.addEventListener('keydown',e=>{if(e.key==='Escape'&&toggle&&!map.hidden){e.preventDefault();e.stopPropagation();set(false);toggle.focus();}});
+  for(const b of map.querySelectorAll('[data-map-node]'))b.onclick=()=>{clear();b.setAttribute('aria-pressed','true');const ps=[...widget.querySelectorAll('[data-map-nodes-for-paragraph~="'+b.dataset.mapNode+'"]')];ps.forEach(p=>p.setAttribute('data-map-active',''));ps[0]?.scrollIntoView({block:'nearest',inline:'nearest'});};
+ }
+ for(const w of root.querySelectorAll('[data-map-widget]'))bind(w);
+ for(const b of root.querySelectorAll('[data-map-open]'))b.onclick=()=>{const t=b.nextElementSibling;if(!t?.matches('template'))return;const d=document.createElement('dialog');d.className='classroom-map-dialog';d.setAttribute('aria-label','篇章結構與全文');d.innerHTML='<button type="button" data-map-close>返回簡報</button>'+t.innerHTML;(root.closest('.classroom-shell')||document.body).append(d);bind(d.querySelector('[data-map-widget]'));d.querySelector('[data-map-close]').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();b.focus()},{once:true});d.showModal();};
+}
 function classroomProjectionContent(s){
  const kind=s.sourceCoverage?.kind||s.lessonTiming?.coverageKind,sort=classroomSortSource(s);
  if(A(s.vocabularyOverview).length)return '<div class="classroom-vocab-overview">'+s.vocabularyOverview.map((g,i)=>'<button type="button" data-class-overview-group="'+Q(String(g.id??g.groupKey??i+1))+'" data-class-overview-label="'+Q(g.title||g.label||'')+'"><strong>第 '+(i+1)+' 組 · '+Q(g.title||g.label||'')+'</strong><span>'+Q(A(g.words).map(w=>w?.w??w).join('、'))+'</span></button>').join('')+'</div>';
@@ -9551,8 +9656,10 @@ function classroomProjectionContent(s){
  const module=slideModuleId(s),stage=slidePppStage(s),isExample=['vocab-examples','grammar-examples'].includes(kind),isSource=['source-practice','text','dialog','source-text','source-dialog'].includes(kind);
  const lines=A(s.lines).filter(l=>l?.zh);
  const groups=A(s.paragraphs).map(p=>A(p?.lineIndices??p).map(i=>lines[i]).filter(Boolean)).filter(g=>g.length);
- if(stage==='呈現'&&module==='text'&&groups.length&&groups.flat().length===lines.length)
-  return '<article class="classroom-projected-original" aria-label="完整篇章">'+groups.map(group=>'<p class="classroom-projected-paragraph">'+group.map(l=>'<span data-source-sentence>'+slideGuideText(s,l.zh,l.py,l.tr)+'</span>').join('')+'</p>').join('')+'</article>';
+ if(stage==='呈現'&&module==='text'&&groups.length&&groups.flat().length===lines.length){
+  const own=classroomDiscourseMarkup(s),extra=s.discourseMap&&Number(s.discourseMapSourceLineCount)>lines.length?classroomDiscourseMarkup(s,{mapOnly:true}):'';
+  return own+(extra?'<button type="button" class="classroom-map-toggle" data-map-open>篇章結構</button><template>'+extra+'</template>':'');
+ }
  // P3 references are answers, not student-facing model lines; original
  // source worksheets remain visible. Explicitly grouped source examples
  // remain accessible in the material reader even when not projected.
@@ -9564,13 +9671,19 @@ function classroomProjectionContent(s){
  const content=showLines&&lines.length?'<div class="huayu-slide-lines'+(extension?' classroom-extension-dialogue':'')+'">'+lines.map(l=>slideLineHTML(s,l)).join('')+'</div>':'';
  const label=extension?'<p class="classroom-extended-origin" data-dialogue-origin="extension">延伸對話（非教材原文）</p>':isExample||['text','dialog','source-text','source-dialog'].includes(kind)?slideSourceCaption(s):'';
  const map=module==='text'&&showLines?slideRelationHTML(s):'';
+ const full=module==='text'&&(slideViewDecks.get(s)||[]).find(p=>p.discourseMap&&slideModuleId(p)==='text'&&(!s.discourseMapRef||s.discourseMapRef===p.lessonTiming?.groupKey));
+ const mapContent=full?classroomDiscourseMarkup(full,{mapOnly:true}):'';
  const projected=terms+frameMarkup+map+label+content;
  // Preserve the teacher's listening-first dialogue routine in both legacy and
  // new materials. A single disclosure doesn't change the page or question state.
  if(module==='dialog'&&!extension&&stage==='呈現'&&s.lessonTiming?.ruleRevision>=3&&content)return '<details class="slide-reveal classroom-dialogue-reveal"><summary>聽完再看對話</summary>'+projected+'</details>';
- return projected;
+ return projected+(mapContent?'<button type="button" class="classroom-map-toggle" data-map-open>篇章結構</button><template>'+mapContent+'</template>':'');
 }
-function slideMarkup(s,{learnerView=false,projectionView=false,presenter=false}={}){
+function slideMarkup(s,opts={}){
+ const old=classroomProjectionRendering;classroomProjectionRendering=opts.presenter===true;
+ try{return slideMarkupInner(s,opts)}finally{classroomProjectionRendering=old}
+}
+function slideMarkupInner(s,{learnerView=false,projectionView=false,presenter=false}={}){
  if(learnerView&&sceneNeedsImage(s)&&!slideHasImage(s)){
   return '<h2>'+Q(slideDirectTitle(s))+'</h2>'+'<p class="small">這一頁的看圖活動暫未開放。</p>';
  }
@@ -9580,8 +9693,8 @@ function slideMarkup(s,{learnerView=false,projectionView=false,presenter=false}=
  const alt=Q(s.alt||'教學情境圖');
  const image=ref?'<figure class="deck-scene" data-slide-asset="'+ref+'"><img alt="'+alt+'" hidden><p role="status">正在讀取情境圖…</p><button type="button" hidden>重讀情境圖</button></figure>':legacy?'<figure class="deck-scene"><img src="'+Q(s.image)+'" alt="'+alt+'"></figure>':'';
  const showTask=presenter?classroomProjectionTask(s):slideShowsProductionTask(s)&&T(s.studentTask,400);
- return (presenter?'':'<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>')+slideGuideControls()+'<div data-slide-asset-envelope class="huayu-classroom-layout" data-huayu-layout="'+Q(slideModuleId(s))+'" data-slide-layout-key="'+Q(slideLayoutKey(s))+'"><div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div'+gate+'>'+
- '<p class="slide-student-action"'+(showTask?'':' hidden')+'>'+(showTask?(presenter?'<strong>任務：</strong>':'')+slideGuideText(s,showTask,'',''):'')+'</p>'+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+(presenter?classroomProjectionContent(s)+classroomProjectedQuestions(s):classroomSlideContent(s,learnerView)+classroomQuestions(s,{showAnswers:projectionView||!learnerView||!(s.lessonTiming?.ruleRevision>=PPP_RULE_REVISION)}))+'</div>'+'</div></div><div'+gate+'>'+slideTaskHTML(s)+original+'</div></div>';
+ return (presenter?'':'<h2 data-slide-student-title>'+Q(slideDirectTitle(s))+'</h2>')+(presenter?(slideModuleId(s)==='lex'?slideGuideControls(true):''):slideGuideControls())+'<div data-slide-asset-envelope class="huayu-classroom-layout" data-huayu-layout="'+Q(slideModuleId(s))+'" data-slide-layout-key="'+Q(slideLayoutKey(s))+'"><div class="deck-learning'+(image?' with-scene':'')+'">'+image+'<div'+gate+'>'+
+ '<p class="slide-student-action"'+(showTask?'':' hidden')+'>'+(showTask?(presenter?'<strong>任務：</strong>':'')+slideGuideText(s,showTask,'','')+(presenter&&classroomTaskEnglish(s)?'<button type="button" class="classroom-task-en-button" data-task-en-toggle aria-expanded="false">英文說明</button>':''):'')+'</p>'+(presenter&&showTask&&classroomTaskEnglish(s)?'<p class="classroom-task-en" data-task-en-content lang="en" hidden>'+Q(classroomTaskEnglish(s))+'</p>':'')+(okAudio(s.voice)?'<audio controls preload="none" src="'+Q(s.voice)+'" aria-label="本頁示範音檔"></audio>':'')+'<div data-slide-guide-content>'+(presenter?classroomProjectionContent(s)+classroomProjectedQuestions(s):classroomSlideContent(s,learnerView)+classroomQuestions(s,{showAnswers:projectionView||!learnerView||!(s.lessonTiming?.ruleRevision>=PPP_RULE_REVISION)}))+'</div>'+'</div></div><div'+gate+'>'+slideTaskHTML(s)+original+'</div></div>';
 }
 const SLIDE_THEMES=[['forest','墨綠書香'],['paper','暖紙課本'],['ocean','清朗海藍'],['night','高對比深色']];
 const SLIDE_THEME_KEY='huayu-slide-theme';
@@ -9631,8 +9744,8 @@ function deckExport(title,slides,start=0){
  const theme=currentSlideTheme();
  const css='.slide-keyword-ready{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.14em}.slide-keyword-ready:focus-visible,.slide-keyword-ready:hover{outline:2px solid #8bb8a1;outline-offset:2px;border-radius:.25em}.slide-keyword-tooltip{position:fixed;max-width:min(22rem,80vw);z-index:99999;background:#183d33;color:white;border-radius:.55rem;padding:.65rem .95rem;box-shadow:0 5px 20px #173b343f;pointer-events:none;font-size:clamp(18px,2vw,28px);line-height:1.28;overflow-wrap:anywhere}.slide-keyword-tooltip small{display:block;font-size:.63em;color:#cdeadd;margin-bottom:.18em}.slide-keyword-tooltip[hidden]{display:none!important}'+'#cancel-slide-plan[hidden],.slide-student-action[hidden]{display:none!important}.slide-student-action{font-weight:650;border-inline-start:3px solid #6a9a80;padding:.2em .65em;white-space:pre-wrap}.cx-fixed{display:inline-block;font-weight:800;padding:.08em .42em;border-radius:999px;background:#1d4136;color:#fff8e6}.cx-slot{display:inline-block;padding:.04em .38em;border:2px solid #8a6a32;border-radius:.4em}'+'.slide-guide{border:1px solid #c5dcd0;background:#f1f8f3;border-radius:.55rem;padding:.35rem .55rem;margin:.45rem 0}\n.slide-guide summary{font-size:.88em;font-weight:700;cursor:pointer;min-height:28px;padding:.2rem 0}\n.slide-guide-controls{display:flex;flex-wrap:wrap;gap:.35rem .95rem;align-items:center}\n.slide-guide-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.83em;font-weight:600}\n.slide-guide-controls select{width:auto;min-height:44px;padding:.2em .35em;color:#1c5037;background:white;border:1px solid #7a9c86;border-radius:.35rem;font:inherit}\n.slide-guide-controls p{flex-basis:100%;font-size:.74em;margin:.15rem 0;color:#355b46}\n.slide-guide-aid{font-size:.78em;line-height:1.45;padding:.2em .5em;border-inline-start:2px solid #5d9171;overflow-wrap:anywhere}\n.slide-guide-aid small{font-size:.86em;font-weight:700;margin-right:.42em}\n.slide-guide [hidden],.slide-guide-aid[hidden]{display:none!important}'+'body{margin:0 auto;padding:clamp(12px,4vw,34px);max-width:1100px;background:#eef4ef;color:#193429;font:clamp(17px,3.4vw,26px)/1.55 system-ui}h1{font-size:1.25em;margin-top:0}h2{line-height:1.25;font-size:1.55em}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:0 0 16px}button{font:inherit;border:1px solid #6a8875;border-radius:8px;padding:.2em .55em;color:#144b33;background:#fff}button:disabled{opacity:.45}button:focus-visible,summary:focus-visible{outline:2px solid #246646;outline-offset:3px}section{padding:18px 22px;background:#fff;border-radius:12px;overflow-wrap:anywhere}section[hidden],nav[hidden]{display:none}img{max-width:100%;max-height:50vh}audio{display:block;max-width:100%;margin:.4em 0}p{white-space:pre-wrap;margin:.45em 0}details{padding:.3em .6em;background:#eff5f0;border-radius:8px;margin:.4em 0}.deck-answer{background:#fff}.deck-stage{font-size:.8em;color:#36694e}summary{cursor:pointer}[hidden]{display:none!important}.deck-learning.with-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}.deck-scene{margin:0}.deck-scene img{width:100%;object-fit:contain}.deck-q-actions{display:flex;gap:.45em;flex-wrap:wrap;margin:.65em 0}.deck-q-item,.deck-answer{padding:.55em;background:#e9f3ed;border-radius:8px;margin:.4em 0}.deck-q-number{font-size:.8em;color:#36694e}@media(max-width:680px){.deck-learning.with-scene{grid-template-columns:1fr}}@media print{section[hidden]{display:block!important}section{break-inside:avoid}nav{display:none}}';
  const groups=classroomProjectionGroups(slides),meta=groups.map(m=>({id:m.id,label:m.label,groups:m.groups.map(g=>({id:g.id,label:g.label,rows:g.rows.map(r=>({i:r.i,stage:r.stage}))}))}));
- const source=classroomSourceSnapshot(slides,false);source.rawSource='';source.sections=source.sections.map(x=>({...x,imageId:''}));
- const js="(()=>{const bind=("+mountSlideQA.toString()+"),guide=("+mountSlideGuide.toString()+"),bindAnswers=("+bindClassroomProjectedQuestions.toString()+"),bindSort=("+mountClassroomSort.toString()+"),bindImageZoom=("+mountClassroomImageZoom.toString()+"),bindMaterialAudio=("+mountClassroomMaterialAudio.toString()+"),guideState={},renderer=("+paintInlineGuides.toString()+"),classroomProjectionPosition=("+classroomProjectionPosition.toString()+"),bindArchitecture=("+bindClassroomArchitecture.toString()+"),groups=JSON.parse(document.querySelector('#deck-structure').textContent);const pages=Array.from(document.querySelectorAll('main>section')), nav=document.querySelector('nav'), prev=document.querySelector('#prev'),next=document.querySelector('#next'),live=document.querySelector('#position'),jump=document.querySelector('[data-class-jump]');let at="+Math.max(0,Math.min(Number.isInteger(start)?start:0,slides.length-1))+";function show(i){const other=Math.max(0,Math.min(i,pages.length-1));if(other!==at){pages[at]?._slideKeywordCleanup?.();pages[at]?.querySelectorAll('audio').forEach(a=>a.pause());}at=other;pages.forEach((p,n)=>p.hidden=n!==at);guide(pages[at],guideState,renderer);prev.disabled=at===0;next.disabled=at===pages.length-1;live.textContent=(at+1)+'／'+pages.length;jump.value=String(at);document.querySelector('#deck-location').textContent=bindArchitecture(nav,groups,at,show);pages[at].scrollTop=0;}prev.addEventListener('click',()=>show(at-1));next.addEventListener('click',()=>show(at+1));jump.onchange=()=>show(Number(jump.value));document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));}});pages.forEach(p=>{bind(p);bindAnswers(p);bindSort(p);bindImageZoom(p,document.body);p.querySelectorAll('[data-class-overview-group]').forEach(b=>{const g=groups.find(m=>m.id==='lex')?.groups.find(g=>g.id===b.dataset.classOverviewGroup||g.label===b.dataset.classOverviewLabel);if(g)b.onclick=()=>show((g.rows.find(r=>r.stage===1)||g.rows[0]).i);else b.disabled=true;});});const d=document.querySelector('dialog');document.querySelector('#open-material').onclick=()=>d.showModal();d.querySelector('[data-class-material-close]').onclick=()=>d.close();bindMaterialAudio(d);document.querySelector('#full-view').onclick=()=>document.fullscreenElement?document.exitFullscreen()?.catch(()=>{}):document.documentElement.requestFullscreen?.()?.catch(()=>{});nav.hidden=false;show(at);})();";
+ const source=classroomSourceSnapshot(slides,false);for(const page of slides)slideViewSources.set(page,source);source.rawSource='';source.sections=source.sections.map(x=>({...x,imageId:''}));
+ const js="(()=>{const bind=("+mountSlideQA.toString()+"),guide=("+mountSlideGuide.toString()+"),bindAnswers=("+bindClassroomProjectedQuestions.toString()+"),bindSort=("+mountClassroomSort.toString()+"),bindReading=("+mountClassroomReadingTools.toString()+"),bindImageZoom=("+mountClassroomImageZoom.toString()+"),bindMaterialAudio=("+mountClassroomMaterialAudio.toString()+"),guideState={},renderer=("+paintInlineGuides.toString()+"),classroomProjectionPosition=("+classroomProjectionPosition.toString()+"),bindArchitecture=("+bindClassroomArchitecture.toString()+"),groups=JSON.parse(document.querySelector('#deck-structure').textContent);const pages=Array.from(document.querySelectorAll('main>section')), nav=document.querySelector('nav'), prev=document.querySelector('#prev'),next=document.querySelector('#next'),live=document.querySelector('#position'),jump=document.querySelector('[data-class-jump]');let at="+Math.max(0,Math.min(Number.isInteger(start)?start:0,slides.length-1))+";function show(i){const other=Math.max(0,Math.min(i,pages.length-1));if(other!==at){pages[at]?._slideKeywordCleanup?.();pages[at]?.querySelectorAll('audio').forEach(a=>a.pause());}at=other;pages.forEach((p,n)=>p.hidden=n!==at);if(!pages[at].querySelector('.slide-guide')){guideState.py='none';guideState.tr='none';}guide(pages[at],guideState,renderer);prev.disabled=at===0;next.disabled=at===pages.length-1;live.textContent=(at+1)+'／'+pages.length;jump.value=String(at);document.querySelector('#deck-location').textContent=bindArchitecture(nav,groups,at,show);pages[at].scrollTop=0;}prev.addEventListener('click',()=>show(at-1));next.addEventListener('click',()=>show(at+1));jump.onchange=()=>show(Number(jump.value));document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('audio,video,input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1));}});pages.forEach(p=>{bind(p);bindAnswers(p);bindSort(p);bindReading(p);bindImageZoom(p,document.body);p.querySelectorAll('[data-class-overview-group]').forEach(b=>{const g=groups.find(m=>m.id==='lex')?.groups.find(g=>g.id===b.dataset.classOverviewGroup||g.label===b.dataset.classOverviewLabel);if(g)b.onclick=()=>show((g.rows.find(r=>r.stage===1)||g.rows[0]).i);else b.disabled=true;});});const d=document.querySelector('dialog');document.querySelector('#open-material').onclick=()=>d.showModal();d.querySelector('[data-class-material-close]').onclick=()=>d.close();bindMaterialAudio(d);document.querySelector('#full-view').onclick=()=>document.fullscreenElement?document.exitFullscreen()?.catch(()=>{}):document.documentElement.requestFullscreen?.()?.catch(()=>{});nav.hidden=false;show(at);})();";
  const classroomAidCss='.classroom-aid{display:block;min-width:0;max-width:100%}.classroom-aid-zh{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:inherit}.classroom-aid-token{display:inline-block;position:relative;line-height:1.08;vertical-align:baseline;max-width:100%;white-space:normal}.classroom-aid-token>.classroom-aid-word{display:inline;line-height:inherit}.classroom-aid-token>.classroom-aid-word.cx-fixed{display:inline-block;line-height:1.08}.classroom-aid-token>.classroom-aid-top,.classroom-aid-token>.classroom-aid-under{position:absolute;display:block;inset-inline:0;text-align:center;white-space:nowrap;line-height:1;font-family:Arial,sans-serif;font-weight:500;letter-spacing:0;color:#34594e;margin:0;z-index:1;pointer-events:none}.classroom-aid-token>.classroom-aid-top{bottom:100%}.classroom-aid-token>.classroom-aid-under{top:100%}.classroom-aid [hidden]{display:none!important}[data-slide-theme=night] .classroom-aid-top,[data-slide-theme=night] .classroom-aid-under{color:#f1e4b7}';
  const projectionCss='body{box-sizing:border-box;max-width:none;height:100dvh;overflow:hidden;display:flex;flex-direction:column;margin:0;padding:0;font:clamp(18px,1.8vw,27px)/1.45 system-ui}h1{font-size:.85em;margin:0;padding:.55em .7em}nav{padding:.35em .65em;margin:0;flex:none;gap:.3em;font-size:.64em}nav label{display:inline-flex;gap:.25em;align-items:center}nav select{max-width:15em;font:inherit}main{flex:1 1 auto;min-height:0;margin:.4em .65em;overflow:hidden}main>section{box-sizing:border-box;height:100%;overflow:auto;padding:clamp(11px,1.45vw,23px)}.slide-student-action .classroom-aid,.slide-student-action .classroom-aid-zh{display:inline}.classroom-aid-zh.has-classroom-aid{padding-block:.06em .03em;line-height:1.65}.slide-keyword-ready:not(.slide-target-keyword){text-decoration:none}.slide-target-keyword:not(.cx-fixed){text-decoration:underline dotted;text-underline-offset:.18em}.deck-learning.with-scene{grid-template-columns:minmax(0,1fr)}.deck-scene img{max-height:25dvh;width:100%}.classroom-r2-flow{display:grid;gap:.4em}.classroom-q-head{display:flex;justify-content:space-between;align-items:center;gap:.3em}.classroom-q-head button{font-size:.7em}@media(min-width:950px){.classroom-r2-flow:has(>.deck-q-item:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}}.classroom-vocab-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em}.classroom-vocab-overview button{white-space:normal;text-align:left}.classroom-vocab-overview strong,.classroom-vocab-overview span{display:block}.classroom-role-turn{display:grid;grid-template-columns:2em 1fr;gap:.2em}.classroom-sort-list li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:.2em;border-bottom:1px solid #b7d5c3}.classroom-material-dialog{width:min(90vw,56rem);max-height:85vh;overflow:auto;border:1px solid #8da99c;border-radius:.6rem}.classroom-projected-original{max-width:48em;margin:auto;font-size:inherit;line-height:1.82;text-align:left}.classroom-projected-paragraph,p.classroom-original-paragraph{margin:0 0 .72em;line-height:1.82;text-align:left;text-indent:2em;letter-spacing:normal;white-space:normal;overflow-wrap:anywhere}.classroom-projected-paragraph [data-source-sentence],.classroom-projected-paragraph .classroom-aid,.classroom-projected-paragraph .classroom-aid-zh{display:inline;text-indent:0;padding:0;margin:0;white-space:normal;line-height:inherit}.classroom-projected-paragraph .classroom-aid-token,.classroom-projected-paragraph .classroom-aid-word,.classroom-projected-paragraph .classroom-aid-top{text-indent:0}.classroom-projected-paragraph .classroom-aid-token{line-height:1.08}.classroom-original-paragraph[data-dialogue] p{display:block;margin:.2em 0}.classroom-original-audio-list{font-size:.8em}.classroom-production-support{font-size:.8em;margin:.25em 0;border:1px solid #c8dacf;border-radius:.4em;padding:.25em .5em}.classroom-q-head:has(+[data-answer-content]){justify-content:flex-start}.classroom-extended-origin{font-size:.72em;font-weight:700}.classroom-material-words{display:flex;flex-wrap:wrap;gap:.4em;list-style:none;padding:0}footer{display:flex;align-items:center;justify-content:space-between;padding:.3em .7em;flex:none}@media(max-width:680px){.classroom-vocab-overview{grid-template-columns:1fr}.classroom-sort-list li{grid-template-columns:1.5em minmax(0,1fr)}.classroom-sort-actions{grid-column:2}}';
  return '<!doctype html><html lang="zh-Hant-TW" data-slide-theme="'+Q(theme)+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+Q(title)+'</title><style>'+css+GUIDE_STYLE+TASK_CARD_CSS+classroomAidCss+($('huayu-classroom-layout-css')?.textContent||'')+projectionCss+'html[data-slide-theme=night],html[data-slide-theme=night] body,html[data-slide-theme=night] section{background:#1b242c;color:#f4f7fa}</style><h1>'+Q(title)+' <small id="deck-location"></small></h1><nav hidden aria-label="投影片導覽"><label>單元 <select data-class-module></select></label><label>組別 <select data-class-group></select></label><label>步驟 <select data-class-phase></select></label><select aria-label="選擇簡報頁面" data-class-jump>'+classroomProjectionJumpOptions(slides,start,groups)+'</select><button id="open-material" type="button">教材</button><button id="full-view" type="button">全螢幕</button></nav><main>'+slides.map(s=>'<section data-slide-theme="'+Q(theme)+'">'+slideMarkup(s,{learnerView:true,projectionView:true,presenter:true})+'</section>').join('')+'</main><footer><button id="prev" type="button">上頁</button><span id="position" aria-live="polite"></span><button id="next" type="button">下頁</button></footer><dialog class="classroom-material-dialog" aria-label="完整教材"><button type="button" data-class-material-close>返回簡報</button><div>'+classroomMaterialMarkup(source)+'</div></dialog><scr'+'ipt id="deck-structure" type="application/json">'+JSON.stringify(meta).replace(/</g,'\\u003c')+'</scr'+'ipt><scr'+'ipt>'+js+'</scr'+'ipt></html>';

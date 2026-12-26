@@ -33,7 +33,17 @@ const p1Text=lesson.slides.filter(s=>s.lessonTiming?.phaseId==="ppp-text"&&s.les
 assert.equal(p1Text.length,3);assert(p1Text[0].imageId,"context before reading");assert.deepEqual(p1Text[1].lines.map(l=>l.zh),lesson.reader.lines.map(l=>l.zh));assert.equal(p1Text[2].questions.length,3);
 const outputs=lesson.slides.filter(s=>s.productionTask);assert.equal(outputs.length,23);
 for(const s of outputs){const p=s.productionTask;assert.equal(p.mode,"communicative");assert(p.role&&p.audience&&p.purpose&&p.product);assert.equal(p.referenceOptional,true);assert.equal(s.questions.length,1);assert.equal(s.questions[0].prompt,s.studentTask);assert.equal(s.lines?.length||0,0);}
-for(const s of lesson.slides)assert.equal(s.lessonTiming?.pedagogyRevision,3);
+for(const s of lesson.slides){
+ assert.equal(s.lessonTiming?.pedagogyRevision,3);assert.equal(s.lessonTiming?.assistanceRevision,1);
+ assert(s.studentTask?.trim()&&s.studentTaskEn?.trim()&&/[A-Za-z]{3}/.test(s.studentTaskEn),"verified instruction translation");
+ assert.notEqual(s.studentTask,s.studentTaskEn);
+}
+const mapped=lesson.slides.filter(s=>s.discourseMap);assert.equal(mapped.length,1);const mapSlide=mapped[0];assert.equal(mapSlide.activityRole,"whole-text-reading");
+assert.deepEqual(mapSlide.discourseMap.nodes.map(n=>n.sourceLineIndices),mapSlide.paragraphs);
+assert.deepEqual(mapSlide.discourseMap.nodes.flatMap(n=>n.sourceLineIndices),Array.from({length:12},(_,i)=>i));
+assert(mapSlide.discourseMap.nodes.every(n=>n.label&&n.summary&&n.icon));
+assert.deepEqual(mapSlide.targetVocabulary,lesson.reader.vocab.map(w=>w.w));
+assert.deepEqual(mapSlide.targetStructures,lesson.reader.grammar.map(g=>typeof g==="string"?g:g.g));
 const phaseOf=s=>s.lessonTiming?.phase||'';
 for(const g of [...vocabulary,...structure]){
  const slides=g.slidePages.map(p=>lesson.slides[p-1]);

@@ -32,9 +32,7 @@ async function run(browser,size){
  const markers=d.locator('.classroom-slide .cx-fixed:visible'),markerMetrics=()=>markers.evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect(),parent=e.closest('.classroom-slide')?.getBoundingClientRect();return {word:e.textContent,font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,pad:[c.paddingTop,c.paddingBottom,c.paddingLeft,c.paddingRight],height:r.height,width:r.width,x:r.x-parent.x,y:r.y-parent.y};}));
  const beforeAnchors=await markerMetrics();assert.equal(beforeAnchors.length,2);assert.equal(beforeAnchors[0].word,'不論');assert.equal(beforeAnchors[1].word,'總是');
  const styleKey=x=>JSON.stringify([x.font,x.weight,x.line,x.pad,x.height]);assert.equal(styleKey(beforeAnchors[0]),styleKey(beforeAnchors[1]));assert.equal(beforeAnchors[0].width,beforeAnchors[1].width);assert.equal(beforeAnchors[0].y,beforeAnchors[1].y);
- const anchorGuide=d.locator('.slide-guide');await anchorGuide.locator('summary').click();
- const beforeAid=await markerMetrics();await anchorGuide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert.deepEqual(await markerMetrics(),beforeAid);if(await anchorGuide.locator('[data-slide-guide-mode=tr] option[value=en]').count()){await anchorGuide.locator('[data-slide-guide-mode=tr]').selectOption('en');assert.deepEqual(await markerMetrics(),beforeAid);await anchorGuide.locator('[data-slide-guide-mode=tr]').selectOption('none');}
- await anchorGuide.locator('[data-slide-guide-mode=py]').selectOption('none');await anchorGuide.locator('summary').click();
+ assert.equal(await d.locator('.slide-guide').count(),0);assert.equal(await d.locator('.classroom-slide [data-slide-keyword],.classroom-slide [data-aid]').count(),0);
  for(const control of await d.locator('[data-class-answer]').all())await control.click();
  assert((await markerMetrics()).every(x=>styleKey(x)===styleKey(beforeAnchors[0])));
  const img=d.locator('.classroom-slide .deck-scene img:not([hidden])');await img.waitFor();const zoom=d.locator('[data-class-image-zoom]');await zoom.waitFor();
@@ -87,9 +85,26 @@ async function run(browser,size){
  assert(proseGeometry.wordIndent.every(x=>x===0));assert(proseGeometry.maxTokenExtraWidth<1.5,JSON.stringify(proseGeometry));
  assert(proseGeometry.sameLineBoundaries>0);assert(proseGeometry.maxBoundaryGap<2,JSON.stringify(proseGeometry));
  if(process.env.HUAYU_PROSE_SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.HUAYU_PROSE_SCREENSHOT_DIR,'article-'+size.width+'.png')});
- const guide=d.locator('.slide-guide');await guide.locator('summary').click();
- const wordPositions=()=>article.locator('.classroom-aid-word').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),p=e.closest('.classroom-projected-paragraph').getBoundingClientRect();return [r.x-p.x,r.y-p.y,r.width,r.height,e.textContent];}));
- const beforePinyin=await wordPositions();await guide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert.deepEqual(await wordPositions(),beforePinyin,'optional pinyin must not reflow continuous Chinese prose');await guide.locator('[data-slide-guide-mode=py]').selectOption('none');await guide.locator('summary').click();
+ assert.equal(await d.locator('.slide-guide').count(),0);assert.equal(await article.locator('[data-aid],[data-slide-keyword]').count(),0);
+ const targets=await article.locator('[data-source-target]').evaluateAll(es=>es.map(e=>e.textContent));assert(targets.includes('教學')&&targets.includes('影片')&&!targets.includes('教學影片'));assert(targets.includes('科技')&&targets.includes('不論')&&targets.includes('都'));
+ const allowed=new Set(lesson.reader.vocab.map(v=>v.w));assert(await article.locator('[data-source-target]:not([data-source-structure])').evaluateAll((es,words)=>es.every(e=>words.includes(e.textContent)),[...allowed]));
+ if(lesson.slides[articleIndex].discourseMap){
+  const partial=await p.evaluate(i=>{
+   const full=publicB1Guest.slides[i],partial={...structuredClone(full),lines:full.lines.slice(0,3),paragraphs:[[0,1,2]],discourseMapSourceLineCount:full.lines.length};
+   const snapshot=classroomSourceSnapshot(publicB1Guest.slides,true);slideViewSources.set(partial,snapshot);const markup=classroomDiscourseMarkup(partial,{mapOnly:true}),el=document.createElement('div');el.innerHTML=markup;
+   const exact=[...el.querySelectorAll('[data-source-sentence]')].map(n=>n.textContent);partial.discourseMap.nodes[0].sourceLineIndices=[0,1,99];const invalid=classroomDiscourseMarkup(partial,{mapOnly:true});
+   return {exact,invalid};
+  },articleIndex);assert.deepEqual(partial.exact,lesson.slides[articleIndex].lines.map(l=>l.zh));assert.equal(partial.invalid,'');
+  const button=d.locator('[data-map-toggle]');assert.equal(await d.locator('[data-map-nodes]').isVisible(),false);await button.click();assert.equal(await d.locator('[data-map-node]').count(),4);
+  await d.locator('[data-map-node]').nth(2).click();assert.equal(await article.locator('[data-map-active]').count(),1);assert.equal(await article.locator('[data-map-active]').getAttribute('data-map-paragraph'),'2');assert.equal(await article.locator('[data-source-sentence]').count(),12);
+  assert(await article.evaluate(e=>e.closest('.classroom-slide').scrollWidth<=e.closest('.classroom-slide').clientWidth+3));
+  if(process.env.HUAYU_PROSE_SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.HUAYU_PROSE_SCREENSHOT_DIR,'map-'+size.width+'.png')});
+  await p.keyboard.press('Escape');assert.equal(await d.locator('[data-map-nodes]').isVisible(),false);assert.equal(await article.locator('[data-map-active]').count(),0);
+  const nextMapIndex=lesson.slides.findIndex((s,i)=>i>articleIndex&&s.lessonTiming?.phaseId==='ppp-text'&&s.lessonTiming?.pppStage==='P2');await jump.selectOption(String(nextMapIndex));await d.locator('[data-map-open]').click();const dialog=d.locator('.classroom-map-dialog[open]');await dialog.waitFor();assert.equal(await dialog.locator('[data-source-sentence]').count(),12);await p.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+ }
+ const lexIndex=lesson.slides.findIndex(s=>s.lessonTiming?.phaseId==='ppp-lex'&&s.vocab?.length&&s.slideKeywordGloss?.length);await jump.selectOption(String(lexIndex>=0?lexIndex:lesson.slides.findIndex(s=>s.lessonTiming?.phaseId==='ppp-lex'&&s.vocab?.length)));const guide=d.locator('.slide-guide');await guide.locator('summary').click();await guide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert(await d.locator('.classroom-slide [data-aid=py]:visible').count()>0);assert.equal(await guide.locator('[data-slide-guide-mode=tr] option:not([value=none]):not([value=en])').count(),0);
+ await jump.selectOption(String(anchorIndex));assert.equal(await d.locator('.slide-guide,.classroom-slide [data-aid=py]:visible').count(),0);
+ await jump.selectOption(String(lexIndex>=0?lexIndex:lesson.slides.findIndex(s=>s.lessonTiming?.phaseId==='ppp-lex'&&s.vocab?.length)));assert.equal(await d.locator('.slide-guide [data-slide-guide-mode=py]').inputValue(),'none');
  console.log('prose',size.width,JSON.stringify({paragraphs:proseGeometry.paragraphs.length,sentences:actualParagraphs.flat().length,sameLineBoundaries:proseGeometry.sameLineBoundaries,maxTokenExtraWidth:proseGeometry.maxTokenExtraWidth,maxBoundaryGap:proseGeometry.maxBoundaryGap}));
  if(process.env.HUAYU_PROSE_SCREENSHOT_DIR)for(const [label,index] of [['production',lesson.slides.findIndex(s=>s.productionTask?.mode==='communicative')],['extension',lesson.slides.findIndex(s=>s.lessonTiming?.extensionDialogue&&s.lines?.length)]]){
   if(index<0)continue;await jump.selectOption(String(index));if(lesson.slides[index].imageId)await d.locator('.classroom-slide img:not([hidden])').waitFor();
@@ -121,6 +136,8 @@ async function run(browser,size){
   };
   for(let i=0;i<publicB1Guest.slides.length;i++){
    jump.value=String(i);jump.dispatchEvent(new Event('change'));await tick();const s=publicB1Guest.slides[i];stats.slides++;
+   const enToggle=slide.querySelector('[data-task-en-toggle]'),enText=slide.querySelector('[data-task-en-content]');if(!!enToggle!==!!classroomTaskEnglish(s))failures.push([i+1,'missing or extra task English']);if(enToggle){if(!enText.hidden||enText.textContent!==s.studentTaskEn.trim())failures.push([i+1,'task English not exact or initially hidden']);enToggle.click();if(enText.hidden)failures.push([i+1,'task English click failed']);enToggle.click();}
+   if(slideModuleId(s)!=='lex'&&(modal.querySelector('.slide-guide')||slide.querySelector('[data-slide-keyword],[data-aid]')))failures.push([i+1,'inappropriate non-vocabulary aids']);
    if(s.imageId){await wait(()=>{const im=slide.querySelector('.deck-scene img');return im&&im.complete&&im.naturalWidth>0&&!im.hidden},'image '+(i+1));stats.images++;await wait(()=>{const z=slide.querySelector('[data-class-image-zoom]');return z&&!z.hidden},'magnifier '+(i+1));stats.zoomImages++;}else if(slide.querySelector('[data-class-image-zoom]'))failures.push([i+1,'magnifier without image']);
    const initialScene=slide.querySelector('.deck-scene'),content=slide.querySelector('.deck-learning>[data-slide-asset-dependent],.deck-learning>div');
    if(initialScene&&content&&initialScene.getBoundingClientRect().bottom>content.getBoundingClientRect().top+1)failures.push([i+1,'scene not above text']);
@@ -192,12 +209,15 @@ async function run(browser,size){
  const standalone=await browser.newPage({viewport:size}),standaloneErrors=[];standalone.on('pageerror',e=>standaloneErrors.push(e.message));await standalone.route('**/*',r=>r.abort());await standalone.setContent(exported);
  const exportedMarkers=standalone.locator('main section:visible .cx-fixed:visible'),readExport=()=>exportedMarkers.evaluateAll(es=>es.map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return {font:c.fontSize,weight:c.fontWeight,line:c.lineHeight,height:r.height,width:r.width,x:r.x,y:r.y};}));
  const initialExport=await readExport();assert.equal(initialExport.length,2);assert(initialExport.every(x=>x.font===initialExport[0].font&&x.height===initialExport[0].height&&x.width===initialExport[0].width));
- const exportGuide=standalone.locator('main section:visible .slide-guide');await exportGuide.locator('summary').click();const oldExport=await readExport();
- await exportGuide.locator('[data-slide-guide-mode=py]').selectOption('keyword');assert.deepEqual(await readExport(),oldExport);await exportGuide.locator('[data-slide-guide-mode=py]').selectOption('none');await exportGuide.locator('summary').click();
+ assert.equal(await standalone.locator('main section:visible .slide-guide').count(),0);
  for(const control of await standalone.locator('[data-class-answer]').all())await control.click();
  assert((await readExport()).every(x=>x.height===initialExport[0].height&&x.font===initialExport[0].font));
  await standalone.locator('[data-class-image-zoom]').click();await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor();await standalone.keyboard.press('Escape');await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor({state:'detached'});
- assert.equal(await standalone.locator('[data-answer-content]:visible').count(),answersCount);assert.deepEqual(standaloneErrors,[]);await standalone.close();
+ assert.equal(await standalone.locator('[data-answer-content]:visible').count(),answersCount);
+ const sourceExport=await p.evaluate(i=>deckExport('離線篇章驗收',[structuredClone(publicB1Guest.slides[i])],0),articleIndex);await standalone.setContent(sourceExport);
+ assert.equal(await standalone.locator('[data-source-sentence]').count(),12);assert.equal(await standalone.locator('[data-map-nodes]').isVisible(),false);await standalone.locator('[data-task-en-toggle]').click();assert.equal(await standalone.locator('[data-task-en-content]').innerText(),lesson.slides[articleIndex].studentTaskEn);await standalone.locator('[data-task-en-toggle]').click();
+ if(lesson.slides[articleIndex].discourseMap){await standalone.locator('[data-map-toggle]').click();assert.equal(await standalone.locator('[data-map-node]').count(),4);await standalone.locator('[data-map-node]').nth(3).click();assert.equal(await standalone.locator('[data-map-active]').getAttribute('data-map-paragraph'),'3');await standalone.keyboard.press('Escape');assert.equal(await standalone.locator('[data-map-nodes]').isVisible(),false);}
+ assert.deepEqual(standaloneErrors,[]);await standalone.close();
  assert.deepEqual(posts,[]);assert.deepEqual(remote,[]);assert.deepEqual(errors,[]);await d.locator('[data-class-close]').click();await d.waitFor({state:'detached'});await p.locator('#public-b1-deck').waitFor();await p.close();
 }
 (async()=>{const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox']});try{for(const size of [{width:1440,height:900},{width:820,height:1180},{width:390,height:844}])await run(browser,size);console.log('PASS actual guest classroom, one real slide per page, three viewport sizes, 3P navigation, independent reference answers, full source, target vocabulary, role and sorting activities, no remote writes.')}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

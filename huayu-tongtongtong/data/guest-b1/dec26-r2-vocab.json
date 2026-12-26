@@ -50,7 +50,8 @@
       },
       "sourceLesson": true,
       "alt": "三種教室科技使用情境對照：黑板教學、電腦投影、互動與遠距教學",
-      "imageId": "76c12a4e-2920-57c3-8279-294b69e98bec"
+      "imageId": "76c12a4e-2920-57c3-8279-294b69e98bec",
+      "studentTaskEn": "Look at the three classroom pictures and discuss how technology has changed the learning environment."
     },
     {
       "title": "本課詞彙地圖",
@@ -213,7 +214,8 @@
             "因此"
           ]
         }
-      ]
+      ],
+      "studentTaskEn": "In this lesson, you will learn 31 vocabulary words through eight connected everyday situations."
     },
     {
       "title": "學習與工作中的科技工具",
@@ -293,7 +295,8 @@
       "objective": "能在學習與工作中的科技工具情境中運用科技、成為、缺少、便利、不論。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb"
+      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “科技、成為、缺少、便利、不論”."
     },
     {
       "title": "學習與工作中的科技工具",
@@ -367,7 +370,8 @@
       "objective": "能在學習與工作中的科技工具情境中運用科技、成為、缺少、便利、不論。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb"
+      "imageId": "50a7f0d2-cd26-5586-915b-34a671f90feb",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “科技、成為、缺少、便利、不論”."
     },
     {
       "title": "學習與工作中的科技工具",
@@ -446,7 +450,8 @@
           "可以加入自己的生活例子"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "You will take part in a class event about technology in everyday life. Choose at least two types of users shown in the picture. Introduce how technology supports their lives to classmates who have not seen the picture, explaining the conveniences they share and their different needs. You may draw on your own experience. Use “科技、成為、缺少、便利、不論” to organize a complete spoken introduction for your classmates."
     },
     {
       "title": "查找與保存學習資訊",
@@ -520,7 +525,8 @@
       "objective": "能在查找與保存學習資訊情境中運用獲得、資訊、下載、其次。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988"
+      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “獲得、資訊、下載、其次”."
     },
     {
       "title": "查找與保存學習資訊",
@@ -589,7 +595,8 @@
       "objective": "能在查找與保存學習資訊情境中運用獲得、資訊、下載、其次。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988"
+      "imageId": "a1a98561-002d-52ed-aa4e-892d39785988",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “獲得、資訊、下載、其次”."
     },
     {
       "title": "查找與保存學習資訊",
@@ -663,7 +670,8 @@
           "讓接受者知道之後能怎麼使用"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your classmate will review learning material tomorrow in a place without internet access but does not know how to prepare. Use the situation with the teaching video in the picture as a starting point. Write practical study advice your classmate can follow, using “獲得、資訊、下載、其次” to explain your recommended steps for preparing."
     },
     {
       "title": "用影片學習與解決問題",
@@ -737,7 +745,8 @@
       "objective": "能在用影片學習與解決問題情境中運用教學、影片、甚至、解決。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561"
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “教學、影片、甚至、解決”."
     },
     {
       "title": "用影片學習與解決問題",
@@ -806,7 +815,8 @@
       "objective": "能在用影片學習與解決問題情境中運用教學、影片、甚至、解決。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561"
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “教學、影片、甚至、解決”."
     },
     {
       "title": "用影片學習與解決問題",
@@ -880,7 +890,8 @@
           "讓朋友知道這個方法為何有用"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "The girl in the picture is studying on a computer. Your friend is also having trouble with learning. Choose a problem you are familiar with and use “教學、影片、甚至、解決” to recommend a way for your friend to learn through videos. Explain what your friend can actually do."
     },
     {
       "title": "依賴手機與獨立思考",
@@ -948,7 +959,8 @@
       "objective": "能在依賴手機與獨立思考情境中運用依賴、思考、弱。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79"
+      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “依賴、思考、弱”."
     },
     {
       "title": "依賴手機與獨立思考",
@@ -1012,7 +1024,8 @@
       "objective": "能在依賴手機與獨立思考情境中運用依賴、思考、弱。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79"
+      "imageId": "5e1e5baf-39bc-594b-8951-96647b430d79",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “依賴、思考、弱”."
     },
     {
       "title": "依賴手機與獨立思考",
@@ -1081,7 +1094,8 @@
           "說明預期的學習成效"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your group is working on a class report. One classmate looks up answers directly on a phone whenever there is a problem and rarely joins the discussion. Use “依賴、思考、弱” to write a suggestion you would give that classmate about working together. Propose an approach you would like the group to take so that everyone can learn something."
     },
     {
       "title": "科技產品的價格與家庭選擇",
@@ -1149,7 +1163,8 @@
       "objective": "能在科技產品的價格與家庭選擇情境中運用價格、經濟、負擔。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e"
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “價格、經濟、負擔”."
     },
     {
       "title": "科技產品的價格與家庭選擇",
@@ -1213,7 +1228,8 @@
       "objective": "能在科技產品的價格與家庭選擇情境中運用價格、經濟、負擔。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e"
+      "imageId": "995267f9-f598-5a80-819b-2c3a916bb44e",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “價格、經濟、負擔”."
     },
     {
       "title": "科技產品的價格與家庭選擇",
@@ -1282,7 +1298,8 @@
           "可以選較低價、較高價或暫不購買，重點是說清理由"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your family asks you to help choose a mobile phone. The two phones on the right side of the picture have different prices, and your family wants to reduce expenses at the moment. Use “價格、經濟、負擔” to recommend a choice and explain why it suits your family. You may recommend either phone or suggest not buying one for now."
     },
     {
       "title": "產品升級與資源回收",
@@ -1356,7 +1373,8 @@
       "objective": "能在產品升級與資源回收情境中運用升級、造成、資源、浪費。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459"
+      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “升級、造成、資源、浪費”."
     },
     {
       "title": "產品升級與資源回收",
@@ -1425,7 +1443,8 @@
       "objective": "能在產品升級與資源回收情境中運用升級、造成、資源、浪費。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459"
+      "imageId": "0fc1f9f4-b8cc-5a72-87de-14806da71459",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “升級、造成、資源、浪費”."
     },
     {
       "title": "產品升級與資源回收",
@@ -1499,7 +1518,8 @@
           "提出處理舊產品的方法及理由"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your company plans to replace or update its work equipment. Use the situation in the picture, with video meetings and the recycling of old electronics, as a starting point. Use “升級、造成、資源、浪費” to propose a plan to your colleagues that addresses both work needs and what to do with old products. Give everyone a proposal they can discuss before deciding whether to adopt it."
     },
     {
       "title": "適應科技帶來的生活變化",
@@ -1573,7 +1593,8 @@
       "objective": "能在適應科技帶來的生活變化情境中運用隨著、變化、適應、挑戰。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c"
+      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “隨著、變化、適應、挑戰”."
     },
     {
       "title": "適應科技帶來的生活變化",
@@ -1642,7 +1663,8 @@
       "objective": "能在適應科技帶來的生活變化情境中運用隨著、變化、適應、挑戰。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c"
+      "imageId": "e57c744f-1963-5c1d-9d84-a3255559942c",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “隨著、變化、適應、挑戰”."
     },
     {
       "title": "適應科技帶來的生活變化",
@@ -1716,7 +1738,8 @@
           "說明如何逐漸熟悉新工具"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "You are a community volunteer who helps people use technology. The older adult in the picture wants to make a video call to family members far away for the first time but worries about being unable to learn. Use “隨著、變化、適應、挑戰” to offer a few words of encouragement and explain how you would help this person learn to use the new tool."
     },
     {
       "title": "合理使用資訊與保持判斷",
@@ -1790,7 +1813,8 @@
       "objective": "能在合理使用資訊與保持判斷情境中運用保持、並、合理、因此。",
       "hidePrompts": false,
       "stage": "P1",
-      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314"
+      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314",
+      "studentTaskEn": "Look at the picture and listen as the teacher describes this situation using “保持、並、合理、因此”."
     },
     {
       "title": "合理使用資訊與保持判斷",
@@ -1859,7 +1883,8 @@
       "objective": "能在合理使用資訊與保持判斷情境中運用保持、並、合理、因此。",
       "hidePrompts": false,
       "stage": "P2",
-      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314"
+      "imageId": "acf693ae-fc96-5e04-91ce-9b1a28392314",
+      "studentTaskEn": "Look at the same picture and answer the questions in order, using this group’s vocabulary: “保持、並、合理、因此”."
     },
     {
       "title": "合理使用資訊與保持判斷",
@@ -1933,7 +1958,8 @@
           "說明為何要採用這個約定"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "The group in the picture is about to look for information, and you are the group leader. Use “保持、並、合理、因此” to propose an agreement on using online information that everyone can follow. Explain how you would like members to divide the work of checking sources and maintain their own judgment so the group can produce a reliable report."
     },
     {
       "title": "教材詞彙選擇練習",
@@ -2032,7 +2058,8 @@
         ],
         "needsOriginalImage": false
       },
-      "sourceLesson": false
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
     },
     {
       "title": "教材詞彙選擇練習",
@@ -2131,7 +2158,8 @@
         ],
         "needsOriginalImage": false
       },
-      "sourceLesson": false
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
     },
     {
       "title": "教材詞彙選擇練習",
@@ -2230,7 +2258,8 @@
         ],
         "needsOriginalImage": false
       },
-      "sourceLesson": false
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
     },
     {
       "title": "教材詞彙選擇練習",
@@ -2329,7 +2358,8 @@
         ],
         "needsOriginalImage": false
       },
-      "sourceLesson": false
+      "sourceLesson": false,
+      "studentTaskEn": "Choose the most appropriate vocabulary word for each question."
     },
     {
       "title": "報告一：科技如何支援學生的學習",
@@ -2469,7 +2499,8 @@
         "partTitle": "科技如何支援學習",
         "partIndex": 1,
         "partTotal": 4
-      }
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Write the introduction and first part. Use the picture of a teacher recording a video and a student watching it as your example. Explain how technology supports learning, from everyday convenience and searching for information to using videos to overcome difficulties. Organize this into a coherent speaking script. Use all the target words for this part: “科技、成為、缺少、便利、不論、獲得、資訊、下載、其次、教學、影片、甚至、解決”."
     },
     {
       "title": "報告二：科技使用的風險與建議",
@@ -2573,7 +2604,8 @@
         "partTitle": "學習風險與使用原則",
         "partIndex": 2,
         "partTotal": 4
-      }
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Build on the learning conveniences explained in the previous part. Use the group discussion in the picture to explain to your classmates the possible risks to learning from overusing technology. Propose principles for using technology that balance searching for information with independent thinking. Complete the second part of the same presentation. Use all the target words for this part: “依賴、思考、弱、保持、並、合理、因此”."
     },
     {
       "title": "報告三：家庭選購及舊產品處理",
@@ -2677,7 +2709,8 @@
         "partTitle": "消費選擇與舊產品處理",
         "partIndex": 3,
         "partTotal": 4
-      }
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Build on the earlier idea of using technology responsibly and extend your presentation from learning to family life. Use the picture of a family discussing mobile phones to propose an approach that balances the household budget with electronic resources. Explain what to consider when shopping and how to deal with old devices. Complete the third part. Use all the target words for this part: “價格、經濟、負擔、升級、造成、資源、浪費”."
     },
     {
       "title": "報告四：適應科技新工具",
@@ -2763,7 +2796,8 @@
         "partTitle": "適應新科技與結論",
         "partIndex": 4,
         "partTotal": 4
-      }
+      },
+      "studentTaskEn": "Prepare a four-part oral presentation for the class titled “Technology and everyday life: Convenience, challenges and informed choices.” Finally, use the picture of the traveler learning to use a phone map and helping an older adult to introduce changes brought by technology. Connect the earlier points about convenient learning, independent thinking and purchasing decisions. Tell classmates how you yourself would adapt and finish the entire presentation with a conclusion. Use all the target words for this part: “隨著、變化、適應、挑戰”."
     }
   ],
   "oldPageMap": {

@@ -48,7 +48,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "918266e5-6408-5527-8278-b3a478c1a6f8"
+      "imageId": "918266e5-6408-5527-8278-b3a478c1a6f8",
+      "studentTaskEn": "Look at the two pictures of the same person working and relaxing in a café. Listen as your teacher demonstrates how to describe a practice that stays the same in different situations."
     },
     {
       "title": "情境練習",
@@ -98,7 +99,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "918266e5-6408-5527-8278-b3a478c1a6f8"
+      "imageId": "918266e5-6408-5527-8278-b3a478c1a6f8",
+      "studentTaskEn": "Look at the same person working and relaxing in a café. Explain which practices do not change, using 「不論……都……」 and 「不論……總是……」 respectively."
     },
     {
       "title": "角色對話練習",
@@ -181,7 +183,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「不論……都……／不論……總是……」."
     },
     {
       "title": "角色對話練習",
@@ -264,7 +267,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「不論……都……／不論……總是……」."
     },
     {
       "title": "角色對話練習",
@@ -347,7 +351,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「不論……都……／不論……總是……」."
     },
     {
       "title": "情境任務",
@@ -401,7 +406,8 @@
           "不論……，我總是……。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "You and a classmate are preparing for a Chinese exam. Use the indoor and outdoor study situations in the pictures to suggest a study plan you can maintain. Tell your classmate which practices you can keep up regardless of changes in time or place. Use 「不論……都……」 or 「不論……總是……」."
     },
     {
       "title": "描述同時發展的變化",
@@ -443,7 +449,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "22136f58-f3d7-552c-9ab9-e8edcd2baa95"
+      "imageId": "22136f58-f3d7-552c-9ab9-e8edcd2baa95",
+      "studentTaskEn": "Compare the streets of the same city before and after development. Listen as your teacher demonstrates how to use 「隨著……」 to connect two changes that occur together."
     },
     {
       "title": "情境練習",
@@ -493,7 +500,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "22136f58-f3d7-552c-9ab9-e8edcd2baa95"
+      "imageId": "22136f58-f3d7-552c-9ab9-e8edcd2baa95",
+      "studentTaskEn": "Compare the streets of the same city before and after development. Describe the changes in population, buildings, and traffic in order. Each time, use 「隨著……」 to connect two changes."
     },
     {
       "title": "角色對話練習",
@@ -576,7 +584,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「隨著……」."
     },
     {
       "title": "角色對話練習",
@@ -659,7 +668,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「隨著……」."
     },
     {
       "title": "角色對話練習",
@@ -742,7 +752,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「隨著……」."
     },
     {
       "title": "情境任務",
@@ -796,7 +807,8 @@
           "選一種圖中人物，不必報導所有人。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your class is making a short news report on how technology changes our lives. Choose one type of person in the picture (a student, a worker, or an older adult). Tell the class how that person’s life changed as technology became widespread. Use 「隨著……」 to clearly connect two changes that occurred together."
     },
     {
       "title": "有條理地說明步驟",
@@ -838,7 +850,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "41b6f921-37e2-56de-999a-72ef92345ca9"
+      "imageId": "41b6f921-37e2-56de-999a-72ef92345ca9",
+      "studentTaskEn": "Look at the two cooking scenes, one above the other. Listen as your teacher demonstrates how to arrange steps in order with 「首先……，其次……」."
     },
     {
       "title": "情境練習",
@@ -896,7 +909,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "41b6f921-37e2-56de-999a-72ef92345ca9"
+      "imageId": "41b6f921-37e2-56de-999a-72ef92345ca9",
+      "studentTaskEn": "Use the same cooking picture to explain the preparation and cooking stages in order. Each time, give your partner clear steps using 「首先……，其次……」."
     },
     {
       "title": "角色對話練習",
@@ -979,7 +993,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「首先，……，其次，……」."
     },
     {
       "title": "角色對話練習",
@@ -1062,7 +1077,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「首先，……，其次，……」."
     },
     {
       "title": "角色對話練習",
@@ -1145,7 +1161,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「首先，……，其次，……」."
     },
     {
       "title": "情境任務",
@@ -1199,7 +1216,8 @@
           "步驟可依朋友的需要延伸，不限兩項。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your friend is going on a trip for the first time and does not know how to prepare. Refer to the travel and luggage scenes in the picture. Give your friend a clear, practical preparation plan using 「首先……，其次……」 to put the steps in order."
     },
     {
       "title": "從一般情況說到更進一步的例子",
@@ -1241,7 +1259,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561"
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the picture of a teacher recording a video and a student watching it at home. Listen as your teacher describes an ordinary use and then adds a further possibility with 「甚至」."
     },
     {
       "title": "情境練習",
@@ -1291,7 +1310,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561"
+      "imageId": "0ede391d-6aab-5e48-a124-0ed008558561",
+      "studentTaskEn": "Look at the same picture of a teaching video being recorded and watched. Give two examples in order, moving from an ordinary use to a further possibility."
     },
     {
       "title": "角色對話練習",
@@ -1374,7 +1394,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「……，甚至……」."
     },
     {
       "title": "角色對話練習",
@@ -1457,7 +1478,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「……，甚至……」."
     },
     {
       "title": "角色對話練習",
@@ -1540,7 +1562,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「……，甚至……」."
     },
     {
       "title": "情境任務",
@@ -1594,7 +1617,8 @@
           "更進一步的例子必須比前面更具體或更難做到。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your class is introducing a technology service. Choose one person in the picture (a student, a worker, or an older adult). Recommend a useful technology feature to your classmates. Explain an ordinary benefit first, then use 「甚至……」 to add a further, surprising possibility."
     },
     {
       "title": "從不同人的角度說明需要",
@@ -1636,7 +1660,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "8edd658d-4fbf-5c65-b926-5b0f2ec9d09b"
+      "imageId": "8edd658d-4fbf-5c65-b926-5b0f2ec9d09b",
+      "studentTaskEn": "Observe how the student and older adult use their devices. Listen as your teacher demonstrates how to describe their different daily needs with 「對……來說」."
     },
     {
       "title": "情境練習",
@@ -1686,7 +1711,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "8edd658d-4fbf-5c65-b926-5b0f2ec9d09b"
+      "imageId": "8edd658d-4fbf-5c65-b926-5b0f2ec9d09b",
+      "studentTaskEn": "Using the same picture, first take the student’s perspective, then the older adult’s. Use 「對……來說」 to explain their needs and possible difficulties."
     },
     {
       "title": "角色對話練習",
@@ -1769,7 +1795,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「對……來說」."
     },
     {
       "title": "角色對話練習",
@@ -1852,7 +1879,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「對……來說」."
     },
     {
       "title": "角色對話練習",
@@ -1935,7 +1963,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「對……來說」."
     },
     {
       "title": "情境任務",
@@ -1989,7 +2018,8 @@
           "建議可以涵蓋兩位使用者與不同需求。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "A community is planning courses on using technology. Refer to the different needs of the students, workers, and older adults in the picture. Recommend how the organizer should arrange the courses, choosing at least two types of users. Use 「對……來說」 to explain why they need different features."
     },
     {
       "title": "根據前文形成總結",
@@ -2031,7 +2061,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85"
+      "imageId": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85",
+      "studentTaskEn": "Look at the office scene. Listen as your teacher describes two concrete situations and then draws them together into a conclusion with 「總之」."
     },
     {
       "title": "情境練習",
@@ -2081,7 +2112,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85"
+      "imageId": "e6a2cbe4-17c6-5d06-9527-18c0e4759f85",
+      "studentTaskEn": "Refer to the same office picture and support a conclusion using 「總之」 with two observations or reasons. Give the supporting information first and the conclusion afterward."
     },
     {
       "title": "角色對話練習",
@@ -2164,7 +2196,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「總之，……」."
     },
     {
       "title": "角色對話練習",
@@ -2247,7 +2280,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「總之，……」."
     },
     {
       "title": "角色對話練習",
@@ -2330,7 +2364,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「總之，……」."
     },
     {
       "title": "情境任務",
@@ -2384,7 +2419,8 @@
           "結論應能涵蓋前文，而不是突然加入新主題。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your group is finishing a presentation on technology and daily life and needs a conclusion. Choose at least two uses of technology shown in the picture. Identify what they reveal in common or an issue to keep in mind, then use 「總之」 to give your classmates a conclusion that conveys the main message of the presentation."
     },
     {
       "title": "從原因推導結果",
@@ -2426,7 +2462,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125"
+      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125",
+      "studentTaskEn": "Observe the learning scene in the library. Listen as your teacher demonstrates how to connect a concrete cause with a reasonable result using 「因此」."
     },
     {
       "title": "情境練習",
@@ -2476,7 +2513,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125"
+      "imageId": "03c1ac7e-ecc1-52e9-8260-3f8c5a665125",
+      "studentTaskEn": "Refer to the same library picture. For different people’s uses of technology, first explain the cause, then use 「因此」 to explain the result."
     },
     {
       "title": "角色對話練習",
@@ -2557,7 +2595,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 1 | Play role B and complete the dialogue using 「……，因此……」."
     },
     {
       "title": "角色對話練習",
@@ -2638,7 +2677,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 2 | Play role B and complete the dialogue using 「……，因此……」."
     },
     {
       "title": "角色對話練習",
@@ -2719,7 +2759,8 @@
           }
         ],
         "needsOriginalImage": false
-      }
+      },
+      "studentTaskEn": "Question 3 | Play role B and complete the dialogue using 「……，因此……」."
     },
     {
       "title": "情境任務",
@@ -2773,7 +2814,8 @@
           "先說工具為什麼有幫助，再說它帶來的結果。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "You are helping an older adult who is unfamiliar with technology stay in touch with family members who live far away. Refer to the video call shown in the picture. Explain to the older adult or their family why you recommend this tool, then use 「因此」 to describe a concrete result it will bring."
     },
     {
       "title": "比較兩種做法的差異",
@@ -2815,7 +2857,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "teacher-model",
-      "imageId": "08ea6f01-c1af-520e-9229-cc4b1deec171"
+      "imageId": "08ea6f01-c1af-520e-9229-cc4b1deec171",
+      "studentTaskEn": "Observe the two people watching the same teaching video on a mobile phone and a laptop. Listen as your teacher demonstrates how to express differences between the two devices with 「跟／和……比起來」."
     },
     {
       "title": "情境練習",
@@ -2865,7 +2908,8 @@
       "hidePrompts": false,
       "stage": "",
       "activityRole": "same-scene-practice",
-      "imageId": "08ea6f01-c1af-520e-9229-cc4b1deec171"
+      "imageId": "08ea6f01-c1af-520e-9229-cc4b1deec171",
+      "studentTaskEn": "Look at the same teaching video being watched on a mobile phone and a laptop. Compare the two tools for the same purpose, then make a comparison in the opposite direction."
     },
     {
       "title": "情境任務",
@@ -2919,7 +2963,8 @@
           "比較的事物與用途應相同，再據此提出建議。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your classmate is preparing a Chinese-language report and considering whether to use printed materials or a computer. Use the two learning methods in the picture. Compare at least one common need (such as finding or organizing information) with 「跟／和……比起來」, and recommend which method your classmate should choose."
     },
     {
       "title": "情境對話（延伸教材，非教材原文）",
@@ -3008,7 +3053,8 @@
           "answerTr": ""
         }
       ],
-      "activityRole": "supplemental-dialogue-model"
+      "activityRole": "supplemental-dialogue-model",
+      "studentTaskEn": "Two classmates in the picture are preparing a group report. Listen as your teacher leads the reading, then read the full supplementary dialogue. Identify their shared goal, their different views, and how they finally divide the work."
     },
     {
       "title": "情境對話（延伸教材，非教材原文）",
@@ -3097,7 +3143,8 @@
           "answerTr": ""
         }
       ],
-      "activityRole": "supplemental-dialogue-practice"
+      "activityRole": "supplemental-dialogue-practice",
+      "studentTaskEn": "Use the same report situation and the full dialogue. First, follow along as the teacher plays A and the class plays B. Then work in pairs and swap roles. In the second round, do not read out every line word for word: respond to what your partner says, divide the work, and confirm your arrangements."
     },
     {
       "title": "情境對話（延伸教材，非教材原文）",
@@ -3154,7 +3201,8 @@
           "answerPy": "",
           "answerTr": ""
         }
-      ]
+      ],
+      "studentTaskEn": "Move to the office collaboration situation shown in the picture. You and your partner need to prepare a work report together: A wants to save time with an online meeting, while B is worried that a lot of information still needs organizing. Take the roles of A and B, propose practical solutions, address each other’s concerns, negotiate the division of work, and finally confirm the meeting time and what each person will complete."
     },
     {
       "title": "閱讀前：看圖預測課文主題",
@@ -3193,7 +3241,8 @@
         "designRevision": 2,
         "pedagogyRevision": 3
       },
-      "activityRole": "whole-text-prediction"
+      "activityRole": "whole-text-prediction",
+      "studentTaskEn": "Observe how the students, workers, and older adults in the picture use different technology tools. Think about how these tools change everyday life. Predict which benefits and concerns the article might discuss; make your predictions first, then read the complete article to check them."
     },
     {
       "title": "全文閱讀：辨認篇章組織",
@@ -3346,7 +3395,97 @@
         10,
         11
       ],
-      "activityRole": "whole-text-reading"
+      "activityRole": "whole-text-reading",
+      "studentTaskEn": "Read all four paragraphs of the complete article. Find the main idea of each paragraph first, then see how the text progresses from introducing the topic to discussing two types of impact and finally drawing a conclusion and making recommendations.",
+      "discourseMap": {
+        "genre": "論述／說明",
+        "title": "篇章結構",
+        "nodes": [
+          {
+            "label": "導入主題",
+            "summary": "科技成為現代生活不可缺少的一部分；學習與工作更方便，也需要留意科技的影響。",
+            "icon": "topic",
+            "sourceLineIndices": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "label": "便利、例證與轉折",
+            "summary": "科技使取得資訊更容易，例如看教學影片、查找資料、線上開會；習慣直接找答案可能削弱解決問題的能力。",
+            "icon": "examples",
+            "sourceLineIndices": [
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "label": "補充挑戰",
+            "summary": "科技產品價格較高，可能增加家庭負擔；升級速度快，也可能造成資源浪費。",
+            "icon": "challenge",
+            "sourceLineIndices": [
+              6,
+              7,
+              8
+            ]
+          },
+          {
+            "label": "總結與建議",
+            "summary": "科技帶來便利與挑戰；應保持獨立思考，選擇合適的資訊、合理使用科技，並保護個人資料。",
+            "icon": "conclusion",
+            "sourceLineIndices": [
+              9,
+              10,
+              11
+            ]
+          }
+        ]
+      },
+      "targetVocabulary": [
+        "科技",
+        "成為",
+        "缺少",
+        "不論",
+        "便利",
+        "隨著",
+        "依賴",
+        "獲得",
+        "資訊",
+        "教學",
+        "影片",
+        "甚至",
+        "解決",
+        "思考",
+        "弱",
+        "其次",
+        "價格",
+        "負擔",
+        "經濟",
+        "升級",
+        "造成",
+        "資源",
+        "浪費",
+        "挑戰",
+        "因此",
+        "保持",
+        "並",
+        "合理",
+        "適應",
+        "變化",
+        "下載"
+      ],
+      "targetStructures": [
+        "不論……都 / 總是……",
+        "隨著……",
+        "首先，……，其次，……",
+        "……，甚至……",
+        "對……來說",
+        "總之，……",
+        "……，因此……",
+        "跟/和......比起來"
+      ]
     },
     {
       "title": "閱讀策略：從全篇掌握作者觀點",
@@ -3403,7 +3542,8 @@
       "objective": "",
       "hidePrompts": false,
       "stage": "",
-      "activityRole": "whole-text-comprehension"
+      "activityRole": "whole-text-comprehension",
+      "studentTaskEn": "After reading the complete article, identify its overall message, then examine the function of each of the four paragraphs and how they relate to each other. Finally, recognize the author’s stance. Select 「教材」 (Textbook) to refer back to the original text if needed."
     },
     {
       "title": "第 1 段：介紹主題與問題",
@@ -3465,7 +3605,8 @@
         1,
         2
       ],
-      "activityRole": "paragraph-reconstruction"
+      "activityRole": "paragraph-reconstruction",
+      "studentTaskEn": "Refer to Paragraph 1 of the article. Answer its three questions in order using information from the original text, then combine your three answers into one coherent paragraph."
     },
     {
       "title": "第 2 段：提出好處、舉例與轉折",
@@ -3527,7 +3668,8 @@
         4,
         5
       ],
-      "activityRole": "paragraph-reconstruction"
+      "activityRole": "paragraph-reconstruction",
+      "studentTaskEn": "Refer to Paragraph 2 of the article. Answer its three questions in order using information from the original text, then combine your three answers into one coherent paragraph."
     },
     {
       "title": "第 3 段：補充挑戰及其影響",
@@ -3589,7 +3731,8 @@
         7,
         8
       ],
-      "activityRole": "paragraph-reconstruction"
+      "activityRole": "paragraph-reconstruction",
+      "studentTaskEn": "Refer to Paragraph 3 of the article. Answer its three questions in order using information from the original text, then combine your three answers into one coherent paragraph."
     },
     {
       "title": "第 4 段：形成總結並提出建議",
@@ -3651,7 +3794,8 @@
         10,
         11
       ],
-      "activityRole": "paragraph-reconstruction"
+      "activityRole": "paragraph-reconstruction",
+      "studentTaskEn": "Refer to Paragraph 4 of the article. Answer its three questions in order using information from the original text, then combine your three answers into one coherent paragraph."
     },
     {
       "title": "整合四段成整篇",
@@ -3730,7 +3874,8 @@
         10,
         11
       ],
-      "activityRole": "whole-text-reconstruction"
+      "activityRole": "whole-text-reconstruction",
+      "studentTaskEn": "Use the function of each of the four paragraphs to explain the article’s progression: technology enters everyday life → benefits, examples, and problems → other challenges → conclusion and recommendations. Connect your previous paragraph-by-paragraph answers to retell the article in full. Refer to the complete text if needed."
     },
     {
       "title": "教材原閱讀練習",
@@ -3886,7 +4031,8 @@
         ],
         "needsOriginalImage": false
       },
-      "activityRole": "source-reading-practice"
+      "activityRole": "source-reading-practice",
+      "studentTaskEn": "Read all five textbook questions together, refer back to the full text to organize your answers, and explain your reasons based on the original article. Your teacher will reveal each reference answer after you respond."
     },
     {
       "title": "教材原段落重組",
@@ -3976,7 +4122,8 @@
         "needsOriginalImage": false
       },
       "activityRole": "paragraph-order",
-      "exerciseNumber": 1
+      "exerciseNumber": 1,
+      "studentTaskEn": "Read the given opening and all five paragraphs A–E. On the same screen, compare the content and linking expressions of the paragraphs and arrange them according to the structure of the article. Explain why you chose that sequence for the opening, body, and conclusion."
     },
     {
       "title": "平行情境：主張、例證、轉折",
@@ -4031,7 +4178,8 @@
           "以與觀點相關的短建議收束。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "Your school is discussing whether to promote online teaching videos. Refer to the picture of a teacher recording a lesson and a student watching it. As a student representative, explain your position to the teacher. Organize a coherent recommendation by stating a viewpoint, giving a specific example, and then identifying a limitation or contrast, following the structure used in the article."
     },
     {
       "title": "平行情境：挑戰、理由、總結與建議",
@@ -4086,7 +4234,8 @@
           "用總結銜接實際可做的建議。"
         ],
         "referenceOptional": true
-      }
+      },
+      "studentTaskEn": "A family is deciding whether to replace a mobile phone that still works. Refer to the picture of the family discussing its budget and phone. As a family member, make a reasoned recommendation about spending on technology to the rest of the family. Organize your paragraph by identifying a challenge, explaining its cause or effect, and then concluding with a recommendation, as in the article."
     },
     {
       "title": "社交媒體與日常生活",
@@ -4164,7 +4313,8 @@
         ],
         "needsOriginalImage": false
       },
-      "activityRole": "source-integrated-task"
+      "activityRole": "source-integrated-task",
+      "studentTaskEn": "Read the original textbook situation and all the questions below. Plan your response as a whole, then organize one coherent paragraph using either the viewpoint–example–contrast structure or the challenge–reason–recommendation structure you learned in this lesson."
     },
     {
       "title": "智能家電與家庭生活",
@@ -4242,7 +4392,8 @@
         ],
         "needsOriginalImage": false
       },
-      "activityRole": "source-integrated-task"
+      "activityRole": "source-integrated-task",
+      "studentTaskEn": "Read the original textbook situation and all the questions below. Plan your response as a whole, then organize one coherent paragraph using either the viewpoint–example–contrast structure or the challenge–reason–recommendation structure you learned in this lesson."
     },
     {
       "title": "遠距工作與線上學習",
@@ -4320,7 +4471,8 @@
         ],
         "needsOriginalImage": false
       },
-      "activityRole": "source-integrated-task"
+      "activityRole": "source-integrated-task",
+      "studentTaskEn": "Read the original textbook situation and all the questions below. Plan your response as a whole, then organize one coherent paragraph using either the viewpoint–example–contrast structure or the challenge–reason–recommendation structure you learned in this lesson."
     },
     {
       "title": "科技生活調查活動",
@@ -4379,7 +4531,8 @@
         ],
         "needsOriginalImage": false
       },
-      "activityRole": "source-integrated-task"
+      "activityRole": "source-integrated-task",
+      "studentTaskEn": "Follow the original textbook activity instructions to plan interviews with people of different ages and occupations. Record how they use technology, the benefits they experience, and the challenges they face. Then organize your findings into a coherent oral report."
     }
   ],
   "oldPageMap": {

@@ -19,7 +19,7 @@ const included=(ws,text,label)=>ws.forEach(w=>assert(text.includes(w),label+': m
 const scenes=new Set();
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const P1P2=C.groups.flatMap(g=>g.slidePages.slice(0,2).map(n=>{
- const s=structuredClone(C.slides[n-1]);delete s.lessonTiming.designRevision;delete s.lessonTiming.pedagogyRevision;return s;
+ const s=structuredClone(C.slides[n-1]);delete s.lessonTiming.designRevision;delete s.lessonTiming.pedagogyRevision;delete s.studentTaskEn;return s;
 }));
 assert.equal(hash(P1P2),'fc893f7ce7f6d70908db8f8afd10c29e8c072d5b0577a307e668a938f5b03354','P1/P2 same evidence and restricted question cycle, not modified by P3 redesign');
 for(const [k,h] of Object.entries({
@@ -30,6 +30,32 @@ for(const [k,h] of Object.entries({
  originalVocabActivities:'9779a6b45848ca3513f46374a9ab058f69395734bf9229d9a0ab0c262aac5349'
 }))assert.equal(hash(C[k]),h,k+' remains byte-equivalent to approved candidate');
 assert.equal(C.slides.length,34,'P3 redesign retains page count and old/new mapping');
+// The English language aid changes only the standalone task instruction. Source
+// examples, question text, reference answers, Chinese learning content and graph
+// of old/new pages must remain exactly the previously verified fragment.
+const withoutAid=structuredClone(C);
+for(const s of withoutAid.slides)delete s.studentTaskEn;
+assert.equal(hash(withoutAid),'5d288286039c0c0318dcccf4ae2d1baa53778aa1f8ddf8cd6ebaa7a3be811858',
+  'instruction translation must not alter any other curriculum field');
+const checkEnglishAid=s=>{
+  assert.equal(typeof s.studentTaskEn,'string');
+  assert(s.studentTaskEn.trim().length>0 && /[A-Za-z]{3,}/.test(s.studentTaskEn),'real English instruction, not an empty or Chinese-only fallback');
+  assert.notEqual(s.studentTaskEn,s.studentTask);
+  if(s.lessonTiming?.groupKey!=='vocab-integrated'){
+    const g=C.groups.find(g=>g.id===s.lessonTiming?.groupKey);
+    if(g)included(g.words,s.studentTaskEn,'English aid keeps the whole Chinese target vocabulary list');
+  }else included(s.lessonTiming.coverageTargets,s.studentTaskEn,'English integrated aid keeps all Chinese target words');
+};
+assert.equal(C.slides.filter(s=>s.studentTask&&s.studentTaskEn).length,34);
+for(const s of C.slides)checkEnglishAid(s);
+for(const modify of [
+ s=>{delete s.studentTaskEn;},
+ s=>{s.studentTaskEn=s.studentTask;},
+ s=>{s.studentTaskEn=s.studentTaskEn.replace('科技','technology');}
+]){
+ const broken=structuredClone(C.slides[2]);modify(broken);assert.throws(()=>checkEnglishAid(broken));
+}
+
 function assertProduction(s,ws){
  assert.equal(s.lessonTiming.designRevision,2);
  assert.equal(s.lessonTiming.pedagogyRevision,3);
@@ -147,4 +173,4 @@ for(const row of C.studyMapping){
    }
  }
 }
-console.log('PASS: '+C.groups.length+' relational vocabulary groups; 31/31 unique source words, '+C.slides.length+' coherent slides (8 separate single-output communicative P3 + 4 consecutive report parts), '+scenes.size+' verified immutable visuals, 30 original examples, 5 original activity pages, integrated 31/31 report; seven negative regression cases; no synthesized/old voice mismatch.');
+console.log('PASS: '+C.groups.length+' relational vocabulary groups; 31/31 unique source words, '+C.slides.length+' coherent slides (8 separate single-output communicative P3 + 4 consecutive report parts), '+scenes.size+' verified immutable visuals, 30 original examples, 5 original activity pages, integrated 31/31 report; seven negative regression cases; no synthesized/old voice mismatch; 34/34 separate English student instructions with Chinese target lists retained and no other data changed.');

@@ -115,3 +115,33 @@ const dialogGroup=groups.find(g=>g.kind==='dialogue');assert.deepEqual(dialogGro
 assert.equal(studyMapping.length,13);assert(studyMapping.every(x=>x.oldMediaUnchanged&&x.requiresAudioRegenerationForChangedQuestions));
 assert(studyMapping.find(s=>s.id==='dialogue-extension-report').oldStudyId===null);
 console.log('PASS 8 independent P1/P2 same-scene cycles and single autonomous P3 transfer tasks, 21 original role exercises, separate labeled A/B supplemental dialogue 3P, 12 original sentences/4 paragraphs, image prediction and 3 reading strategy questions, 5 original reading prompts, all 6 reorder rows, 2 autonomous discourse transfers, all 64 old pages, no fabricated audio.');
+
+// R5: the optional English instruction is a separate field, not an English
+// duplicate of the source passage, dialogue, or reference answer.
+assert.equal(slides.filter(s=>s.studentTask.trim()&&s.studentTaskEn.trim()).length,64);
+for(const s of slides){
+ assert.equal(typeof s.studentTaskEn,'string');
+ assert(/\b[A-Za-z]{2,}\b/.test(s.studentTaskEn));
+ assert(!s.studentTaskEn.includes('undefined'));
+ if(s.activityRole==='source-role-practice'){
+  const form=s.studentTask.match(/「(.+)」/u)?.[1];
+  assert(form&&s.studentTaskEn.includes('「'+form+'」'));
+  assert(s.studentTaskEn.includes('Play role B'));
+ }
+ if(s.lessonTiming.phaseId==='ppp-form'){
+  // Keep every explicitly specified target construction in Chinese.
+  const quoted=[...s.studentTask.matchAll(/「([^」]+)」/gu)].map(m=>m[1]).filter(x=>/不論|隨著|首先|其次|甚至|對……來說|總之|因此|比起來/u.test(x));
+  assert(quoted.every(x=>s.studentTaskEn.includes(x)));
+ }
+}
+assert.equal(full.discourseMap.genre,'論述／說明');
+assert.equal(full.discourseMap.title,'篇章結構');
+assert.deepEqual(full.discourseMap.nodes.map(n=>n.sourceLineIndices),full.paragraphs);
+assert.deepEqual(full.discourseMap.nodes.map(n=>n.icon),['topic','examples','challenge','conclusion']);
+assert(full.discourseMap.nodes.every(n=>n.label.trim()&&n.summary.trim()));
+assert.deepEqual(full.targetVocabulary,original.reader.vocab.map(v=>v.w));
+assert.deepEqual(full.targetStructures,original.reader.grammar);
+assert.equal(full.targetVocabulary.length,31);
+assert.equal(full.targetStructures.length,8);
+console.log('PASS 64 separate English task instructions, construction forms retained in Chinese, four exact paragraph map anchors, 31 vocabulary and 8 grammar targets.');
+
