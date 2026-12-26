@@ -142,3 +142,35 @@ test('R5 discourse maps follow actual genre and all ordered exact source sentenc
  assert.equal(out({...row,studentTaskEn:'Translate the whole article.'}),null,'no English aid on a no-task page');
  body.phase.sourceGroups=[[0,2],[1,3,4]];assert.equal(readInput(body),null);
 });
+
+test('latest guards constrain representation of same classroom scene, preserve exact reference and diagnose invalid drafts',()=>{
+ const b=request('ppp-lex',[slot(1),slot(2),slot(3)]);b.source='公車、公園是已核對教材詞。小文搭公車去公園，和朋友碰面。';Object.assign(b.phase,{targets:['公車','公園'],designRevision:2,pedagogyRevision:3,assistanceRevision:1});
+ const req=readInput(b),sp=makePrompt(req).schema.properties.slidesBySlot.properties;
+ assert.deepEqual(sp.s1.properties.studentTaskEn.enum,['']);assert.deepEqual(sp.s2.properties.sceneDescription.enum,['沿用P1情境圖']);
+ const p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩個人在車站等車。',lines:[{zh:'小文搭公車去公園。'},{zh:'朋友在公園等他。'}],vocab:[{w:'公車'},{w:'公園'}]};
+ const p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',questions:[{prompt:'小文搭什麼車？',answer:'他搭公車。'},{prompt:'他去哪裡？',answer:'他去公園。'}]};
+ const p3={...example,studentTask:'用「公車」、「公園」向朋友說明新安排。',studentTaskEn:'Explain a new plan to your partner using 公車 and 公園.',sceneDescription:'兩人看手機交通路線。',productionTask:{mode:'communicative',role:'學生',audience:'同伴',purpose:'安排交通',product:'完整的新安排',scaffold:[],referenceOptional:true},questions:[{prompt:'和同伴說明安排。',answer:'我們搭公車去公園。'}]};
+ const rows={s1:p1,s2:p2,s3:p3};const out=shapeOutput({slidesBySlot:rows},req);
+ assert.equal(out.slides[1].sceneDescription,p1.sceneDescription);
+ for(const [slot,patch,reason] of [['s2',{sceneDescription:'別的地方。'},'scene_mismatch'],['s1',{studentTaskEn:'Look at the picture.'},'task_english'],['s3',{sceneDescription:'沿用P1情境圖'},'scene_reference_invalid'],['s3',{studentTaskEn:'Use the bus and park.'},'task_english'],['s3',{questions:[{prompt:'和同伴說明。',answer:'走路去公園。'}]},'lexical_coverage']]){
+ const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{...rows,[slot]:{...rows[slot],...patch}}},req,diagnostic),null);assert.equal(diagnostic.reason,reason);
+ }
+ const split={...b,phase:{...b.phase,slots:[slot(2)],minutes:1,sceneAnchor:p1.sceneDescription}};
+ assert.equal(shapeOutput({slidesBySlot:{s2:p2}},readInput(split)).slides[0].sceneDescription,p1.sceneDescription);
+ delete split.phase.sceneAnchor;assert.equal(readInput(split),null,'P2-only without a verified anchor is rejected before an AI call');
+ const single1=readInput({...b,phase:{...b.phase,slots:[slot(1)],minutes:1}});
+ assert.equal(shapeOutput({slidesBySlot:{s1:p1}},single1).slides.length,1);
+ const reason={};assert.equal(shapeOutput({slidesBySlot:{s1:{...p1,sceneDescription:''}}},single1,reason),null);assert.equal(reason.reason,'scene_anchor_missing');
+ const single3=readInput({...b,phase:{...b.phase,slots:[slot(3)],minutes:1,sceneAnchor:p1.sceneDescription}});
+ assert.equal(shapeOutput({slidesBySlot:{s3:p3}},single3).slides.length,1);
+ assert.equal(shapeOutput({slidesBySlot:{s3:{...p3,sceneDescription:p1.sceneDescription}}},single3,reason),null);assert.equal(reason.reason,'production_same_scene');
+});
+test('extension dialogue reuses exact accepted turns without model retyping; modified turns reject',()=>{
+ const b=request('ppp-dialog',[slot(1),slot(2)]);Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,extensionDialogue:true});
+ const turns=[{sp:'甲',zh:'你要去哪裡？'},{sp:'乙',zh:'我去公園。'},{sp:'甲',zh:'一起去好嗎？'},{sp:'乙',zh:'好啊。'}],p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩人在車站說話。',lines:turns},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[]};
+ const req=readInput(b),out=shapeOutput({slidesBySlot:{s1:p1,s2:p2}},req);assert.deepEqual(out.slides[1].lines.map(({sp,zh})=>({sp,zh})),turns);
+ const split={...b,phase:{...b.phase,slots:[slot(2)],minutes:1,sceneAnchor:p1.sceneDescription,dialogueAnchor:turns}};
+ assert.deepEqual(shapeOutput({slidesBySlot:{s2:p2}},readInput(split)).slides[0].lines.map(({sp,zh})=>({sp,zh})),turns);
+ const diagnostic={};assert.equal(shapeOutput({slidesBySlot:{s2:{...p2,lines:turns.slice(1)}}},readInput(split),diagnostic),null);assert.equal(diagnostic.reason,'extension_dialogue_mismatch');
+ delete split.phase.dialogueAnchor;assert.equal(readInput(split),null,'extension P2-only without accepted turns stops before AI');
+});
