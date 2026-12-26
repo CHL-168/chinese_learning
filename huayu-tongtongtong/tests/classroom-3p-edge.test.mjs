@@ -112,7 +112,7 @@ test('latest edge permits one complete P3 task, rejects same scene, missing task
  assert.match(makePrompt(req).prompt,/無需固定兩道提問/);
  const d=request('ppp-dialog',[slot(1),slot(2),slot(3)]);Object.assign(d.phase,{designRevision:2,pedagogyRevision:3,extensionDialogue:true});
  const dr=readInput(d);assert.ok(dr);assert.match(makePrompt(dr).prompt,/延伸教材，非教材原文/);
- const lines=[{sp:'甲',zh:'你去公園嗎？'},{sp:'乙',zh:'去。'},{sp:'甲',zh:'下午三點？'},{sp:'乙',zh:'好。'}],pic='兩人在公園入口談計畫。',intro={...example,sceneDescription:pic,lines},practice={...intro},output=(a=intro,b=practice,c=prod)=>shapeOutput({slidesBySlot:{s1:a,s2:b,s3:c}},dr);
+ const lines=[{sp:'甲',zh:'你去公園嗎？'},{sp:'乙',zh:'去。'},{sp:'甲',zh:'下午三點？'},{sp:'乙',zh:'好。'}],pic='兩人在公園入口談計畫。',intro={...example,sceneDescription:pic,lines,questions:[{prompt:'他們去哪裡？',answer:'公園。'},{prompt:'他們幾點見面？',answer:'下午三點。'}]},practice={...intro},output=(a=intro,b=practice,c=prod)=>shapeOutput({slidesBySlot:{s1:a,s2:b,s3:c}},dr);
  assert.ok(output());assert.equal(output(intro,{...practice,lines:lines.slice(1)}),null);assert.equal(output(intro,practice,{...prod,sceneDescription:pic}),null);
  d.phase.originalLines=[{sp:'甲',zh:source}];assert.equal(readInput(d),null);
 });
@@ -167,7 +167,7 @@ test('latest guards constrain representation of same classroom scene, preserve e
 });
 test('extension dialogue reuses exact accepted turns without model retyping; modified turns reject',()=>{
  const b=request('ppp-dialog',[slot(1),slot(2)]);Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,extensionDialogue:true});
- const turns=[{sp:'甲',zh:'你要去哪裡？'},{sp:'乙',zh:'我去公園。'},{sp:'甲',zh:'一起去好嗎？'},{sp:'乙',zh:'好啊。'}],p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩人在車站說話。',lines:turns},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[]};
+ const turns=[{sp:'甲',zh:'你要去哪裡？'},{sp:'乙',zh:'我去公園。'},{sp:'甲',zh:'一起去好嗎？'},{sp:'乙',zh:'好啊。'}],p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩人在車站說話。',lines:turns,questions:[{prompt:'他要去哪裡？',answer:'他去公園。'},{prompt:'兩人一起去嗎？',answer:'是，他們一起去。'}]},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[]};
  const req=readInput(b),out=shapeOutput({slidesBySlot:{s1:p1,s2:p2}},req);assert.deepEqual(out.slides[1].lines.map(({sp,zh})=>({sp,zh})),turns);
  const split={...b,phase:{...b.phase,slots:[slot(2)],minutes:1,sceneAnchor:p1.sceneDescription,dialogueAnchor:turns}};
  assert.deepEqual(shapeOutput({slidesBySlot:{s2:p2}},readInput(split)).slides[0].lines.map(({sp,zh})=>({sp,zh})),turns);
@@ -199,7 +199,7 @@ test('latest P3 provider schema omits preexposed fields, server fills empty arra
  assert(!schema.s3.required.includes('lines')&&!schema.s3.required.includes('vocab'));assert.equal(schema.s3.additionalProperties,false);
  assert.match(makePrompt(req).prompt,/schema 刻意不含 lines\/vocab/);
  const turns=[{sp:'甲',zh:'你要去市場嗎？'},{sp:'乙',zh:'我下午去。'},{sp:'甲',zh:'我們一起走好嗎？'},{sp:'乙',zh:'好。'}],scene='兩個人在市場入口談出門時間。';
- const p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:scene,lines:turns,vocab:[{w:'市場'}]},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[],vocab:[{w:'市場'}]};
+ const p1={...example,studentTask:'',studentTaskEn:'',sceneDescription:scene,lines:turns,vocab:[{w:'市場'}],questions:[{prompt:'他要去哪裡？',answer:'市場。'},{prompt:'他何時去？',answer:'下午。'}]},p2={...example,studentTask:'',studentTaskEn:'',sceneDescription:'沿用P1情境圖',lines:[],vocab:[{w:'市場'}]};
  const p3={title:'重新約時間',body:'先交代兩人的角色與限制。',studentTask:'與朋友協調另一個活動的時間。',studentTaskEn:'Arrange a new activity time with your friend.',sceneDescription:'兩個人在圖書館前確認活動時間。',questions:[{prompt:'你會如何安排？',answer:'我們改成下午四點見面。'}],productionTask:{mode:'communicative',role:'朋友',audience:'同伴',purpose:'協調時間',product:'共同確認的新時間',scaffold:[],referenceOptional:true}};
  const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:p1,s2:p2,s3:x}},req,diagnostic),diagnostic};};
  const good=out(p3).result;assert.ok(good);assert.deepEqual(good.slides[2].lines,[]);assert.deepEqual(good.slides[2].vocab,[]);assert.equal(good.slides[0].lines.length,4);assert.deepEqual(good.slides[1].lines,good.slides[0].lines);assert.equal(good.slides[0].vocab[0].w,'市場');
@@ -209,4 +209,34 @@ test('latest P3 provider schema omits preexposed fields, server fills empty arra
  }
  const legacy=readInput({...b,phase:{...b.phase,pedagogyRevision:0,assistanceRevision:0,extensionDialogue:false}});
  assert(makePrompt(legacy).schema.properties.slidesBySlot.properties.s3.properties.lines&&makePrompt(legacy).schema.properties.slidesBySlot.properties.s3.properties.vocab);
+});
+
+test('latest original and extension dialogue P1 provider requires two named comprehension clues, normalizes both and rejects one/duplicate/malformed',()=>{
+ const turns=[{sp:'A',zh:'我們星期五下午去圖書館，好嗎？'},{sp:'B',zh:'不行，我要上課。'},{sp:'A',zh:'那改星期六上午九點。'},{sp:'B',zh:'好，我在門口等你。'}],sourceText=turns.map(l=>l.sp+'：'+l.zh).join('\n');
+ const first={prompt:'B 為什麼星期五不能去？',answer:'因為他要上課。'},second={prompt:'最後約在什麼時間？',answer:'星期六上午九點。'};
+ for(const extensionDialogue of [false,true]){
+  const b=request('ppp-dialog',[slot(1)]);b.source=sourceText;Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,extensionDialogue,...(!extensionDialogue?{originalLines:turns}:{})});
+  const req=readInput(b),schema=makePrompt(req).schema.properties.slidesBySlot.properties.s1;
+  assert.deepEqual(schema.properties.comprehensionQA.required,['first','second']);assert(!Object.hasOwn(schema.properties,'questions'));assert.equal(schema.properties.comprehensionQA.additionalProperties,false);
+  const row={...example,studentTask:'',studentTaskEn:'',sceneDescription:'兩位同伴在圖書館前協調時間。',lines:turns,comprehensionQA:{first,second}};delete row.questions;
+  const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:x}},req,diagnostic),diagnostic};};
+  const result=out(row).result;assert.ok(result);assert.deepEqual(result.slides[0].questions.map(({prompt,answer})=>({prompt,answer})),[first,second]);assert.deepEqual(result.slides[0].lines.map(({sp,zh})=>({sp,zh})),turns);
+  const legacy={...row,questions:[first,second]};delete legacy.comprehensionQA;assert.ok(out(legacy).result);
+  for(const [patch,reason] of [[{comprehensionQA:{first}},'dialogue_comprehension_shape'],[{comprehensionQA:{first,second:{...second,answer:''}}},'dialogue_comprehension_clues'],[{comprehensionQA:{first,second:{...second,prompt:first.prompt}}},'dialogue_comprehension_clues'],[{comprehensionQA:{first,second:{...second,answer:first.answer}}},'dialogue_comprehension_clues'],[{questions:[first,second]},'dialogue_comprehension_ambiguous']]){
+   const bad=out({...row,...patch});assert.equal(bad.result,null);assert.equal(bad.diagnostic.reason,reason);assert.equal(bad.diagnostic.slot,'s1');
+  }
+  assert.equal(out({...legacy,questions:[first]}).diagnostic.reason,'dialogue_comprehension_clues');
+ }
+});
+test('latest discourse P3 named organization guides canonicalize to ordered scaffold, reject missing/duplicate and keep hidden answers',()=>{
+ const b=request('ppp-text',[slot(3)]);Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1});
+ const req=readInput(b),schema=makePrompt(req).schema.properties.slidesBySlot.properties.s3;
+ assert.deepEqual(schema.properties.productionTask.properties.organizationGuides.required,['first','second']);assert(!Object.hasOwn(schema.properties.productionTask.properties,'scaffold'));
+ const row={...example,studentTask:'向同伴依原文組織方式說明共享活動的新計畫。',studentTaskEn:'Explain your new shared activity plan to a partner.',sceneDescription:'兩位同伴在社區討論新活動。',questions:[{prompt:'你有什麼建議？',answer:'先說明目前的問題，再提出解決方法。'}],productionTask:{mode:'communicative',role:'居民',audience:'同伴',purpose:'提出改善建議',product:'連貫口語提案',organizationGuides:{first:'先說明現有問題',second:'再說明改善方式'},referenceOptional:true}};
+ const out=x=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s3:x}},req,diagnostic),diagnostic};};
+ assert.deepEqual(out(row).result.slides[0].productionTask.scaffold,['先說明現有問題','再說明改善方式']);
+ const legacy={...row,productionTask:{...row.productionTask,scaffold:['先說明現有問題','再說明改善方式']}};delete legacy.productionTask.organizationGuides;assert.ok(out(legacy).result);
+ assert.equal(out({...row,productionTask:{...row.productionTask,organizationGuides:{first:'問題',second:'問題'}}}).diagnostic.reason,'discourse_organization_clues');
+ assert.equal(out({...legacy,productionTask:{...legacy.productionTask,scaffold:['問題']}}).diagnostic.reason,'discourse_organization_clues');
+ assert.equal(out({...row,questions:[{prompt:'你會怎麼說？',answer:''}]}).diagnostic.reason,'new_scene_missing');
 });
