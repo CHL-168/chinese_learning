@@ -12,7 +12,8 @@ const patterns={
  '都':['我什麼書都喜歡。','故事書和照片我都喜歡。']
 };
 function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMissing=()=>false}={}){
- const phase=body.phase,kind=phase.id.split('-').at(-1),targets=A(phase.targets).length?phase.targets:(phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[]),out=[];
+ const phase=body.phase;if(phase.dialogueBlock==='comprehension'){const ls=A(phase.dialogueAnchor);return {slides:[{slotId:phase.slots[0].id,questions:ls.slice(0,2).map((l,i)=>({prompt:'對話第 '+(i+1)+' 位說了什麼？',answer:l.zh,sourceEvidence:l.zh}))}]};}
+ const kind=phase.id.split('-').at(-1),targets=A(phase.targets).length?phase.targets:(phase.label.includes('｜')?phase.label.split('｜').at(-1).split('、'):[]),out=[];
  const actualTurns=turns.map((zh,i)=>({sp:i%2?'小青':'和光',zh}));
  const defaultLex='星期六我想跟朋友去公園運動。';
  const corpus=actualTurns.map(x=>x.zh);
@@ -75,7 +76,7 @@ function fixtureSlides(body,{turns=[],words=['公園','運動','朋友'],forceMi
   let studentTaskEn,discourseMap;
   if(phase.assistanceRevision===1){if(step===3){const kept=targets.filter(w=>studentTask.includes(w));studentTaskEn='Describe the new situation and explain your plan to your partner.'+(kept.length?' Use '+kept.map(w=>'「'+w+'」').join(', ')+'.':'');}else studentTaskEn='';if(kind==='text'&&slot.readingComprehension&&A(phase.originalLines).length>=2){const n=phase.originalLines.length,split=Math.ceil(n/2);discourseMap={genre:'說明',title:'情境與安排',nodes:[{label:'情境',summary:'說明前段情境',icon:'context',sourceLineIndices:Array.from({length:split},(_,i)=>i)},{label:'安排',summary:'說明後續安排',icon:'process',sourceLineIndices:Array.from({length:n-split},(_,i)=>split+i)}]};}}
   if(phase.blockRevision===1&&kind==='dialog'&&step===1)questions=lines.slice(0,2).map((l,i)=>({...q('原對話第 '+(i+1)+' 個人物說了什麼？',l.zh),sourceEvidence:l.zh}));
-  if(forceMissing(slot,step))questions=[];
+  if(phase.dialogueBlock==='turns'||forceMissing(slot,step))questions=[];
   out.push({slotId:slot.id,title:title+' '+slot.id,body:bodyNote,studentTask,sceneDescription,lines,questions,vocab,...(productionTask?{productionTask}:{}),...(studentTaskEn!==undefined?{studentTaskEn}:{}),...(discourseMap?{discourseMap}:{})});
  }
  return {slides:out};

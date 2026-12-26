@@ -6337,7 +6337,8 @@ async function restoreSlideCheckpoint(){
   const phases=slideMethodBlueprint(candidate.method,candidate.minutes,A(candidate.goals));
   const count=checkpoint.stages.filter(Boolean).length;
   showSlideCheckpoint(classroomPartialPreview(checkpoint.stages,checkpoint.blocks),phases.flatMap(x=>x.slots).length);slideResumeButton(true);
-  slideProgress(count,phases.length,'教學內容 '+count+'／'+phases.length+' 段，另有 '+Object.keys(checkpoint.blocks||{}).length+' 個區塊已完成。已讀回生成進度。');
+  const pendingDialogue=Object.values(checkpoint.blocks||{}).filter(v=>v?.partial).length;
+  slideProgress(count,phases.length,'教學內容 '+count+'／'+phases.length+' 段，另有 '+(Object.keys(checkpoint.blocks||{}).length-pendingDialogue)+' 個活動區塊已完成。'+(pendingDialogue?'延伸對話正文已暫存，理解題待補。':'')+'已讀回生成進度。');
  }
 }
 // Find gaps only in targets actually introduced by this newly generated cycle.
@@ -6364,7 +6365,7 @@ function classroomSlotFingerprint(phase,slot,preceding){
  const map=A(preceding).find(x=>x?.discourseMap)?.discourseMap;
  return JSON.stringify([2,phase.id,phase.cycle||0,slot.id,A(phase.targets),slot.readingLead===true,slot.readingComprehension===true,A(slot.sourceLines).map(x=>[x.sp||'',x.zh]),p1?[p1.sceneDescription,A(p1.lines).map(x=>[x.sp||'',x.zh]),A(p1.vocab).map(x=>x.w)]:null,map||null,A(preceding).map(x=>[x.slotId,A(x.questions).map(q=>[q.prompt,q.answer])])]);
 }
-function classroomSourceBlockIssue(u,phase,slot,rawRow,preceding){
+function classroomSourceBlockIssue(u,phase,slot,rawRow,preceding,{turnsOnly=false}={}){
  if(!rawRow||rawRow.slotId!==slot.id||!T(rawRow.title,120)||!T(rawRow.body,2000))return '缺頁名或教師操作指引';
  const sub={...phase,slots:[{...slot,kind:slot.step-1,originalLines:A(slot.sourceLines)}]},n=classroomGroundedSlides(u,sub,normalizedSlides([rawRow],[]))[0];
  if(!n)return '活動區塊內容缺漏';
@@ -6397,8 +6398,9 @@ function classroomSourceBlockIssue(u,phase,slot,rawRow,preceding){
  }
  if(phase.id==='ppp-dialog'){
   if(slot.step===1){
-   if(!scene||new Set(A(n.lines).map(l=>T(l.sp,80)).filter(Boolean)).size<2||A(n.lines).length<2||qs.length<2||new Set(qs.map(q=>key(q.prompt))).size<2)return '呈現缺完整對話角色、場景或兩個理解線索';
+   if(!scene||new Set(A(n.lines).map(l=>T(l.sp,80)).filter(Boolean)).size<2||A(n.lines).length<2||!turnsOnly&&(qs.length<2||new Set(qs.map(q=>key(q.prompt))).size<2))return '呈現缺完整對話角色、場景或兩個理解線索';
    if(phase.extensionDialogue&&(A(n.lines).length<4||A(n.lines).length>6||A(n.lines).some(l=>!T(l.sp,80))))return '延伸對話須四至六個完整話輪與角色';
+   if(turnsOnly&&(!phase.extensionDialogue||A(rawRow.questions).length||A(rawRow.lines).some(l=>!T(l.zh,440)||String(l.zh).trim().length>440)||new Set(A(rawRow.lines).map(l=>T(l.sp,60))).size!==2))return '對話正文須為兩位角色的四至六個完整話輪，理解題待下一區塊';
    for(const q of qs){const evidence=T(q.sourceEvidence,440);if(!evidence||!A(n.lines).some(l=>key(l.zh).includes(key(evidence)))||!key(evidence).includes(key(q.answer)))return '理解問答缺可逐字核對的原文證據';if(/為什麼|為何|什麼原因|原因是什麼/u.test(q.prompt)&&!/(?:因為|由於|原因是|為了)/u.test(evidence))return '原文沒有明示原因，請改問可確認資訊';}
   }
   if(slot.step===2&&(!prior||scene!==prior.sceneDescription))return '跟讀須沿用已完成的原對話場景';
@@ -6413,7 +6415,7 @@ function classroomSourceBlockIssue(u,phase,slot,rawRow,preceding){
  return '';
 }
 function classroomPartialPreview(stages,blocks){
- const rows=Object.values(blocks||{}).filter(x=>x&&x.row&&x.fingerprint).map(x=>x.row);
+ const rows=Object.values(blocks||{}).filter(x=>x&&x.row&&x.fingerprint&&!x.partial).map(x=>x.row);
  return A(stages).concat(rows.length?[rows]:[]);
 }
 async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=async()=>{},lease,guard}={}){
@@ -6452,7 +6454,7 @@ async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=a
 
    const priorTitles=cache.flat().filter(Boolean).map(v=>v.title).slice(-20);
    slideProgress(i,phases.length,'教學內容 '+i+'／'+phases.length+' 段｜正在生成：'+current);
-   async function ask(wanted,reason='',preceding=[]){
+   async function ask(wanted,reason='',preceding=[],dialogueBlock='',dialogueDraft=null){
     const first=slots.find(x=>x.step===1);
     const priorIntro=first&&!wanted.some(x=>x.id===first.id)?preceding.find(x=>x.slotId===first.id):null;
     if(phase.pedagogyRevision===3&&(['ppp-lex','ppp-form'].includes(phase.id)||phase.extensionDialogue||splitSource&&phase.id==='ppp-dialog')&&wanted.some(s=>s.step===2)&&!wanted.some(s=>s.step===1)&&!T(priorIntro?.sceneDescription,450))throw Error('P1 情境尚未核對完成，暫不生成 P2；請先續作 P1。');
@@ -6468,7 +6470,7 @@ async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=a
     const fix=reason?'只修這些活動，原因：'+reason+'。':'';
     const signal=AbortSignal.any([control.signal,AbortSignal.timeout(85000)]);
     const {source:phaseInput,originalLines}=classroomPhaseEvidence(u,phase,raw);
-    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,...(splitSource?{blockRevision:1}:{}),...(priorIntro&&T(priorIntro.sceneDescription,450)?{sceneAnchor:T(priorIntro.sceneDescription,450)}:{}),...(priorIntro&&phase.extensionDialogue?{dialogueAnchor:A(priorIntro.lines).map(l=>({sp:l.sp||'',zh:l.zh}))}:{}),slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,assistanceRevision:phase.assistanceRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&originalLines.length<=60&&JSON.stringify(originalLines).length<=10000?{originalLines,...(phase.assistanceRevision===1&&phase.id==='ppp-text'?{sourceGroups:A(phase.sourceBatches).map((rows,i,all)=>{const start=all.slice(0,i).reduce((n,g)=>n+g.length,0);return rows.map((_,j)=>start+j)})}:{})}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
+    const res=await req('/functions/v1/huayu-teaching-draft',{action:'slides',method,minutes:Math.max(10,wanted.reduce((n,x)=>n+x.minutes,0)),level:u.level,tbcl:u.tbcl,source:phaseInput,goals,phase:{id:phase.id,label:phase.title,minutes:wanted.reduce((n,x)=>n+x.minutes,0),goals:[...new Set(wanted.map(x=>x.goalIndex))],instruction:T(focus+' '+fix+' '+phase.instruction,1600),anchor,...(splitSource?{blockRevision:1}:{}),...(dialogueBlock?{dialogueBlock}:{}),...((dialogueDraft||priorIntro)&&T((dialogueDraft||priorIntro).sceneDescription,450)?{sceneAnchor:T((dialogueDraft||priorIntro).sceneDescription,450)}:{}),...((dialogueDraft||priorIntro)&&phase.extensionDialogue?{dialogueAnchor:A((dialogueDraft||priorIntro).lines).map(l=>({sp:l.sp||'',zh:l.zh}))}:{}),slots:wanted,...(phase.designRevision?{designRevision:phase.designRevision,pedagogyRevision:phase.pedagogyRevision,assistanceRevision:phase.assistanceRevision,extensionDialogue:phase.extensionDialogue===true,integrated:phase.integrated===true,...(phase.id==='ppp-form'?{construction:phase.targets?.[0]||''}:{})}:{}),...(originalLines.length&&originalLines.length<=60&&JSON.stringify(originalLines).length<=10000?{originalLines,...(phase.assistanceRevision===1&&phase.id==='ppp-text'?{sourceGroups:A(phase.sourceBatches).map((rows,i,all)=>{const start=all.slice(0,i).reduce((n,g)=>n+g.length,0);return rows.map((_,j)=>start+j)})}:{})}:{}),...(phase.id==='ppp-lex'&&A(phase.targets).length?{targets:A(phase.targets)}:{})},translationLanguage:language,previousTitles:priorTitles},true,signal);
     requireCurrent();if(control.signal.aborted)throw new DOMException('Aborted','AbortError');
     const incoming=A(res?.slides),byId=new Map(incoming.map(x=>[x?.slotId,x]));
     if(incoming.length!==wanted.length||byId.size!==incoming.length||!wanted.every(x=>byId.has(x.id))){const e=Error('AI 輸出未完整對應活動');e.status=502;throw e;}
@@ -6482,7 +6484,24 @@ async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=a
      if(stored?.fingerprint===fingerprint&&!classroomSourceBlockIssue(u,phase,slot,stored.row,batch)){batch.push(stored.row);continue;}
      if(stored)delete blockCache[slot.id];
      slideProgress(i,phases.length,current+'｜區塊 '+(j+1)+'／'+slots.length+'（已保留 '+batch.length+' 個有效區塊）');
-     const [row]=await ask([slot],'只完成本區塊；其他已完成活動與原文不改',batch);
+     let row;
+     if(phase.extensionDialogue&&slot.step===1){
+      const turnsKey=slot.id+'-turns',turnsFingerprint=JSON.stringify(['dialogue-turns-v1',fingerprint]);
+      let turns=blockCache[turnsKey];
+      if(turns?.fingerprint!==turnsFingerprint||!turns.partial||classroomSourceBlockIssue(u,phase,slot,turns.row,batch,{turnsOnly:true})){
+       delete blockCache[turnsKey];slideProgress(i,phases.length,current+'｜正在生成延伸對話正文（理解題另行處理）');
+       const [body]=await ask([slot],'只完成延伸對話正文，不生成理解問答',batch,'turns');
+       const error=classroomSourceBlockIssue(u,phase,slot,body,batch,{turnsOnly:true});if(error)throw Error('延伸對話正文：'+error);
+       turns=blockCache[turnsKey]={fingerprint:turnsFingerprint,row:body,partial:true};
+       await onCheckpoint({stages:cache,blocks:blockCache});requireCurrent();if(control.signal.aborted)throw new DOMException('Aborted','AbortError');
+      }
+      slideProgress(i,phases.length,current+'｜對話正文已暫存；正在核對兩個理解線索');
+      let qa;try{[qa]=await ask([slot],'僅依固定話輪ID完成兩題理解問答，不改正文',batch,'comprehension',turns.row);}catch(e){if(!control.signal.aborted&&same())e.message='延伸對話正文已暫存；理解線索尚未核對完成。'+e.message;throw e;}
+      if(Object.keys(qa).some(k=>!['slotId','questions'].includes(k))||!Array.isArray(qa.questions)||qa.questions.length!==2)throw Error('理解線索未完整對應已核對對話，正文已暫存');
+      row={...turns.row,questions:qa.questions};
+      const invalid=classroomSourceBlockIssue(u,phase,slot,row,batch);if(invalid)throw Error('對話理解線索：'+invalid+'；已暫存原正文');
+      delete blockCache[turnsKey];
+     }else [row]=await ask([slot],'只完成本區塊；其他已完成活動與原文不改',batch);
      if(!same()||control.signal.aborted)throw Error('教材或教學設定已變更；本次區塊未儲存，原簡報不變。');
      const invalid=classroomSourceBlockIssue(u,phase,slot,row,batch);if(invalid)throw Error('第 '+(j+1)+' 區塊：'+invalid);
      blockCache[slot.id]={fingerprint,row};batch.push(row);
@@ -6560,7 +6579,7 @@ async function generateMethodSlides(u,source,{stages=[],blocks={},onCheckpoint=a
     if([0,1].includes(x.kind)&&A(x.originalLines).length&&A(phase.originalLines).length)entry.sourceCoverage={kind:phase.id.slice(4),sourceRole:'original',segmentIndex:x.segmentIndex||1,segmentTotal:x.segmentTotal||A(phase.sourceBatches).length||1,sourceKeys:(phase.designRevision===CLASSROOM_DESIGN_REVISION?A(x.originalLines):phase.originalLines).map(l=>studyReaderKey((l.sp||'')+'：'+l.zh))};
     if(x.kind===0&&(remainingGap.words.length||remainingGap.grammar.length))entry.lessonTiming.recurrenceMissing=[...remainingGap.words,...remainingGap.grammar];
     if(phase.extensionDialogue){entry.title='情境對話（延伸教材，非教材原文）｜'+entry.title;entry.studentTitle='情境對話（延伸教材，非教材原文）｜'+entry.studentTitle;entry.sourceCoverage={kind:'dialogue-extension',sourceRole:'extension'};}
-    if(splitSource&&phase.id==='ppp-dialog'&&x.kind===0){const evidence=A(entry.questions).filter(q=>T(q.sourceEvidence,440)).map((q,i)=>'第 '+(i+1)+' 題原文依據：'+q.sourceEvidence);if(evidence.length)entry.teacherNotes=[T(entry.teacherNotes,1200),'教師請核對理解問題與原文線索，避免無根據的因果推論。',...evidence].filter(Boolean).join('\n');}
+    if(splitSource&&phase.id==='ppp-dialog'&&x.kind===0){const evidence=A(entry.questions).filter(q=>T(q.sourceEvidence,440)).map((q,i)=>'第 '+(i+1)+' 題'+(phase.extensionDialogue?'延伸對話文字':'教材原文')+'依據：'+q.sourceEvidence);if(evidence.length)entry.teacherNotes=[T(entry.teacherNotes,1200),'教師請核對理解問題與對話文字線索，避免無根據的因果推論。',...evidence].filter(Boolean).join('\n');}
     if(phase.id==='ppp-dialog'&&x.kind===0)entry.teacherGuide={lead:'請先讓學生不看文本聽這段對話。',steps:['先聽本頁完整對話；有核准音檔可播放，沒有則由老師朗讀。','再打開對話文本，搭配文本聽一次。','依序提問，請學生用本頁對話的線索回答。']};
     if(phase.id==='ppp-dialog'&&x.kind===1){
      entry.lines=(phase.designRevision===CLASSROOM_DESIGN_REVISION&&!phase.extensionDialogue?A(x.originalLines):A(norm.find((_,i)=>phase.slots[i].kind===0)?.lines)).map(l=>({...l}));
@@ -13809,7 +13828,7 @@ async function studyPedagogyFillImage(row,group,d,guard,parallel=false,allowReus
 const STUDY_BLOCK_REVISION=1;
 function studyModularLabel(key){return ({preflight:'教材前置核對',plan:'區塊規劃',practice:'情境問答與引導',words:'詞彙輔助',production:'任務中英指令',discourse:'篇章結構',assemble:'單元完整核對'}[key?.startsWith('words-')?'words':key]||(/^assessment-[0-9]+$/.test(key||'')?'即時評量第 '+key.slice(11)+' 題':'自學區塊'));}
 function studyModularErrorText(key,detail){
- const reason={input_changed:'教材、目標或核准任務已變更，請重新生成此組。',checkpoint_hash_mismatch:'暫存資料與教材不一致，請重新核對。',source_anchors_missing:'缺可核對的原文線索。',fixed_model_invalid:'核准示範的原句格式需核對。',fixed_model_required:'缺原文／核准對話示範。',fixed_discourse_invalid:'已核准篇章結構圖待核對。',fixed_model_target_coverage:'已核准示範未涵蓋全部指定詞；請先修正P1簡報，不重寫原句。',targets_invalid:'指定詞不完整或重複。',source_evidence:'缺原文證據。',word_keys:'指定詞未完整對應。',word_auxiliary:'拼音、詞義或個別搭配未完整。',model_coverage:'示範未涵蓋指定語言。',objective_fields:'題幹、互斥選項、正解或逐項錯因未完整。',objective_target_missing:'題目未實際使用指定詞。',evidence_id:'評量證據無法對回教材。',discourse_shape:'篇章結構節點不完整。',discourse_coverage:'篇章結構未依序完整對應原句。',block_missing:'仍有區塊待完成。',english_missing:'英文任務指令尚缺。',english_placeholder:'英文指令仍是占位文字。',english_not_instruction:'英文指令不完整。',english_untranslated_text:'英文含未翻譯的內容。',same_scene:'平行情境不能與原情境相同。',cross_scene_duplicate:'平行問答重複主情境。',provider_truncated:'AI回應未完整，稍後僅續補此區塊。',provider_refusal:'AI未提供可用內容。'}[detail]||'未通過品質檢查，保留其他已完成區塊；只需續補本區。';
+ const reason={input_changed:'教材、目標或核准任務已變更，請重新生成此組。',checkpoint_hash_mismatch:'暫存資料與教材不一致，請重新核對。',source_anchors_missing:'缺可核對的原文線索。',fixed_model_invalid:'核准示範的原句格式需核對。',fixed_model_required:'缺原文／核准對話示範。',fixed_discourse_invalid:'已核准篇章結構圖待核對。',fixed_model_target_coverage:'已核准示範未涵蓋全部指定詞；請先修正P1簡報，不重寫原句。',targets_invalid:'指定詞不完整或重複。',source_evidence:'缺原文證據。',word_keys:'指定詞未完整對應。',word_auxiliary:'拼音、詞義或個別搭配未完整。',model_coverage:'示範未涵蓋指定語言。',objective_fields:'題幹、互斥選項、正解或逐項錯因未完整。',objective_target_missing:'題目未實際使用指定詞。',evidence_id:'評量證據無法對回教材。',discourse_shape:'篇章結構節點不完整。',discourse_coverage:'篇章結構未依序完整對應原句。',block_missing:'仍有區塊待完成。',english_missing:'英文任務指令尚缺。',english_placeholder:'英文指令仍是占位文字。',english_not_instruction:'英文指令不完整。',english_untranslated_text:'英文含未翻譯的內容。',same_scene:'平行情境不能與原情境相同。',cross_scene_duplicate:'平行情境應使用相同目標詞句，針對新情境的不同資訊提問；不能重複原問題或只換答案。其他已完成區塊保留。',provider_truncated:'AI回應未完整，稍後僅續補此區塊。',provider_refusal:'AI未提供可用內容。'}[detail]||'未通過品質檢查，保留其他已完成區塊；只需續補本區。';
  return studyModularLabel(key)+'：'+reason;
 }
 async function studyModularDigest(x){

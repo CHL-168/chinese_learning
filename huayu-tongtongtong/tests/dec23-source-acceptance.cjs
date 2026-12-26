@@ -53,8 +53,8 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[], draftCalls=[],draftSlots=[],privateDraft=require('./fixture-prep-drafts.cjs')();
-  page.setDefaultTimeout(12000);
+  let page=await browser.newPage({viewport:{width:1440,height:900}}), failComprehension=true;const errors=[], blocked=[], draftCalls=[],draftSlots=[],privateDraft=require('./fixture-prep-drafts.cjs')();
+  async function attachPage(){page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
   await page.route('**/*', async r=>{
@@ -69,17 +69,22 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
    if(op==='token')json={access_token:'fixture',user:{id:'teacher-fixture'}};
    else if(op.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
    else if(op.endsWith('_history'))json={classes:[],assignments:[],work:[]};
+   else if(op.endsWith('_material_library'))json={items:[]};
+   else if(op.endsWith('_material_packages'))json=[];
+   else if(op.endsWith('_class_links'))json={links:[]};
    else if(op.endsWith('_snapshot_list'))json=[];
    else if(op.endsWith('_prep_drafts'))json=privateDraft.respond(q.postDataJSON());
-   else if(op==='huayu-teaching-draft'){const body=q.postDataJSON();draftCalls.push(body.phase.id);draftSlots.push({id:body.phase.id,slots:body.phase.slots.map(s=>s.id),blockRevision:body.phase.blockRevision});json=fixtureSlides(body);}
+   else if(op==='huayu-teaching-draft'){const body=q.postDataJSON();draftCalls.push(body.phase.id);draftSlots.push({id:body.phase.id,slots:body.phase.slots.map(s=>s.id),blockRevision:body.phase.blockRevision,dialogueBlock:body.phase.dialogueBlock});if(body.phase.dialogueBlock==='comprehension'){const saved=Object.values(privateDraft.snapshot.unit.slideDraftCheckpoint.value.blocks).find(x=>x.partial);assert(saved);assert.deepEqual(body.phase.dialogueAnchor,saved.row.lines.map(l=>({sp:l.sp,zh:l.zh})));if(failComprehension){failComprehension=false;return r.fulfill({status:502,json:{code:'draft_shape_rejected',reason:'dialogue_evidence_id',error:'驗收：不合格理解線索'},headers:cors});}}json=fixtureSlides(body);}
    else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
    return r.fulfill({json,headers:cors});
   });
-  await page.goto(app);
+  }
+  async function login(){await attachPage();await page.goto(app);
   await page.locator('#who').fill('isolated@example.test');
   await page.locator('#pass').fill('fixture');
   await page.locator('#form button').click();
-  await page.locator('#prep-steps').waitFor({state:'attached'});
+  await page.locator('#prep-steps').waitFor({state:'attached'});}
+  await login();
   for(const f of fixtures){
    const report=await page.evaluate(f=>{
     const goals=['能理解原文訊息','能用本課說法表達','能在新情境完成任務'];
@@ -165,9 +170,12 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
    unit={...unit,title:'社區工作空間｜隔離生成',source,sourceChecked:true,tbcl:'5',level:'B2',method:'溝通型',goals,goal:goals[0],slides:[],study:[],exam:[]};planOK=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);unit.sourceChecked=true;approveTBCL(true);$('approval').checked=true;renderItems();showStage('materials');prepShow(3,false);
   });
   const next=page.locator('#prep-step-3 [data-prep-next="4"]');await next.click();await page.locator('#generate').click();
-  await page.waitForFunction(()=>!busy&&document.querySelector('#slide-plan-progress')?.textContent.includes('已完成'),null,{timeout:30000});
+  await page.waitForFunction(()=>!slideGenerationActive&&!document.querySelector('#resume-slide-plan').hidden,null,{timeout:20000});
+  const partial=Object.entries(privateDraft.snapshot.unit.slideDraftCheckpoint.value.blocks);assert.equal(partial.length,1);assert(partial[0][1].partial);assert.equal(partial[0][1].row.lines.length,4);assert.equal(partial[0][1].row.questions.length,0);assert.equal(privateDraft.snapshot.unit.slides.length,0);assert.deepEqual(draftSlots.map(x=>x.dialogueBlock),['turns','comprehension']);
+  await page.close();page=await browser.newPage({viewport:{width:1440,height:900}});await login();await page.locator('#prep-material-library').click();await page.getByRole('button',{name:'繼續備課',exact:true}).click();await page.waitForFunction(()=>Object.values(unit.slideDraftCheckpoint?.value?.blocks||{}).some(x=>x.partial));await page.evaluate(()=>prepShow(4,false));await page.locator('#generate').click();
+  await page.waitForFunction(()=>!busy&&document.querySelector('#slide-plan-progress')?.textContent.includes('已完成'),null,{timeout:40000});
   const generated=await page.evaluate(()=>({slides:unit.slides.length,gate:classroomCoverageProblem(unit,unit.slides),originalDialogue:classroomSlideCoverage(unit,unit.slides).passage.find(x=>x.kind==='dialog').actual,ext:unit.slides.filter(s=>s.dialogueOrigin==='extension').length,cando:unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-cando').length,reading:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.lines).length,oneTask:unit.slides.filter(s=>s.lessonTiming.stage==='P3').every(s=>s.productionTask?.referenceOptional&&s.questions.length===1),translations:unit.slides.filter(s=>s.studentTask).every(s=>s.studentTaskEn),mapOnReading:unit.slides.filter(s=>s.discourseMap).length===1&&unit.slides.find(s=>s.discourseMap)?.lessonTiming.readingStage==='source',mapIndices:unit.slides.find(s=>s.discourseMap)?.discourseMap.nodes.flatMap(n=>n.sourceLineIndices),mapCount:unit.slides.find(s=>s.discourseMap)?.discourseMapSourceLineCount,readingIndices:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.sourceLineIndices)}));
-  assert.equal(generated.gate,'');assert.equal(privateDraft.snapshot.unit.slides.length,generated.slides);assert.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);assert(privateDraft.revision>=4);assert.equal(generated.originalDialogue,0);assert.equal(generated.ext,3);assert.equal(generated.cando,0);assert.equal(generated.reading,5);assert.equal(generated.oneTask,true);assert.equal(generated.translations,true);assert.equal(generated.mapOnReading,true);assert.deepEqual(generated.mapIndices,[0,1,2,3,4]);assert.equal(generated.mapCount,5);assert.deepEqual(generated.readingIndices,[0,1,2,3,4]);assert.ok(generated.slides>=9);assert.deepEqual([...new Set(draftCalls)],['ppp-dialog','ppp-text']);assert(draftSlots.every(x=>x.blockRevision===1&&x.slots.length===1));assert.equal(draftSlots.filter(x=>x.id==='ppp-text').length,6,'five original sentences across three paragraphs use 6 independent AI slots, never one six-slot request');
+  assert.equal(generated.gate,'');assert.equal(privateDraft.snapshot.unit.slides.length,generated.slides);assert.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);assert(privateDraft.revision>=4);assert.equal(generated.originalDialogue,0);assert.equal(generated.ext,3);assert.equal(generated.cando,0);assert.equal(generated.reading,5);assert.equal(generated.oneTask,true);assert.equal(generated.translations,true);assert.equal(generated.mapOnReading,true);assert.deepEqual(generated.mapIndices,[0,1,2,3,4]);assert.equal(generated.mapCount,5);assert.deepEqual(generated.readingIndices,[0,1,2,3,4]);assert.ok(generated.slides>=9);assert.deepEqual([...new Set(draftCalls)],['ppp-dialog','ppp-text']);assert(draftSlots.every(x=>x.blockRevision===1&&x.slots.length===1));assert.deepEqual(draftSlots.filter(x=>x.id==='ppp-dialog').map(x=>x.dialogueBlock||'normal'),['turns','comprehension','comprehension','normal','normal']);assert.equal(draftSlots.filter(x=>x.id==='ppp-text').length,6,'five original sentences across three paragraphs use 6 independent AI slots, never one six-slot request');
   console.log('B2 actual teacher generation entry (mock service)',generated);
   // Use the actual modular Edge core with a deterministic synthetic provider.
   // This verifies independently validated blocks and exact source binding for
