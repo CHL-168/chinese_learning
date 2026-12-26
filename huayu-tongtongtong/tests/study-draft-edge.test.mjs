@@ -475,3 +475,95 @@ test('depth without fixed model must still generate and pass actual model conten
  const legacy=await generateStudyDraft(base,async(_,init)=>{const b=JSON.parse(init.body);assert.deepEqual(b.response_format.json_schema.schema.required,['study']);return envelope({study:[item]})},'mock',{});
  assert.equal(legacy.status,200);
 });
+
+test('modular teacher draft: exact fixed inputs, checked blocks, evidence IDs, targeted retry, full assembly and stale/tampered checkpoint rejection',async()=>{
+ const req={...structuredRequest,studyFixedProduction:{taskZh:'向同伴說明如何找到入口。',instructionEn:'Explain to a partner how to find the entrance.'},studySourceRevision:'original-source-sha'};
+ let calls=[],badWords=true,badEvidence=true;
+ const fetch=async(_url,init)=>{
+  const b=JSON.parse(init.body),d=JSON.parse(b.messages[1].content),schema=b.response_format.json_schema.schema;
+  calls.push(d.block);assert.deepEqual(schema.required,['value']);let value;
+  if(d.block==='practice'){
+   assert.equal(schema.properties.value.properties.modelLines,undefined);
+   value={prompt:'請說明如何去服務臺。',hint:'先看方向。',example:'先看入口的指示牌。',stimulus:'書市入口有服務臺。',options:[],material:newMaterial,sourceEvidenceId:Object.keys(d.sourceAnchors)[0]};
+  }else if(d.block==='words'){
+   assert.deepEqual(schema.properties.value.required,['w1','w2','w3']);
+   value=Object.fromEntries(structuredAid.words.map(({w,...rest},i)=>['w'+(i+1),rest]));if(badWords){badWords=false;delete value.w2;}
+  }else if(d.block.startsWith('assessment-')){
+   const target=d.assignedTargets[0],e=Object.keys(d.evidenceAnchors).find(k=>d.evidenceAnchors[k].includes(target)),q=target==='車票'?structuredAid.assessment[1]:structuredAid.assessment[0];
+   value={prompt:q.prompt,options:q.options,correct:q.correct,feedback:q.feedback,wrongReasons:q.wrongReasons,evidenceId:e};
+   if(badEvidence){badEvidence=false;value.evidenceId='invented';}
+  }else throw Error('unexpected paid block '+d.block);
+  return envelope({value});
+ };
+ const call=(key,hash,parts)=>generateStudyDraft({...req,studyBlock:key,studyBlockHash:hash,studyBlockParts:parts},fetch,'mock',{});
+ const plan=await call('plan');assert.equal(plan.status,200);const {hash,blocks}=plan.body.studyBlockPlan;assert.deepEqual(blocks,['practice','words','production','assessment-1','assessment-2','assessment-3']);assert.equal(calls.length,0);
+ const parts={};const save=async key=>{const r=await call(key,hash,parts);assert.equal(r.status,200,JSON.stringify(r.body));const {key:_,...part}=r.body.studyBlock;parts[key]=part;};
+ await save('practice');const first=await call('words',hash,parts);assert.equal(first.body.block,'words');assert.equal(first.body.detail,'word_keys');assert.deepEqual(Object.keys(parts),['practice']);
+ await save('words');await save('production');assert.deepEqual(calls,['practice','words','words']); // approved bilingual P3 zero model calls
+ const invalid=await call('assessment-1',hash,parts);assert.equal(invalid.body.detail,'evidence_id');assert.equal(invalid.status,422);
+ await save('assessment-1');await save('assessment-2');await save('assessment-3');
+ const before=calls.length,out=await call('assemble',hash,JSON.parse(JSON.stringify(parts)));assert.equal(out.status,200,JSON.stringify(out.body));assert.equal(calls.length,before);
+ const row=out.body.draft.study[0],aid=row.studyUnitAid;assert.deepEqual(aid.modelLines,structuredModel);assert.equal(aid.words.length,3);assert.equal(aid.assessment.length,3);assert.ok(aid.assessment.every(q=>q.evidence&&!q.evidence.includes('invented')));
+ assert.equal(aid.productionTask,req.studyFixedProduction.taskZh+'\n目標詞句：入口');assert.equal(aid.productionInstructionEn,req.studyFixedProduction.instructionEn+'\nTarget language: 入口');
+ const missing=structuredClone(parts);delete missing['assessment-3'];assert.equal((await call('assemble',hash,missing)).body.detail,'block_missing');
+ const tampered=structuredClone(parts);tampered.words.raw.w1.py='???';assert.equal((await call('assemble',hash,tampered)).body.detail,'checkpoint_hash_mismatch');
+ const changed=await generateStudyDraft({...req,studySourceRevision:'new-sha',studyBlock:'assemble',studyBlockHash:hash,studyBlockParts:parts},fetch,'mock',{});assert.equal(changed.status,409);assert.equal(changed.body.detail,'input_changed');
+ const removed=await generateStudyDraft({...req,source:req.source.replace('小青','小華'),studyBlock:'assemble',studyBlockHash:hash,studyBlockParts:parts},fetch,'mock',{});assert.equal(removed.status,409);
+ assert.equal(calls.length,before);
+ const invalidFixed=await generateStudyDraft({...req,studyUnitModel:[structuredModel[0]],studyBlock:'plan'},fetch,'mock',{});assert.equal(invalidFixed.status,400);assert.equal(invalidFixed.body.detail,'fixed_model_target_coverage');assert.equal(calls.length,before);
+});
+
+test('modular text: missing P3 English and independent discourse structure; only accepted original source indices/evidence',async()=>{
+ const req={...base,source:structuredSource,studyKind:'text',studyUnitDesign:true,studyDepth:1,studyUnitWords:[],studyUnitModel:structuredModel,studyFixedProduction:{taskZh:'向同伴說明書市的交通安排。'}};
+ let paid=[],badTranslation=true,badMap=true;
+ const fetch=async(_,init)=>{const d=JSON.parse(JSON.parse(init.body).messages[1].content);paid.push(d.block);let value;
+  if(d.block==='practice')value={prompt:'請說明小青如何安排交通。',hint:'注意先後順序。',example:'先看指示牌，再買車票。',stimulus:'她參加週六書市。',options:[],material:{focus:'找出先後線索。',practice:'讀兩句並說明先後順序。',transfer:'想像要去展覽，再向同伴說明安排。'},sourceEvidenceId:Object.keys(d.sourceAnchors)[0]};
+  else if(d.block==='production'){
+   assert.equal(d.fixedProduction.taskZh,req.studyFixedProduction.taskZh);value={instructionEn:badTranslation?'???':'Explain the book fair transport arrangements to your companion.',targetTerms:[]};badTranslation=false;
+  }else if(d.block==='discourse'){value={genre:'敘事',title:'活動安排',nodes:[{label:'先看方向',summary:'在入口看指示牌。',sourceLineIndices:[0]},{label:'接著買票',summary:'到服務臺買車票。',sourceLineIndices:[badMap?0:1]}]};badMap=false;}
+  else if(d.block==='assessment-1')value={prompt:'小青到服務臺做什麼？',options:['買車票','買衣服','領書包'],correct:0,feedback:'她到服務臺買車票。',wrongReasons:['','原文未說買衣服。','沒有領書包。'],evidenceId:Object.keys(d.evidenceAnchors).find(k=>d.evidenceAnchors[k]===structuredModel[1].zh)};
+  else throw Error(d.block);
+  return envelope({value});
+ };
+ const call=(key,hash,parts)=>generateStudyDraft({...req,studyBlock:key,studyBlockHash:hash,studyBlockParts:parts},fetch,'mock',{});
+ const plan=await call('plan');assert.equal(plan.status,200);const {hash,blocks}=plan.body.studyBlockPlan;assert.deepEqual(blocks,['practice','production','discourse','assessment-1']);
+ const parts={};const save=async key=>{const r=await call(key,hash,parts);assert.equal(r.status,200,JSON.stringify(r.body));const {key:_,...part}=r.body.studyBlock;parts[key]=part;};
+ await save('practice');assert.equal((await call('production',hash,parts)).body.detail,'english_placeholder');await save('production');
+ assert.equal((await call('discourse',hash,parts)).body.detail,'discourse_coverage');await save('discourse');await save('assessment-1');
+ const r=await call('assemble',hash,parts);assert.equal(r.status,200,JSON.stringify(r.body));
+ const a=r.body.draft.study[0].studyUnitAid;assert.deepEqual(a.modelLines,structuredModel);assert.equal(a.productionTask,req.studyFixedProduction.taskZh);assert.equal(a.productionInstructionEn,'Explain the book fair transport arrangements to your companion.');assert.deepEqual(a.discourseMap.nodes.map(n=>n.sourceLineIndices),[[0],[1]]);
+ assert.deepEqual(paid,['practice','production','production','discourse','discourse','assessment-1']);
+ const fixed=await generateStudyDraft({...req,studyFixedDiscourse:a.discourseMap,studyBlock:'plan'},fetch,'mock',{});
+ assert.equal(fixed.status,200);assert(!fixed.body.studyBlockPlan.blocks.includes('discourse'));
+ const missing=await generateStudyDraft({...req,studyUnitModel:[],studyBlock:'plan'},fetch,'mock',{});assert.equal(missing.body.detail,'fixed_model_required');
+});
+
+test('piggyback start and last block use only the already-gated paid request; legacy assemble remains deterministic recovery',async()=>{
+ const req={...structuredRequest,studyFixedProduction:{taskZh:'向同伴說明如何找到入口。',instructionEn:'Explain to a partner how to find the entrance.'}};
+ let paid=[],badPractice=true;
+ const fetch=async(_,init)=>{
+  const d=JSON.parse(JSON.parse(init.body).messages[1].content);paid.push(d.block);let value;
+  if(d.block==='practice'){
+   value={prompt:'請說明如何去服務臺。',hint:'先看方向。',example:'先看入口的指示牌。',stimulus:'書市入口有服務臺。',options:[],material:badPractice?{...newMaterial,parallelQA:[]}:newMaterial,sourceEvidenceId:Object.keys(d.sourceAnchors)[0]};badPractice=false;
+  }else if(d.block==='words')value=Object.fromEntries(structuredAid.words.map(({w,...rest},i)=>['w'+(i+1),rest]));
+  else if(d.block.startsWith('assessment-')){
+   const t=d.assignedTargets[0],q=t==='車票'?structuredAid.assessment[1]:structuredAid.assessment[0];value={prompt:q.prompt,options:q.options,correct:q.correct,feedback:q.feedback,wrongReasons:q.wrongReasons,evidenceId:Object.keys(d.evidenceAnchors).find(k=>d.evidenceAnchors[k].includes(t))};
+  }else throw Error('unexpected extra paid block '+d.block);
+  return envelope({value});
+ };
+ const call=(key,extra={})=>generateStudyDraft({...req,studyBlock:key,studyBlockPiggyback:true,...extra},fetch,'mock',{});
+ const first=await call('practice');assert.equal(first.status,422);assert.equal(first.body.block,'practice');assert.equal(first.body.studyBlockPlan,undefined);assert.deepEqual(paid,['practice']);
+ const stale=await call('practice',{studyBlockParts:{words:{hash:'stale'}}});assert.equal(stale.status,409);assert.equal(paid.length,1);
+ const start=await call('practice');assert.equal(start.status,200);const {hash,blocks}=start.body.studyBlockPlan;assert.deepEqual(blocks,['practice','words','production','assessment-1','assessment-2','assessment-3']);
+ assert.equal(start.body.studyBlock.key,'practice');assert.equal(start.body.studyBlockFixed.key,'production');assert.equal(start.body.draft,undefined);
+ const parts={practice:start.body.studyBlock,production:start.body.studyBlockFixed};let appCalls=1,last;
+ for(const key of blocks.filter(k=>!parts[k])){
+  const r=await call(key,{studyBlockHash:hash,studyBlockParts:parts});appCalls++;
+  assert.equal(r.status,200,JSON.stringify(r.body));parts[key]=r.body.studyBlock;
+  if(key!=='assessment-3')assert.equal(r.body.draft,undefined);else last=r;
+ }
+ assert.equal(appCalls,5); // old plan + 6 blocks + assemble = 8 requests
+ assert.deepEqual(paid,['practice','practice','words','assessment-1','assessment-2','assessment-3']);assert.equal(last.body.draft.study.length,1);assert.equal(last.body.draft.study[0].studyUnitAid.assessment.length,3);
+ const before=paid.length,recovery=await call('assemble',{studyBlockHash:hash,studyBlockParts:parts});
+ assert.equal(recovery.status,200);assert.deepEqual(recovery.body.draft,last.body.draft);assert.equal(paid.length,before);
+});

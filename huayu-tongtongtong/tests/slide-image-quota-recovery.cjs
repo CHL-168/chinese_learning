@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
 const html=readFileSync(process.argv[2]||join(__dirname,'../launch.html'),'utf8');
 const mark=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)+start.length));
-const selected=mark('const SCENE_PHASES=','function sceneBoard(){')+mark('const sceneBillingCodes=','function slideProgress(');
+const selected=mark('let prepBatchLease=null','function prepSnapshot(){')+mark('const SCENE_PHASES=','function sceneBoard(){')+mark('const sceneBillingCodes=','function slideProgress(');
 const compiled=new Function('transport',`
  let ts=1234567890;class Date extends global.Date{static now(){return ts;}}
  const realTimeout=setTimeout;
@@ -9,7 +9,7 @@ const compiled=new Function('transport',`
  const setMockTimeout=(fn,ms)=>{const t={};queueMicrotask(()=>{ts+=ms;if(!t.cancel)fn();});return t;};
  const clearMockTimeout=t=>t&&(t.cancel=true);
  const setTimeout=setMockTimeout,clearTimeout=clearMockTimeout;
- let prepUserKey='t1',busy=false,mic=false,mediaPromise=false,sceneBatchRun=null,slideEditMode=false,lastArtworkRequest=0,unit;
+ let prepUserKey='t1',jwt='fixture',slideAssetOwner='teacher1',seatSession=null,durablePrep=null,studyAudioTeacherPreview=null,busy=false,mic=false,mediaPromise=false,sceneBatchRun=null,slideEditMode=false,lastArtworkRequest=0,unit;
  const A=s=>Array.isArray(s)?s:[],T=(s,n)=>String(s??'').trim().slice(0,n);
  const CLASSROOM_PALETTE='pine';
  const okImage=v=>typeof v==='string'&&v.startsWith('data:image/png;base64,');

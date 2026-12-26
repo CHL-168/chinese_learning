@@ -110,6 +110,14 @@ const teaching={...studyBody[0],studyPedagogyRequired:true,studySceneRequired:tr
  reader:{...studyBody[0].reader,learningPlan:[{id:'structure-1-a',kind:'structure',title:'測試構式'}]},
  material:{practice:'【情境問答】\n問：要去哪？\n答：學校。\n問：怎麼去？\n答：搭公車。',transfer:'【平行情境】\n情境：朋友要出門。\n問：朋友去哪？\n答：公園。'},
  cycleVoice:Object.fromEntries(['要去哪？','學校。','怎麼去？','搭公車。','朋友去哪？','公園。'].map((base,i)=>[['m0q','m0a','m1q','m1a','p0q','p0a'][i],{base,playlistIds:[sAudio]}]))};
+// The exact formal draft guard permits a missing slot; an empty pending
+// playback entry is illegal. Partial registered media is private input state,
+// never part of cycleVoice until all owned files are ready.
+const pendingCycle={...teaching,cycleVoice:{...teaching.cycleVoice},audioJobAssets:{partial:sAudio}};
+delete pendingCycle.cycleVoice.m0q;
+await q("select huayu_launch.assert_activity_media($1,$2::jsonb)",[t1,{study:[pendingCycle]}]);
+await assert.rejects(q("select huayu_launch.assert_activity_media($1,$2::jsonb)",[t1,{study:[{...pendingCycle,cycleVoice:{...pendingCycle.cycleVoice,m0q:{base:'要去哪？',audioStatus:'pending',playlistIds:[]}}}]}]),/Study cycle audio references invalid/);
+await q("select huayu_launch.assert_activity_media($1,$2::jsonb)",[t1,{study:[teaching]}]);
 const insert=async(v)=>q("insert into huayu_launch.units(owner,title,data) values($1,'pedagogy',$2::jsonb) returning id",[t1,{...shell,study:[v]}]);
 await assert.rejects(insert({...teaching,cycleVoice:{}}),/問答語音尚未確認/);
 const {parallelImageId,...noParallel}=teaching;
