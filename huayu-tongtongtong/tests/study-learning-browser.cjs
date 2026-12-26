@@ -50,11 +50,13 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  });return p;}
  async function sign(p,k){await p.locator('#who').fill(k?'h000000000000001':'teacher@fixture.test');await p.locator('#pass').fill('fixture-password');await p.getByRole('button',{name:'登入',exact:true}).click();}
  async function login(p,k){await p.goto(main+(k?'#a='+k:''));await sign(p,k);}
- const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
- async function revealMenu(p){const toggle=panel(p).locator('[data-journey-curriculum-toggle]');await toggle.waitFor({state:'attached'});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
+ const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-module="'+id+'"]');
+ async function revealMenu(p){await panel(p).locator('[data-journey-module]').first().waitFor();assert.equal(await panel(p).locator('[data-journey-curriculum]').count(),0);}
+ async function openReview(p){await p.locator('[data-study-mode=practice]').click();await panel(p).locator('[data-journey-review-card]').waitFor();}
+ async function openLegacyExercise(p){await p.locator('[data-study-mode=practice]').click();await panel(p).locator('[data-journey-legacy-practice]').click();}
  let p=await make(390);await login(p,studyKey);await panel(p).waitFor({state:'visible'});
  const reviewCard=p=>panel(p).locator('[data-journey-review-card]'),reviewCounts=async p=>await reviewCard(p).locator('[data-journey-review-counts] strong').allTextContents();
- assert.deepEqual(await reviewCounts(p),['0','0','0']);
+ assert.equal(await reviewCard(p).count(),0,'learning home has no duplicate review widget');assert.equal(await panel(p).locator('[data-journey-module]').count(),5);await openReview(p);assert.deepEqual(await reviewCounts(p),['0','0','0']);
  await reviewCard(p).getByText('目前已同步的紀錄沒有待複習項目；仍可自由練習。',{exact:true}).waitFor();
  assert.ok(await p.evaluate(()=>{const review=document.querySelector('[data-journey-review-card]'),module=document.querySelector('[data-journey-module]');return !!(review.compareDocumentPosition(module)&Node.DOCUMENT_POSITION_FOLLOWING)}),'review entrance is before the curriculum cards');
  const summary=await p.evaluate(()=>studyPracticeReviewSummary([['字卡',[{idx:0,w:'爬山'}],'card'],['配對',[{idx:0,w:'爬山'}],'matching'],['語法對話填空',[{idx:0,help:'不但……而且……',line:2}],'structure']],[
@@ -63,10 +65,10 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  {mode:'card',target:9,line:-1,latest:'unfamiliar'}]));
  assert.deepEqual(summary,{words:['爬山'],grammar:['不但……而且……'],count:3},'counts use current canonical practice targets, not orphaned or duplicate rows');
  assert.equal(await panel(p).getByText('今天想學多久？',{exact:true}).count(),0);
- await panel(p).locator('[data-journey-start]').click();await advanceTo(panel(p),panel(p).locator('[data-journey-complete]'));await panel(p).locator('[data-journey-complete]').click();
+ await p.locator('[data-study-mode=learn]').click();await entry(p,'vocabulary').click();await advanceTo(panel(p),panel(p).locator('[data-journey-complete]'));await panel(p).locator('[data-journey-complete]').click();
  await p.waitForFunction(()=>document.querySelector('[data-study-route-status]')?.textContent==='學習位置已同步。');
  assert.equal(studyRoutes.get(studyKey).route.completed.length,1);
- await panel(p).locator('[data-journey-home]').first().click();
+ await panel(p).locator('[data-journey-home]').first().click();await openReview(p);
  await panel(p).getByRole('button',{name:'開始詞句練習',exact:true}).click();
  const exercise=panel(p).locator('.study-reader');
  await exercise.getByRole('button',{name:'翻面',exact:true}).click();assert.equal(studyEvents.length,0,'browsing is not an error');
@@ -92,13 +94,13 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  await exercise.getByRole('button',{name:'再練一次',exact:true}).click();
  await panel(p).getByText('目前可供複習的紀錄沒有待加強項目。先試試一般詞句練習。',{exact:true}).waitFor();
  await reviewCard(p).getByRole('button',{name:'開始詞句練習',exact:true}).waitFor();
- await revealMenu(p);
+ await p.locator('[data-study-mode=learn]').click();if(await panel(p).locator('.j-step-dialog[open]').count())await goHome(panel(p));await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
  const structured=complete.sections.find(s=>s.id==='structure').blocks[0].check;assert.ok(structured);
  await entry(p,'structure').click();await advanceTo(panel(p),panel(p).locator('[data-journey-option="'+structured.correct+'"]'));await panel(p).locator('[data-journey-option="'+structured.correct+'"]').click();
- await panel(p).getByText(/教材線索/).waitFor();await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
- await entry(p,'structure').getByText(/理解核對 1 段/).waitFor();
+ await panel(p).locator('.j-feedback').filter({hasText:'答對了'}).waitFor();assert((await panel(p).locator('.j-feedback').textContent()).includes(structured.evidence));await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
+ await p.waitForFunction(()=>document.querySelector('[data-study-route-status]')?.textContent==='學習位置已同步。');assert((studyRoutes.get(studyKey).route.checked||[]).some(k=>k.startsWith('structure/')),'underlying understanding check still saved');
  await entry(p,'dialogue').click();await panel(p).locator('[data-journey-home]').first().waitFor();
  const blind=panel(p).locator('[data-journey-blind]');await advanceTo(panel(p),blind);await blind.click();assert.equal(await panel(p).locator('.j-reading').first().isVisible(),false);
  await panel(p).locator('[data-journey-play-section]').click();
@@ -112,12 +114,12 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  await p.evaluate(()=>{localStorage.clear();sessionStorage.clear()});await p.reload();await sign(p,studyKey);await panel(p).getByRole('button',{name:'繼續學習',exact:true}).click();
  assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
- await p.locator('[data-study-mode=practice]').click();
+ await openLegacyExercise(p);
  await p.getByRole('heading',{name:items[0].prompt,exact:true}).waitFor();
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我想從學校搭車去。');
  await p.locator('[data-study-mode=learn]').click();
  if(await panel(p).locator('.j-step-dialog[open]').count())await goHome(panel(p));
- await p.locator('[data-study-mode=practice]').click();await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
+ await openLegacyExercise(p);await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
  await p.getByRole('button',{name:'暫存並離開'}).click();await p.getByRole('heading',{name:'自學已暫存'}).waitFor();
  assert.equal(draft.answers[0].text,'我想從學校搭車去。');
  p=await make(1100);await login(p,articleKey);await entry(p,'text').waitFor();assert.equal(await entry(p,'dialogue').count(),1);assert.equal(await entry(p,'dialogue').isDisabled(),true);
@@ -179,7 +181,7 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  await p.locator('#units').selectOption('44444444-4444-4444-8444-444444444444');
  await p.getByRole('button',{name:'開啟已核准內容，確認自學後發放',exact:true}).waitFor({state:'visible'});
  await p.getByText(/需先獨立核准自學教材/).waitFor();
- const offline=await make(390,{offlineProgress:true});await login(offline,studyKey);
+ const offline=await make(390,{offlineProgress:true});await login(offline,studyKey);await openReview(offline);
  await reviewCard(offline).getByText('目前未取得練習紀錄，不能判定待加強項目。',{exact:true}).waitFor();
  assert.equal(await reviewCard(offline).locator('[data-journey-review-counts]').isVisible(),false);
  await reviewCard(offline).getByRole('button',{name:'開始詞句練習',exact:true}).click();

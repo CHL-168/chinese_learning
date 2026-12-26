@@ -2618,6 +2618,19 @@
     "Lambat",
     "ゆっくり"
   ],
+  ["#study-journey .j-chunk>h3","選擇學習內容","Choose learning content","Chọn nội dung học","Pilih materi belajar","学習内容を選ぶ"],
+  ["#study-journey .j-chunk>h3","分項練習","Practice by category","Luyện tập theo mục","Latihan menurut kategori","項目別練習"],
+  ["#study-journey [data-journey-legacy-practice]","前往老師安排的練習","Go to teacher-assigned practice","Đến bài luyện tập giáo viên giao","Buka latihan dari guru","教師が指定した練習へ"],
+  ["#study-journey [data-journey-module=\"vocabulary\"]>strong","詞彙","Vocabulary","Từ vựng","Kosakata","語彙"],
+  ["#study-journey [data-journey-module=\"structure\"]>strong","結構","Sentence patterns","Mẫu câu","Pola kalimat","文型"],
+  ["#study-journey [data-journey-module=\"dialogue\"]>strong","對話","Dialogue","Hội thoại","Dialog","会話"],
+  ["#study-journey [data-journey-module=\"text\"]>strong","篇章","Reading","Đọc đoạn văn","Membaca wacana","読解"],
+  ["#study-journey [data-journey-module=\"task\"]>strong","綜合任務","Integrated tasks","Nhiệm vụ tổng hợp","Tugas terpadu","総合タスク"],
+  ["#study-journey [data-journey-module]>span","情境中的生詞、詞義與搭配","Words, meanings and collocations in context","Từ mới, nghĩa và cách kết hợp trong ngữ cảnh","Kosakata, makna, dan kolokasi dalam konteks","場面の新出語・意味・語の組み合わせ"],
+  ["#study-journey [data-journey-module]>span","構式形式、功能及情境運用","Forms, functions and contextual use","Hình thức, chức năng và cách dùng trong ngữ cảnh","Bentuk, fungsi, dan penggunaan dalam konteks","文型の形式・機能・場面での活用"],
+  ["#study-journey [data-journey-module]>span","完整對話與角色互換","Full dialogue and role switching","Hội thoại đầy đủ và đổi vai","Dialog lengkap dan pertukaran peran","会話全文と役割交代"],
+  ["#study-journey [data-journey-module]>span","完整篇章、段落與文章結構","Full text, paragraphs and text structure","Toàn văn, đoạn văn và cấu trúc bài","Teks lengkap, paragraf, dan struktur teks","全文・段落・文章構成"],
+  ["#study-journey [data-journey-module]>span","綜合運用所學，完成生活任務","Apply what you learned to real-life tasks","Vận dụng kiến thức để hoàn thành nhiệm vụ thực tế","Terapkan pelajaran pada tugas kehidupan sehari-hari","学んだことを生活場面の課題で活用"],
   [
     "#study-journey .j-chunk>h3",
     "自由選擇學習內容",
@@ -4810,6 +4823,7 @@
     "Belum selesai: $1",
     "未完了：$1"
   ],
+  ["#study-journey [data-journey-module]>small","^已瀏覽 (\\d+)／(\\d+) 小單元$","Viewed $1/$2 units","Đã xem $1/$2 mục","Dilihat $1/$2 bagian","閲覧済み $1/$2 項目"],
   ["#study-journey [data-journey-module]>small","^看過 (\\d+) · 理解核對 (\\d+) · 自評完成 (\\d+)／(\\d+) 段$","Viewed $1 · understood $2 · self-marked $3/$4","Đã xem $1 · kiểm tra $2 · tự đánh dấu $3/$4","Dilihat $1 · cek pemahaman $2 · ditandai $3/$4","閲覧$1・理解確認$2・自己申告完了$3/$4"],
   [
     "#study-journey [data-journey-module]>small",

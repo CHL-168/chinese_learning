@@ -43,10 +43,13 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  async function sign(p,k){await p.locator('#who').fill(k?'h000000000000001':'teacher@fixture.test');await p.locator('#pass').fill('fixture-password');await p.getByRole('button',{name:'登入',exact:true}).click();}
  async function login(p,k){await p.goto(main+(k?'#a='+k:''));await sign(p,k);}
  async function localeCheck(p,locator,labels,pinned){const locales=['zh-Hant','en','vi','id','ja'];for(let i=0;i<locales.length;i++){await p.locator('#aom-interface-language').selectOption(locales[i]);assert.equal((await locator.textContent()).trim(),labels[i]);if(pinned)assert.equal(await pinned.locator.textContent(),pinned.text);}await p.locator('#aom-interface-language').selectOption('zh-Hant');}
- const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-section="'+id+'"]');
- async function revealMenu(p){const toggle=panel(p).locator('[data-journey-curriculum-toggle]');await toggle.waitFor({state:'attached'});if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')==='false')await toggle.click();}
+ const panel=p=>p.locator('#study-journey'),entry=(p,id)=>panel(p).locator('[data-journey-module="'+id+'"]');
+ async function revealMenu(p){await panel(p).locator('[data-journey-module]').first().waitFor();assert.equal(await panel(p).locator('[data-journey-curriculum]').count(),0);}
+ async function openLegacyExercise(p){await p.locator('[data-study-mode=practice]').click();await panel(p).locator('[data-journey-legacy-practice]').click();}
  let p=await make(390);await login(p,studyKey);await panel(p).waitFor({state:'visible'});
- await localeCheck(p,panel(p).locator('.j-hero h2'),['這一課，你可以…','In this unit you can…','Trong bài này, bạn có thể…','Dalam unit ini, Anda dapat…','この単元でできること…']);
+ assert.equal(await panel(p).locator('.j-hero h2').count(),0);assert.equal(await panel(p).locator('[data-journey-module]').count(),5);
+ await localeCheck(p,panel(p).locator('.j-chunk>h3').first(),['選擇學習內容','Choose learning content','Chọn nội dung học','Pilih materi belajar','学習内容を選ぶ'],{locator:panel(p).locator('.j-hero p'),text:weekend.goals[0]});
+ await localeCheck(p,entry(p,'vocabulary').locator('strong'),['詞彙','Vocabulary','Từ vựng','Kosakata','語彙'],{locator:panel(p).locator('.j-hero p'),text:weekend.goals[0]});
  await revealMenu(p);
  for(const s of ['vocabulary','structure','dialogue'])await entry(p,s).waitFor();
  const complete=await p.evaluate(d=>buildHuayuJourney(d),weekend);assert.equal(complete.original.length,lines.length);assert.ok(!complete.sections.some(s=>s.id==='text'),'pure dialogue must not invent original article');
@@ -62,8 +65,8 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
  const structured=complete.sections.find(s=>s.id==='structure').blocks[0].check;assert.ok(structured);
  await entry(p,'structure').click();await advanceTo(panel(p),panel(p).locator('[data-journey-option="'+structured.correct+'"]'));await panel(p).locator('[data-journey-option="'+structured.correct+'"]').click();
- await panel(p).getByText(/教材線索/).waitFor();await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
- await entry(p,'structure').getByText(/理解核對 1 段/).waitFor();
+ await panel(p).locator('.j-feedback').filter({hasText:'答對了'}).waitFor();assert((await panel(p).locator('.j-feedback').textContent()).includes(structured.evidence));await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
+ assert(await p.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('huayu-study-route-v1:')).some(k=>(JSON.parse(sessionStorage.getItem(k)).checked||[]).some(x=>x.startsWith('structure/')))),'understanding check persisted even without old sidebar label');
  await entry(p,'dialogue').click();await panel(p).locator('[data-journey-home]').first().waitFor();
  const blind=panel(p).locator('[data-journey-blind]');await advanceTo(panel(p),blind);await blind.click();assert.equal(await panel(p).locator('.j-reading').first().isVisible(),false);
  await panel(p).locator('[data-journey-play-section]').click();
@@ -76,13 +79,13 @@ async function make(width){const p=await b.newPage({viewport:{width,height:820}}
  await p.reload();await sign(p,studyKey);await panel(p).getByRole('button',{name:'繼續學習',exact:true}).click();
  assert.equal(await panel(p).locator('[data-journey-block]').getAttribute('data-journey-block'),looked);assert.equal(await panel(p).locator('.j-screen:not([hidden])').getAttribute('data-journey-screen-index'),savedScreen);
  await panel(p).locator('[data-journey-home]').first().click();await revealMenu(p);
- await p.locator('[data-study-mode=practice]').click();
+ await openLegacyExercise(p);
  await p.getByRole('heading',{name:items[0].prompt,exact:true}).waitFor();
  await localeCheck(p,p.locator('#study-submit-voice'),['確認並上傳給老師','Confirm and upload to teacher','Xác nhận và gửi giáo viên','Konfirmasi dan unggah ke guru','確定して教師に送信'],{locator:p.locator('#study-inline-question'),text:items[0].prompt});
  await p.getByRole('button',{name:'打字作答'}).click();await p.locator('#study-written').fill('我想從學校搭車去。');
  await p.locator('[data-study-mode=learn]').click();
  if(await panel(p).locator('.j-step-dialog[open]').count())await goHome(panel(p));
- await p.locator('[data-study-mode=practice]').click();await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
+ await openLegacyExercise(p);await p.locator('#study-written').waitFor({state:'attached'});assert.equal(await p.locator('#study-written').inputValue(),'我想從學校搭車去。');
  await p.getByRole('button',{name:'暫存並離開'}).click();await p.getByRole('heading',{name:'自學已暫存'}).waitFor();
  assert.equal(draft.answers[0].text,'我想從學校搭車去。');
  p=await make(1100);await login(p,articleKey);await entry(p,'text').waitFor();assert.equal(await entry(p,'dialogue').count(),1);assert.equal(await entry(p,'dialogue').isDisabled(),true);

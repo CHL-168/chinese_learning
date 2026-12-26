@@ -12,6 +12,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:850}}),requests=[],dialogs=[],errors=[];
+  let draft=null,revision=0;const draftId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',async d=>{dialogs.push(d.message());await d.dismiss();});
   await page.route('**/*',async r=>{
@@ -26,6 +27,12 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
    if(op.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
    if(op.endsWith('_history'))json={classes:[],assignments:[],work:[]};
    if(op.endsWith('_snapshot_list'))json=[];
+   if(op.endsWith('_prep_drafts')){
+    const x=q.postDataJSON();
+    if(x.p_action==='save'){assert.equal(x.p_id,revision?draftId:null);assert.equal(x.p_revision,revision||null);draft=structuredClone(x.p_data);json={id:draftId,revision:++revision};}
+    else if(x.p_action==='read'){assert.equal(x.p_id,draftId);json={id:draftId,revision,snapshot:structuredClone(draft)};}
+    else json={items:[]};
+   }
    if(op==='huayu-teaching-draft'){
     requests.push(q.postDataJSON());
     return r.fulfill({status:429,headers:cors,json:{code:'teacher_limit',error:'fixture interruption'}});
@@ -40,7 +47,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
     planOK=true;syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);approveTBCL(true);renderItems();showStage('materials');prepShow(4,false);
   },source);
   await page.locator('#generate').click();await page.waitForTimeout(250);
-  assert.equal(requests.length,0,'cancelled plan confirmation must not generate');
+  assert.equal(requests.length,0,'cancelled plan confirmation must not generate');assert.equal(revision,0,'cancelled plan must not write a private draft checkpoint');
   assert.match(dialogs.at(-1)||'',/確認本課的教學內容架構/);
   // Real visible next-step control confirms the teacher-reviewed plan.
   await page.evaluate(()=>prepShow(3,false));
@@ -53,7 +60,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   await next.click();
   await page.locator('#generate').click();
   await page.waitForFunction(()=>!busy&&document.querySelector('#slide-feedback')?.textContent.includes('未完成'));
-  assert.equal(requests.length,1,'confirmed plan reached generation request exactly once');
+  assert.equal(requests.length,1,'confirmed plan reached generation request exactly once');assert.equal(revision,1,'confirmed plan first persisted a private draft revision');assert.equal(draft.unit.title,'新橋整修｜原創測試');
   assert.equal(requests[0].method,'溝通型');
   assert.equal(requests[0].minutes,10,'legacy per-request value is independent of stored teaching minutes');
   assert.equal(requests[0].phase.id,'ppp-lex');
@@ -64,7 +71,7 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   await page.evaluate(()=>prepShow(4,false));
   const old=dialogs.length;
   await page.locator('#generate').click();await page.waitForTimeout(250);
-  assert.equal(requests.length,1);
+  assert.equal(requests.length,1);assert.equal(revision,1,'dismissing changed plan must not save another revision');
   assert.equal(dialogs.length,old+1);
   assert.match(dialogs.at(-1)||'',/確認本課的教學內容架構.*構式型/);
   assert.deepEqual(errors,[]);

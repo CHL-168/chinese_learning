@@ -1,18 +1,18 @@
 // Exercise actual teacher authoring UI against isolated Storage and voice provider fixtures.
-const fs=require('node:fs'),assert=require('node:assert/strict'),cp=require('node:child_process'),{chromium}=require('playwright');
+const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8');
 const url='https://author-media.test/';
 const teacher='11111111-1111-4111-8111-111111111111';
 const wav=Buffer.alloc(8044);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);wav.fill(128,44);
 const sample='data:audio/wav;base64,'+wav.toString('base64');
-const mp3='data:audio/mpeg;base64,'+cp.execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=0.5','-f','mp3','pipe:1']).toString('base64');
+const mp3='data:audio/mpeg;base64,'+fs.readFileSync(require('node:path').join(__dirname,'../assets/listening-cue.mp3')).toString('base64');
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==';
 const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click();
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
  try{
   const page=await b.newPage({viewport:{width:1080,height:800}}),errors=[],provider=[],uploads=[],files=new Map(),ids=new Map();
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
-  let refuseNextRead=false,draft,failDraftProof=false,heldResolve,heldSignal,holdLast=false;
+  let refuseNextRead=false,draft,failDraftProof=false,heldResolve,heldSignal,holdLast=false,prepDraft=null,prepRevision=0;const prepId='44444444-4444-4444-8444-444444444444';
   const lastRequested=new Promise(resolve=>{heldSignal=resolve});
   const ledger=new Map();
   page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
@@ -39,6 +39,11 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
     if(args.p_action==='resolve')return r.fulfill({headers,json:{ok:true,assets:args.p_ids.flatMap(id=>ids.has(id)?[{id,path:ids.get(id)}]:[])}});
    }
    if(op==='study_draft'&&args.p_action==='save')draft=structuredClone(args.p_items);
+   if(op==='prep_drafts'){
+    if(args.p_action==='save'){assert.equal(args.p_revision,prepRevision||null);assert.equal(args.p_id,prepRevision?prepId:null);prepDraft=structuredClone(args.p_data);return r.fulfill({headers,json:{id:prepId,revision:++prepRevision}});}
+    if(args.p_action==='read')return r.fulfill({headers,json:{id:prepId,revision:prepRevision,snapshot:prepDraft}});
+    return r.fulfill({headers,json:{items:[]}});
+   }
    if(op==='study_audio_batch'){
     const key=args.p_scope;let row=ledger.get(key);
     if(args.p_action!=='inspect'){
@@ -56,7 +61,7 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
     history:{classes:[],assignments:[],work:[]},snapshot_list:[],study_audio_asset:{ok:true,audio:null},
     study_draft:{ok:true,items:failDraftProof&&args.p_action==='load'?[]:draft},
     activity_media_storage_status:{ok:true,bucket:'huayu-activity-media',maxAssetBytes:1048576},
-    'huayu-azure-tts':{audio:sample,provider:'azure'},'huayu-assessment-tts':{audio:mp3,provider:'openai'},'huayu-slide-media':{image:png}
+    'huayu-azure-tts':{audio:mp3,provider:'azure',voices:(args.turns||[args]).map(t=>t.voice==='male'?'zh-TW-YunJheNeural':'zh-TW-HsiaoChenNeural')},'huayu-assessment-tts':{audio:mp3,provider:'openai'},'huayu-slide-media':{image:png}
    }[op]||{ok:true};
    return r.fulfill({headers,json});
   });
@@ -129,14 +134,14 @@ const stage=async(page,key)=>page.getByRole('link',{name:new RegExp(key)}).click
   heldResolve();holdLast=false;
   await page.waitForFunction(()=>!studyAudioRuns.has(unit),{},{timeout:12000});
   assert.equal(await page.locator('#reviewed').count(),0,'finishing the batch must not replace the student preview');
-  assert.deepEqual(draft,initialRemote,'the lesson batch must not overwrite a server draft without explicit save');
+  assert.deepEqual(draft,initialRemote,'the batch must not overwrite the distinct saved study draft');assert.equal(prepDraft.unit.study[0].reader.lines.filter(l=>l.playlistIds?.length).length,13,'completed private preparation draft must survive detached student preview');
   const lines=await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).unit.study[0].reader.lines,prepData);
   assert.equal(lines.length,13);assert(lines.every(l=>l.playlistIds.length===1&&l.voice===undefined));
   const readback=await page.evaluate(async()=>Promise.all([0,12].map(i=>readActivityMedia(unit.study[0].reader.lines[i].playlistIds[0]))));
-  assert.deepEqual(readback,[sample,sample],'typed references resolve to original bytes even while the teacher shell is detached');
+  assert.deepEqual(readback,[mp3,mp3],'typed references resolve to original bytes even while the teacher shell is detached');
   assert.equal(provider.filter(x=>x==='huayu-azure-tts').length-before,13);
   await page.getByRole('button',{name:'回教師工作台',exact:true}).click();
-  assert.match(await page.locator('#study-audio-batch-note').textContent(),/音檔已備妥 13／13.*本分頁|音檔已備妥 13／13.*此分頁/);
+  assert.match(await page.locator('#study-audio-batch-note').textContent(),/音檔已備妥 13／13.*已同步暫存至教材庫/);
   await page.locator('#study-audio-batch-all').click();
   assert.match(await page.locator('#study-audio-batch-note').textContent(),/沒有待合成項目/);
   assert.equal(provider.filter(x=>x==='huayu-azure-tts').length-before,13,'retry must not trigger synthesis of completed assets');

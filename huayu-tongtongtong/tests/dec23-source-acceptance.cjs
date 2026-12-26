@@ -53,7 +53,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[], draftCalls=[];
+  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[], blocked=[], draftCalls=[],privateDraft=require('./fixture-prep-drafts.cjs')();
   page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
@@ -70,6 +70,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
    else if(op.endsWith('_dashboard'))json={allowed:true,units:[],links:[],learners:[],work:[]};
    else if(op.endsWith('_history'))json={classes:[],assignments:[],work:[]};
    else if(op.endsWith('_snapshot_list'))json=[];
+   else if(op.endsWith('_prep_drafts'))json=privateDraft.respond(q.postDataJSON());
    else if(op==='huayu-teaching-draft'){const body=q.postDataJSON();draftCalls.push(body.phase.id);json=fixtureSlides(body);}
    else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
    return r.fulfill({json,headers:cors});
@@ -166,8 +167,18 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
   const next=page.locator('#prep-step-3 [data-prep-next="4"]');await next.click();await page.locator('#generate').click();
   await page.waitForFunction(()=>!busy&&document.querySelector('#slide-plan-progress')?.textContent.includes('已完成'),null,{timeout:30000});
   const generated=await page.evaluate(()=>({slides:unit.slides.length,gate:classroomCoverageProblem(unit,unit.slides),originalDialogue:classroomSlideCoverage(unit,unit.slides).passage.find(x=>x.kind==='dialog').actual,ext:unit.slides.filter(s=>s.dialogueOrigin==='extension').length,cando:unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-cando').length,reading:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.lines).length,oneTask:unit.slides.filter(s=>s.lessonTiming.stage==='P3').every(s=>s.productionTask?.referenceOptional&&s.questions.length===1),translations:unit.slides.filter(s=>s.studentTask).every(s=>s.studentTaskEn),mapOnReading:unit.slides.filter(s=>s.discourseMap).length===1&&unit.slides.find(s=>s.discourseMap)?.lessonTiming.readingStage==='source',mapIndices:unit.slides.find(s=>s.discourseMap)?.discourseMap.nodes.flatMap(n=>n.sourceLineIndices),mapCount:unit.slides.find(s=>s.discourseMap)?.discourseMapSourceLineCount,readingIndices:unit.slides.filter(s=>s.lessonTiming.readingStage==='source').flatMap(s=>s.sourceLineIndices)}));
-  assert.equal(generated.gate,'');assert.equal(generated.originalDialogue,0);assert.equal(generated.ext,3);assert.equal(generated.cando,0);assert.equal(generated.reading,3);assert.equal(generated.oneTask,true);assert.equal(generated.translations,true);assert.equal(generated.mapOnReading,true);assert.deepEqual(generated.mapIndices,[0,1,2]);assert.equal(generated.mapCount,3);assert.deepEqual(generated.readingIndices,[0,1,2]);assert.ok(generated.slides>=9);assert.deepEqual([...new Set(draftCalls)],['ppp-dialog','ppp-text']);
+  assert.equal(generated.gate,'');assert.equal(privateDraft.snapshot.unit.slides.length,generated.slides);assert.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);assert(privateDraft.revision>=4);assert.equal(generated.originalDialogue,0);assert.equal(generated.ext,3);assert.equal(generated.cando,0);assert.equal(generated.reading,3);assert.equal(generated.oneTask,true);assert.equal(generated.translations,true);assert.equal(generated.mapOnReading,true);assert.deepEqual(generated.mapIndices,[0,1,2]);assert.equal(generated.mapCount,3);assert.deepEqual(generated.readingIndices,[0,1,2]);assert.ok(generated.slides>=9);assert.deepEqual([...new Set(draftCalls)],['ppp-dialog','ppp-text']);
   console.log('B2 actual teacher generation entry (mock service)',generated);
+  const studyR6=await page.evaluate(async()=>{
+   active='fixture-approved';slideDirtyUnits.delete(unit);unit.study=[];const requests=[],before=unit.source;const depthAid=(body,tag)=>{const targets=A(body.studyUnitWords),model=A(body.studyUnitModel).length?A(body.studyUnitModel):['vocabulary','structure'].includes(body.studyKind)?[{sp:'',zh:'同學使用'+tag+'安排活動。'},{sp:'',zh:'大家一起確認安排。'}]:[],evidence=model[0]?.zh||body.source.slice(0,25);return {words:targets.map(w=>({w,py:'cí',tr:'test gloss',meaning:'測試釋義',collocations:['使用'+w,'相關'+w]})),modelLines:model,assessment:[{id:'depth-1',kind:'single-choice',prompt:'根據本組資訊，應如何完成安排？',options:['根據教材資訊安排','不確認訊息','改用其他無關資訊'],correct:0,feedback:'應以本組教材線索完成安排。',wrongReasons:['','沒有確認訊息。','沒有使用本組資訊。'],targets,evidence}]};};
+   const result=await generateAlignedStudy(unit,async body=>{requests.push(body.studyKind);return {draft:{study:[{prompt:'你會怎麼安排這件事？（'+body.studyKind+'）',stimulus:'朋友要準備一個活動。',hint:'先想時間和地點。',example:'我們先在教室見面，再一起準備。',options:[],material:{focus:'觀察如何提出安排。',practice:'【情境問答】\n問：他們在哪裡見面？\n答：他們在教室見面。\n問：接著要做什麼？\n答：他們一起準備活動。',transfer:'【平行情境】\n情境：另一組同學準備週末活動。\n問：週末你怎麼安排？\n答：我們先找地方，再約時間。'},studyUnitAid:{productionTask:'向同伴說明週末安排。',productionInstructionEn:'Explain your weekend plan to a partner.',...depthAid(body,body.studyKind)}}]}};},()=>{},async()=>{},{useSlides:true,pedagogy:true});
+   const reader=activeStudyReader(unit),rows=A(unit.study),plan=studyAlignedPlan(unit,reader,{useSlides:true,lessonUnits:true}),units=rows.filter(r=>r.studyUnit),dialog=units.find(r=>r.studyUnit.kind==='dialogue'),text=units.find(r=>r.studyUnit.kind==='text');
+   const issues=plan.map(g=>studyUnitIssue(rows.find(r=>r.studyCoverageId===g.id)?.studyUnit,g,reader)).filter(Boolean);
+   return {result,requests,originalUnchanged:unit.source===before,originalLines:reader.lines.length,units:units.length,groups:plan.length,dialogueExtension:dialog?.studyUnit.learning.extension,dialogueModel:dialog?.studyUnit.learning.modelLines.length,textModel:text?.studyUnit.learning.modelLines.length,textOrganizer:text?.studyUnit.learning.organizer?.length,checks:units.every(r=>r.studyUnit.production.checklist.length>0&&r.studyUnit.qualityRevision===1&&r.studyUnit.assessment.items.length>0),noFakeAudio:units.every(r=>r.studyUnit.learning.modelLines.every(l=>!l.playlistIds&&l.base===l.zh)),issues};
+  });
+  assert.equal(studyR6.originalUnchanged,true);assert.equal(studyR6.originalLines,3);assert.equal(studyR6.units,studyR6.groups);assert.equal(studyR6.dialogueExtension,true);assert.equal(studyR6.dialogueModel,4);assert.ok(studyR6.textModel>=1);assert.ok(studyR6.textOrganizer>=2);assert.equal(studyR6.checks,true);assert.equal(studyR6.noFakeAudio,true);assert.deepEqual(studyR6.issues,[]);
+  console.log('R6 actual B2 study generation, no real provider',studyR6);
+
   assert.deepEqual(errors,[]);
   console.log('PASS: isolated actual application source inventory, applicable module selection, content-only outline, complete target cycles and distinct rules. Actual AI and human pedagogical approval remain untested.');
  }finally{await browser.close();}

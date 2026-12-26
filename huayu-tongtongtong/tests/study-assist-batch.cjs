@@ -1,3 +1,4 @@
+const {serveSiteAssets}=require('./fixture-site-assets.cjs');
 const fs=require('node:fs'),{chromium}=require('playwright'),assert=require('node:assert/strict');
 const url='https://study-assist.test/', html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8');
 const vendor=fs.readFileSync(process.env.PINYIN_VENDOR||require('node:path').join(__dirname,'..','vendor/pinyin-pro-3.29.5.js'),'utf8');
@@ -11,6 +12,7 @@ try{
  const vendorPath='/vendor/pinyin-pro-3.29.5.js';let failing=true;
  await page.route('**/*',async r=>{
   const req=r.request(),u=req.url();if(u===url)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});if(u.endsWith(vendorPath))return r.fulfill({body:vendor,contentType:'text/javascript'});
+  if(await serveSiteAssets(r,url))return;
   if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
   let json={ok:true};
   if(u.includes('/auth/v1/token'))json={access_token:'fixture'};

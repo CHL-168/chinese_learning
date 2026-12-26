@@ -20,6 +20,7 @@ const compiled=new Function('transport',`
  const reviewed={checked:true};
  const $=x=>x==='reviewed'?reviewed:true;
  const status=text=>alerts.push(text),storePrepDraft=()=>true,drawDeck=()=>{},sceneBoard=()=>{};
+ const checkpointFullStudyBatch=async(owner,run)=>{if(transport.checkpoint&&!await transport.checkpoint(owner)){run.storageIssue='另一分頁已更新教材庫草稿，未覆蓋';return false;}run.durable=true;return true;},readSlideAsset=async id=>id;
  const requestTimedOut=e=>e?.name==='TimeoutError'||e?.code==='request_timeout';
  const sessionData=new Map(),sessionStorage={getItem:k=>sessionData.get(k),setItem:(k,v)=>sessionData.set(k,v),removeItem:k=>sessionData.delete(k)};
  const slideImageStorage=async()=>true;
@@ -30,8 +31,8 @@ const compiled=new Function('transport',`
 `.replace(' const realTimeout=setTimeout;',''));
 const fail=(code,status=429,delay)=>Object.assign(Error(code),{code,status,retryAfterMs:delay});
 (async()=>{
- let outcomes=[],calls=[],stores=[],storageError=false;
- const v=compiled({provider:async s=>{calls.push(s);const out=outcomes.shift();if(out instanceof Error)throw out;return {image:'data:image/png;base64,'+s};},storage:async value=>{stores.push(value);if(storageError)throw Error('storage');return 'id:'+value;}});
+ let outcomes=[],calls=[],stores=[],storageError=false,checkpointFailureAt=0,checkpoints=0;
+ const v=compiled({provider:async s=>{calls.push(s);const out=outcomes.shift();if(out instanceof Error)throw out;return {image:'data:image/png;base64,'+s};},storage:async value=>{stores.push(value);if(storageError)throw Error('storage');return 'id:'+value;},checkpoint:async()=>++checkpoints!==checkpointFailureAt});
  const before=v.make(),original=before.slides.slice(0,7).map(s=>s.imageId);
  outcomes=[fail('credit_balance_exhausted')];
  await v.run(before,'dialog','對話教學',before.slides.slice(7,11));
@@ -57,5 +58,9 @@ const fail=(code,status=429,delay)=>Object.assign(Error(code),{code,status,retry
  assert.equal(calls.length,3);assert.equal(stores.length,2);assert.match(before.slides[7].imageId,/Scene 7/);
  assert.deepEqual(before.slides.slice(0,7).map(s=>s.imageId),original);
  assert.equal(v.dirty(before),true);assert.equal(v.reviewed.checked,false);
+ const priorCalls=calls.length;checkpointFailureAt=checkpoints+2;
+ await v.run(before,'text','篇章教學',[before.slides[8],before.slides[9]]);
+ assert.equal(calls.length,priorCalls+1,'conflict after applying one image stops before another paid request');
+ assert(before.slides[8].imageId);assert(!before.slides[9].imageId);assert.match(v.getAlerts().at(-1),/另一分頁已更新教材庫草稿，未覆蓋/);
  console.log('PASS scene continuation: 7 accepted images intact, billing blocks all phases and one-page until cleared, Retry-After held, no automated generation, storage failure retries cached bytes without new spend; only actual changes dirty the draft');
 })().catch(e=>{console.error(e);process.exitCode=1});

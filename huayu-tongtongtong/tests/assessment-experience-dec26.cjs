@@ -29,9 +29,9 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
      assert(await page.locator('#assessment-answer-phase').isHidden());
      assert(await page.locator('#go').isDisabled());assert.equal(await page.getByText('本題音檔可能使用 AI 合成語音。',{exact:true}).count(),0);
      assert(!await page.locator('#assessment-scroll').innerText().then(x=>x.includes(q.stimulus)));
-     await page.locator('#listen').evaluate(a=>{a.playbackRate=4;window.audioEnded=false;a.addEventListener('ended',()=>window.audioEnded=true,{once:true})});
+     await page.locator('#listen').evaluate(a=>{a.playbackRate=4;window.audioEnded=[];a.addEventListener('ended',()=>window.audioEnded.push(performance.now()))});
      await page.locator('#play-listen').click();try{await page.waitForFunction(()=>document.querySelector('#listen')?.currentTime>0,{},{timeout:8000});}catch(e){console.error('audio-state',await page.evaluate(()=>{const a=document.querySelector('#listen');return {count:document.querySelector('#play-count')?.textContent,src:a?.src?.slice(0,40),currentTime:a?.currentTime,error:a?.error?.message,ready:a?.readyState,paused:a?.paused,duration:a?.duration,btn:document.querySelector('#play-listen')?.disabled}}));throw e;}
-     await page.locator('#assessment-answer-phase').waitFor({state:'visible',timeout:25000});assert.equal(await page.evaluate(()=>window.audioEnded),true);
+     await page.locator('#assessment-answer-phase').waitFor({state:'visible',timeout:50000});const ends=await page.evaluate(()=>window.audioEnded);assert.equal(ends.length,2);assert(ends[1]-ends[0]>=4900);
      assert(await page.locator('#go').isEnabled());
     }
     if(q.type==='speaking'){
@@ -58,7 +58,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
    await page.locator('#exam-submit').click();await page.locator('#exam-finished-screen').waitFor();
    assert.equal(await page.locator('#h').innerText(),'結束考試，請查看評量結果');assert.equal(await page.locator('.exam-answer-receipt').count(),0);
    await page.locator('#exam-view-result').click();await page.getByText(/閱讀／聽力：答對 18／18/).waitFor();
-   assert.equal(await page.locator('.exam-answer-receipt li').count(),18);assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);
+   assert.equal(await page.locator('.exam-answer-receipt li[data-result=correct]').count(),18);assert.equal(await page.locator('.exam-answer-receipt li').count(),18);assert.equal(await page.locator('.exam-answer-reason').count(),18);assert.deepEqual(await page.locator('.exam-answer-reason').allTextContents(),lesson.exam.filter(q=>q.type!=='speaking').map(q=>'解析：'+q.reason));assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);
    assert.deepEqual(remote,[]);assert.deepEqual(writes,[]);assert.deepEqual(errs,[]);
    console.log('PASS actual public assessment '+viewport.width+'px',JSON.stringify({counts,frameHeights,overflows,objective:'18/18',remote,writes}));await page.close();
   }

@@ -3,14 +3,17 @@
 // student renderers are reused; public media resolves only from this manifest.
 let publicB1Guest=null,publicB1Loading=null;
 const publicB1Root='./data/guest-b1/';
+// Attribution approved for this single public demonstration. Other catalogue
+// entries must supply their own sourceAttribution metadata or show no citation.
+const publicB1SourceAttribution=Object.freeze({author:'廖婉君',date:'無日期',title:'TBCL_4實驗教材：現代社會與科技',reviewer:'宋如瑜',publisher:'臺灣華語教育資源中心（LMIT）',url:'https://lmit.edu.tw'});
 function publicB1Ready(){return !!publicB1Guest}
 async function publicB1Load(){
  if(publicB1Loading)return publicB1Loading;
  publicB1Loading=fetch(publicB1Root+'lesson.json',{credentials:'omit'}).then(async r=>{
   if(!r.ok)throw Error('新版示範教材暫無法讀取。');const d=await r.json();
-  if(d.title!=='現代社會與科技'||d.level!=='B1'||!Array.isArray(d.slides)||d.slides.length<1||d.slides.length>400||d.study?.length!==32||d.exam?.length!==20||!d.assets)throw Error('公開示範教材不完整。');
+  if(d.title!=='現代社會與科技'||d.level!=='B1'||!Array.isArray(d.slides)||d.slides.length<1||d.slides.length>400||(!Array.isArray(d.study)||d.study.length<1||d.study.length>400||new Set(d.study.map(x=>x.studyCoverageId)).size!==d.study.length||d.reader?.learningPlan?.length!==d.study.length)||d.exam?.length!==20||!d.assets)throw Error('公開示範教材不完整。');
   for(const [id,a] of Object.entries(d.assets))if(!/^[a-f0-9-]{36}$/i.test(id)||!/^media\/[a-f0-9]{24}\.(?:png|webp|mp3|wav|ogg|m4a)$/i.test(a.path)||!['image/png','image/webp','audio/mpeg','audio/wav','audio/ogg','audio/mp4'].includes(a.mime))throw Error('公開媒體清單不符。');
-  return d;
+  return {...d,sourceAttribution:publicB1SourceAttribution};
  }).catch(e=>{publicB1Loading=null;throw e});
  return publicB1Loading;
 }
@@ -33,8 +36,9 @@ async function publicB1Enter(){
 function publicB1Menu(){
  const d=publicB1Guest;if(!d)return publicB1Enter();
  document.querySelectorAll('audio,video').forEach(a=>a.pause());
- view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p><button id="public-demo-exit">返回登入</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>一份教材，串起教與學</h2><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報',d.slides.length+' 張'],['study','學生自學','32 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
- on('public-demo-exit',publicB1Exit);on('public-b1-deck',()=>openClassroomPresenter({slides:d.slides,guest:true}));on('public-b1-study',()=>student({kind:'study',title:d.title,level:d.level,goals:d.goals,reader:d.reader,items:d.study},{preview:true,guestDemo:true,onClose:publicB1Back}));
+ view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p>'+(d.studyAudioStatus?.requiredPending?'<p role="status">新版自學部分新音檔待補，目前只播放已核對的音檔。</p>':'')+'<button id="public-demo-exit">返回登入</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>'+Q(d.title)+'</h2><div id="public-b1-material-source"></div><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報',d.slides.length+' 張'],['study','學生自學',d.study.length+' 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
+ const attribution=materialSourceBadge(d.sourceAttribution,'public-b1-source-dialog');if(attribution)$('public-b1-material-source')?.append(attribution);
+ on('public-demo-exit',publicB1Exit);on('public-b1-deck',()=>openClassroomPresenter({slides:d.slides,guest:true}));on('public-b1-study',()=>student({kind:'study',title:d.title,level:d.level,goals:d.goals,reader:d.reader,items:d.study,sourceAttribution:d.sourceAttribution},{preview:true,guestDemo:true,onClose:publicB1Back}));
  on('public-b1-exam',async()=>{try{
   status('正在讀取九份已核准聽力音檔…');const items=await Promise.all(d.exam.map(async q=>({...q,...(q.voiceId?{audio:await publicB1Asset(q.voiceId,'audio')}:{} )})));
   student({kind:'exam',title:d.title,level:d.level,items},{preview:true,guestDemo:true,onClose:publicB1Back});publicB1Return();

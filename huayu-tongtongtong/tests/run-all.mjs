@@ -35,6 +35,9 @@ const dec23 = [
   'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
+  // Code-only release: generic synthetic R6/R8 checks and the existing legacy public demo.
+  // Full private teaching-material/asset conformance is evaluated separately; it is not included here.
+  'study-r6-learning.cjs', 'study-depth-synthetic.cjs', 'r6-split-playback.cjs', 'study-demo-attribution.cjs', 'study-unit-r6-sql.cjs', 'teacher-rate-policy.cjs', 'r8-media-batch.cjs', 'material-source-attribution-r8.mjs', 'material-source-attribution-browser-r8.cjs',
   'study-learning-browser.cjs', 'study-journey.cjs', 'study-microlearning-ui.cjs', 'study-pedagogy-cycle.cjs', 'study-pedagogy-media.mjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
   'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
   'exam-student-quick-preview.cjs', 'assessment-experience-dec26.cjs', 'assessment-formal-oral-dec26.cjs', 'dec26-classroom-projection.cjs', 'dec26-r2-material-conformance.cjs', 'lesson-blueprint.test.mjs', 'classroom-3p-edge.test.mjs', 'r2-vocabulary-content.cjs', 'dec26-r2-formtext-content.cjs', 'study-dec26-ux.cjs', 'public-b1-warmup-art.cjs', 'slide-image-quota-edge.mjs', 'formal-slide-upgrade-ui.cjs', 'slide-keyword-fixed-ui.cjs', 'web-slide-skill-v2-ui.cjs', 'slide-english-repair.cjs', 'slide-english-repair-browser.cjs', 'guest-demo-upgrade-ui.cjs', 'public-b1-demo.cjs', 'design-principles-visual.cjs', 'classroom-slide-layout.test.mjs',

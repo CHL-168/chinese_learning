@@ -5,7 +5,7 @@ const items=[{type:'reading',stimulus:'小明今天到學校。',prompt:'小明�
 (async()=>{const b=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||undefined,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{
  const p=await b.newPage({viewport:{width:820,height:1180}}),errors=[],commits=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(8000);
  let cursor=0,done=false,graded=false,clip=null;
- const state=()=>({ok:true,work_id:work,next_index:cursor,total:2,ready:cursor===2,done,score:done?1:null,notes:done?[{type:'reading',selected:'學校',selectedIndex:0,correct:'學校',correctIndex:0},{type:'speaking'}]:[]});
+ const state=()=>({ok:true,work_id:work,next_index:cursor,total:2,ready:cursor===2,done,score:done?1:null,notes:done?[{type:'reading',selected:'學校',selectedIndex:0,correct:'學校',correctIndex:0,reason:'正式評量不呈現逐題解析'},{type:'speaking'}]:[]});
  await p.route('**/*',async r=>{
   if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,site))return;
   const u=new URL(r.request().url());if(u.href===site)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
@@ -34,7 +34,7 @@ const items=[{type:'reading',stimulus:'小明今天到學校。',prompt:'小明�
  // The playback button is appended only after the student_state request returns.
  const oralStatus=p.locator('#student-item-feedback .exam-oral-status');
  try{
-  await p.locator('.exam-answer-receipt li').waitFor();assert.equal(await p.locator('.exam-answer-receipt li').count(),1);
+  await p.locator('.exam-answer-receipt li').waitFor();assert.equal(await p.locator('.exam-answer-receipt li').count(),1);assert.equal(await p.locator('.exam-answer-receipt li[data-result=correct]').count(),1);assert.equal(await p.locator('.exam-answer-reason').count(),0);
   assert.deepEqual(commits,[0,1]);assert(clip?.startsWith('data:audio/'));
   await p.getByRole('button',{name:'回放本次第 2 題的錄音',exact:true}).waitFor();
   assert.equal(await oralStatus.innerText(),'第 2 題：待教師評分');

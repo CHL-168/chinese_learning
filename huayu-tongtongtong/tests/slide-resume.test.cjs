@@ -1,7 +1,7 @@
 const A=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require('playwright');
 const html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'../launch.html'),'utf8');
 const fixture={title:'寒假計畫',level:'A2',tbcl:'3',goals:[],source:'',slides:[],study:[],exam:[]};
-const app='https://slides-isolated.test/', calls=[], faults=[], stored=new Map();
+const app='https://slides-isolated.test/', calls=[], faults=[], stored=new Map(),registered=new Map(),draftId='44444444-4444-4444-8444-444444444444';let draft=null,revision=0;
 let sectionBlocked=true, imageBlocked=false, imageCalls=0, rate=false, mode='retry';
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/RicAAAAASUVORK5CYII=';
 const {fixtureSlides}=require('./support/ppp-mock.cjs');
@@ -11,11 +11,10 @@ function slides(parameter){
 
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
- const p=await b.newPage({viewport:{width:390,height:850}});
- p.setDefaultTimeout(12000);p.on('pageerror',e=>faults.push(e.stack));p.on('dialog',d=>d.accept());
+ let p;
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
  try{
- await p.route('**/*', async r=>{
+ const fixtureRoute=async r=>{
   const x=r.request(),url=x.url(),path=new URL(url).pathname;
   if(url===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
   if(x.method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
@@ -31,6 +30,8 @@ function slides(parameter){
   else if(path.endsWith('_dashboard'))json={allowed:true,units:[{id:'frozen',title:fixture.title}],learners:[],links:[],work:[]};
   else if(path.endsWith('_reload'))json=fixture;
   else if(path.endsWith('_history'))json={classes:[],assignments:[],work:[]};
+  else if(path.endsWith('_material_library'))json={items:[]};
+  else if(path.endsWith('_material_packages'))json=[];
   else if(path.endsWith('/huayu-teaching-draft')){
    calls.push([body.phase.id,body.phase.slots.map(s=>s.id)]);
    if(rate){status=429;json={code:'teacher_limit',error:'已達用量上限'};}
@@ -39,11 +40,22 @@ function slides(parameter){
    }else json=slides(body);
   }
   else if(path.endsWith('_slide_image_storage_status'))json={ok:true,bucket:'huayu-slide-scenes',maxImageBytes:1048576,maxDraftBytes:16000000};
-  else if(path.endsWith('_slide_image_asset'))json={ok:true,id:body.p_id,path:body.p_path};
+  else if(path.endsWith('_slide_image_asset')){
+   if(body.p_action==='register'){registered.set(body.p_id,body.p_path);json={ok:true,id:body.p_id,path:body.p_path};}
+   else if(body.p_action==='resolve')json={ok:true,assets:body.p_ids.filter(id=>registered.has(id)).map(id=>({id,path:registered.get(id)}))};
+   else json={ok:true,assets:[]};
+  }
+  else if(path.endsWith('_prep_drafts')){
+   if(body.p_action==='save'){A.equal(body.p_revision,revision||null);A.equal(body.p_id,revision?draftId:null);draft=structuredClone(body.p_data);json={id:draftId,revision:++revision};}
+   else if(body.p_action==='read')json={id:draftId,revision,snapshot:draft};
+   else json={items:draft?[{id:draftId,title:'寒假計畫',step:4,revision}]:[]};
+  }
   else if(path.endsWith('/huayu-slide-media')){imageCalls++;status=imageBlocked?502:200;json=imageBlocked?{}:{image};}
   else if(path.endsWith('_save')||path.endsWith('_publish'))throw Error('unexpected write '+path);
   return r.fulfill({status,json,headers:cors});
- });
+ };
+ async function freshPage(){const page=await b.newPage({viewport:{width:390,height:850}});page.setDefaultTimeout(12000);page.on('pageerror',e=>faults.push(e.stack));page.on('dialog',d=>d.accept());await page.route('**/*',fixtureRoute);return page;}
+ p=await freshPage();
  async function login(){
   if(await p.locator('#who').isVisible()){await p.locator('#who').fill('test@example.test');await p.locator('#pass').fill('fake');await p.locator('#form button').click();}
   await p.locator('#prep-steps').waitFor();
@@ -69,13 +81,16 @@ function slides(parameter){
  A.match(await p.locator('#slide-feedback').innerText(),/篇章與表達/);
  const expected=(await p.evaluate(()=>draftCheckpointKey(unit)));
  A.equal(await p.evaluate(async k=>(await draftCheckpoint('read',k)).stages.filter(Boolean).length,expected),finishedPhases);
- await p.reload();await login();
+ A.equal(draft.unit.slideDraftCheckpoint.value.stages.filter(Boolean).length,finishedPhases,'validated phases were durably checkpointed before the service failure');
+ // Close the entire browser context: a new page has neither IndexedDB nor
+ // sessionStorage nor in-memory phases. Resume the existing private draft.
+ await p.close();p=await freshPage();await p.goto(app);await login();await p.locator('#prep-material-library').click();await p.getByRole('button',{name:'繼續備課',exact:true}).click();await p.waitForFunction(()=>unit?.slideDraftCheckpoint?.value?.stages?.length>0);
  const data=await p.evaluate(()=>({active,goals:goalRows(),planOK,step:prepAt,tbclApproved:!!tbclReview?.approved}));
  console.log('Restored form',data);
  await p.evaluate(()=>{prepShow(4,false)});
  sectionBlocked=false;imageBlocked=true;
  await p.locator('#generate').click();
- await p.waitForFunction(n=>unit.slides.length===n,expectedSlides,{timeout:42000});
+ await p.waitForFunction(n=>unit.slides.length===n&&!slideGenerationActive,expectedSlides,{timeout:42000});A.equal(draft.unit.slides.length,expectedSlides);A.equal(draft.unit.slideDraftCheckpoint,undefined);
  A.deepEqual(calls.map(x=>x[0]),['ppp-lex','ppp-lex','ppp-form','ppp-form','ppp-dialog','ppp-text','ppp-text','ppp-text','ppp-text','ppp-text']);
  A.equal(imageCalls,0,'text generation never calls image provider');
  await p.locator('[data-scene-phase="lex"] summary').click();
@@ -85,7 +100,7 @@ function slides(parameter){
  A.equal(imageCalls,2,'failed batch attempted both required scenes');
  imageBlocked=false;
  await p.getByRole('button',{name:'詞彙教學：續做這階段未完成的圖'}).click();
- await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-lex'&&(s.image||s.imageId)).length===n,lexCount);
+ await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-lex'&&(s.image||s.imageId)).length===n&&!sceneBatchRun,lexCount);
  A.equal(imageCalls,4,'retry both failed scenes; P1/P2 reuse one and P3 gets a new image');
  A.equal(await p.evaluate(()=>unit.slides.filter(s=>!!(s.image||s.imageId)).length),lexCount,'other stages are not charged');
  await p.reload();await login();
@@ -93,7 +108,7 @@ function slides(parameter){
  await p.evaluate(()=>{prepShow(4,false)});
  await p.locator('[data-scene-phase="form"] summary').click();
  await p.getByRole('button',{name:'句型教學：生成這階段的圖'}).click();
- await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n,formCount);
+ await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n&&!sceneBatchRun,formCount);
  A.equal(imageCalls,4,'same two images reused in a different phase without another AI request');
  A.equal(calls.length,10);
  if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();

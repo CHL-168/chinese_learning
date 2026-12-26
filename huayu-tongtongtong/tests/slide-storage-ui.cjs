@@ -15,7 +15,7 @@ const fixture={id:lessonId,title:'認識臺灣',source,sourceChecked:true,goals:
  const b=await chromium.launch({executablePath:process.env.HUAYU_CHROME||undefined,args:['--no-sandbox']});
  try{
  const ctx=await b.newContext({acceptDownloads:true}), errors=[], files=new Map(),meta=new Map(), posts=[], reads=[];
- let failRead=false, current=structuredClone(fixture), approved=structuredClone(fixture), draft=null, imageCalls=0;
+ let failRead=false, current=structuredClone(fixture), approved=structuredClone(fixture), draft=null, imageCalls=0, revision=0;
  await ctx.route('**/*',r=>r.abort());
  await ctx.route(origin,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
  await ctx.route('https://*.supabase.co/**',async r=>{
@@ -60,9 +60,9 @@ const fixture={id:lessonId,title:'認識臺灣',source,sourceChecked:true,goals:
     json={ok:true,assets:[...meta].map(([id,path])=>({id,path,uses:[{kind:'draft',title:'認識臺灣',slides:[1,2]}]}))};
    }
   }else if(op==='prep_drafts'){
-   if(args.p_action==='save'){draft=args.p_data;json={id:'44444444-4444-4444-8444-444444444444',revision:1}}
-   else if(args.p_action==='read')json={id:args.p_id,revision:1,snapshot:draft};
-   else json={items:draft?[{id:'44444444-4444-4444-8444-444444444444',title:'認識臺灣',step:4,revision:1}]:[]};
+   if(args.p_action==='save'){assert.equal(args.p_revision,revision||null);assert.equal(args.p_id,revision?'44444444-4444-4444-8444-444444444444':null);draft=structuredClone(args.p_data);json={id:'44444444-4444-4444-8444-444444444444',revision:++revision}}
+   else if(args.p_action==='read')json={id:args.p_id,revision,snapshot:draft};
+   else json={items:draft?[{id:'44444444-4444-4444-8444-444444444444',title:'認識臺灣',step:4,revision}]:[]};
   }else if(path.endsWith('/huayu-slide-media')){imageCalls++;json={image:legacy};}
   else if(op==='classroom_question'&&args.p_action==='read'){assert.equal(args.p_token,token);json={ok:true,title:approved.title,slides:approved.slides};}
   return r.fulfill({headers,json});
@@ -95,8 +95,11 @@ const fixture={id:lessonId,title:'認識臺灣',source,sourceChecked:true,goals:
  const batch=p.locator('[data-scene-phase="form"]');
  await batch.locator('summary').click();
  await batch.getByRole('button',{name:/句型教學：生成這階段/}).click();
- await p.waitForFunction(()=>unit?.slides[2].imageId);
+ await p.waitForFunction(()=>unit?.slides[2].imageId&&!sceneBatchRun);assert(draft.unit.slides[2].imageId);assert.equal(draft.unit.slides[2].imageId,await p.evaluate(()=>unit.slides[2].imageId));
  assert.equal(imageCalls,1);assert.equal(posts.length,2);
+ // A fresh tab has no sessionStorage or in-memory scene cache. Open the
+ // automatically checkpointed private draft before any manual save action.
+ const fresh=await ctx.newPage();fresh.on('pageerror',e=>errors.push(e.message));await fresh.goto(origin);await login(fresh);await fresh.locator('#prep-material-library').click();await fresh.getByRole('button',{name:'繼續備課',exact:true}).click();await fresh.waitForFunction(id=>unit.slides[2]?.imageId===id,draft.unit.slides[2].imageId);assert.equal(imageCalls,1);assert.equal(posts.length,2);await fresh.close();
  // Replacement is a new immutable object; a failed authenticated read must keep the prior UUID.
  await p.locator('#toggle-slide-edit').click();
  const details=p.locator('[data-scene-edit]');await details.locator('summary').click();

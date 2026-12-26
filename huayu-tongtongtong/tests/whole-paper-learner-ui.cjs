@@ -2,8 +2,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const site='https://whole-paper-fixture.test/launch.html',html=fs.readFileSync(__dirname+'/../launch.html','utf8');
 const invite='a'.repeat(64),work='10000000-0000-4000-8000-000000000001',uid='10000000-0000-4000-8000-000000000002';
 const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
-async function run(band){const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
- const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(6000);
+async function run(band,viewport){const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});try{
+ const page=await browser.newPage({viewport}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(6000);
  let cursor=0,done=false,groupCalls=0,singleCalls=0;
  const unique=band==='A',count=unique?5:4,opts=['甲','乙','丙','丁','戊','己'].slice(0,unique?6:4),items=Array.from({length:20},(_,i)=>({type:'reading',prompt:'閱讀題 '+(i+1),stimulus:'教材情境',options:i<count?(unique?opts:opts.map(z=>z+'（'+i+'）')):['甲','乙']}));
  const picks=unique?[5,1,2,3,4]:[1,1,1,1];
@@ -40,11 +40,12 @@ async function run(band){const browser=await chromium.launch({executablePath:pro
  await page.locator('#aom-interface-language').selectOption('zh-Hant');
  const layout=await page.locator('.exam-group-question').first().evaluate(f=>{const a=[...f.querySelectorAll('.option')].map(x=>x.getBoundingClientRect());return {vertical:a.every((r,i)=>i===0||r.top>=a[i-1].bottom-1),fits:document.documentElement.scrollWidth<=innerWidth,height:a.every(x=>x.height>=44)};});
  assert.deepEqual(layout,{vertical:true,fits:true,height:true});
+ const frame=await page.evaluate(()=>({scroll:document.documentElement.scrollHeight-innerHeight,footer:document.querySelector('#assessment-controls').getBoundingClientRect().bottom-innerHeight}));assert(frame.scroll<=1&&frame.footer<=1,JSON.stringify(frame));
  if(unique){for(let j=0;j<count;j++)await page.locator('[name=learner-matrix-'+j+'][value="5"]').check();await page.locator('#learner-matrix-next').click();await page.getByText(/每個選項只限使用一次。/).first().waitFor();assert.equal(groupCalls,0);}
  for(let j=0;j<count;j++)await page.locator('[name=learner-matrix-'+j+'][value="'+picks[j]+'"]').check();await page.locator('#learner-matrix-next').click();
  for(let i=count;i<20;i++){await page.getByRole('heading',{name:items[i].prompt,exact:true}).waitFor();await page.locator('[name=choice][value="1"]').check();await page.locator('#go').click();}
  await page.locator('#exam-submit').click();await page.getByRole('heading',{name:'結束考試，請查看評量結果',exact:true}).waitFor();await page.locator('#exam-view-result').click();await page.getByRole('heading',{name:'已交卷',exact:true}).waitFor();
  assert.equal(await page.locator('.exam-answer-receipt li').count(),20);assert.match(await page.locator('.exam-answer-receipt').textContent(),/我的答案：.*正確答案：/);assert.equal(await page.getByText('不要顯示逐題解析').count(),0);assert.equal(groupCalls,1);assert.equal(singleCalls,20-count);assert.equal(done,true);assert.deepEqual(errors,[]);
- console.log('PASS student Band '+band+': independent per-question vertical choices, atomic submission, elapsed display, five languages and forward-only final submission (mock requests).');
+ console.log('PASS student Band '+band+' '+viewport.width+'px: independent per-question vertical choices, atomic submission, elapsed display, five languages and forward-only final submission (mock requests).');
  }finally{await browser.close()}}
-(async()=>{await run('A');await run('B')})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(const viewport of [{width:390,height:844},{width:820,height:1180},{width:1440,height:900}]){await run('A',viewport);await run('B',viewport)}})().catch(e=>{console.error(e);process.exitCode=1});

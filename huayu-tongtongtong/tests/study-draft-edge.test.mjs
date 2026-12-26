@@ -145,3 +145,28 @@ test('extraneous duplicated transfer marker is normalized only for generated cyc
  const duplicate={...good,practice:'【情境問答】\n問：如果下雨，你會怎麼去公園？\n答：如果下雨，我就搭公車。\n問：如果下雨，你會怎麼樣去公園？\n答：如果下雨，我就搭公車。'};
  assert.equal(validateStudyResponse({study:[{...item,material:duplicate}]},req.data).reason,'pedagogy_cycle');
 });
+
+test('R6 task English and autonomous production travel in the same self-study call; old response remains compatible',async()=>{
+ const req={...base,studyKind:'task',studyUnitDesign:true},input=prepareStudyRequest(req);
+ assert.equal(input.data.studyUnitDesign,true);assert.match(input.system,/同一次 study 回應附 studyUnitAid/);
+ const aid={productionTask:'向同伴提出自己的交通安排。',productionInstructionEn:'Explain your travel arrangements to a partner.'};
+ const good={...item,studyUnitAid:aid};assert.deepEqual(validateStudyResponse({study:[good]},input.data).draft.study[0].studyUnitAid,aid);
+ assert.equal(validateStudyResponse({study:[{...good,studyUnitAid:{...aid,productionInstructionEn:'???'}}]},input.data).reason,'study_unit_instruction');
+ assert.equal(validateStudyResponse({study:[item]},input.data).reason,'study_unit_instruction');
+ assert.ok(validateStudyResponse({study:[item]},prepareStudyRequest({...base,studyKind:'task'}).data).draft);
+ let calls=0;const result=await generateStudyDraft(req,async(url,init)=>{calls++;const body=JSON.parse(init.body);assert.ok(body.response_format.json_schema.schema.properties.study.items.required.includes('studyUnitAid'));return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[good]})}}]})};},'mock',{});
+ assert.equal(result.status,200);assert.equal(calls,1);assert.deepEqual(result.body.draft.study[0].studyUnitAid,aid);
+});
+
+test('R8 depth uses one response for vocabulary in context, distinct collocations and evidence-based immediate checks; rejects omissions',async()=>{
+ const model=[{sp:'',zh:'小林要搭公車去公園。'},{sp:'',zh:'他先看公車的時間表。'}];
+ const request={...base,studyKind:'vocabulary',studyUnitDesign:true,studyDepth:1,studyUnitWords:['公車'],studyUnitModel:model};
+ const {data,system}=prepareStudyRequest(request);
+ assert.ok(data.depth);assert.match(system,/同場景連續操練/);assert.doesNotMatch(system,/客觀的原文順序題由系統/);
+ const aid={productionTask:'向同伴用「公車」說明去公園的交通安排。',productionInstructionEn:'Explain your transport plan to your partner using 公車.',words:[{w:'公車',py:'gōngchē',tr:'bus',meaning:'大家可以搭乘的公共交通車輛',collocations:['搭公車','公車站']}],modelLines:model,assessment:[{prompt:'小林先查什麼，才能知道什麼時候出發？',options:['公車時間表','公園門票','朋友的地址'],correct:0,feedback:'先查公車時間表才知道班車何時到。',wrongReasons:['','本文沒有提到門票。','朋友地址不能提供班車時間。'],targets:['公車'],evidence:'他先看公車的時間表。'}]};
+ const row={...item,studyUnitAid:aid},out=x=>validateStudyResponse({study:[{...row,studyUnitAid:x}]},data);
+ assert.equal(out(aid).draft.study[0].studyUnitAid.assessment[0].correct,0);
+ for(const x of [{...aid,words:[]},{...aid,words:[{...aid.words[0],tr:'???'}]},{...aid,words:[{...aid.words[0],collocations:['搭公車、公車站']}]},{...aid,modelLines:model.slice(1)},{...aid,assessment:[]},{...aid,assessment:[{...aid.assessment[0],evidence:'虛構資料'}]},{...aid,assessment:[{...aid.assessment[0],correct:6}]},{...aid,assessment:[{...aid.assessment[0],wrongReasons:['','','']}]},{...aid,assessment:[{...aid.assessment[0],targets:[]}]},{...aid,assessment:[{...aid.assessment[0],prompt:'接著是哪一句？'}]}])assert.equal(out(x).reason,'study_depth');
+ let calls=0;const r=await generateStudyDraft(request,async(url,init)=>{calls++;const b=JSON.parse(init.body);assert.ok(b.response_format.json_schema.schema.properties.study.items.properties.studyUnitAid.required.includes('assessment'));return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({study:[row]})}}]})};},'mock',{});
+ assert.equal(r.status,200);assert.equal(calls,1);
+});

@@ -2,16 +2,18 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
 const target='https://study-audio.test/',html=fs.readFileSync(process.argv[2]||require('node:path').join(__dirname,'..','launch.html'),'utf8');
 const wav=Buffer.alloc(8044);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);wav.fill(128,44);
 const sample='data:audio/wav;base64,'+wav.toString('base64');
+const azureMp3='data:audio/mpeg;base64,'+fs.readFileSync(require('node:path').join(__dirname,'../assets/listening-cue.mp3')).toString('base64');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
  try{
   const page=await b.newPage({viewport:{width:380,height:760}}),errors=[],dialogs=[],calls=[],saved=new Map(),files=new Map(),ids=new Map(),ledger=new Map();
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
-  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('dialog',d=>{dialogs.push(d.message());d.dismiss();});
-  let failure=true;
+  let failure=true,draft=null,revision=0;const draftId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   await page.route('**/*',async r=>{
    const req=r.request(),u=req.url();let json={ok:true};
    if(await require('./fixture-site-assets.cjs').serveSiteAssets(r,target))return;
+   if(u===target+'vendor/pinyin-pro-3.29.5.js')return r.fulfill({body:fs.readFileSync(require('node:path').join(__dirname,'../vendor/pinyin-pro-3.29.5.js')),contentType:'application/javascript'});
    if(u===target)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    if(req.method()==='OPTIONS')return r.fulfill({status:204,headers});
    if(u.includes('/auth/v1/token'))json={access_token:'fixture',user:{id:'11111111-1111-4111-8111-111111111111'}};
@@ -30,6 +32,7 @@ const sample='data:audio/wav;base64,'+wav.toString('base64');
     if(x.p_action==='register'){assert(files.has(x.p_path));ids.set(x.p_id,x.p_path);json={ok:true,id:x.p_id,path:x.p_path};}
     if(x.p_action==='resolve')json={ok:true,assets:x.p_ids.filter(id=>ids.has(id)).map(id=>({id,path:ids.get(id)}))};
    }
+   if(u.endsWith('_prep_drafts')){const x=req.postDataJSON();if(x.p_action==='save'){assert.equal(x.p_revision,revision||null);assert.equal(x.p_id,revision?draftId:null);draft=structuredClone(x.p_data);json={id:draftId,revision:++revision};}else if(x.p_action==='read')json={id:draftId,revision,snapshot:draft};else if(x.p_action==='list')json={items:[]};}
    if(u.endsWith('_study_audio_batch')){
     const x=req.postDataJSON(), key=x.p_scope;
     if(x.p_action!=='inspect')ledger.set(key,{found:true,state:x.p_action==='done'?'done':x.p_action==='pause'?'paused':'running',done:x.p_done,total:x.p_total});
@@ -42,7 +45,7 @@ const sample='data:audio/wav;base64,'+wav.toString('base64');
    if(u.endsWith('/huayu-azure-tts')){
     calls.push(req.postDataJSON().text);
     if(failure){failure=false;return r.fulfill({status:503,headers,json:{error:'測試：語音服務暫不可用'}});}
-    json={provider:'azure',audio:sample};
+    json={provider:'azure',audio:azureMp3,voices:[req.postDataJSON().voice==='male'?'zh-TW-YunJheNeural':'zh-TW-HsiaoChenNeural']};
    }
    return r.fulfill({json,headers});
   });

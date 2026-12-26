@@ -14,7 +14,7 @@ const uri='data:audio/wav;base64,'+wav.toString('base64');
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 try{
-let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
+const privateDraft=require('./fixture-prep-drafts.cjs')();let calls=0,images=0;const page=await browser.newPage({viewport:{width:1250,height:900}}),errors=[];
 page.setDefaultTimeout(5000);page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});page.on('dialog',d=>d.accept());
 await page.route('**/*',async r=>{
  const a=r.request().url();if(a===url)return r.fulfill({body:file,contentType:'text/html; charset=utf-8'});
@@ -57,6 +57,7 @@ await page.route('**/*',async r=>{
  if(a.endsWith('_history'))json={classes:[],assignments:[],work:[]};
  if(a.endsWith('_class_links'))json={links:[]};
  if(a.endsWith('_snapshot_list'))json=[];
+ if(a.endsWith('_prep_drafts'))json=privateDraft.respond(r.request().postDataJSON());
  return r.fulfill({json,headers:cors});
 });
 await page.goto(url);await page.locator('#who').fill('teacher@example.test');await page.locator('#pass').fill('fixture');await page.locator('#form button').click();await page.waitForSelector('#prep-steps',{state:'attached'});
@@ -86,7 +87,7 @@ const planned=await page.evaluate(()=>slideMethodBlueprint(unit.method,unit.minu
 await page.locator('#generate').click(); // Text generation is intentionally independent of images.
 await page.waitForFunction(()=>!busy,null,{timeout:90000});
 const got=await page.evaluate(()=>({n:unit.slides.length,minutes:unit.slides.reduce((a,s)=>a+s.lessonTiming.minutes,0),lex:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='lex')?.lessonPractice||{}).length,form:Object.values(unit.slides.find(s=>s.sourceLesson&&lessonTrack(s)==='form')?.lessonPractice||{}).length,enabled:unit.slides.flatMap(s=>Object.values(s.lessonPractice||{})).some(x=>x.enabled),leak:unit.slides.some(s=>A(s.lines).some(l=>/^[VG]\d+$/.test(l.sp))) }));
-console.log("Generation outcome",await page.locator("#slide-feedback").textContent(),calls);A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(got.minutes,planned.flatMap(x=>x.slots).reduce((n,s)=>n+s.minutes,0));A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
+console.log("Generation outcome",await page.locator("#slide-feedback").textContent(),calls);A.equal(got.n,planned.flatMap(x=>x.slots).length);A.equal(privateDraft.snapshot.unit.slides.length,got.n);A.equal(privateDraft.snapshot.unit.slideDraftCheckpoint,undefined);A.equal(privateDraft.revision,planned.length+2);A.equal(got.minutes,planned.flatMap(x=>x.slots).reduce((n,s)=>n+s.minutes,0));A.equal(got.lex,0);A.equal(got.form,0);A.ok(!got.enabled&&!got.leak);A.equal(calls,planned.filter(x=>x.id!=='ppp-cando').length);A.equal(images,0);
 A.equal(await page.locator('.book-practice-editor').count(),0);
 A.equal(await page.locator('.book-practice').count(),0);
 A.equal(await page.locator('#slide-stage').innerText().then(t=>t.includes('生成這一階段的延伸練習')||t.includes('延伸練習｜')),false);
