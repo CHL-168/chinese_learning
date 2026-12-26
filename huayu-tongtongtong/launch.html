@@ -357,15 +357,28 @@ body.exam .slide-guide,body.exam .study-language-settings,body.exam #demo-guide{
 @media(max-width:950px){.tbcl-overview-layout{grid-template-columns:minmax(0,1fr)}.tbcl-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tbcl-dashboard-body:has(.tbcl-evidence:not([hidden])){grid-template-columns:minmax(0,1fr)}.tbcl-dashboard .tbcl-evidence{position:static;max-height:48vh}.tbcl-dashboard-head{grid-template-columns:minmax(0,1fr)}.tbcl-dashboard-head button{justify-self:end;grid-row:1}}
 @media(max-width:500px){.tbcl-dashboard-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tbcl-panel{padding:.65rem}.tbcl-kpi-grid{gap:.4rem}.tbcl-kpi{padding:.6rem}.tbcl-dashboard-tabs button{flex:1 1 42%}.tbcl-phase-strip{grid-template-columns:1fr}.tbcl-level-row{grid-template-columns:minmax(3.25rem,auto) minmax(0,1fr) minmax(3.4rem,auto);gap:.3rem}.tbcl-goal-link{grid-template-columns:minmax(3rem,auto) minmax(0,1fr) minmax(5.5rem,auto)}.tbcl-chart-card{padding:.6rem}}
 .tbcl-analysis .tbcl-count{font-size:clamp(1.4rem,4vw,2.1rem);color:#154d44}.tbcl-heat{width:100%;border-collapse:collapse;margin:.75rem 0}.tbcl-heat :is(th,td){padding:.42rem .30rem;border-bottom:1px solid #d7e5de;text-align:left;overflow-wrap:anywhere}.tbcl-heat small{display:block;font-weight:400}.tbcl-heat button{min-height:44px;font-weight:700}.tbcl-heat [data-heat="1"]{background:#e4f3ed;color:#153b30}.tbcl-heat [data-heat="2"]{background:#bfe6d6;color:#143b31}.tbcl-heat [data-heat="3"]{background:#7ac4ae;color:#0c3128}.tbcl-heat [data-heat="4"]{background:#226d5c;color:white}.tbcl-analysis section.tile{margin:.45rem 0}.tbcl-evidence:not(:empty){background:#eef7f2;border-left:4px solid #32745c;padding:.6rem 1rem;margin:.7rem 0}.tbcl-evidence p{white-space:pre-wrap}.tbcl-heat-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}.tbcl-heat-scroll .tbcl-heat{min-width:580px}.tbcl-evidence ol{padding-inline-start:1.45rem}.tbcl-evidence li{border-bottom:1px solid #d7e5de;padding:.6rem 0}.tbcl-evidence li p{margin:.3rem 0}.tbcl-evidence li small{display:block;color:#405e53}.tbcl-evidence[hidden]{display:none}
-/* P0-1 login entry split and reviewer/guest read-only demo sandbox */
-.entry-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
-.entry-split>section,.entry-split>aside{min-width:0;border-radius:14px;padding:15px 16px;overflow-wrap:anywhere}
-.entry-split h2{font:750 1.18rem/1.3 Georgia,"Songti TC","Noto Serif TC",serif;margin:3px 0 7px;letter-spacing:.03em}
-.entry-split p,.entry-split li{font-size:.92rem;line-height:1.65;margin:0 0 8px}.entry-split ol{margin:0 0 8px;padding-left:1.3em}
-.demo-entry{background:var(--pine);color:#fff8e6;border:1px solid #173f35}.demo-entry .kicker{color:#e5c789}.demo-entry p{color:#e8efe6}
-.demo-entry .demo-cta{display:block;width:100%;min-height:48px;margin-top:6px;background:var(--orange);color:#1d2e28;font-size:1rem;border-radius:9px;white-space:normal}
-.student-guide{background:var(--cream);border:1px solid #d7c7a8;color:var(--ink)}.student-guide .kicker{color:#7a5523}
-.login-title{font:750 1.1rem/1.3 Georgia,"Songti TC","Noto Serif TC",serif;margin:16px 0 2px;color:var(--pine)}
+/* P0-1 login landing: one guest banner above two equally aligned account cards. */
+.login-landing .wrap{max-width:940px}
+.login-landing #app>.card{padding:clamp(18px,3.2vw,30px)}
+.login-landing #h{margin:0 0 5px;color:#1d4136;font-size:clamp(1.55rem,3.5vw,2.1rem);line-height:1.28;letter-spacing:.02em}
+.login-landing .login-intro{margin:0 0 20px;color:#526660;line-height:1.6}
+.entry-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;align-items:stretch}
+.entry-split>section,.entry-split>aside{min-width:0;border-radius:14px;padding:clamp(16px,2.6vw,23px);overflow-wrap:anywhere}
+.entry-split h2{font-size:1.24rem;font-weight:750;line-height:1.35;margin:0 0 10px;color:#1d4136}
+.entry-split p{font-size:.98rem;line-height:1.65;margin:0}
+.demo-entry{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;background:#1d4136;color:#fff8e6;border:1px solid #173f35}
+.entry-split .demo-entry p{font-size:1.1rem;font-weight:700;line-height:1.5;flex:1;min-width:0;color:#fff8e6}
+.demo-entry .demo-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;flex:0 1 auto;margin:0;padding:10px 24px;background:#eab86a;color:#1d2e28;font-size:1rem;border-radius:9px;white-space:normal;text-align:center;min-width:9.4rem}
+.demo-entry .demo-cta:focus-visible{outline-color:#fff8e6;outline-offset:4px}
+.login-account-card{display:flex;flex-direction:column;gap:0;min-width:0;border:1px solid #c5d4ca;background:#f8fbf8}
+.login-account-card.student-guide{background:#fff8e9;border-color:#d7c7a8}
+.login-account-card #form{display:flex;flex-direction:column;flex:1;gap:10px;margin:0;min-width:0}
+.login-account-card #form .field{margin:0;min-width:0;gap:5px;color:#3b5148}
+.login-account-card #form .field input{background:white}
+.login-account-card .login-card-action{display:flex;align-items:center;justify-content:center;text-align:center;margin-top:auto;min-height:48px;width:100%;font-size:1rem;white-space:normal;text-decoration:none;line-height:1.3;padding:10px 12px}
+.login-account-card .student-intro{margin:0 0 14px;color:#42574d}
+.login-account-card .login-card-footer{flex:none;min-height:3em;margin:9px 0 0;font-size:.82rem;line-height:1.4;color:#58665b}
+@media(max-width:760px){.entry-split>.demo-entry{grid-column:auto;align-items:stretch;flex-direction:column;gap:12px}.demo-entry .demo-cta{width:100%}.login-account-card .login-card-footer[aria-hidden]{display:none}.login-account-card .login-card-action{margin-top:8px}.login-account-card .login-card-footer{min-height:0}}
 body.demo-mode .wrap{max-width:1080px}body.demo-mode #app>.card{overflow-wrap:anywhere;min-width:0}
 .demo-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff1d6;border:1px solid #d9a85a;border-left:6px solid #b7741f;border-radius:12px;padding:11px 14px;margin:0 0 14px}
 .demo-banner p{margin:0;font-weight:800;color:#5c3a12;line-height:1.55;flex:1 1 260px;min-width:0}
@@ -1819,8 +1832,11 @@ function installClassQuestionLinkImport(anchor){
 }
 
 function login(){
- view(liveStudentEntry()?'學生登入':'教師登入',(liveStudentEntry()?'<p data-ui-key="studentLoginIntro">請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口。</p>':'<p data-ui-key="teacherLoginIntro">從教材、教學目標出發，建立互動簡報、自學與評量活動。</p>')+(liveStudentEntry()?'':loginEntrySplit())+'<form id="form">'+field('who',liveStudentEntry()?'<span data-ui-key="studentID">學生代號</span>':'<span data-ui-key="email">電子郵件</span>',liveStudentEntry()?'text':'email')+field('pass','<span data-ui-key="password">密碼</span>','password')+'<button class="primary" data-ui-key="login">登入</button></form>');
- $('h').dataset.uiKey=liveStudentEntry()?'student':'teacher';
+ const isStudent=liveStudentEntry();
+ const form='<form id="form">'+field('who',isStudent?'<span data-ui-key="studentID">學生代號</span>':'<span data-ui-key="email">電子郵件</span>',isStudent?'text':'email')+field('pass','<span data-ui-key="password">密碼</span>','password')+'<button class="primary'+(isStudent?'':' login-card-action')+'" data-ui-key="login">登入</button></form>';
+ if(isStudent)view('學生登入','<p data-ui-key="studentLoginIntro">請使用老師發給你的固定學生帳號與密碼。班級 QR Code 只提供活動入口。</p>'+form);
+ else view('登入與示範','<p class="login-intro" data-ui-key="loginLandingIntro">建立互動簡報、自學與評量活動。</p>'+loginEntrySplit(form),'login-landing');
+ $('h').dataset.uiKey=isStudent?'student':'loginLandingTitle';
  $('who').required=$('pass').required=true;$('who').autocomplete='username';$('pass').autocomplete='current-password';
  if(!liveStudentEntry())on('demo-enter-btn',demoEnter);
  $('form').onsubmit=e=>{e.preventDefault();work('正在登入…',async()=>{const u=$('who').value.trim().toLowerCase(),p=$('pass').value;if(liveStudentEntry()&&!/^h[a-f0-9]{15}$/.test(u))throw Error('請輸入老師給的學生代號');let r;try{r=await req('/auth/v1/token?grant_type=password',{email:liveStudentEntry()?u+'@students.pilot.test':u,password:p},false)}catch(e){if(liveStudentEntry()&&[400,401,403].includes(e?.status))throw Error('學生帳號或密碼不符。請核對老師提供的固定帳密。');throw e}if(!r?.access_token)throw Error('無法登入');jwt=r.access_token;if((courseHomeEntry||currentCourseHomeRoute())&&!invite){try{await openCourseHome();}catch(e){jwt='';throw e;}return;}if(liveKey){await classQuestionOpen();showFixedStudentLogout();return}if(invite){const session=await api('open',{p_token:invite});if(!session){jwt='';throw Error('沒有這項活動的權限，或連結已關閉')}student(session);showFixedStudentLogout()}else{const d=await api('dashboard');if(!d.allowed){jwt='';throw Error('需要教師權限')}teacher(await withHistory(d),r.user?.id||u)}})};
@@ -1836,9 +1852,10 @@ function enterPublishedB1(){
 /* P0-1 reviewer/guest demo sandbox: begin.
    Read-only and front-end only: no backend request helpers, no network APIs, no browser storage, no paid AI/TTS.
    Optional reading aloud uses the browser's own window.speechSynthesis with a text fallback. */
-function loginEntrySplit(){
- return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-entry-title"><p class="kicker" data-ui-key="guestKicker">免登入體驗</p><h2 id="demo-entry-title">評審／訪客示範模式</h2><p data-ui-key="guestIntro">不需帳號，直接體驗同一課的完整版簡報、完整版自學與 20 題學習評量。全程使用內建範例，不寫入正式資料。</p><button type="button" id="demo-enter-btn" class="primary demo-cta">免登入體驗：評審／訪客示範模式</button></section>'
- +'<aside class="student-guide" id="student-guide" aria-labelledby="student-guide-title"><p class="kicker" data-ui-key="studentKicker">學生由此進</p><h2 id="student-guide-title">我是學生，要從哪裡進？</h2><p data-ui-key="studentGuideIntro">使用老師提供的固定帳號與密碼，直接查看所有已開放的單元。</p><p><a class="primary" href="#courses=1">學生登入｜我的課程</a></p><ol><li data-ui-key="studentGuide1">使用老師提供的固定學生帳號與密碼登入「我的課程」。</li><li data-ui-key="studentGuide2">班級 QR Code 或連結只提供活動入口，不取代學生登入。依老師指示使用同一組帳密。</li><li data-ui-key="studentGuide3">已完成或暫存的活動，可用同一組帳密回到「我的課程」接續。</li></ol><p data-ui-key="studentGuideHelp">找不到連結或 QR Code，請直接問任課老師。</p></aside></div><h2 class="login-title" data-ui-key="teacherAccount">教師帳號登入</h2>';
+function loginEntrySplit(teacherForm=''){
+ return '<div class="entry-split"><section class="demo-entry" aria-labelledby="demo-enter-btn"><p data-ui-key="loginDemoIntro">免帳號體驗完整簡報、自學與 20 題評量。</p><button type="button" id="demo-enter-btn" class="primary demo-cta" data-ui-key="loginDemoCTA">免登入體驗</button></section>'
+ +'<section class="login-account-card teacher-login-card" aria-labelledby="teacher-login-title"><h2 id="teacher-login-title" data-ui-key="teacher">教師登入</h2>'+teacherForm+'<div class="login-card-footer" aria-hidden="true"></div></section>'
+ +'<aside class="login-account-card student-guide" id="student-guide" aria-labelledby="student-guide-title"><h2 id="student-guide-title" data-ui-key="student">學生登入</h2><p class="student-intro" data-ui-key="loginStudentIntro">使用老師提供的帳號與密碼，進入課程或接續進度。</p><a class="primary login-card-action" href="#courses=1" data-ui-key="loginStudentCTA">學生登入｜我的課程</a><p class="login-card-footer" data-ui-key="loginStudentHelp">找不到連結或帳密，請洽任課老師。</p></aside></div>';
 }
 const DEMO_LESSON={
  title:'週末去哪裡',level:'A2',tbcl:'3',band:'A',
