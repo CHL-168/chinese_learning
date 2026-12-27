@@ -66,8 +66,10 @@ async function run(browser, viewport){
  await page.locator('#slide-outline-wide').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'wide');
  await page.locator('#slide-present-toggle').click();
- assert.equal(await page.locator('#slide-viewer').evaluate(el=>el.classList.contains('deck-present')),true);
- await page.locator('#slide-present-toggle').click();
+ const fullPreview=page.locator('#classroom-presenter');await fullPreview.waitFor();
+ assert.equal(await fullPreview.locator('.classroom-shell').evaluate(el=>el.classList.contains('classroom-clean-projection')),true);
+ assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('slide-presenting')),false);
+ await fullPreview.locator('[data-class-close]').click();
  const beforeKey=await page.evaluate(()=>deckIndex);
  await page.locator('#slide-stage').click();
  await page.keyboard.press('ArrowRight');
@@ -146,7 +148,8 @@ async function run(browser, viewport){
  const tools=page.locator('#slide-teacher-tools');
  if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  const guide=page.locator('#slide-teacher-guide');
- await guide.locator('summary').click();
+ assert(await guide.isVisible());
+ assert.match(await guide.innerText(),/教師如何引導/);
  assert.match(await guide.innerText(),/引導語/);
  await page.locator('.slide-guide summary').click();
  await page.locator('[data-slide-guide-mode="tr"]').selectOption('en');

@@ -297,3 +297,35 @@ test('R9.1 extension dialogue checkpoints turns without questions; fixed-ID comp
  assert.equal(out({comprehensionQA:{first,second},lines:turns},next).diagnostic.reason,'dialogue_comprehension_shape');
  assert.equal(readInput({...b,phase:{...b.phase,dialogueBlock:'comprehension'}}),null,'cannot ask comprehension without verified turns and scene');
 });
+
+test('latest server prompt applies all three teacher-selected teaching methods to each module and 3P slot, independent of arbitrary client instruction',()=>{
+ const methods=['構式型','溝通型','任務型'],ids=['ppp-lex','ppp-form','ppp-dialog','ppp-text'];
+ // The client preview and server-owned method contract must stay synchronized.
+ const html=readFileSync(new URL('../launch.html',import.meta.url),'utf8');
+ const frontMatrix=new Function(html.slice(html.indexOf('const CLASSROOM_METHOD_STEPS='),html.indexOf('const CLASSROOM_CONTENT_INSTRUCTION='))+'return CLASSROOM_METHOD_STEPS;')();
+ for(const id of ids)for(let step=1;step<=3;step++){
+  const prompts=methods.map(method=>{
+   const body=request(id,[slot(step,'共同的活動（不可作為方法替代）')]);body.method=method;
+   Object.assign(body.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,sceneAnchor:'兩位同伴在圖書館門口討論週末見面的時間。'});
+   const req=readInput(body);assert.ok(req,id+' P'+step+' '+method);
+   const {prompt,schema}=makePrompt(req);assert(prompt.includes('本課教師選定教學法：'+method));assert(prompt.includes(frontMatrix[method][id][step-1]));
+   assert.match(prompt,/P2 同原情境，P3 新／平行情境，不預先顯示答案/);
+   assert.match(prompt,/不可只寫方法名稱或改標題/);
+   if(step===3){const p=schema.properties.slidesBySlot.properties.s3.properties;assert(!Object.hasOwn(p,'lines'));assert(!Object.hasOwn(p,'vocab'));}
+   return prompt;
+  });
+  assert.equal(new Set(prompts).size,3,id+' P'+step);
+ }
+});
+test('language review takes task-only literal targets and lexical aid kinds without changing older exact field response',()=>{
+ const body={action:'slide_language_review',level:'A2',title:'英文輔助',body:'必要語言輔助',fields:[
+  {id:'aid-1',text:'運用「不論……都……」說明情況。',needPy:false,needTr:true,aidKind:'task',targets:['不論……都……']},
+  {id:'aid-2',text:'公園',needPy:true,needTr:true,aidKind:'vocab'},
+  {id:'legacy',text:'星期六去公園。',needPy:true,needTr:true}
+ ],translationLanguage:'en'};
+ const req=readInput(body);assert.ok(req);assert.deepEqual(req.fields[0].targets,['不論……都……']);assert.equal(req.fields[1].aidKind,'vocab');assert.equal(req.fields[2].aidKind,undefined);
+ assert.match(makePrompt(req).prompt,/Keep every literal item in that field’s targets unchanged/);
+ const res=shapeOutput({fieldsById:{'aid-1':{py:'oops',tr:'Use 「不論……都……」 to describe the situation.'},'aid-2':{py:'gōngyuán',tr:'park'},legacy:{py:'xīngqīliù qù gōngyuán',tr:'Go to the park on Saturday.'}},questions:[]},req);
+ assert.deepEqual(res.fields[0],{id:'aid-1',text:body.fields[0].text,py:'',tr:'Use 「不論……都……」 to describe the situation.'});
+ for(const targets of [['不論都'],['不論……都……','不論……都……'],['不存在']])assert.equal(readInput({...body,fields:[{...body.fields[0],targets}]}),null);
+});

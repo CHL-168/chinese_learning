@@ -507,6 +507,19 @@
   // Selector- and source-specific operational strings; no text scanning in learning
   // content or user-entered fields. Match only direct text nodes of known UI elements.
   const interfaceRows = [
+  ["#goal-confirm-title", "必要確認", "Required confirmation", "Xác nhận bắt buộc", "Konfirmasi wajib", "必須確認"],
+  ["#approval-hint", "尚未確認。請先核對教材、程度與教學目標，再勾選。", "Not confirmed. Review the material, level and teaching goals, then check the box.", "Chưa xác nhận. Kiểm tra tài liệu, cấp độ và mục tiêu giảng dạy, rồi đánh dấu.", "Belum dikonfirmasi. Periksa materi, level, dan tujuan mengajar, lalu centang.", "未確認です。教材・レベル・指導目標を確認し、チェックしてください。"],
+  ["#approval-hint", "已確認，可以繼續教學策略。", "Confirmed. Continue to teaching strategy.", "Đã xác nhận. Tiếp tục chiến lược giảng dạy.", "Sudah dikonfirmasi. Lanjutkan ke strategi pengajaran.", "確認済みです。指導方略に進めます。"],
+  ["#approval-hint", "請先勾選「已核對教材及目標」，才能繼續。", "Check the material and goals confirmation before continuing.", "Hãy xác nhận đã kiểm tra tài liệu và mục tiêu trước khi tiếp tục.", "Centang konfirmasi materi dan tujuan sebelum melanjutkan.", "教材と目標の確認にチェックしてから進んでください。"],
+  ["#prep-pace .prep-plan h4", "教學流程", "Teaching sequence", "Quy trình giảng dạy", "Alur pengajaran", "指導の流れ"],
+  ["#prep-lesson-plan .prep-plan h4", "完整教案（不投影）", "Full lesson plan (not projected)", "Giáo án đầy đủ (không chiếu)", "Rencana pelajaran lengkap (tidak diproyeksikan)", "完全な授業指導案（投影しない）"],
+  ["#open-full-lesson-plan", "查看完整教案", "View full lesson plan", "Xem giáo án đầy đủ", "Lihat rencana pelajaran lengkap", "完全な授業指導案を見る"],
+  ["#slide-teacher-guide h5,#full-lesson-plan-dialog h5", "教師如何引導", "Teacher guidance", "Cách giáo viên hướng dẫn", "Cara guru membimbing", "教師の働きかけ"],
+  ["#slide-teacher-guide h5,#full-lesson-plan-dialog h5", "學生如何回應", "Student response", "Cách học viên đáp lại", "Respons siswa", "学習者の応答"],
+  ["#slide-teacher-guide h5,#full-lesson-plan-dialog h5", "參考回答", "Sample response", "Câu trả lời tham khảo", "Contoh jawaban", "参考回答"],
+  ["#slide-teacher-tools summary", "頁面管理與其他工具", "Page management and other tools", "Quản lý trang và công cụ khác", "Kelola halaman dan alat lain", "ページ管理とその他のツール"],
+  ["#full-lesson-plan-dialog button", "下載教案（HTML）", "Download lesson plan (HTML)", "Tải giáo án (HTML)", "Unduh rencana pelajaran (HTML)", "指導案をダウンロード（HTML）"],
+  ["#full-lesson-plan-dialog button", "返回簡報", "Return to slides", "Quay lại bài giảng", "Kembali ke slide", "スライドに戻る"],
   ["[data-prep-draft-resume]", "繼續核對教材", "Continue reviewing material", "Tiếp tục kiểm tra tài liệu", "Lanjutkan pemeriksaan materi", "教材の確認を続ける"],
   ["[data-prep-draft-resume]", "繼續備課", "Continue planning", "Tiếp tục soạn bài", "Lanjutkan persiapan", "授業準備を続ける"],
   [".prep-draft-management summary", "草稿管理", "Manage draft", "Quản lý bản nháp", "Kelola draf", "下書きの管理"],

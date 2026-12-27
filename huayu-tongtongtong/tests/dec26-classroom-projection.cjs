@@ -42,7 +42,7 @@ async function run(browser,size){
  assert.deepEqual(enlarged,{...originalImage,fit:'contain'});await p.keyboard.press('ArrowRight');assert.equal(await jump.inputValue(),posBefore);
  if(process.env.HUAYU_PROSE_SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.HUAYU_PROSE_SCREENSHOT_DIR,'zoom-'+size.width+'.png')});
  await p.keyboard.press('Escape');await zoomDialog.waitFor({state:'detached'});assert.equal(await jump.inputValue(),posBefore);assert.equal(await d.locator('[data-answer-content]:visible').count(),answersCount);assert(await zoom.evaluate(e=>e===document.activeElement));
- await d.locator('[data-class-full]').click();await zoom.click();await zoomDialog.waitFor();await zoomDialog.locator('[data-class-image-zoom-close]').click();await zoomDialog.waitFor({state:'detached'});assert.equal(await jump.inputValue(),posBefore);assert.equal(await d.locator('[data-answer-content]:visible').count(),answersCount);await d.locator('[data-class-full]').click();
+ await d.locator('[data-class-full]').click();await img.click();await zoomDialog.waitFor();await zoomDialog.locator('[data-class-image-zoom-close]').click();await zoomDialog.waitFor({state:'detached'});assert.equal(await jump.inputValue(),posBefore);assert.equal(await d.locator('[data-answer-content]:visible').count(),answersCount);await d.locator('[data-class-full]').click();
  for(const control of await d.locator('[data-class-answer]').all())if(await control.getAttribute('aria-expanded')==='true')await control.click();
  // Cover the no-picture case explicitly: no inert magnifier may be present.
  const blankIndex=lesson.slides.findIndex(s=>!s.imageId&&!s.image);await jump.selectOption(String(blankIndex));assert.equal(await d.locator('[data-class-image-zoom]').count(),0);
@@ -212,7 +212,7 @@ async function run(browser,size){
  assert.equal(await standalone.locator('main section:visible .slide-guide').count(),0);
  for(const control of await standalone.locator('[data-class-answer]').all())await control.click();
  assert((await readExport()).every(x=>x.height===initialExport[0].height&&x.font===initialExport[0].font));
- await standalone.locator('[data-class-image-zoom]').click();await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor();await standalone.keyboard.press('Escape');await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor({state:'detached'});
+ await standalone.locator('main section:visible .deck-scene img').click();await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor();await standalone.keyboard.press('Escape');await standalone.locator('.classroom-image-zoom-dialog[open]').waitFor({state:'detached'});
  assert.equal(await standalone.locator('[data-answer-content]:visible').count(),answersCount);
  const sourceExport=await p.evaluate(i=>deckExport('離線篇章驗收',[structuredClone(publicB1Guest.slides[i])],0),articleIndex);await standalone.setContent(sourceExport);
  assert.equal(await standalone.locator('[data-source-sentence]').count(),12);assert.equal(await standalone.locator('[data-map-nodes]').isVisible(),false);await standalone.locator('[data-task-en-toggle]').click();assert.equal(await standalone.locator('[data-task-en-content]').innerText(),lesson.slides[articleIndex].studentTaskEn);await standalone.locator('[data-task-en-toggle]').click();

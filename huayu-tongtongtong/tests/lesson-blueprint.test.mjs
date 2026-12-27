@@ -257,3 +257,23 @@ test('latest P3 requires explicit visual description then autonomous transfer, n
   assert.match(a.classroomDesignIssue(phase,[intro,practice,{...prod,studentTask:task}]),/先描述圖再延伸/);
  }
 });
+
+test('selected methods change concrete content-only activities but never change the accepted material or common 3P structure',()=>{
+ const a=loadFns(),dialog=[{sp:'甲',zh:'星期六去公園嗎？'},{sp:'乙',zh:'如果下雨，我們就去圖書館。'}],text=['小王想坐公車去公園。','如果下雨，他就去圖書館。'].map(zh=>({sp:'',zh}));
+ const scope={active:{dialog:true,text:true},groups:[{targets:['公園','公車'],context:[text[0].zh]}],grammar:['如果……就……'],sourceBatches:{dialog:[dialog],text:[text.slice(0,1),text.slice(1)]},worksheet:[],vocabExamples:[],grammarExamples:[]};
+ const methods=['構式型','溝通型','任務型'],plans=methods.map(m=>a.scopedPppBlueprint(m,null,['能調整週末安排'],scope));
+ const inventory=plan=>plan.map(p=>({id:p.id,targets:p.targets,slots:p.slots.map(({kind,originalLines,sourceOnly})=>({kind,originalLines,sourceOnly}))}));
+ for(const plan of plans){assert.deepEqual(JSON.parse(JSON.stringify(inventory(plan))),JSON.parse(JSON.stringify(inventory(plans[0]))));assert.ok(plan.every(p=>p.id!=='ppp-cando'));for(const p of plan)for(const s of p.slots){assert(s.teacherStep&&s.teacherStep.length<=70);if(!s.sourceOnly)assert(s.action.startsWith(s.teacherStep));}}
+ for(const id of ['ppp-lex','ppp-form','ppp-dialog','ppp-text']){
+  const selected=plans.map(p=>p.find(x=>x.id===id&&!x.integrated));
+  assert.equal(new Set(selected.map(p=>p.instruction)).size,3,id+' must have distinct phase rules as well as slot operations');
+  for(const phase of selected){const p3=phase.slots.find(s=>s.kind===2&&!s.sourceOnly);assert(phase.instruction.includes('P3 '+p3.teacherStep));}
+ }
+ for(const id of ['ppp-lex','ppp-form','ppp-dialog','ppp-text'])for(let kind=0;kind<3;kind++){
+  const steps=plans.map(p=>p.find(x=>x.id===id&&!x.integrated).slots.find(s=>s.kind===kind&&!s.sourceOnly&&(id!=='ppp-text'||kind!==0||s.readingComprehension)).teacherStep);
+  assert.equal(new Set(steps).size,3,id+' P'+(kind+1)+' must have different teacher operations');
+ }
+ assert(plans[0].find(p=>p.id==='ppp-form').slots[0].teacherStep.includes('形式與功能'));
+ assert(plans[1].find(p=>p.id==='ppp-dialog').slots[2].teacherStep.includes('澄清'));
+ assert(plans[2].find(p=>p.id==='ppp-form').slots[2].teacherStep.includes('方案'));
+});
