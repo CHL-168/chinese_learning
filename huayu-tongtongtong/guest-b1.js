@@ -25,18 +25,22 @@ async function publicB1Asset(id,mime,signal){
  if(b.byteLength!==a.bytes)throw Error('示範素材不完整。');
  return new Promise((resolve,reject)=>{const rr=new FileReader();rr.onerror=reject;rr.onload=()=>resolve(rr.result);rr.readAsDataURL(new Blob([b],{type:a.mime}));});
 }
-function publicB1Exit(){publicB1Guest=null;demoExit()}
+function publicB1FeatureEntry(){const feature=new URLSearchParams(location.search).get('demo-feature');return ['overview','deck','study','analysis'].includes(feature)?feature:''}
+function publicB1Exit(){
+ if(publicB1FeatureEntry()){window.close();status('請關閉此示範分頁，返回原本的工作台或導覽。');return;}
+ publicB1Guest=null;demoExit()
+}
 function publicB1Back(){publicB1Menu()}
 function publicB1Return(){const b=document.createElement('button');b.type='button';b.textContent='返回示範總覽';b.id='public-b1-return';b.onclick=publicB1Back;document.querySelector('#app article')?.prepend(b)}
 async function publicB1Enter(){
  view('華語通通通｜新版公開示範','<p role="status">正在讀取《現代社會與科技》完整版…</p>','demo-mode');
- try{publicB1Guest=await publicB1Load();publicB1Menu()}
- catch(e){view('公開示範暫無法開啟','<p role="alert">'+Q(e.message)+'</p>'+button('public-demo-retry','重試新版')+button('public-demo-exit','返回登入'),'demo-mode');on('public-demo-retry',publicB1Enter);on('public-demo-exit',publicB1Exit);}
+ try{publicB1Guest=await publicB1Load();publicB1Menu();const feature=publicB1FeatureEntry();if(feature&&feature!=='overview')$('public-b1-'+feature)?.click()}
+ catch(e){view('公開示範暫無法開啟','<p role="alert">'+Q(e.message)+'</p>'+button('public-demo-retry','重試新版')+button('public-demo-exit',publicB1FeatureEntry()?'關閉示範，返回原頁':'返回登入'),'demo-mode');on('public-demo-retry',publicB1Enter);on('public-demo-exit',publicB1Exit);}
 }
 function publicB1Menu(){
  const d=publicB1Guest;if(!d)return publicB1Enter();
  document.querySelectorAll('audio,video').forEach(a=>a.pause());
- view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p>'+(d.studyAudioStatus?.requiredPending?'<p role="status">新版自學部分新音檔待補，目前只播放已核對的音檔。</p>':'')+'<button id="public-demo-exit">返回登入</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>'+Q(d.title)+'</h2><div id="public-b1-material-source"></div><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報',d.slides.length+' 張'],['study','學生自學',d.study.length+' 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
+ view('現代社會與科技｜B1 完整示範','<div class="demo-banner" role="note"><p>免登入體驗，公開教材與媒體；學習紀錄只在目前分頁，不寫入正式資料。</p>'+(d.studyAudioStatus?.requiredPending?'<p role="status">新版自學部分新音檔待補，目前只播放已核對的音檔。</p>':'')+'<button id="public-demo-exit">'+(publicB1FeatureEntry()?'關閉示範，返回原頁':'返回登入')+'</button></div><section class="demo-card"><p class="kicker">TBCL 第四級｜Band B1</p><h2>'+Q(d.title)+'</h2><div id="public-b1-material-source"></div><ol>'+d.goals.map(x=>'<li>'+Q(x)+'</li>').join('')+'</ol><div class="public-b1-grid">'+[['deck','課堂簡報',d.slides.length+' 張'],['study','學生自學',d.study.length+' 組學習與情境互動'],['exam','學習評量','20 題｜閱讀 9・聽力 9・口語 2'],['analysis','TBCL 學習分析','三環節詞彙與語法點複現'],['guide','設計理念與使用說明','完整教材・TBCL・教學設計']].map(([id,name,n])=>'<button class="demo-card" id="public-b1-'+id+'"><b>'+name+'</b><span>'+n+'</span></button>').join('')+'</div></section>','demo-mode');
  const attribution=materialSourceBadge(d.sourceAttribution,'public-b1-source-dialog');if(attribution)$('public-b1-material-source')?.append(attribution);
  on('public-demo-exit',publicB1Exit);on('public-b1-deck',()=>openClassroomPresenter({slides:d.slides,guest:true}));on('public-b1-study',()=>student({kind:'study',title:d.title,level:d.level,goals:d.goals,reader:d.reader,items:d.study,sourceAttribution:d.sourceAttribution},{preview:true,guestDemo:true,onClose:publicB1Back}));
  on('public-b1-exam',async()=>{try{
