@@ -567,3 +567,43 @@ test('piggyback start and last block use only the already-gated paid request; le
  const before=paid.length,recovery=await call('assemble',{studyBlockHash:hash,studyBlockParts:parts});
  assert.equal(recovery.status,200);assert.deepEqual(recovery.body.draft,last.body.draft);assert.equal(paid.length,before);
 });
+
+test('modular practice transfer explicitly contrasts approved questions, rejects exact and near copies without retry, then preserves approved inputs',async()=>{
+ const fixed={taskZh:'向同伴說明如何找到入口。',instructionEn:'Explain to a partner how to find the entrance.'};
+ const req={...structuredRequest,studyFixedProduction:fixed,studySourceRevision:'synthetic-original'};
+ const make=material=>({prompt:'請說明如何去服務臺。',hint:'先看方向。',example:'先看入口的指示牌。',stimulus:'書市入口有服務臺。',options:[],material,sourceEvidenceId:Object.keys(prepareStudyRequest(req).data.sourceAnchors)[0]});
+ let paid=[];
+ const fetch=material=>async(_,init)=>{
+  const b=JSON.parse(init.body),input=JSON.parse(b.messages[1].content);paid.push(input.block);
+  assert.equal(b.response_format.json_schema.strict,true);
+  assert.deepEqual(input.parallelContrast.approvedMainQA,teacherMain);
+  assert.equal(input.parallelContrast.mainScene,req.studyMainScene);
+  assert.deepEqual(Object.keys(input.parallelContrast.sceneSlots),['person','place','purpose']);
+  assert.deepEqual(Object.keys(input.parallelContrast.questionFunction),['informationGap','answerAction']);
+  assert.deepEqual(input.parallelContrast.approvedProduction,fixed);
+  assert.deepEqual(input.unitModel,structuredModel);
+  assert.deepEqual(input.unitWords,threeWords);
+  assert.equal(input.source,structuredSource);
+  const props=b.response_format.json_schema.schema.properties.value.properties;
+  assert.equal(props.modelLines,undefined);assert.equal(props.material.properties.mainQA,undefined);
+  assert.match(b.messages[0].content,/任何近似複製都先重寫/);
+  assert.match(b.messages[0].content,/不能沿用相同的問句/);
+  return envelope({value:make(material)});
+ };
+ const call=(material)=>generateStudyDraft({...req,studyBlock:'practice',studyBlockPiggyback:true},fetch(material),'mock',{});
+ // Identical question with a changed answer is not a transfer activity.
+ const exact=await call({...newMaterial,parallelQA:[{question:teacherMain[0].question,answer:'她先到車站買車票。'}]});
+ assert.equal(exact.status,422);assert.equal(exact.body.block,'practice');assert.equal(exact.body.detail,'cross_scene_duplicate');assert.match(exact.body.hint,/不同資訊/);
+ assert.ok(!JSON.stringify(exact.body).includes(teacherMain[0].question));
+ assert.ok(!JSON.stringify(exact.body).includes(structuredSource));
+ assert.ok(!JSON.stringify(exact.body).includes(fixed.taskZh));
+ assert.equal(exact.body.studyBlock,undefined);assert.equal(exact.body.studyBlockPlan,undefined);assert.equal(exact.body.draft,undefined);assert.deepEqual(paid,['practice']);
+ // Minimal question/answer padding must remain a near-copy rejection.
+ const near=await call({...newMaterial,parallelQA:[{question:'她到服務臺做什麼呢？',answer:'她買車票，準備去市區。'}]});
+ assert.equal(near.status,422);assert.equal(near.body.detail,'cross_scene_duplicate');assert.equal(near.body.studyBlock,undefined);assert.deepEqual(paid,['practice','practice']);
+ // New destination and purpose ask a meaningful new question while retaining the target.
+ const valid=await call(newMaterial);
+ assert.equal(valid.status,200,JSON.stringify(valid.body));assert.equal(valid.body.studyBlock.key,'practice');assert.equal(valid.body.studyBlockFixed.key,'production');
+ assert.deepEqual(valid.body.studyBlock.raw.material,newMaterial);assert.deepEqual(valid.body.studyBlockFixed.raw,{targetTerms:[]});assert.equal(valid.body.draft,undefined);
+ assert.deepEqual(paid,['practice','practice','practice']);
+});

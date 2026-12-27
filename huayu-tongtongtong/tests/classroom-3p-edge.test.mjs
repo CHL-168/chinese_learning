@@ -274,3 +274,26 @@ test('split lexical P1 canonicalizes exact confirmed targets and rejects renamed
  assert.equal(out({...legacy,vocab:[{w:'車站'},{w:'搭公車'}]}).diagnostic.reason,'vocabulary_target_changed');
  assert.equal(out({...legacy,vocab:[...legacy.vocab,{w:'公園'}]}).diagnostic.reason,'vocabulary_target_changed');
 });
+
+test('R9.1 extension dialogue checkpoints turns without questions; fixed-ID comprehension reconstructs exact quotes and refuses forged or unsupported evidence',()=>{
+ const b=request('ppp-dialog',[slot(1)]);Object.assign(b.phase,{designRevision:2,pedagogyRevision:3,assistanceRevision:1,extensionDialogue:true,blockRevision:1,dialogueBlock:'turns'});
+ const turns=[{sp:'甲',zh:'你星期五能來嗎？'},{sp:'乙',zh:'不能，因為我要上課。'},{sp:'甲',zh:'那改星期六上午九點。'},{sp:'乙',zh:'好，我在門口等你。'}],scene='兩位同伴在圖書館門口確認約定時間。';
+ const turnRequest=readInput(b),turnSchema=makePrompt(turnRequest).schema.properties.slidesBySlot.properties.s1;
+ assert(turnSchema.properties.lines);assert(!turnSchema.properties.questions&&!turnSchema.properties.comprehensionQA);
+ const row={...example,studentTask:'',studentTaskEn:'',sceneDescription:scene,lines:turns};delete row.questions;
+ const out=(r,req)=>{const diagnostic={};return {result:shapeOutput({slidesBySlot:{s1:r}},req,diagnostic),diagnostic};};
+ const accepted=out(row,turnRequest).result.slides[0];assert.deepEqual(accepted.lines.map(({sp,zh})=>({sp,zh})),turns);assert.deepEqual(accepted.questions,[]);
+ assert.equal(out({...row,questions:[{prompt:'提前問題',answer:'提前答案'}]},turnRequest).diagnostic.reason,'dialogue_turns_preexposed');
+ assert.equal(out({...row,lines:turns.slice(0,3)},turnRequest).diagnostic.reason,'extension_intro_turn_count');
+ const next=readInput({...b,phase:{...b.phase,dialogueBlock:'comprehension',sceneAnchor:scene,dialogueAnchor:turns}}),schema=makePrompt(next).schema.properties.slidesBySlot.properties.s1;
+ assert.deepEqual(Object.keys(schema.properties),['comprehensionQA']);assert.deepEqual(schema.properties.comprehensionQA.properties.first.required,['prompt','quoteId']);
+ assert(schema.properties.comprehensionQA.properties.first.properties.quoteId.enum.includes('t2q3'));
+ const first={prompt:'為什麼星期五不能來？',quoteId:'t2q3'},second={prompt:'最後幾點見面？',quoteId:'t3q1'};
+ const good=out({comprehensionQA:{first,second}},next).result.slides[0];assert.equal(good.questions[0].answer,'因為我要上課');assert.equal(good.questions[0].sourceEvidence,turns[1].zh);assert.equal(good.questions[1].answer,turns[2].zh);assert.deepEqual(Object.keys(good),['slotId','questions']);
+ assert.equal(out({comprehensionQA:{first:{...first,quoteId:'t8q9'},second}},next).diagnostic.reason,'dialogue_evidence_id');
+ assert.equal(out({comprehensionQA:{first:{...first,evidence:'臨時有事'},second}},next).diagnostic.reason,'dialogue_evidence_id');
+ assert.equal(out({comprehensionQA:{first,second:{...second,quoteId:'t2q1'}}},next).diagnostic.reason,'dialogue_comprehension_clues');
+ assert.equal(out({comprehensionQA:{first:{...first,quoteId:'t1q1'},second}},next).diagnostic.reason,'dialogue_cause_not_explicit');
+ assert.equal(out({comprehensionQA:{first,second},lines:turns},next).diagnostic.reason,'dialogue_comprehension_shape');
+ assert.equal(readInput({...b,phase:{...b.phase,dialogueBlock:'comprehension'}}),null,'cannot ask comprehension without verified turns and scene');
+});
