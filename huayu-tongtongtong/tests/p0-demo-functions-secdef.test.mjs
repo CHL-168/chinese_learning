@@ -42,7 +42,21 @@ test('P0-1 (2): login page offers the demo entry and the student guide, without 
   assert.ok(html.includes("+loginEntrySplit(form),'login-landing')"));
   assert.ok(html.includes("if(!liveStudentEntry())on('demo-enter-btn',demoEnter);"));
   // Existing routing and the anonymous poll guest RPC are untouched.
-  assert.ok(html.includes("if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();"));
+  const route = "if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(classSeatToken)classSeatLogin();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();";
+  assert.ok(html.includes(route), 'new class-seat route preserves previous poll/live/legacy/ordinary routes');
+  for (const [flags, expected] of [
+    [{poll:true,classSeatToken:'fake',liveKey:'fake',seatMode:true},'poll'],
+    [{classSeatToken:'fake',liveKey:'fake',seatMode:true},'classSeat'],
+    [{liveKey:'fake',seatMode:true},'live'],
+    [{seatMode:true},'legacy'], [{seatResume:true},'legacy'], [{},'login']
+  ]) {
+    const calls=[];
+    vm.runInNewContext(route,{classLinkParams:{has:k=>k==='poll'&&!!flags.poll},
+      classSeatToken:flags.classSeatToken,liveKey:flags.liveKey,seatMode:flags.seatMode,seatResume:flags.seatResume,
+      openAnonymousPollGuest:()=>calls.push('poll'),classSeatLogin:()=>calls.push('classSeat'),
+      classQuestionEntry:()=>calls.push('live'),seatLogin:()=>calls.push('legacy'),login:()=>calls.push('login')});
+    assert.deepEqual(calls,[expected], 'exactly one expected entry route');
+  }
   assert.ok(html.includes("if(!liveStudentEntry()&&typeof demoWanted==='function'&&demoWanted())demoEnter();"));
   assert.ok(html.includes("const classLinkParams=new URLSearchParams(location.hash.slice(1));"));
   assert.ok(html.includes("req('/rest/v1/rpc/huayu_launch_anonymous_poll_guest'"));
@@ -374,7 +388,13 @@ test('P0-2 (3): audit covers all 14 live functions and the legacy retirement che
 test('P0-2 (3): launch.html has zero references to the four legacy functions', () => {
   const used = new Set([...html.matchAll(/\/functions\/v1\/([a-z0-9-]+)/g)].map(m => m[1]));
   for (const slug of LEGACY) assert.equal(used.has(slug), false, slug);
-  for (const slug of used) assert.ok(slug in LIVE && !LEGACY.includes(slug), 'launch.html calls only current functions: ' + slug);
+  // LIVE is the historical P0 audit; R94 introduces a separate explicitly reviewed gateway.
+  const current = new Set([...Object.keys(LIVE).filter(slug=>!LEGACY.includes(slug)), 'huayu-class-seat']);
+  for (const slug of used) assert.ok(current.has(slug), 'launch.html calls only current functions: ' + slug);
+  assert.ok(used.has('huayu-class-seat'), 'R94 entry uses the class-seat gateway');
+  const gateway = read(FN + 'huayu-class-seat/index.ts');
+  assert.match(gateway, /Deno\.serve\(/);
+  assertNoSecrets('class-seat gateway', gateway);
   assert.doesNotMatch(html, /functions\/v1\/['"]\s*\+|functions\/v1\/\$\{/, 'no dynamically built function paths');
 });
 
