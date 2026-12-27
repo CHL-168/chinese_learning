@@ -71,7 +71,13 @@ async function scenario(browser,viewport){
  await p.locator('#publish-class').selectOption(a);
  // Exact historic no-focus rejected seat issue, while preserving true result.
  if(await p.locator('#seat-reissue-btn').count()){
+  // The native details toggle is queued asynchronously; wait for the actual
+  // toggle-triggered roster reload before filling fields, otherwise it may clear
+  // the seat after the test has filled it (particularly in mobile Chromium).
+  await p.locator('#seat-issuer summary').first().evaluate(el=>{const details=el.closest('details');window.fixtureSeatToggle=new Promise(resolve=>details.addEventListener('toggle',resolve,{once:true}));});
   await p.locator('#seat-issuer summary').first().click();
+  await p.evaluate(()=>window.fixtureSeatToggle);
+  await p.waitForFunction(()=>!$('seat-issue-student').disabled&&Array.from($('seat-issue-student').options).some(o=>o.value==='h000000000000001'));
   await p.locator('#units').selectOption(course);
   await p.locator('#seat-issue-student').selectOption(code);
   await p.locator('#seat-issue-input').fill('1');

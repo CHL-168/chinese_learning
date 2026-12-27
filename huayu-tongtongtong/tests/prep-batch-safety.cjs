@@ -37,11 +37,26 @@ const html=fs.readFileSync(path.join(__dirname,'../launch.html'),'utf8'),url='ht
  assert.equal(await page.evaluate(()=>checkpointFullStudyBatch(unit,testRun,{markReview:false})),true);
  assert.equal(saveCalls,1);assert.equal(readCalls,1);
  assert.equal(await page.evaluate(()=>prepBatchLive(testLease)),true);
- await page.evaluate(()=>previewStudyAsLearner());
- assert.equal(await page.evaluate(()=>!!studyAudioTeacherPreview&&prepBatchLive(testLease)),true,'real preview must keep lease live while teacher DOM is detached');
- assert.equal(await page.evaluate(()=>checkpointFullStudyBatch(unit,testRun,{markReview:false})),true,'real preview must persist through snapshot fallback');
- await page.locator('#teacher-preview-exit').click();
- assert.equal(await page.evaluate(()=>prepBatchLive(testLease)),true);
+ // Keep the actual teacher DOM, busy flag and lease intact during all read-only
+ // preview interactions, including a pending checkpoint; no fake clearance.
+ await page.evaluate(()=>{unit.exam=[{type:'reading',prompt:'他在哪裡？',stimulus:'他在圖書館。',options:['圖書館','學校'],answer:0,reason:'原文。'}];busy=true;refreshTeacherJob();});
+ await page.locator('#teacher-generation-status').waitFor({state:'visible'});
+ assert.equal(await page.locator('#study-generate').isDisabled(),true);
+ const frame=page.frameLocator('#teacher-concurrent-preview iframe');
+ await page.locator('#teacher-generation-preview-study').click();
+ await frame.locator('#teacher-preview-exit').waitFor();
+ assert.equal(await page.evaluate(()=>!!$('source')&&!!$('reviewed')&&!studyAudioTeacherPreview&&prepBatchLive(testLease)&&busy),true,'teacher DOM, write lock and lease must survive preview');
+ assert.equal(await page.evaluate(()=>checkpointFullStudyBatch(unit,testRun,{markReview:false})),true,'parent checkpoints continue while student frame is open');
+ const prior=saveCalls;await frame.locator('#teacher-preview-exit').click();
+ await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>prepBatchLive(testLease)&&busy),true);
+ await page.locator('#teacher-generation-preview-exam').click();
+ await frame.locator('#exam-preview-question').waitFor();
+ assert.equal(await frame.locator('#app h2').innerText(),'他在哪裡？');
+ assert.equal(saveCalls,prior,'preview must not save or submit anything');
+ await frame.locator('#teacher-preview-exit').click();await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>prepBatchLive(testLease)&&busy),true);
+ await page.evaluate(()=>{busy=false;});
  // Source edits and logout both invalidate a lease; a stale finally cannot
  // release a later lease, while a pending RPC blocks even another identity.
  const pauseRead=async(action)=>{

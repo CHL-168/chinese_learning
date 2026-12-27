@@ -1355,6 +1355,7 @@ const A=x=>Array.isArray(x)?x:[], T=(x,n=800)=>typeof x==='string'?x.trim().slic
 const okAudio=x=>typeof x==='string'&&x.length<=470000&&/^data:audio\/(?:mpeg|webm|mp4|ogg|wav|x-wav);base64,[A-Za-z0-9+/]+={0,2}$/.test(x);
 const okImage=x=>typeof x==='string'&&x.length<550000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
 let jwt='',active='',teacherView=null,busy=false,planOK=false,upload=null,deckIndex=0;
+let teacherFrameRead=null;
 let materialResult=null, materialPending=false;let unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};
 // Keep #note textContent intact: several existing operations inspect this message.
 let toastTimer=0,toastFocus=null,activeWorkTrigger=null,workActive=false,lastWorkMessage='',lastWorkKind='info';
@@ -4782,6 +4783,39 @@ function resetPrepBatch(){
  sceneBatchRun?.controller.abort();
 }
 function prepBatchBusy(){return !!prepBatchLease||!!prepCheckpointFlight;}
+function teacherGenerationJob(){
+ const lease=prepBatchLease,run=studyFullCourseRuns.get(unit),audio=studyAudioRuns.get(unit);
+ if(run||audio){const label=run?.phase==='guide'?'補齊自學引導':'合成自學語音';return {key:run||audio||lease,label,detail:studyAudioNotices.get(unit)||'正在確認暫存進度…',canPause:!!run&&!run.stop};}
+ if(slideGenerationActive||lease?.kind==='classroom-generation')return {key:lease||slideGenerationActive,label:'生成課堂簡報',detail:$('slide-feedback')?.textContent||'正在確認生成進度…'};
+ if(studyWorkbenchRun||lease?.kind==='study-generation')return {key:lease||studyWorkbenchRun,label:studyWorkbenchRun==='media'?'補齊自學情境圖':'生成自學文字',detail:$('study-generation-note')?.textContent||'正在確認生成進度…'};
+ if(lease||prepCheckpointFlight)return {key:lease||prepCheckpointFlight,label:({'scene':'補齊情境圖','assessment-generation':'生成評量','assessment-source-review':'核對評量','assessment-save':'儲存評量'})[lease?.kind]||'暫存教材草稿',detail:workLabel||'目前工作完成後可接續生成。'};
+ return null;
+}
+let teacherJobGate='',teacherJobKey=null;
+function refreshTeacherJob(){
+ const bar=$('teacher-generation-status');if(!bar)return;
+ const job=teacherGenerationJob(),gate=job?.label||'';
+ bar.hidden=!job;
+ if(job){
+  const msg=$('teacher-generation-status-text'),next=job.label+'｜'+job.detail;
+  if(msg.textContent!==next)msg.textContent=next;
+  $('teacher-generation-pause').hidden=!job.canPause;
+  $('teacher-generation-preview-deck').disabled=!A(unit.slides).length;
+  $('teacher-generation-preview-study').disabled=!A(unit.study).some(x=>T(x.prompt));
+  $('teacher-generation-preview-exam').disabled=!A(unit.exam).length;
+ }
+ if(gate!==teacherJobGate||job?.key!==teacherJobKey){teacherJobGate=gate;teacherJobKey=job?.key;paintStudyWorkbench();}
+}
+function mountTeacherJobStatus(){
+ const tabs=document.querySelector('.staff-main-tabs');if(!tabs)return;
+ const bar=document.createElement('section');bar.id='teacher-generation-status';bar.className='tile';bar.hidden=true;bar.setAttribute('aria-label','目前生成作業');bar.style.cssText='position:sticky;top:.35rem;z-index:12;margin:.4rem 0;padding:.5rem .75rem;background:#f2f8f3;border-color:#8caf9e';
+ bar.innerHTML='<strong id="teacher-generation-status-text" role="status" aria-live="polite"></strong><p class="small">可預覽已有內容；新的生成、儲存與發放須等待目前作業完成。</p><div class="flexrow"><button type="button" id="teacher-generation-preview-deck">預覽簡報</button><button type="button" id="teacher-generation-preview-study">預覽自學</button><button type="button" id="teacher-generation-preview-exam">預覽評量</button><button type="button" id="teacher-generation-pause" hidden>完成這段後暫停</button></div>';
+ tabs.after(bar);
+ on('teacher-generation-preview-deck',()=>openClassroom(true));on('teacher-generation-preview-study',previewStudyAsLearner);on('teacher-generation-preview-exam',previewExamAsLearner);
+ on('teacher-generation-pause',()=>{const run=studyFullCourseRuns.get(unit),audio=studyAudioRuns.get(unit);if(run){run.stop=true;if(audio)audio.stop=true;showStudyAudioNotice(unit,'已要求暫停，等待目前項目完成並暫存。');refreshTeacherJob();}});
+ teacherJobGate='';teacherJobKey=null;refreshTeacherJob();
+}
+
 
 function prepSnapshot(){
  return {unit,active,step:prepAt,deckIndex,goals:goalRows(),planOK,tbclReview,reviewOrder,durablePrep,
@@ -6238,6 +6272,7 @@ async function storeActivityMedia(source,{scope,signal}={}){
  return id;
 }
 async function readActivityMedia(id,{asset,scope,token,work,index,line,signal}={}){
+ if(teacherFrameRead){if(token||signal?.aborted)throw Error('預覽讀取已停止。');return teacherFrameRead('activity',id);}
  if(typeof publicB1Ready==='function'&&publicB1Ready()){if(publicB1AssetKnown(id,'audio')||publicB1AssetKnown(id,'image'))return publicB1Asset(id,publicB1AssetKnown(id,'audio')?'audio':'image',signal);throw Error('此媒體未列入公開示範。');}
  if(!activityMediaId(id))throw Error('媒體編號無效。');
  if(!asset){
@@ -7193,12 +7228,12 @@ function teacher(d,authenticatedTeacher){
  document.querySelectorAll('[data-course-save]').forEach(b=>b.onclick=()=>{const box=$('save-dialog');b.after(box);box.open=true;box.scrollIntoView({block:'nearest'});$('reviewed').focus()});
  on('exam-review-paper',()=>void openReviewPaper());
  on('study-new-activity',()=>{if(busy||mic||mediaPromise)return;if(unit.study.length>=120)return status('本單元已有 120 項活動。');unit.study.push(studyNewActivity());studyAuthorList=unit.study;studyAuthorIndex=unit.study.length-1;$('reviewed').checked=false;renderItems();$('study-edits').querySelector('[data-study-author-prompt]')?.focus()});
- on('study-learner-preview',()=>{if(!busy&&!mic&&!mediaPromise)previewStudyAsLearner()});
- on('exam-learner-preview',()=>{if(!busy&&!mic&&!mediaPromise)previewExamAsLearner()});
+ on('study-learner-preview',previewStudyAsLearner);
+ on('exam-learner-preview',previewExamAsLearner);
  on('study-save-private',()=>work('儲存私人自學草稿…',()=>ownStudyDraft('save')));
  on('study-load-private',()=>work('讀回私人自學草稿…',()=>ownStudyDraft('load')));
  on('study-course',()=>{savedCourseTarget='study';showStage('courses')});on('exam-course',()=>{savedCourseTarget='exam';showStage('courses')});
- syncHeader();renderItems();drawDeck();renderDashboard(d);bindIndependentRelease(d);
+ syncHeader();renderItems();drawDeck();renderDashboard(d);bindIndependentRelease(d);mountTeacherJobStatus();
  document.querySelectorAll('.navjump a').forEach(a=>a.onclick=e=>{e.preventDefault();if(!busy&&!mic&&!mediaPromise)showStage(a.hash.slice(1))});
  const staffGuide={view:'idea',card:'',node:'',module:'',tbcl:'',role:'teacher',unit:'import'};
  function paintStaffGuide(focus){
@@ -7551,7 +7586,7 @@ function teacher(d,authenticatedTeacher){
  $('study-generation-note').insertAdjacentHTML('afterend',studyWorkbenchMarkup());
  async function startStudyWorkbench(module='all',buttonId='study-generate'){
   const b=$(buttonId);
-  if(prepBatchBusy()||busy||mic||mediaPromise||studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)){studyGenerationNote('有其他作業進行中，請完成後再生成。');return;}
+  if(prepBatchBusy()||busy||mic||mediaPromise||studyFullCourseRuns.has(unit)||studyAudioRuns.has(unit)){studyGenerationNote((teacherGenerationJob()?.label||'其他作業')+'進行中，完成或暫停後可接續。');refreshTeacherJob();return;}
   studyWorkbenchRun=module;studyWorkbenchCurrent='';studyWorkbenchPaused=false;b.disabled=true;b.setAttribute('aria-busy','true');syncStudyReferenceChoice();paintStudyWorkbench();
   studyGenerationNote('正在依已核對的教材生成選定的自學區塊。');
   try{await generateOne('study',work,module);const note=$('note')?.textContent;if(note?.startsWith('未完成：'))studyGenerationNote(note);}
@@ -8668,7 +8703,8 @@ function mountClassroomImageZoom(root,host){
  }
 }
 function openClassroom(preview=false){
- if(!unit.slides.length||busy||mic||mediaPromise)return;
+ if(!unit.slides.length||mic||mediaPromise||(busy||prepBatchBusy())&&!(preview&&teacherGenerationJob()))return;
+ if(preview&&teacherGenerationJob())return openClassroomPresenter({slides:JSON.parse(JSON.stringify(unit.slides)),start:deckIndex,preview:true,course:null});
  const approved=approvedDeckId();
  if(!preview&&!approved&&!confirm('確認目前已有的 '+unit.slides.length+' 張簡報可以開始投影？只投影目前內容；不分享學生、不鎖住草稿。'))return;
  return openClassroomPresenter({slides:unit.slides,start:deckIndex,preview,course:preview?null:approved||null});
@@ -11011,7 +11047,7 @@ function checkpointStudyAudio(d){
 function showStudyAudioNotice(d,caption){
  if(unit!==d)return;
  studyAudioNotices.set(d,caption);
- const note=$('study-audio-batch-note');if(note)note.textContent=caption;
+ const note=$('study-audio-batch-note');if(note)note.textContent=caption;refreshTeacherJob();
 }
 const STUDY_TAIWAN_VOICES=Object.freeze({female:'zh-TW-HsiaoChenNeural',male:'zh-TW-YunJheNeural'});
 const studySpeechKey=(text,voice)=>JSON.stringify([STUDY_TAIWAN_VOICES[voice],text]);
@@ -11101,6 +11137,7 @@ function studyClipSegments(parts,voice='female'){
  return out;
 }
 async function studyReadClip(key,token=null){
+ if(teacherFrameRead){if(token)throw Error('預覽不能讀取學生作答。');return teacherFrameRead('clip',key);}
  const r=await api('study_audio_asset',{p_action:'read',p_key:key,p_audio:null,p_token:token});
  return okAudio(r?.audio)?r.audio:null;
 }
@@ -11460,7 +11497,7 @@ function mountStudyAudioBatch(head,d){
   if(!needsGuide&&!count){tell('沒有待合成項目或空白引導；已存在的內容不會重做。'+(audio.checked?' 本課已有 '+existingAudio+' 項對應音檔。':'')+' 重複引導可由本題編輯處調整。');return;}
   const lease=beginPrepBatch(d,'study-full-course');if(!lease){tell('另一項備課批次仍在處理，完成或暫停後再試。');return;}
   const run={auth:prepUserKey,lease,stop:false,guide:guide.checked,audio:audio.checked,includeSilent:includeSilent.checked,durable:false,storageIssue:'',guideTotal:guideCount,audioTotal:count,guideDone:0,audioDone:0,phase:'guide'};
-  studyFullCourseRuns.set(d,run);update();go.setAttribute('aria-busy','true');
+  studyFullCourseRuns.set(d,run);update();go.setAttribute('aria-busy','true');tell('正在確認草稿暫存進度…');
   const checkpoint=()=>checkpointFullStudyBatch(d,run);
   const report=(s,final=false)=>{
    const m=final?null:/已備妥 (\d+)／(\d+)/.exec(s);
@@ -14549,6 +14586,7 @@ function studyWorkbenchNeedsImage(group,row,pedagogy=true){
 }
 function paintStudyWorkbench(){
  const root=$('study-generation-workbench');if(!root)return;
+ const otherJob=!studyWorkbenchRun&&teacherGenerationJob();
  let plan=[],reader=null;
  try{if(unit.sourceChecked&&planOK){const useSlides=studyApprovedSlideReference(unit)&&$('study-use-slides')?.checked;reader=studyAlignedReader(unit,{useSlides});plan=studyAlignedPlan(unit,reader,{useSlides,lessonUnits:true});}}catch{/* invalid inputs stay in the existing verification workflow */}
  const rowFor=g=>A(unit.study).find(x=>x.studyCoverageId===g.id),done=g=>studyWorkbenchTextReady(g,rowFor(g),reader),other=plan.filter(g=>g.kind!=='task'),earlier=other.every(done);
@@ -14562,14 +14600,15 @@ function paintStudyWorkbench(){
   caption.textContent=!groups.length?'本教材無此單元（或尚未核對）':all?'文字 '+completed+'／'+groups.length+' 組完成':running?'生成中（'+completed+'／'+groups.length+'）':queued?'已排隊（等待）':pending?'區塊待補，可接續（'+completed+'／'+groups.length+'）':'文字 '+completed+'／'+groups.length+' 組完成';
   if(id==='task'&&!earlier&&!all)caption.textContent='前面單元完成後再生成綜合練習。';
   button.textContent=all?'已完成':completed||pending?'接續此階段':'生成此階段';
-  button.disabled=!!studyWorkbenchRun||!groups.length||all||id==='task'&&!earlier;
+  button.disabled=!!studyWorkbenchRun||!!otherJob||!groups.length||all||id==='task'&&!earlier;
+  if(otherJob&&groups.length&&!all){button.textContent='等待目前作業';button.title=otherJob.label+'進行中，完成後可接續。';}else button.removeAttribute('title');
  }
  const complete=plan.filter(done),missing=complete.filter(g=>studyWorkbenchNeedsImage(g,rowFor(g))).length;
- $('study-stage-media').disabled=!!studyWorkbenchRun||!missing;
+ $('study-stage-media').disabled=!!studyWorkbenchRun||!!otherJob||!missing;
  $('study-stage-media').textContent='補齊現有自學情境圖（'+missing+' 組）';
  $('study-workbench-progress').textContent=plan.length?'自學文字 '+complete.length+'／'+plan.length+' 組完成；'+missing+' 組情境圖待補。':'請先核對教材、程度及教學目標。';
  $('study-workbench-stop').hidden=!studyWorkbenchRun;$('study-workbench-stop').disabled=studyWorkbenchPaused;
- $('study-generate').disabled=!!studyWorkbenchRun;
+ $('study-generate').disabled=!!studyWorkbenchRun||!!otherJob;
 }
 async function generateAlignedStudy(d,request,report=studyGenerationNote,checkpoint=null,{useSlides=studyApprovedSlideReference(d),pedagogy=false,modular=pedagogy,module='all',includeMedia=true,mediaOnly=false,stopped=()=>false,onGroup=()=>{}}={}){
  const depth=pedagogy;const auth=prepUserKey,reader=studyAlignedReader(d,{useSlides}),plan=studyAlignedPlan(d,reader,{useSlides,lessonUnits:pedagogy});
@@ -14775,24 +14814,55 @@ function studyRichEditor(v,host){
 function studyNewActivity(){
  return {prompt:'',hint:'',example:'',stimulus:'',options:[],material:{},media:{enabled:false,read:{stimulus:false,prompt:true,options:false}}};
 }
+function mountConcurrentTeacherPreview(payload,owner){
+ if($('teacher-concurrent-preview'))return;
+ const auth=prepUserKey,teacher=slideAssetOwner,refs=new Set();
+ const snapshot=JSON.parse(JSON.stringify(payload));
+ const walk=v=>{if(typeof v==='string'&&(activityMediaId(v)||studyClipId.test(v)))refs.add(v);else if(v&&typeof v==='object')for(const x of Object.values(v))walk(x);};walk(snapshot);
+ const dlg=document.createElement('dialog');dlg.id='teacher-concurrent-preview';dlg.setAttribute('aria-label','教師唯讀預覽');dlg.style.cssText='width:96vw;max-width:96vw;height:94dvh;max-height:94dvh;padding:.5rem;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)';
+ const header=document.createElement('div');header.className='flexrow';header.style.cssText='justify-content:space-between;align-items:center;margin-bottom:.3rem';
+ const info=document.createElement('strong');info.textContent='教師唯讀預覽｜原生成工作繼續；預覽為開啟當下的內容。';const closeButton=document.createElement('button');closeButton.type='button';closeButton.textContent='回教師工作台';header.append(info,closeButton);
+ const frame=document.createElement('iframe');frame.title='學生畫面唯讀預覽';frame.style.cssText='width:100%;height:100%;min-height:0;border:0';frame.setAttribute('allow','microphone');
+ let closed=false;
+ const live=()=>!closed&&dlg.isConnected&&unit===owner&&prepUserKey===auth&&slideAssetOwner===teacher&&!!jwt&&!seatSession;
+ const read=async(kind,id)=>{if(!live()||!refs.has(id))throw Error('預覽已關閉或媒體不屬於本次快照。');const result=kind==='activity'&&activityMediaId(id)?await readActivityMedia(id):kind==='clip'&&studyClipId.test(id)?await studyReadClip(id):null;if(!live()||!result)throw Error('預覽檔案無法讀回。');return result;};
+ const close=()=>{if(closed)return;closed=true;try{frame.contentWindow?.stopTeacherFramePreview?.();}catch{}dlg.close();dlg.remove();};
+ closeButton.onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close();});dlg.addEventListener('close',close);
+ frame.addEventListener('load',()=>{if(!live())return close();try{if(frame.contentWindow.location.hash!=='#teacher-preview-frame'||typeof frame.contentWindow.startTeacherFramePreview!=='function')throw Error();frame.contentWindow.startTeacherFramePreview(snapshot,read,close);}catch{info.textContent='預覽載入未完成。請關閉並重試；原生成工作不受影響。';}},{once:true});
+ const url=new URL(location.href);url.hash='teacher-preview-frame';frame.src=url.href;
+ dlg.append(header,frame);document.body.append(dlg);dlg.showModal();return dlg;
+}
+function startTeacherFramePreview(payload,read,close){
+ if(window===window.parent||location.hash!=='#teacher-preview-frame'||teacherFrameRead||!['study','exam'].includes(payload?.kind)||typeof read!=='function')throw Error('不是有效的教師預覽。');
+ teacherFrameRead=read;student(JSON.parse(JSON.stringify(payload)),{preview:true,onClose:close});window.scrollTo(0,0);
+}
+function stopTeacherFramePreview(){stopAssessmentPlayback();stopStudyAudio();clearStudyRecordings();document.querySelectorAll('audio,video').forEach(x=>x.pause());teacherFrameRead=null;}
+function runTeacherPreview(task){
+ if(mic||mediaPromise)return status('請先停止錄音或等候媒體處理完成。','warning',false);
+ if(teacherGenerationJob())return Promise.resolve().then(()=>task(true)).catch(e=>status('未完成：'+T(e?.message,160),'error',false));
+ return work('準備學生畫面…',()=>task(false),{readOnly:true});
+}
 function previewStudyAsLearner(){
  const current=unit;
- return work('準備學生畫面…',async()=>{
+ return runTeacherPreview(async concurrent=>{
+  const source=concurrent?{...current,study:JSON.parse(JSON.stringify(A(current.study))),slides:JSON.parse(JSON.stringify(A(current.slides)))}:current;
   const items=[];
-  for(const v of A(current.study).slice(0,120)){
+  for(const v of A(source.study).slice(0,120)){
    const prompt=T(v?.prompt,800);if(!prompt)continue;
    const m=v.media,enabled=m?.enabled===true,configured=typeof m?.enabled==='boolean';let audio=null;
    if(enabled&&!m.pending){
     if(['upload','generated'].includes(m.source)&&okAudio(m.audio))audio=m.audio;
     if(m.source==='slide'&&/^[a-f0-9]{64}$/.test(m.hash||'')){
-     const src=studySlideAudio(current.slides,m.ref);if(okAudio(src)&&await studyAudioHash(src)===m.hash)audio=src;
+     const src=studySlideAudio(source.slides,m.ref);if(okAudio(src)&&await studyAudioHash(src)===m.hash)audio=src;
     }
    }
    items.push({prompt,studyCoverageId:v.studyCoverageId,studyUnit:v.studyUnit?.designRevision===1?v.studyUnit:undefined,hint:T(v.hint,800),example:T(v.example,1200),media:{ok:true,audio,enabled,configured,imageId:v.imageId,parallelImageId:v.parallelImageId,cycleVoice:v.cycleVoice,playlistIds:enabled&&!m?.pending?teacherStudyStorageIds(m?.playlistIds):[],referencePlaylistIds:v.referenceVoice?.base===T(v.example,1200)?teacherStudyStorageIds(v.referenceVoice?.playlistIds):[],stimulus:T(v.stimulus,2500),options:A(v.options).slice(0,5).map(x=>T(x,300)).filter(Boolean),guide:v.guide,material:studyMaterialFields(v.material),playlist:enabled&&!m?.pending?studyPlaylist(m?.playlist):[],reference_playlist:v.referenceVoice?.base===T(v.example,1200)?studyPlaylist(v.referenceVoice?.playlist):[],record_seconds:studyRecordingSeconds(v.recordSeconds)}});
   }
   if(!items.length)throw Error('至少填寫一項學生提問，才能預覽。');
   if(unit!==current)throw Error('課程已切換。');
-  const reader=studyGlossReader(activeStudyReader(current)),dialogue=reader?reader.lines:readApprovedStudy({...current,sourceChecked:false}).reader.lines;
+  const reader=studyGlossReader(activeStudyReader(source)),dialogue=reader?reader.lines:readApprovedStudy({...source,sourceChecked:false}).reader.lines;
+  const payload={kind:'study',title:current.title,level:current.level,goals:A(current.goals).slice(0,4),items,dialogue,reader,sourceAttribution:normalizeMaterialSourceAttribution(current.sourceAttribution)};
+  if(concurrent)return mountConcurrentTeacherPreview(payload,current);
   const host=$('app'),screen=document.createDocumentFragment(),css=document.body.className,at=window.scrollY,focus=document.activeElement;
   const teacherAudioPreview={owner:current,auth:prepUserKey,screen,snapshot:prepSnapshot(),changed:false};
   studyAudioTeacherPreview=teacherAudioPreview;
@@ -14806,14 +14876,14 @@ function previewStudyAsLearner(){
    }else status('已回教師端，未建立學生紀錄。');
    (focus?.isConnected?focus:$('study-learner-preview'))?.focus({preventScroll:true});
   };
-  try{student({kind:'study',title:current.title,level:current.level,goals:A(current.goals).slice(0,4),items,dialogue,reader,sourceAttribution:normalizeMaterialSourceAttribution(current.sourceAttribution)},{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
-},{readOnly:true});
+  try{student(payload,{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
+});
 }
 // Read-only quick preview: same learner question renderer, original teacher
 // media references, no attempt, grade, student session, release or write RPC.
 function previewExamAsLearner(){
  const current=unit;
- return work('準備學生畫面…',async()=>{
+ return runTeacherPreview(async concurrent=>{
   const items=A(current.exam).map(q=>{
    const {type,tocflType,group,options,imageId,imageMedia,choiceImageIds,choiceMedia,voiceId,audio,videoId,videoUrl,gapEmbedded}=q;
    const hidden=['a-list-picture','a-list-qa','a-list-dialogue-picture','a-read-sentence'].includes(tocflType);
@@ -14824,10 +14894,12 @@ function previewExamAsLearner(){
   });
   if(!items.length)throw Error('這份評量尚未加入題目。');
   if(unit!==current)throw Error('課程已切換。');
+  const payload={kind:'exam',title:current.title,level:current.level,examPaper:examPaperPlan(current),items};
+  if(concurrent)return mountConcurrentTeacherPreview(payload,current);
   const host=$('app'),screen=document.createDocumentFragment(),css=document.body.className,at=window.scrollY,focus=document.activeElement;
   host.querySelectorAll('audio,video').forEach(x=>x.pause());while(host.firstChild)screen.append(host.firstChild);
   const close=()=>{host.querySelectorAll('audio,video').forEach(x=>x.pause());host.replaceChildren(screen);document.body.className=css;window.scrollTo(0,at);status('已回教師端，未建立學生紀錄。');(focus?.isConnected?focus:$('exam-learner-preview'))?.focus({preventScroll:true});};
-  try{student({kind:'exam',title:current.title,level:current.level,examPaper:examPaperPlan(current),items},{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
+  try{student(payload,{preview:true,onClose:close});window.scrollTo(0,0);}catch(e){close();throw e;}
  });
 }
 function studyDraftCanonical(x){
@@ -18322,6 +18394,7 @@ addEventListener('hashchange',event=>{
 });
 if(classLinkParams.has('poll'))openAnonymousPollGuest();else if(classSeatToken)classSeatLogin();else if(liveKey)classQuestionEntry();else if(seatMode||seatResume)seatLogin();else login();
 if(!liveStudentEntry()&&typeof demoWanted==='function'&&demoWanted())demoEnter();
+if(location.hash!=='#teacher-preview-frame')setInterval(refreshTeacherJob,400);
 </script></body></html>
 
 

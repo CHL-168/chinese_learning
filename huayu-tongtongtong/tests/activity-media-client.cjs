@@ -10,7 +10,7 @@ const context={Blob,AbortSignal,crypto,atob,Object,Error,Map,Set,Uint8Array,SLID
  P:'https://fixture.test',K:'fixture',jwt:'teacher-access',seatSession:false,seatBearer:'learner-access',
  // The full page initializes this separately; the isolated slice must model
  // both the ordinary (null) and class-seat (opaque, proxy-only) runtime.
- classSeatSession:null,
+ classSeatSession:null,teacherFrameRead:null,
  classSeatProxy:async (action,data)=>{
   calls.push({proxy:action,data});assert.equal(action,'media');
   const blob=objects.get(data.path);if(!blob)return {ok:false,status:403};

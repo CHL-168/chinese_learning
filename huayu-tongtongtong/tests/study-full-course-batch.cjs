@@ -13,7 +13,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:390,height:800}}),errors=[],guides=[],tts=[],uploads=[],linked=[];
-  let draft=null,revision=0,guideFails=true,audioFails=true;
+  let draft=null,revision=0,guideFails=true,audioFails=true,releaseTTS,ttsEntered;const pendingTTS=new Promise(resolve=>ttsEntered=resolve);
   page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
   const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
   await page.route('**/*',async route=>{
@@ -48,6 +48,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
    }
    if(op==='huayu-azure-tts'){
     tts.push(args.text);
+    if(tts.length===3){ttsEntered();await new Promise(resolve=>releaseTTS=resolve);}
     if(tts.length===2&&audioFails){audioFails=false;return route.fulfill({headers,status:503,json:{error:'測試暫時失敗'}});}
     json={provider:'azure',audio:azureMp3,voices:[args.voice==='male'?'zh-TW-YunJheNeural':'zh-TW-HsiaoChenNeural']};
    }
@@ -73,7 +74,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
    const row=(prompt,material,extras={})=>({prompt,material,options:[],media:{enabled:false,read:{prompt:true}},...extras});
    const study=[row('第一題',kept),row('第二題',{focus:'保留教師重點',transfer:'保留教師情境'},{stimulus:'小青想去公園。',example:'我想和朋友去公園。',media:{enabled:true,read:{stimulus:true,prompt:true}},studyGuidePending:true}),row('第三題',{}, {studyGuidePending:true})];
    study[0].reader={lines:[{sp:'女',zh:'星期六想去哪裡？'}],vocab:[],grammar:[]};
-   unit={...unit,title:'週末計畫：完整批次',source:'周末計畫涉及旅行與休息，學習者先討論天氣，再協調交通。星期六如果下雨，可以去圖書館或者在家閱讀，星期日可以到公園與朋友見面。',tbcl:'3',level:'A2',goals:['安排週末計畫'],goal:'安排週末計畫',method:'溝通型',minutes:100,slides:[{title:'活動',imageId,alt:'朋友在公園'},{title:'另一頁',imageId,alt:'公園'},{title:'無權限圖片',imageId:foreignId}],study,exam:[]};
+   unit={...unit,title:'週末計畫：完整批次',source:'周末計畫涉及旅行與休息，學習者先討論天氣，再協調交通。星期六如果下雨，可以去圖書館或者在家閱讀，星期日可以到公園與朋友見面。',tbcl:'3',level:'A2',goals:['安排週末計畫'],goal:'安排週末計畫',method:'溝通型',minutes:100,slides:[{title:'活動',imageId,alt:'朋友在公園'},{title:'另一頁',imageId,alt:'公園'},{title:'無權限圖片',imageId:foreignId}],study,exam:[{type:'reading',prompt:'他在哪裡？',stimulus:'他在圖書館。',options:['圖書館','公園'],answer:0,reason:'原文。'}]};
    syncHeader(true);sourceReview.checked=sourceReview.parts.map(()=>true);unit.sourceChecked=true;planOK=true;$('approval').checked=true;renderItems();showStage('study');
   },{kept,imageId,foreignId});
   const guideBox=page.getByRole('checkbox',{name:/全課缺少的引導/}),audioBox=page.getByRole('checkbox',{name:/全課缺少的音檔/}),note=page.locator('#study-audio-batch-note'),begin=page.locator('#study-audio-batch-all');
@@ -91,7 +92,31 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
   assert.deepEqual(guides,['第二題','第三題','第三題']);
   assert.equal(draft.unit.study[2].material.focus,'AI生成的注意事項');assert.equal(draft.unit.study[0].reader.lines[0].playlistIds.length,1);
   assert.equal(tts.length,2);
-  const first=tts[0];await begin.click();await note.getByText(/音檔已備妥 2／2 項.*已同步暫存至教材庫/).waitFor();
+  const first=tts[0];await begin.click();await pendingTTS;
+  await page.locator('#teacher-generation-status').waitFor({state:'visible'});
+  assert.match(await page.locator('#teacher-generation-status-text').innerText(),/合成自學語音/);
+  assert.equal(await page.locator('#study-generate').isDisabled(),true);
+  const lockedRev=revision,priorAudio=draft.unit.study[0].reader.lines[0].playlistIds[0];
+  await page.locator('#teacher-generation-preview-study').click();
+  const pv=page.frameLocator('#teacher-concurrent-preview iframe');
+  await pv.locator('#teacher-preview-exit').waitFor();
+  const detached=page.frames().find(f=>f.url().endsWith('#teacher-preview-frame'));
+  assert(detached);
+  assert.equal(await detached.evaluate(()=>jwt),'','child must never obtain the teacher credential');
+  assert.match(await detached.evaluate(id=>readActivityMedia(id),priorAudio),/^data:audio\//);
+  await assert.rejects(detached.evaluate(id=>readActivityMedia(id),foreignId),/媒體不屬於/);
+  await pv.locator('#teacher-preview-exit').click();await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
+  await page.getByRole('link',{name:'學習評量'}).click();
+  await page.locator('#exam-learner-preview').click();await pv.locator('#exam-preview-question').waitFor();
+  assert.equal(await pv.locator('#app h2').innerText(),'他在哪裡？');
+  await pv.locator('#teacher-preview-exit').click();await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
+  await page.locator('#teacher-generation-preview-deck').click();await page.locator('#classroom-presenter').waitFor();await page.locator('[data-class-close]').click();
+  assert.equal(revision,lockedRev,'three pure previews must not touch the checkpoint');
+  assert.equal(await page.evaluate(()=>prepBatchBusy()&&studyFullCourseRuns.has(unit)&&!!$('source')),true);
+  await page.getByRole('link',{name:'學生自學'}).click();releaseTTS();
+  await note.getByText(/音檔已備妥 2／2 項.*已同步暫存至教材庫/).waitFor();
+  await page.locator('#teacher-generation-status').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#study-generate').isDisabled(),false);
   assert.equal(tts.filter(t=>t===first).length,1,'completed reader audio never synthesized again');
   assert.equal(draft.unit.study[1].media.playlistIds.length,2);assert.equal(draft.unit.study[1].referenceVoice.playlistIds.length,1);
   const previousCount=tts.length;await begin.click();await note.getByText(/沒有待合成項目/).waitFor();assert.equal(tts.length,previousCount);
