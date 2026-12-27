@@ -7,7 +7,7 @@ const chrome=process.env.HUAYU_TEST_CHROMIUM||process.env.CHROMIUM||'/usr/bin/go
 const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'};
 const VOCAB=['科技','成為','缺少','不論','便利','隨著','依賴','獲得','資訊','教學','影片','甚至','解決','思考','弱','其次','價格','負擔','經濟','升級','造成','資源','浪費','挑戰','因此','保持','並','合理','適應','變化'];
 const localPdfjs=process.env.HUAYU_TEST_PDFJS_DIR||'';
-const MIME={'.webp':'image/webp','.js':'application/javascript','.css':'text/css','.json':'application/json','.pdf':'application/pdf'};
+const MIME={'.html':'text/html; charset=utf-8','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.js':'application/javascript','.css':'text/css','.json':'application/json','.pdf':'application/pdf'};
 
 function localFile(urlPath){
  const rel=decodeURIComponent(urlPath.replace(/^\//,''));
@@ -24,7 +24,7 @@ function localFile(urlPath){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  page.on('dialog',d=>d.accept());
- await page.route('**/*',async r=>{
+ await page.context().route('**/*',async r=>{
   const q=r.request(),u=new URL(q.url());
   if(u.href===app)return r.fulfill({body:html,contentType:'text/html; charset=utf-8'});
   if(u.hostname==='cdn.jsdelivr.net'){
@@ -250,8 +250,10 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  await page.locator('#slide-outline-expand').click();
  await page.locator('#slide-outline-wide').click();
  await page.locator('#slide-present-toggle').click();
- assert.equal(await page.locator('#slide-viewer').evaluate(el=>el.classList.contains('deck-present')),true);
- await page.locator('#slide-present-toggle').click();
+ const fullPreview=page.locator('#classroom-presenter');await fullPreview.waitFor();
+ assert.equal(await fullPreview.locator('.classroom-shell').evaluate(el=>el.classList.contains('classroom-clean-projection')),true);
+ assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('slide-presenting')),false);
+ await fullPreview.locator('[data-class-close]').click();
  const before=await page.evaluate(()=>deckIndex);
  await page.locator('#slide-stage').click();
  await page.keyboard.press('ArrowRight');
@@ -261,7 +263,7 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  const tools=page.locator('#slide-teacher-tools');
  if(!await tools.evaluate(el=>el.open))await tools.locator(':scope > summary').click();
  const guide=page.locator('#slide-teacher-guide');
- if(await guide.count()){await guide.locator('summary').click();assert.match(await guide.innerText(),/引導語|帶讀|本頁/);}
+ if(await guide.count()){assert(await guide.isVisible());assert.match(await guide.innerText(),/教師如何引導|引導語|帶讀|本頁/);}
  const beforeAdd=await page.evaluate(()=>unit.slides.length);
  await page.locator('#add-slide-module').selectOption('form');
  await page.locator('#add-slide-ppp').selectOption('產出');
@@ -293,9 +295,21 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  await page.locator('[data-staff-tab="guide"]').click();
  await page.locator('[data-guide-view="idea"]').click();
  await page.locator('#guide [data-guide-card="tbcl"]').click();
- await page.locator('#guide-card-detail button').click();
- assert.equal(await page.locator('#staff-tbcl').isVisible(),true);
- await page.locator('[data-staff-tab="guide"]').click();
+ // The feature guide now opens the actual public example in a separate tab.
+ // Verify that this is the correct analysis and teacher context survives it.
+ const beforeGuide=await page.evaluate(()=>({title:unit.title,source:unit.source,jwt,stage:teacherStage}));
+ const writeCount=writes.length;
+ const direct=page.locator('#guide-card-detail [data-guide-feature-demo="analysis"]');
+ assert.equal(await direct.getAttribute('target'),'_blank');
+ const [analysisDemo]=await Promise.all([page.waitForEvent('popup'),direct.click()]);
+ await analysisDemo.locator('#public-b1-table tbody tr').first().waitFor({state:'visible'});
+ assert.equal(await analysisDemo.evaluate(()=>publicB1Guest.title),'現代社會與科技');
+ assert.equal(await analysisDemo.evaluate(()=>window.opener),null);
+ await analysisDemo.locator('#public-b1-return').click();
+ await Promise.all([analysisDemo.waitForEvent('close'),analysisDemo.locator('#public-demo-exit').click()]);
+ assert.deepEqual(await page.evaluate(()=>({title:unit.title,source:unit.source,jwt,stage:teacherStage})),beforeGuide);
+ assert.equal(writes.length,writeCount);
+ assert.equal(await page.locator('#guide-page').isVisible(),true);
  await page.locator('[data-guide-view="howto"]').click();
  assert.equal(await page.locator('#guide-howto svg').count(),1);
  await page.locator('[data-guide-unit="exam"]').click();
