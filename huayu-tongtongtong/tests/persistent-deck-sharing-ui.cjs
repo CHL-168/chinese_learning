@@ -54,20 +54,20 @@ try{
  assert.equal(calls,0);
  await p.locator('#open-class-question').click();
  await p.waitForFunction(()=>document.getElementById('classroom-question-controls').textContent.includes('不會自動到期'));
- await p.locator('#classroom-question-controls select').selectOption('class1');
- await p.getByRole('button',{name:'建立班級 QR Code'}).click();
- await p.getByText('QR Code：觀看班級簡報',{exact:true}).click();
+ await p.locator('#classroom-question-controls input[value=class1]').check();
+ await p.getByRole('button',{name:'分享給所選班級'}).click();
+ await p.getByText('既有固定帳密入口：觀看班級簡報',{exact:true}).waitFor();
  assert.equal(await p.locator('#classroom-question-controls a').getAttribute('href'),app+'#slides='+token);
  assert.equal(calls,1);assert.deepEqual(errors,[]);
  await p.evaluate(()=>{unit.slides[0].sceneRequired=true;rememberApprovedEditor();classQuestionTeacher()});
  await p.waitForFunction(()=>document.getElementById('classroom-question-controls').textContent.includes('暫不建立新連結'));
- assert.equal(await p.getByRole('button',{name:'建立班級 QR Code'}).isDisabled(),true);
+ assert.equal(await p.getByRole('button',{name:'分享給所選班級'}).isDisabled(),true);
  assert.equal(calls,1);
  canSkipBlocked=true;
  await p.evaluate(()=>classQuestionTeacher());
  await p.waitForFunction(()=>document.getElementById('classroom-question-controls').textContent.includes('其他頁可正常分享'));
- await p.locator('#classroom-question-controls select').selectOption('class1');
- assert.equal(await p.getByRole('button',{name:'建立班級 QR Code'}).isEnabled(),true);
+ await p.locator('#classroom-question-controls input[value=class1]').check();
+ assert.equal(await p.getByRole('button',{name:'分享給所選班級'}).isEnabled(),true);
  console.log('PASS read-only preview, navigation, no live interaction UI, persistent class QR, scene readiness handshake');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -248,7 +248,8 @@ assert.ok(combined.dialogue.some(l=>l.includes('咖啡'))&&combined.text.some(l=
  await page.locator('#slide-outline-toggle').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'collapsed');
  await page.locator('#slide-outline-expand').click();
- await page.locator('#slide-outline-wide').click();
+ assert.ok(await page.locator('#slide-outline-dialog[open]').isVisible());
+ await page.locator('#slide-outline-toggle').click();
  await page.locator('#slide-present-toggle').click();
  const fullPreview=page.locator('#classroom-presenter');await fullPreview.waitFor();
  assert.equal(await fullPreview.locator('.classroom-shell').evaluate(el=>el.classList.contains('classroom-clean-projection')),true);

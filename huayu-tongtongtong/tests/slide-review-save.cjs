@@ -35,9 +35,8 @@ try{
  await p.getByRole('button',{name:'儲存本頁草稿',exact:true}).click();await p.waitForFunction(()=>document.querySelector('#slide-version')?.textContent.includes('本頁已存入此分頁草稿'));
  const saved=await p.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),setup.key);assert.equal(saved.unit.slides[1].questions[1].prompt,'你想去公園嗎？');assert.equal(saved.unit.slides[0].questions[0].prompt,'週末去哪裡？');
  assert.equal(await p.evaluate(()=>currentReleaseEditorState()),'draft');
- await p.getByRole('button',{name:'分享課堂簡報',exact:true}).click();
- await p.getByText('「觀看班級簡報」分享整份核准版；「即時作答」只開放老師選定的一題。草稿不會分享。',{exact:true}).waitFor();
- await p.getByRole('button',{name:'前往核准與儲存整份簡報',exact:true}).click();assert.equal(await p.locator('#save-dialog').evaluate(x=>x.open),true);
+ await p.getByRole('button',{name:'分享給學生',exact:true}).click();
+ const approval=p.locator('#slide-approval-dialog[open]');await approval.waitFor();assert.match(await approval.innerText(),/核准目前簡報/);assert.equal(await p.locator('#classroom-question').evaluate(x=>x.open),false);
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log('PASS: jump to exact second-slide question; page draft saves via session with snapshot unchanged elsewhere; QR distinguishes draft and approval without cloud writes.');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

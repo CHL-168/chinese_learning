@@ -43,6 +43,7 @@ async function run(browser,viewport){
  await p.getByRole('searchbox',{name:'搜尋簡報'}).fill('素養');
  assert.equal(await p.locator('.slide-thumb-item:not([hidden])').count(),1);assert.equal(await p.locator('.slide-thumb-item:not([hidden])').getAttribute('data-slide-index'),'2');
  await p.getByRole('searchbox',{name:'搜尋簡報'}).fill('');
+ await p.locator('#slide-outline-toggle').click();
  await p.locator('#preview-classroom').click();
  const preview=p.locator('#classroom-presenter');await preview.waitFor();
  assert.equal(await preview.locator('.huayu-target-words').isVisible(),true);

@@ -53,7 +53,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.HUAYU_TEST_CHROMIUM || process.env.CHROMIUM || undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
-  let page=await browser.newPage({viewport:{width:1440,height:900}}), failComprehension=true;const errors=[], blocked=[], draftCalls=[],draftSlots=[],privateDraft=require('./fixture-prep-drafts.cjs')();
+  let page=await browser.newPage({viewport:{width:1440,height:900}}), failComprehension=true,routeStudy=null;const errors=[], blocked=[], draftCalls=[],draftSlots=[],privateDraft=require('./fixture-prep-drafts.cjs')();
   async function attachPage(){page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
@@ -75,7 +75,9 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
    else if(op.endsWith('_snapshot_list'))json=[];
    else if(op.endsWith('_prep_drafts'))json=privateDraft.respond(q.postDataJSON());
    else if(op==='huayu-teaching-draft'){const body=q.postDataJSON();draftCalls.push(body.phase.id);draftSlots.push({id:body.phase.id,slots:body.phase.slots.map(s=>s.id),blockRevision:body.phase.blockRevision,dialogueBlock:body.phase.dialogueBlock});if(body.phase.dialogueBlock==='comprehension'){const saved=Object.values(privateDraft.snapshot.unit.slideDraftCheckpoint.value.blocks).find(x=>x.partial);assert(saved);assert.deepEqual(body.phase.dialogueAnchor,saved.row.lines.map(l=>({sp:l.sp,zh:l.zh})));if(failComprehension){failComprehension=false;return r.fulfill({status:502,json:{code:'draft_shape_rejected',reason:'dialogue_evidence_id',error:'驗收：不合格理解線索'},headers:cors});}}json=fixtureSlides(body);}
-   else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
+   else if(op==='huayu-launch'&&routeStudy&&q.postDataJSON()?.draftScope==='study'){
+    const response=await routeStudy(q.postDataJSON());return r.fulfill({status:response.status,json:response.body,headers:cors});
+   }else {blocked.push(op);json={ok:false,error:'No actual backend calls permitted'};}
    return r.fulfill({json,headers:cors});
   });
   }
@@ -182,7 +184,7 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
   // the B2 extension/dialogue, discourse and integrated tasks; no live AI.
   const {generateStudyDraft}=await import('../supabase/functions/huayu-launch/study-draft-core.mjs');
   const paidStudy=[];
-  await page.exposeFunction('b2StudyFixture',async body=>generateStudyDraft(body,async(_url,init)=>{
+  const requestedStudy=[];routeStudy=async body=>{requestedStudy.push([body.studyKind,body.studyBlock]);return generateStudyDraft(body,async(_url,init)=>{
    const question=JSON.parse(init.body),input=JSON.parse(question.messages[1].content),block=input.block;paidStudy.push([input.kind,block]);
    const first=Object.entries(input.sourceAnchors)[0],model=input.unitModel||[],tag=input.kind+' '+paidStudy.length;
    let value;
@@ -197,14 +199,30 @@ const expectedPlanModules=x=>['ppp-lex','ppp-form','ppp-dialog',...(x.text.lengt
     value={prompt:'根據本組教材，哪一個敘述符合所提供的資訊？',options:[evidence,'活動已取消，不必再討論。','居民拒絕共同使用空間。'],correct:0,feedback:'本組素材明確提供此項資訊。',wrongReasons:['','材料沒有說活動取消。','材料沒有說居民拒絕共同使用。'],evidenceId};
    }else throw Error('Unexpected B2 provider block '+block);
    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({value})}}]})};
-  },'fixture-provider',{}));
-  const studyR6=await page.evaluate(async()=>{
-   active='fixture-approved';slideDirtyUnits.delete(unit);unit.study=[];const requests=[],before=unit.source;
-   const result=await generateAlignedStudy(unit,async body=>{requests.push([body.studyKind,body.studyBlock]);const x=await window.b2StudyFixture(body);if(x.status!==200)throw Error(x.body.block+':'+x.body.detail);return x.body;},()=>{},null,{useSlides:true,pedagogy:true});
+  },'fixture-provider',{});};
+  const before=await page.evaluate(()=>{active='fixture-approved';slideDirtyUnits.delete(unit);unit.study=[];showStage('study');syncStudyReferenceChoice();return unit.source;});
+  assert.equal(await page.locator('#study-stage-task').isDisabled(),true);
+  assert.equal(await page.locator('#study-stage-media').isDisabled(),true);
+  const startStudy=async kind=>{await page.locator('#study-stage-'+kind).click();await page.waitForFunction(kind=>!studyWorkbenchRun&&!busy&&document.querySelector('[data-study-generation-module="'+kind+'"]').dataset.generationState==='complete',kind,{timeout:120000});};
+  await startStudy('text');assert.ok(requestedStudy.length>0&&requestedStudy.every(([k])=>k==='text'),'selected text sends only text groups');
+  const keep=await page.evaluate(()=>A(unit.study).filter(x=>x.studyUnit?.kind==='text').map(x=>JSON.stringify(x.studyUnit)));
+  // Pausing after an actual practice response must retain the valid block and
+  // never send the next paid assessment request until the teacher resumes.
+  const response=page.waitForResponse(r=>r.url().endsWith('/huayu-launch')&&r.request().postDataJSON()?.studyKind==='dialogue'&&r.request().postDataJSON()?.studyBlock==='practice');
+  await page.locator('#study-stage-dialogue').click();await response;
+  await page.locator('#study-workbench-stop').click();
+  await page.waitForFunction(()=>!studyWorkbenchRun&&!busy,null,{timeout:30000});
+  assert.deepEqual(requestedStudy.filter(([k])=>k==='dialogue'),[['dialogue','practice']]);
+  assert.ok(await page.evaluate(()=>Object.values(unit.studyDraftCheckpoint?.groups||{}).some(v=>v.parts?.practice)),'accepted practice remains in private checkpoint');
+  await startStudy('dialogue');
+  assert.equal(requestedStudy.filter(([k,b])=>k==='dialogue'&&b==='practice').length,1,'pause then resume never re-sends accepted practice');
+  assert.deepEqual(await page.evaluate(()=>A(unit.study).filter(x=>x.studyUnit?.kind==='text').map(x=>JSON.stringify(x.studyUnit))),keep,'other stages do not replace the earlier study units');
+  await startStudy('task');
+  const studyR6=await page.evaluate(before=>{
    const reader=activeStudyReader(unit),rows=A(unit.study),plan=studyAlignedPlan(unit,reader,{useSlides:true,lessonUnits:true}),units=rows.filter(r=>r.studyUnit),dialog=units.find(r=>r.studyUnit.kind==='dialogue'),text=units.find(r=>r.studyUnit.kind==='text');
    const issues=plan.map(g=>studyUnitIssue(rows.find(r=>r.studyCoverageId===g.id)?.studyUnit,g,reader)).filter(Boolean);
-   return {result,requests,originalUnchanged:unit.source===before,originalLines:reader.lines.length,units:units.length,groups:plan.length,dialogueExtension:dialog?.studyUnit.learning.extension,dialogueModel:dialog?.studyUnit.learning.modelLines.length,textModel:text?.studyUnit.learning.modelLines.length,textOrganizer:text?.studyUnit.learning.organizer?.length,checks:units.every(r=>r.studyUnit.production.checklist.length>0&&r.studyUnit.qualityRevision===1&&r.studyUnit.assessment.items.length>0),noFakeAudio:units.every(r=>r.studyUnit.learning.modelLines.every(l=>!l.playlistIds&&l.base===l.zh)),issues};
-  });
+   return {originalUnchanged:unit.source===before,originalLines:reader.lines.length,units:units.length,groups:plan.length,dialogueExtension:dialog?.studyUnit.learning.extension,dialogueModel:dialog?.studyUnit.learning.modelLines.length,textModel:text?.studyUnit.learning.modelLines.length,textOrganizer:text?.studyUnit.learning.organizer?.length,checks:units.every(r=>r.studyUnit.production.checklist.length>0&&r.studyUnit.qualityRevision===1&&r.studyUnit.assessment.items.length>0),noFakeAudio:units.every(r=>r.studyUnit.learning.modelLines.every(l=>!l.playlistIds&&l.base===l.zh)),issues};
+  },before);studyR6.requests=requestedStudy;
   assert.equal(studyR6.originalUnchanged,true);assert.equal(studyR6.originalLines,5);assert.equal(studyR6.units,studyR6.groups,JSON.stringify({studyR6,paidStudy}));assert.equal(studyR6.dialogueExtension,true);assert.equal(studyR6.dialogueModel,4);assert.ok(studyR6.textModel>=1);assert.ok(studyR6.textOrganizer>=2);assert.equal(studyR6.checks,true);assert.equal(studyR6.noFakeAudio,true);assert.deepEqual(studyR6.issues,[]);
   assert.ok(paidStudy.some(([kind,block])=>kind==='dialogue'&&block==='assessment-1'));assert.ok(paidStudy.some(([kind,block])=>kind==='text'&&block==='assessment-1'));assert.equal(privateDraft.snapshot.unit.study.length,studyR6.units);
   console.log('Modular B2 actual study generation, no real provider',studyR6,paidStudy);

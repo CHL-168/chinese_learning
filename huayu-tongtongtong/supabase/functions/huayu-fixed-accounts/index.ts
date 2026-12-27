@@ -28,8 +28,8 @@ Deno.serve(async (req:Request)=>{
   args=JSON.parse(new TextDecoder().decode(buffer));
  }catch{return reply({error:"資料不完整。"},400)}
  if(!uuid(args?.class)||!/^[1-9][0-9]{0,3}$/.test(args?.seat??""))return reply({error:"請核對班級與座號。"},400);
- const reset=args.action==="reset";
- if(!reset&&(args.action!=="create"||!Number.isInteger(args.size)||args.size<1||args.size>100))return reply({error:"每班可建立 1 至 100 人。"},400);
+ const reset=args.action==="reset",seatOnly=args.action==="create_seat";
+ if(!reset&&((args.action!=="create"&&!seatOnly)||!Number.isInteger(args.size)||args.size<1||args.size>100))return reply({error:"每班可建立 1 至 100 人。"},400);
  if(reset&&!/^h[a-f0-9]{15}$/.test(args.code??""))return reply({error:"請先確認原本的帳號。"},400);
  const roster="/rest/v1/rpc/huayu_launch_fixed_roster", finish="/rest/v1/rpc/huayu_launch_fixed_finish";
  let lease:string|undefined;
@@ -62,7 +62,7 @@ Deno.serve(async (req:Request)=>{
   if(changed?.id!==who)throw Error("scope");
   const committed=await call(finish,{p_lease:lease},admin);
   if(committed?.id!==who)throw Error("scope");
-  return reply({seat:args.seat,code:saved.code,password:pw});
+  return reply(seatOnly?{seat:args.seat,created:true}:{seat:args.seat,code:saved.code,password:pw});
  }catch(e){
   if(lease&&e instanceof Error&&e.message!=="awaiting registration")await call(finish,{p_lease:lease,p_reset:true},{admin:true}).catch(()=>{});
   return reply({error:reset?"無法確認重設是否完成。原有紀錄不變；請稍後重新確認或重設。":"無法建立這個座號。請核對舊紀錄是否已配對，或稍後再試；已完成的帳號會保留。"},e instanceof Error&&e.message==="401"?401:409);
