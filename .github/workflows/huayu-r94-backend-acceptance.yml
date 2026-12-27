@@ -1,0 +1,29 @@
+name: Huayu R94 isolated real backend acceptance
+on:
+  pull_request:
+    paths:
+      - 'huayu-tongtongtong/tests/backend-ci/**'
+      - '.github/workflows/huayu-r94-backend-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-supabase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: huayu-tongtongtong/.node-version
+      - name: Require ephemeral Docker and PostgreSQL client
+        run: |
+          docker info >/dev/null
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Run isolated real Auth, Storage, Edge and DB acceptance
+        run: bash huayu-tongtongtong/tests/backend-ci/run.sh

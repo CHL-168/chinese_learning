@@ -31,6 +31,7 @@ const assessment = [
   'ops/assessment-recovery-dec20.test.mjs'
 ];
 const dec23 = [
+  'class-release-multiclass.cjs', 'deck-snapshot-r94.mjs', 'deck-workflow-r94.cjs', 'class-seat-portal.mjs', 'class-seat-edge.mjs', 'class-seat-portal-browser.cjs', 'persistent-deck-sharing.mjs', 'persistent-deck-sharing-ui.cjs', 'slide-review-save.cjs', 'slide-storage-ui.cjs',
   'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs', 'prep-draft-source-restore.cjs', 'material-draft-entry.cjs', 'prep-teacher-sequence-ui.cjs',
   'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs', 'prep-batch-safety.cjs', 'study-modular-browser.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs', 'assessment-audio-owner.cjs', 'assessment-pagehide.cjs',
@@ -41,7 +42,7 @@ const dec23 = [
   'study-learning-browser.cjs', 'study-journey.cjs', 'study-microlearning-ui.cjs', 'study-pedagogy-cycle.cjs', 'study-pedagogy-media.mjs', 'study-next-day.cjs', 'study-submission-recovery.cjs',
   'operation-toast-browser.cjs', 'shared-responsiveness.cjs',
   'exam-student-quick-preview.cjs', 'assessment-experience-dec26.cjs', 'assessment-formal-oral-dec26.cjs', 'dec26-classroom-projection.cjs', 'projection-library-navigation.cjs', 'dec26-r2-material-conformance.cjs', 'lesson-blueprint.test.mjs', 'classroom-3p-edge.test.mjs', 'classroom-method-browser.cjs', 'r2-vocabulary-content.cjs', 'dec26-r2-formtext-content.cjs', 'study-dec26-ux.cjs', 'public-b1-warmup-art.cjs', 'slide-image-quota-edge.mjs', 'formal-slide-upgrade-ui.cjs', 'slide-keyword-fixed-ui.cjs', 'web-slide-skill-v2-ui.cjs', 'slide-english-repair.cjs', 'slide-english-repair-browser.cjs', 'guest-demo-upgrade-ui.cjs', 'public-b1-demo.cjs', 'public-b1-guide-copy.cjs', 'login-layout.cjs', 'design-principles-visual.cjs', 'guide-feature-demo.cjs', 'classroom-slide-layout.test.mjs',
-  'classroom-choice-reports.cjs', 'classroom-projection-question.cjs', 'ai-generation-errors.cjs', 'assessment-openai-ui.cjs', 'assessment-trial-review.test.mjs', 'assessment-result-history-ui.cjs', 'quick-paper-ui.cjs', 'band-b-single-question-batch.cjs', 'tbcl4-pdf-flow.cjs', 'source-lesson.cjs', 'practice-lesson.cjs', 'slide-resume.test.cjs',
+  'classroom-choice-reports.cjs', 'classroom-projection-question.cjs', 'ai-generation-errors.cjs', 'assessment-openai-ui.cjs', 'assessment-trial-review.test.mjs', 'assessment-result-history-ui.cjs', 'quick-paper-ui.cjs', 'band-b-single-question-batch.cjs', 'tbcl4-pdf-flow.cjs', 'source-lesson.cjs', 'practice-lesson.cjs', 'slide-resume.test.cjs', 'generation-workbench.cjs',
   'whole-paper-forward.mjs', 'whole-paper-teacher.cjs', 'whole-paper-learner-ui.cjs', 'classic-group-teacher-ui.cjs', 'timed-assessment-ui.cjs', 'timed-review-release-ui.cjs', 'whole-review-release-ui.cjs', 'study-draft-edge.test.mjs', 'learner-course-home.mjs', 'learner-course-home-ui.test.cjs'
 ];
 const files = [...(process.argv.includes('--dec23') ? dec23.map(name => 'tests/' + name) : [...assessment, ...tests.map(name => 'tests/' + name)]), 'site-ui-language.test.cjs'];

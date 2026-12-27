@@ -61,6 +61,8 @@ const source='【篇章】\n因為新橋正在整修，居民必須改走另一�
   await page.locator('#generate').click();
   await page.waitForFunction(()=>!busy&&document.querySelector('#slide-feedback')?.textContent.includes('未完成'));
   assert.equal(requests.length,1,'confirmed plan reached generation request exactly once');assert.equal(revision,1,'confirmed plan first persisted a private draft revision');assert.equal(draft.unit.title,'新橋整修｜原創測試');
+  await page.waitForFunction(()=>document.querySelector('[data-generation-module=lex]').dataset.generationState==='repair');
+  assert.match(await page.locator('#slide-stage-status-lex').innerText(),/待補修/);assert.equal(revision,1,'the local quota-repair notice does not create a redundant private draft revision');
   assert.equal(requests[0].method,'溝通型');
   assert.equal(requests[0].minutes,10,'legacy per-request value is independent of stored teaching minutes');
   assert.equal(requests[0].phase.id,'ppp-lex');

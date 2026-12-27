@@ -45,7 +45,7 @@ async function run(browser, viewport){
   planOK=true;syncHeader(true);renderItems();prepShow(4,false);drawDeck();
  });
  await page.locator('#slide-viewer').waitFor();
- assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'narrow');
+ assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'wide');
  if(viewport.width>=1280){
   const stageW=await page.locator('#slide-stage').evaluate(el=>el.getBoundingClientRect().width);
   assert.ok(stageW>720,'formal stage should stay wide, got '+stageW);
@@ -56,14 +56,15 @@ async function run(browser, viewport){
  if(await page.locator('#slide-viewer').getAttribute('data-outline')==='collapsed')await page.locator('#slide-outline-expand').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'open');
  await page.locator('.slide-module-group').first().waitFor();
- assert.match(await page.locator('#slide-thumbnails > summary').innerText(),/模塊導覽/);
+ assert.match(await page.locator('#slide-thumbnails > summary').innerText(),/簡報內容架構/);
  assert.equal(await page.locator('.slide-module-group').count(),5);
  assert.match(await page.locator('#slide-thumb-list').innerText(),/詞彙 × P1 呈現/);
  await page.locator('#slide-outline-toggle').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'collapsed');
  await page.locator('#slide-outline-expand').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline'),'open');
- await page.locator('#slide-outline-wide').click();
+ assert.ok(await page.locator('#slide-outline-dialog[open]').isVisible());
+ await page.locator('#slide-outline-toggle').click();
  assert.equal(await page.locator('#slide-viewer').getAttribute('data-outline-width'),'wide');
  await page.locator('#slide-present-toggle').click();
  const fullPreview=page.locator('#classroom-presenter');await fullPreview.waitFor();
@@ -174,6 +175,6 @@ async function run(browser, viewport){
  try{
   await run(browser,{width:1280,height:800});
   await run(browser,{width:390,height:844});
-  console.log('PASS: formal two-column slide viewer, outline collapse/width, present mode, teacher tools and page add/delete/reorder.');
+  console.log('PASS: formal full-width slide viewer, outline collapse/width, present mode, teacher tools and page add/delete/reorder.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

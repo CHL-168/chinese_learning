@@ -1635,6 +1635,102 @@
     "承認して保存"
   ],
   [
+    "#independent-release-exam",
+    "核准／發放評量",
+    "Approve / release assessment",
+    "Duyệt / giao bài đánh giá",
+    "Setujui / rilis penilaian",
+    "評価を承認・公開"
+  ],
+  [
+    "#release-multi-approved",
+    "同時發放多個班級",
+    "Release to multiple classes",
+    "Giao cho nhiều lớp",
+    "Rilis ke beberapa kelas",
+    "複数のクラスに公開"
+  ],
+  [
+    "#release-manage-class",
+    "建立／管理班級名冊",
+    "Create / manage class roster",
+    "Tạo / quản lý danh sách lớp",
+    "Buat / kelola daftar kelas",
+    "クラス名簿を作成・管理"
+  ],
+  [
+    "#release-roster-return",
+    "返回原活動發放",
+    "Return to activity release",
+    "Quay lại giao hoạt động",
+    "Kembali ke rilis aktivitas",
+    "活動の公開に戻る"
+  ],
+  [
+    "#release-editor-status button",
+    "核准／發放目前活動",
+    "Approve / release this activity",
+    "Duyệt / giao hoạt động này",
+    "Setujui / rilis aktivitas ini",
+    "現在の活動を承認・公開"
+  ],
+  [
+    "#links button",
+    "顯示班級共用連結與 QR Code",
+    "Show class link and QR code",
+    "Hiển thị liên kết lớp và mã QR",
+    "Tampilkan tautan kelas dan kode QR",
+    "クラスリンクとQRコードを表示"
+  ],
+  [
+    "#links button",
+    "另取既有固定帳密連結（選用）",
+    "Get existing password link (optional)",
+    "Lấy liên kết mật khẩu cũ (tùy chọn)",
+    "Ambil tautan sandi lama (opsional)",
+    "既存のパスワードリンクを取得（任意）"
+  ],
+  [
+    "#release-batch-result h3",
+    "班級發放結果",
+    "Class release results",
+    "Kết quả giao bài cho lớp",
+    "Hasil rilis kelas",
+    "クラスへの公開結果"
+  ],
+  [
+    "#release-batch-result button, #qr-result button",
+    "複製班級共用連結",
+    "Copy class link",
+    "Sao chép liên kết lớp",
+    "Salin tautan kelas",
+    "クラスリンクをコピー"
+  ],
+  [
+    "#release-batch-result button, #qr-result button",
+    "複製固定帳密連結",
+    "Copy password link",
+    "Sao chép liên kết mật khẩu",
+    "Salin tautan sandi",
+    "パスワードリンクをコピー"
+  ],
+  [
+    "#release-batch-result button, #qr-result button",
+    "管理此班座號名冊／入口",
+    "Manage this class roster / access",
+    "Quản lý danh sách / truy cập lớp này",
+    "Kelola daftar / akses kelas ini",
+    "このクラスの名簿・入口を管理"
+  ],
+  [
+    "#release-batch-result button",
+    "重試未完成／新增發放班級",
+    "Retry or add classes",
+    "Thử lại hoặc thêm lớp",
+    "Coba lagi atau tambah kelas",
+    "再試行・クラス追加"
+  ],
+  [
     "#release-title",
     "班級發放",
     "Class release",
@@ -3842,11 +3938,11 @@
   ],
   [
     "#independent-release-study",
-    "準備發放自學",
-    "Prepare self-study release",
-    "Chuẩn bị giao tự học",
-    "Siapkan rilis belajar mandiri",
-    "自習公開を準備"
+    "核准／發放自學",
+    "Approve / release self-study",
+    "Duyệt / giao bài tự học",
+    "Setujui / rilis belajar mandiri",
+    "自習を承認・公開"
   ],
   [
     "#release-title",

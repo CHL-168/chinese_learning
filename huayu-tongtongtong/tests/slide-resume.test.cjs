@@ -74,7 +74,7 @@ function slides(parameter){
  });
  A.equal(seed.goals.length,3);console.log('Seed',seed);
  const plan=await p.evaluate(()=>slideMethodBlueprint(unit.method,unit.minutes,unit.goals));
- const expectedSlides=plan.flatMap(x=>x.slots).length,lexCount=plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.slots).filter(s=>!s.sourceOnly).length,formCount=plan.find(x=>x.id==='ppp-form').slots.length,finishedPhases=plan.findIndex(x=>x.id==='ppp-text');
+ const expectedSlides=plan.flatMap(x=>x.slots).length,lexCount=plan.filter(x=>x.id==='ppp-lex').flatMap(x=>x.slots).filter(s=>!s.sourceOnly).length,formCount=plan.find(x=>x.id==='ppp-form').slots.length,finishedPhases=plan.slice(0,plan.findIndex(x=>x.id==='ppp-text')).filter(p=>!p.integrated).length;
  // Lexical P1 succeeds; a malformed P2 is blocked before checkpoint/P3.
  await p.locator('#generate').click();await p.waitForFunction(()=>!slideGenerationActive&&document.querySelector('#resume-slide-plan')&&!document.querySelector('#resume-slide-plan').hidden,{},{timeout:42000});
  const lexIds=calls.filter(x=>x[0]==='ppp-lex').map(x=>x[1][0]);A.equal(lexIds.length,2);A.deepEqual(Object.keys(draft.unit.slideDraftCheckpoint.value.blocks),[lexIds[0]]);
@@ -139,10 +139,11 @@ function slides(parameter){
  await p.waitForFunction(n=>unit.slides.filter(s=>s.lessonTiming.phaseId==='ppp-form'&&(s.image||s.imageId)).length===n&&!sceneBatchRun,formCount);
  A.equal(imageCalls,4,'same two images reused in a different phase without another AI request');
  A.equal(calls.length,completedCalls);
- if(!await p.locator('#slide-thumbnails').evaluate(el=>el.open))await p.locator('#slide-thumbnails > summary').click();
+ await p.locator('#slide-outline-expand').click();
  const before=await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title));
  await p.getByRole('button',{name:'後移第 1 張',exact:true}).click();
  A.deepEqual(await p.evaluate(()=>unit.slides.slice(0,2).map(x=>x.title)),before.reverse());
+ await p.locator('#slide-outline-toggle').click();
  await p.evaluate(()=>moveSlide(0));
  await p.locator('#start-classroom').click();
  const modal=p.getByRole('dialog',{name:'課堂簡報'});

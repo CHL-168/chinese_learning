@@ -81,6 +81,13 @@ async function run(browser,viewport){
   await waitState(page,'success');
   assert.match(await page.locator('#note').innerText(),/已建立/);
   assert.equal(writes.length,2);
+  // The optional legacy roster lookup intentionally has no route fixture.
+  // Its async failure belongs to that panel and must not overwrite the
+  // completed class creation or enable legacy cross-class issuance.
+  await page.waitForFunction(()=>document.querySelector('#seat-roster-note')?.textContent.includes('暫時無法讀取本班座號'));
+  assert.match(await page.locator('#seat-roster-note').textContent(),/未開放跨班選擇/);
+  assert.equal(await page.locator('#seat-reissue-btn').isDisabled(),true);
+  assert.match(await page.locator('#note').innerText(),/已建立/);
   await waitState(page,'success',false);
   // Dialog status appears in the modal top layer then returns when the dialog is removed.
   await page.evaluate(()=>{const d=document.createElement('dialog');d.id='toast-fixture-dialog';document.body.append(d);d.showModal();status('未完成：測試對話框','error');});
