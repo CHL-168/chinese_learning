@@ -32,7 +32,7 @@ const assessment = [
 ];
 const dec23 = [
   'class-release-multiclass.cjs', 'deck-snapshot-r94.mjs', 'deck-workflow-r94.cjs', 'class-seat-portal.mjs', 'class-seat-edge.mjs', 'class-seat-portal-browser.cjs', 'persistent-deck-sharing.mjs', 'persistent-deck-sharing-ui.cjs', 'slide-review-save.cjs', 'slide-storage-ui.cjs',
-  'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs', 'prep-draft-source-restore.cjs', 'material-draft-entry.cjs', 'prep-teacher-sequence-ui.cjs',
+  'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs', 'prep-draft-source-restore.cjs', 'material-draft-entry.cjs', 'material-copy-r96.cjs', 'prep-teacher-sequence-ui.cjs',
   'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs', 'prep-batch-safety.cjs', 'study-modular-browser.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs', 'assessment-audio-owner.cjs', 'assessment-pagehide.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',
