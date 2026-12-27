@@ -96,6 +96,14 @@ body.staff{background:#f3f5ef}
 .staff .hub-course{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #d6e1d5;padding:12px 0}
 .staff .hub-course h4,.staff .hub-course p{margin:0}.staff .hub-course h4{line-height:1.5;overflow-wrap:anywhere}.staff .hub-course p{font-size:.81rem;color:#496253}
 .staff .hub-course-actions{display:flex;gap:6px;flex-wrap:wrap}.staff .hub-course-actions button{min-height:44px}
+.staff .material-drafts-panel{margin:.7rem 0;padding:.65rem .85rem;border:1px solid #b8d4c5;border-left:4px solid #1e5848;border-radius:10px;background:#f0f7f3}
+.staff .material-drafts-panel h4{margin:0 0 .3rem;color:#1e5848}
+.staff .material-drafts-panel .hub-course{padding:.65rem 0;gap:.6rem}
+.staff [data-prep-draft-resume]{min-height:44px;font-weight:750;white-space:normal}
+.staff .prep-draft-management{margin:0;align-self:center;min-width:0}
+.staff .prep-draft-management summary{padding:.55rem .25rem;color:#496253;font-size:.85rem;cursor:pointer}
+.staff .prep-draft-management button{display:block;margin:.3rem 0;max-width:100%;white-space:normal}
+@media(max-width:620px){.staff .material-drafts-panel [data-prep-draft-resume]{flex:1 1 100%;width:100%}.staff .material-drafts-panel .prep-draft-management{width:100%}}
 .material-outcome-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:.7rem 0}.material-outcome-grid section{min-width:0}.material-outcome-grid select{max-width:100%;margin:.3rem 0}.material-outcome-grid button{min-height:44px}@media(max-width:640px){.material-outcome-grid{grid-template-columns:1fr}}
 .staff .hub-settings>div{padding:0 8px;min-width:0}.staff .hub-settings input{max-width:100%}
 .staff .hub-settings details{margin-top:.6em}.staff .hub-settings summary{padding:8px 0}
@@ -4647,7 +4655,7 @@ async function savePrepAndLeave(){
  const editedWhileSaving=before!==JSON.stringify(prepSnapshot());
  durablePrep={id:x.id,revision:x.revision};storePrepDraft();
  if(editedWhileSaving){status('已儲存剛才的內容，但等待期間還有新修改；已留在編輯頁，請再按一次暫存。');return;}
- showStage('material-library');status('已暫存至教材庫。下次請點「繼續備課」；這份草稿未核准，也未發放。');
+ showStage('material-library');status('已暫存至教材庫。下次請從教材卡繼續草稿；這份草稿未核准，也未發放。');
 }
 async function finishApprovedPrepDraft(ref){
  if(!ref)return '';
@@ -4662,13 +4670,14 @@ function addPrepDraftRows(host,drafts,auth,inline=false){
  const block=document.createElement('section');block.setAttribute('aria-label','未完成教材');
  const h=document.createElement('h3');h.textContent='未完成教材';if(!inline)block.append(h);else block.setAttribute('aria-label','備課草稿');
  if(!drafts){const p=document.createElement('p');p.className='small';p.textContent='暫時無法讀取備課草稿，已核對的教材仍可使用。';block.append(p);}
- for(const item of A(drafts?.items)){
-  const row=document.createElement('article');row.className='hub-course';
+ for(const [i,item] of A(drafts?.items).entries()){
+  const row=document.createElement('article');row.className='hub-course';row.dataset.prepDraftRow='';
   const info=document.createElement('div'), title=document.createElement('strong'), note=document.createElement('p');
-  title.textContent=item.title;note.className='small';note.textContent=(inline?'暫存｜':'未完成｜')+'上次停在第 '+item.step+' 步：'+(PREP_LABELS[item.step-1]||'教材核對');
-  info.append(title,note);const attribution=materialSourceBadge(item.sourceAttribution,'prep-draft-source-'+item.id);if(attribution)info.append(attribution);if(slideAssetId(item.id))info.append(slideImageCatalogButton('查看草稿圖片與使用頁',{p_draft:item.id}));row.append(info);
+  const stamp=savedAt(item.changed||item.updated);
+  title.textContent=(A(drafts?.items).length>1?'草稿 '+(i+1)+'｜':'')+item.title;note.className='small';note.textContent=(inline?'暫存｜':'未完成｜')+'上次停在第 '+item.step+' 步：'+(PREP_LABELS[item.step-1]||'教材核對')+(stamp?' · '+stamp:'');
+  info.append(title,note);const attribution=materialSourceBadge(item.sourceAttribution,'prep-draft-source-'+item.id);if(attribution)info.append(attribution);row.append(info);
   const actions=document.createElement('div');actions.className='hub-course-actions';row.append(actions);
-  const open=document.createElement('button');open.type='button';open.textContent='繼續備課';open.title='開啟草稿保留的教材文字與編輯進度；沒有文字才需補上教材。';
+  const open=document.createElement('button');open.type='button';open.className='primary';open.dataset.prepDraftResume='';open.textContent=Number(item.step)===1?'繼續核對教材':'繼續備課';open.title='開啟草稿保留的教材文字與編輯進度；沒有文字才需補上教材。';
   open.onclick=()=>{
    if(busy||mic||mediaPromise||auth!==prepUserKey||!host.isConnected)return;
    if(currentReleaseEditorState()==='draft'&&!confirm('將切換目前分頁的內容。若有新修改，請先暫存。確定切換？'))return;
@@ -4687,7 +4696,9 @@ function addPrepDraftRows(host,drafts,auth,inline=false){
    if(busy||mic||mediaPromise||auth!==prepUserKey||!host.isConnected||!confirm('捨棄這份未完成草稿？已核准或已發放的內容不變。'))return;
    work('正在捨棄草稿…',async()=>{try{await api('prep_drafts',{p_action:'discard',p_id:item.id,p_revision:item.revision});}catch(e){if(e.code==='40001'){await loadMaterialLibrary();throw Error('草稿已更新或不存在，清單已重新讀取；沒有刪除新版。');}throw e;}if(durablePrep?.id===item.id)durablePrep=null;await loadMaterialLibrary();status('已捨棄教材庫的未完成草稿；已核准內容未動。');});
   };
-  actions.append(open,discard);block.append(row);
+  const manage=document.createElement('details'),summary=document.createElement('summary');manage.className='prep-draft-management';summary.textContent='草稿管理';manage.append(summary);
+  if(slideAssetId(item.id))manage.append(slideImageCatalogButton('查看草稿圖片與使用頁',{p_draft:item.id}));
+  manage.append(discard);actions.append(open,manage);block.append(row);
  }
  if(!drafts||A(drafts.items).length)host.append(block);
 }
@@ -7600,6 +7611,14 @@ function drawMaterialReadiness(host,materials,readiness,auth){
   node.append(make('h3',card.title),make('p',card.count===3?'三項成果已就緒':card.count+'／3 項已就緒'+(card.count?' · 已就緒的成果可先用':' · 完成並核准後即可使用')));
   const cardSource=normalizeMaterialSourceAttribution(card.material?.sourceAttribution);
   const materialAttribution=materialSourceBadge(cardSource,'material-card-source-'+card.key);if(materialAttribution)node.append(materialAttribution);
+  // The primary resume action is on the face of the material card, above
+  // the outcome grid. Only destructive/secondary management stays folded.
+  if(card.drafts.length){
+   const panel=make('section');panel.className='material-drafts-panel';
+   panel.append(make('h4','待續作草稿（'+card.drafts.length+'）'));
+   if(card.count)panel.append(make('p','不影響已核准的版本。'));
+   addPrepDraftRows(panel,{items:card.drafts},auth,true);node.append(panel);
+  }
   const grid=make('div');grid.className='material-outcome-grid';const versions={};
   for(const [key,title,caption,unitCount] of MATERIAL_PARTS){
    const item=make('section');item.className='tile';const list=card.components.find(([k])=>k===key)[1];
@@ -7623,10 +7642,6 @@ function drawMaterialReadiness(host,materials,readiness,auth){
    });item.append(use);
   }
   node.append(grid,examDraftButton('TBCL 學習分析',()=>void openTbclMaterialAnalysis(card.title,Object.fromEntries(Object.entries(versions).map(([k,v])=>[k,v()])))));
-  if(card.drafts.length){
-   const d=make('details');d.append(make('summary','有備課草稿（'+card.drafts.length+'） · 不影響已核准的版本'));
-   addPrepDraftRows(d,{items:card.drafts},auth,true);node.append(d);
-  }
   if(card.material){
    const m=card.material,more=make('details');more.append(make('summary','教材管理'));
    if(slideAssetId(m.id))more.append(slideImageCatalogButton('查看教材圖片與使用頁',{p_material:m.id}));

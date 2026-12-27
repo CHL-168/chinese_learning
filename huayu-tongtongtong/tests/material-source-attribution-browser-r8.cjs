@@ -58,7 +58,7 @@ const original={one:'【課文】\n這份課文說明學生如何搭乘公車、
  await p.locator('#prep-save-leave').click();await p.waitForFunction(()=>document.querySelector('#material-library-results [data-material-outcomes]'));
  assert.deepEqual(drafts.get(draftId).snapshot.unit.sourceAttribution,metadata);
  const card=p.locator('#material-library-results [data-material-outcomes]').filter({has:p.getByRole('heading',{name:'教材甲',exact:true})});
- await card.getByText(/有備課草稿/).click();await card.getByRole('button',{name:'繼續備課',exact:true}).click();
+ await card.locator('[data-prep-draft-resume]').click();
  await p.waitForFunction(()=>!busy&&durablePrep?.id!==null&&!!durablePrep);
  assert.deepEqual(await p.evaluate(()=>unit.sourceAttribution),metadata);
  // A separate material has no attribution, including no inherited Demo LMIT.

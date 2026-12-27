@@ -31,7 +31,7 @@ const assessment = [
   'ops/assessment-recovery-dec20.test.mjs'
 ];
 const dec23 = [
-  'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs', 'prep-draft-source-restore.cjs',
+  'dec23-source-acceptance.cjs', 'source-reader-zones.test.mjs', 'dec23-pacing-confirmation.cjs', 'material-course-authoring.test.cjs', 'prep-draft-source-restore.cjs', 'material-draft-entry.cjs',
   'pedagogy-recurrence.test.cjs', 'history-dashboard-browser.cjs', 'study-full-course-batch.cjs', 'prep-batch-safety.cjs', 'study-modular-browser.cjs',
   'activity-media-storage.mjs', 'activity-media-author.cjs', 'activity-media-client.cjs', 'assessment-video-browser.cjs', 'assessment-listening-cue.cjs', 'assessment-audio-owner.cjs', 'assessment-pagehide.cjs',
   'study-audio-editor.test.cjs', 'study-learning-progress.test.cjs',

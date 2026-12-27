@@ -507,6 +507,11 @@
   // Selector- and source-specific operational strings; no text scanning in learning
   // content or user-entered fields. Match only direct text nodes of known UI elements.
   const interfaceRows = [
+  ["[data-prep-draft-resume]", "繼續核對教材", "Continue reviewing material", "Tiếp tục kiểm tra tài liệu", "Lanjutkan pemeriksaan materi", "教材の確認を続ける"],
+  ["[data-prep-draft-resume]", "繼續備課", "Continue planning", "Tiếp tục soạn bài", "Lanjutkan persiapan", "授業準備を続ける"],
+  [".prep-draft-management summary", "草稿管理", "Manage draft", "Quản lý bản nháp", "Kelola draf", "下書きの管理"],
+  [".prep-draft-management button", "捨棄草稿", "Discard draft", "Bỏ bản nháp", "Buang draf", "下書きを破棄"],
+  [".material-drafts-panel p", "不影響已核准的版本。", "Approved versions are unchanged.", "Không ảnh hưởng đến bản đã duyệt.", "Versi yang disetujui tidak berubah.", "承認済み版には影響しません。"],
   [".tbcl-dashboard-tabs button", "分析總覽", "Overview", "Tổng quan", "Ringkasan", "概要"],
   [".tbcl-dashboard-tabs button", "詞彙複現", "Vocabulary recurrence", "Tần suất từ vựng", "Kemunculan kosakata", "語彙再出現"],
   [".tbcl-dashboard-tabs button", "語法點複現", "Grammar recurrence", "Tần suất ngữ pháp", "Kemunculan tata bahasa", "文法再出現"],
@@ -2043,11 +2048,11 @@
   ],
   [
     "#note,.work-feedback",
-    "已暫存至教材庫。下次請點「繼續備課」；這份草稿未核准，也未發放。",
-    "Draft saved to material library. Choose Continue planning next time. Not approved or released.",
-    "Đã lưu bản nháp vào kho tài liệu. Chọn tiếp tục soạn bài lần sau. Chưa duyệt hay giao.",
-    "Draf tersimpan di pustaka. Pilih lanjutkan persiapan lain kali. Belum disetujui atau dirilis.",
-    "教材庫に下書きを保存しました。次回は授業準備を続けてください。未承認・未公開です。"
+    "已暫存至教材庫。下次請從教材卡繼續草稿；這份草稿未核准，也未發放。",
+    "Draft saved to material library. Continue the draft from its material card next time. Not approved or released.",
+    "Đã lưu bản nháp vào kho tài liệu. Lần sau tiếp tục từ thẻ tài liệu. Chưa duyệt hay giao.",
+    "Draf tersimpan di pustaka. Lanjutkan draf dari kartu materi lain kali. Belum disetujui atau dirilis.",
+    "教材庫に下書きを保存しました。次回は教材カードから下書きを続けてください。未承認・未公開です。"
   ],
   [
     "#note,.work-feedback",

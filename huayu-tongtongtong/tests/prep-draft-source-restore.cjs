@@ -49,7 +49,7 @@ const drafts=new Map([
  async function open(n){
   await p.locator('#prep-material-library').click();
   const card=p.locator('[data-material-outcomes]').filter({has:p.locator('h3',{hasText:drafts.get(id(n)).title})});
-  await card.locator('summary').first().click();await card.getByRole('button',{name:'繼續備課'}).click();
+  await card.locator('[data-prep-draft-resume]').click();
   await p.waitForFunction(key=>durablePrep?.id===key,id(n));await p.locator('#prep-step-1').waitFor({state:'visible'});
  }
  async function view(expected,checks){
