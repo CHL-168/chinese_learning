@@ -75,6 +75,9 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
    }
    assert(Math.max(...frameHeights)-Math.min(...frameHeights)<=3,JSON.stringify(frameHeights));
    assert.equal(await page.locator('.guest-exam-score,.exam-answer-receipt').count(),0,'review screen still hides score and answer key');
+   const submitCopy=['本次只供示範，不會上傳作答或錄音。','your answers and recordings will not be uploaded.','câu trả lời và bản ghi âm sẽ không được tải lên.','jawaban dan rekaman tidak akan diunggah.','解答と録音はアップロードされません。'];
+   for(const [n,lang] of ['zh-Hant','en','vi','id','ja'].entries()){await page.locator('#aom-interface-language').selectOption(lang);assert.ok((await page.locator('[data-ui-key=guestSubmitNotice]').textContent()).includes(submitCopy[n]));assert.equal(await page.locator('[data-ui-key=uiInstruction2]').count(),0);}
+   await page.locator('#aom-interface-language').selectOption('zh-Hant');
    await page.locator('#exam-submit').click();await page.locator('#exam-finished-screen').waitFor();
    assert.equal(await page.locator('#h').innerText(),'結束考試，請查看評量結果');assert.equal(await page.locator('.exam-answer-receipt').count(),0);
    const total=viewport.width===1440?18:15,reading=viewport.width===1440?9:8,listening=viewport.width===1440?9:7;

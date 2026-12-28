@@ -627,6 +627,7 @@ body.staff.slide-deck-active .staff-rail>p,body.staff.slide-deck-active .navjump
 body.staff.slide-deck-active .navjump a{grid-template-columns:28px minmax(0,1fr);justify-items:start;align-items:center;gap:6px;min-height:44px;padding:6px 4px}
 body.staff.slide-deck-active .navjump a b{display:block!important;white-space:nowrap!important;font-size:.78rem;line-height:1.2;overflow:visible;word-break:keep-all}
 body.staff.slide-deck-active .wrap{max-width:1680px}
+@media(max-width:780px){body.staff.slide-deck-active .staff-layout{grid-template-columns:1fr}}
 #slide-viewer{grid-template-columns:minmax(0,1fr)}
 #slide-editor-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr);gap:.45rem;border:1px solid #c5d9cd;border-radius:12px;padding:.65rem;background:#f7fbf8;margin:.5rem 0}
 #slide-editor-nav label{display:grid;gap:.3rem;font-size:.85rem;min-width:0;font-weight:700}
@@ -1049,6 +1050,7 @@ body.exam:has(#assessment-frame) #teacher-preview-exit{font:inherit;font-weight:
 #prepare .prep-overview-head h2{margin:0;font-size:clamp(1.15rem,3vw,1.45rem);line-height:1.3;color:#173e30}
 #prepare .prep-overview .course-paths{margin:0;padding-top:.6rem;border-top:1px solid #d5e4de}
 #prepare .prep-overview .workspace-secondary{border:0;padding:0;gap:.15rem}
+#prepare .library-entry{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:0}#prepare .library-entry small{padding:0 .48rem .22rem;font-size:.72rem;color:#45665a;line-height:1.3;white-space:normal}
 #prepare .prep-overview .course-paths button{background:transparent;color:#235646;border:1px solid transparent;min-height:40px;padding:.32rem .48rem;font-size:.87rem;box-shadow:none;flex:0 1 auto}
 #prepare .prep-overview .course-paths button:hover,#prepare .prep-overview .course-paths button:focus-visible{background:#fff;border-color:#a3beaf}
 #prepare .prep-overview #prep-quick{background:white;border-color:#a3beaf}
@@ -1356,7 +1358,7 @@ const okAudio=x=>typeof x==='string'&&x.length<=470000&&/^data:audio\/(?:mpeg|we
 const okImage=x=>typeof x==='string'&&x.length<550000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x);
 let jwt='',active='',teacherView=null,busy=false,planOK=false,upload=null,deckIndex=0;
 let teacherFrameRead=null;
-let materialResult=null, materialPending=false;let unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};
+let materialResult=null, materialPending=false;let unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'',minutes:50,level:'',method:'任務型',slides:[],study:[],exam:[]};
 // Keep #note textContent intact: several existing operations inspect this message.
 let toastTimer=0,toastFocus=null,activeWorkTrigger=null,workActive=false,lastWorkMessage='',lastWorkKind='info';
 const operationToast=$('operation-toast'),operationNote=$('note'),operationToastClose=$('operation-toast-close');
@@ -3336,7 +3338,7 @@ function quickCheck(root,m,count){
   if(busy||materialPending||m!==sourceReview||root.querySelector('.unit-editor,.material-structure-form'))return status('請先完成目前的編輯。');
   m.checked=m.checked.map((v,i)=>v||!block(i));const next=materialOrder(m).find(j=>!m.checked[j])??-1;
   if(next>=0)m.at=next;drawSourceReview();
-  status(next>=0?'已核對可確認的分區。辨識未完成或有疑義的部分，仍需個別確認。':'所有分區已核對，請按「確認教材」繼續。');
+  status(next>=0?'已核對可確認的分區。辨識未完成或有疑義的部分，仍需個別確認。':'所有分區已核對，請按「下一步：目標與程度」。');
  });
  all.id='material-check-all';all.disabled=!m.checked.some((v,i)=>!v&&!block(i));count.append(all);
 }
@@ -7193,7 +7195,7 @@ function teacher(d,authenticatedTeacher){
  '<section class="pane" id="guide" hidden></section>'+
  '<section class="pane" id="staff-tbcl" hidden><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h2>TBCL 學習分析</h2><p data-ui-key="uiInstruction11">從備課定級、課中句內色標、無輔助評量，到 Can-do 達標與補救，都對齊同一套分級。</p><p id="staff-tbcl-note">備課草稿可先依本課原文核對詞彙分級；核准後可再開啟完整覆蓋分析。</p><div id="staff-tbcl-local" class="tbcl-demo"></div><div class="flexrow"><button type="button" id="staff-tbcl-open">開啟本課 TBCL 分析</button><button type="button" class="guide-help" data-guide-help="exam" data-ui-key="guideHelp">使用說明</button></div></section>'+
  '<section class="pane" id="prepare"><div class="prep-overview" role="region" aria-labelledby="prep-overview-title"><div class="prep-overview-head"><h2 id="prep-overview-title">備課進度總覽</h2><button type="button" id="prep-save-leave">暫存並離開</button><p id="prep-local" aria-live="polite" title="核准儲存後才會加入課程庫。">尚未暫存</p></div>'+
- '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+button('prep-material-library','開啟教材庫','')+button('prep-library','開啟課程庫','')+button('prep-accounts','班級與學生','')+'</div></div><p id="prep-step-status" class="small" aria-live="polite"></p></div><div class="prep-stage-card">'+
+ '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+'<span class="library-entry">'+button('prep-material-library','開啟教材庫','')+'<small data-ui-key="materialLibraryHint">教材和備課草稿</small></span><span class="library-entry">'+button('prep-library','開啟課程庫','')+'<small data-ui-key="courseLibraryHint">已核准、可發放的版本</small></span>'+button('prep-accounts','班級與學生','')+'</div></div><p id="prep-step-status" class="small" aria-live="polite"></p></div><div class="prep-stage-card">'+
  '<section id="prep-step-1" aria-labelledby="prep-h-1"><h3 id="prep-h-1" tabindex="-1">教材與分區核對</h3>'+
  '<div class="import-zone"><p id="material-loaded-note" role="status" hidden></p><button type="button" id="material-replace-file" hidden>更換教材</button><div id="material-upload-entry"><label class="field">上傳教材（PDF、Word (.docx)、TXT、Markdown (.md)）<input id="upload" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"></label><p class="small">也可直接貼上文本。舊版 .doc 請先另存為 .docx。</p></div><p id="file-name" class="small"></p><div id="material-info" class="small" aria-live="polite"></div></div>'+
  '<details id="material-source-editor" class="advanced material-source-editor"><summary id="material-source-summary">教材來源（選填）</summary><p class="small">只填可提供學生查看的來源。未知欄位留白即可，不影響備課、暫存或核准；請勿填寫學生個資、帳號密碼或私人存取連結。</p><div id="material-source-fields"></div><p class="small" id="material-source-status" role="status" aria-live="polite"></p></details>'+
@@ -7206,7 +7208,7 @@ function teacher(d,authenticatedTeacher){
  '<div class="flexrow">'+button('request-tbcl','重新推送建議','')+button('skip-tbcl','本課不加補充','')+'</div><div id="tbcl-at-task"></div><div id="tbcl-recs"></div><div id="tbcl-teacher-add"></div><p class="small">語料查核：未附 COCT 實例。<a href="https://coct.naer.edu.tw/word2vec.jsp" target="_blank" rel="noopener noreferrer">查詢語義場關聯詞 ↗</a><br>資料授權：國家教育研究院 <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">2026 修訂版主詞表與語法點表（112-01-04）</a>，CC BY。</p><div class="flexrow">'+button('confirm-tbcl','確認所選補充')+'</div></section><div class="prep-step-actions"><button type="button" data-prep-next="1">← 上一步：教材核對</button><button type="button" data-prep-next="3">下一步：教學策略 →</button></div></section>'+
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">教學策略</h3><p class="small" data-ui-key="uiInstruction13">先核對目標，再選適合的教學法。簡報依教材完整度與各單元 3P 規劃，不限制授課時間或分堂。</p><div class="material-config"><input id="minutes" type="hidden" value=""><input id="session-minutes" type="hidden" value="">'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">確認教學內容架構 → 教案與簡報</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：教學策略</button>'+button('generate','依序生成全部未完成階段')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div>'+slideWorkbenchMarkup()+'<div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small" data-ui-key="uiInstruction14">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
- '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','確認並投影')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div id="slide-english-repair" class="flexrow"></div><div class="deck-viewer" id="slide-viewer" data-outline="collapsed" data-outline-width="wide"><dialog id="slide-outline-dialog" aria-label="完整簡報大綱"><header><h3>完整簡報大綱</h3><button type="button" id="slide-outline-toggle" autofocus>返回簡報</button></header><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details></dialog><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand">完整簡報大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span><span id="slide-share-controls"><button type="button" id="approve-slide-deck">核准簡報版本</button><button type="button" id="open-class-question" class="primary">分享給學生</button></span></div><nav id="slide-editor-nav" aria-label="簡報快速導覽"><label>單元<select data-class-module aria-label="選擇簡報單元"></select></label><label>組別<select data-class-group aria-label="選擇簡報組別"></select></label><label>階段<select data-class-phase aria-label="選擇簡報階段"></select></label><label>頁面<select data-class-jump aria-label="選擇簡報頁碼"></select></label><span class="slide-editor-position" aria-live="polite"></span></nav><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>班級簡報分享與開放狀態</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
+ '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','確認並投影')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div id="slide-english-repair" class="flexrow"></div><div class="deck-viewer" id="slide-viewer" data-outline="collapsed" data-outline-width="wide"><dialog id="slide-outline-dialog" aria-label="完整簡報大綱"><header><h3>完整簡報大綱</h3><button type="button" id="slide-outline-toggle" autofocus>返回簡報</button></header><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details></dialog><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand">完整簡報大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span><span id="slide-share-controls"><button type="button" id="approve-slide-deck">核准簡報版本</button><button type="button" id="open-class-question" class="primary">發放簡報</button></span></div><nav id="slide-editor-nav" aria-label="簡報快速導覽"><label>單元<select data-class-module aria-label="選擇簡報單元"></select></label><label>組別<select data-class-group aria-label="選擇簡報組別"></select></label><label>階段<select data-class-phase aria-label="選擇簡報階段"></select></label><label>頁面<select data-class-jump aria-label="選擇簡報頁碼"></select></label><span class="slide-editor-position" aria-live="polite"></span></nav><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>班級簡報分享與開放狀態</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
  '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>課程庫</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study"><button type="button" class="guide-help" data-guide-help="study" data-ui-key="guideHelp">使用說明</button>'+stageHead('02','學生自學','以完整教材、教師選定級別與已核准簡報為基礎，轉化成可獨立學習、即時練習的內容。')+'<div class="flexrow">'+button('study-generate','依核對教材生成自學草稿')+button('study-course','從課程庫選擇','')+button('study-new-activity','新增自學活動','')+button('study-learner-preview','用學生畫面預覽','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox" checked>優先沿用已核准的課堂簡報（含情境圖、提問與示範）</label><p id="study-reference-state" class="small" aria-live="polite"></p><p id="study-generation-note" class="small" role="status"></p><div id="study-edits"></div><button type="button" data-course-save>儲存核准單元</button><div id="issue-host-study"></div></section>'+
@@ -7307,7 +7309,7 @@ function teacher(d,authenticatedTeacher){
  });
  resumedMaterialSummary=()=>showMaterialSummary(true);prepBoot(authenticatedTeacher,d);
  on('add-goal',()=>{adjustGoals([...goalRows(),'']);unapprove();$('goal-list').querySelector('.goal-row:last-child textarea')?.focus()});
- on('exit',()=>{if(busy||mic||mediaPromise){status('作業尚在處理中，完成後再登出。');return}prepForget();jwt='';classInviteCache.clear();teacherView=null;active='';planOK=false;tbclReview=null;upload=null;materialRun=null;materialResult=null;materialPending=false;deckIndex=0;sourceReview={text:null,parts:[],checked:[],at:0};unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'3',minutes:50,level:'A2',method:'任務型',slides:[],study:[],exam:[]};login()});
+ on('exit',()=>{if(busy||mic||mediaPromise){status('作業尚在處理中，完成後再登出。');return}prepForget();jwt='';classInviteCache.clear();teacherView=null;active='';planOK=false;tbclReview=null;upload=null;materialRun=null;materialResult=null;materialPending=false;deckIndex=0;sourceReview={text:null,parts:[],checked:[],at:0};unit={title:'',source:'',goal:'',goals:[],evidence:'',tbcl:'',minutes:50,level:'',method:'任務型',slides:[],study:[],exam:[]};login()});
  for(const k of ['title','source','tbcl'])$(k).oninput=()=>{unapprove();if(k==='source'){unit.sourceMeta=[];reviewSourceSections()}};
  for(const k of ['minutes','session-minutes','method'])$(k).oninput=()=>{$('reviewed').checked=false;paintPrepPlan();};
  on('organize-paste',()=>work('AI 正在分析貼上的文字…',async()=>{
@@ -12936,7 +12938,7 @@ function mountExamAuthorTools(host){
  if(paper==='full'){info.textContent='既有 50 題草稿保留。新 50 題請使用跨教材總複習，不再生成單元 50 題。';host.append(area);return;}
  if(paper==='half'){
   mountLocalPaperPreview(area,paper,unit);
-  area.append(examDraftButton('核准並發放單元評量',()=>showIndependentRelease('exam')));
+  area.append(examDraftButton('發放評量',()=>showIndependentRelease('exam')));
  }
  if(draftAuthVersion()&&paper!=='lesson'&&!paperWork(unit).has('lesson'))area.append(examDraftButton('讀回既有短評量草稿',()=>work('讀取既有短評量草稿…',async()=>{
   const u=unit,id=draftAuthVersion(),prior=examPaperPlan(u);
@@ -13541,13 +13543,15 @@ function studyGlossFields(item,r,row,feedback,draw){
  if(approved)box.append(srButton('撤回本詞核對',()=>{if(busy)return;row.glossDraft=draft;delete row.gloss;srModified('已撤回本詞核對。先前發放的版本不變。');draw();}));
  item.append(box);
 }
-window.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=STUDY_GLOSS_CSS;document.head.append(s);},{once:true});
+window.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=STUDY_GLOSS_CSS;document.head.append(s);document.addEventListener('change',e=>{if(e.target?.id==='aom-interface-language'&&!studyGlossManual){const code=studyGlossDefault();for(const picker of document.querySelectorAll('[data-study-gloss-sync]'))picker._syncStudyGloss?.(code);}});},{once:true});
+let studyGlossManual=null;
+function studyGlossDefault(){const code=$('aom-interface-language')?.value;return studyGlossManual||(Object.hasOwn(STUDY_GLOSS_LANGS,code)?code:'en');}
 function studyGlossPicker(lang,onChange,legacyKorean=false){
  const label=srNode('label','關鍵詞翻譯','study-gloss-picker'),choose=srNode('select');
  choose.setAttribute('aria-label','詞義語言');
  for(const [k,v] of Object.entries(STUDY_GLOSS_LANGS))if(k!=='ko'||legacyKorean||lang==='ko')choose.add(new Option(v,k));
  choose.value=Object.hasOwn(STUDY_GLOSS_LANGS,lang)?lang:'en';
- choose.onchange=()=>onChange(choose.value);label.append(choose);return label;
+ choose.dataset.studyGlossSync='';choose.onchange=()=>{studyGlossManual=choose.value;onChange(choose.value);};choose._syncStudyGloss=code=>{if([...choose.options].some(x=>x.value===code)){choose.value=code;onChange(code);}};label.append(choose);return label;
 }
 function mountStudyGlossPoints(sentence,line,words,{lang,open}){
  const terms=words.filter(x=>x.gloss?.context===line.zh&&x.word);
@@ -13750,7 +13754,7 @@ function studyReaderPractice(host,reader,dialogue,{record=null,results=()=>[],re
  if(!modes.length){if(reviewOnly)host.append(srNode('p','目前可供複習的紀錄沒有待加強項目。先試試一般詞句練習。'));return false;}
  const box=srNode('details','','pane study-reader'),menu=srNode('div','','flexrow'),stage=srNode('div','','study-practice'),notice=srNode('p','','small');
  notice.setAttribute('role','status');box.open=reviewOnly||!!scope;
- let glossLang='en';
+ let glossLang=studyGlossDefault();
  box.append(srNode('summary',reviewOnly?'不熟與常錯詞句複習':'詞句練習 · 自己試試看'),studyGlossPicker(glossLang,lang=>{glossLang=lang;draw();},A(reader.vocab).some(x=>x.gloss?.values?.ko)),menu,stage,notice);host.append(box);
  let inflight=false;
  async function report(v,mode,response){
@@ -15588,7 +15592,7 @@ function bindIndependentRelease(d){
   const legacy=$(k)?.querySelector('[data-course-save]'),mount=$('issue-host-'+k);
   if(!legacy||!mount)continue;
   const current=$('independent-release-'+k);if(current)continue;
-  const btn=releaseText('button',k==='study'?'核准／發放自學':'核准／發放評量');
+  const btn=releaseText('button',k==='study'?'發放自學':'發放評量');
   btn.type='button';btn.id='independent-release-'+k;btn.className='primary';btn.onclick=()=>showIndependentRelease(k);
   legacy.hidden=true;$(k)?.querySelector('.flexrow')?.append(btn);
  }
@@ -15692,7 +15696,7 @@ function renderClassDistribution(d){
   for(const k of ['study','exam'])$('issue-'+k).disabled=!d.classPublishReady||!group||!chosen||!!(d.snapshotKinds?.[chosen]&&d.snapshotKinds[chosen]!==k)||related.some(l=>l.unit_id===chosen&&l.kind===k&&!l.closed)&&!(k==='study'&&!d.snapshotKinds?.[chosen]);
   const legacyStudy=!!chosen&&viewKind==='study'&&!d.snapshotKinds?.[chosen];
   $('issue-study').textContent=legacyStudy?'開啟已核准內容，確認自學後發放':'開放學生自學';
-  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':legacyStudy?'這份課程需先獨立核准自學教材，才能提供完整課文及詞句練習。可開啟已核准內容，不必重新生成；確認後使用「核准／發放自學」。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放後可顯示共用座號連結與 QR Code；若共用入口服務未就緒，會明確顯示狀態，不要求教師逐人補發。';
+  note.textContent=!d.classPublishReady?'班級服務尚未就緒，不會建立未分班活動。':!group?'請先選擇班級；也可在「班級與帳號」建立。':!chosen?'請再選擇一份已核准的課程。':legacyStudy?'這份課程需先獨立核准自學教材，才能提供完整課文及詞句練習。可開啟已核准內容，不必重新生成；確認後使用「發放自學」。':related.some(l=>l.unit_id===chosen&&!l.closed)?'同班、同課程、同類型已有入口時，不會再建立。':'發放後可顯示共用座號連結與 QR Code；若共用入口服務未就緒，會明確顯示狀態，不要求教師逐人補發。';
   list.replaceChildren();archive.replaceChildren();
   if(!group)list.append(h('p','選擇班級後才顯示該班的活動。'));
   else if(!related.some(l=>!l.closed))list.append(h('p','這個班級目前沒有進行中的活動。'));
@@ -15750,7 +15754,7 @@ function drawCourseLibrary(d){
   const actions=make('div');actions.className='hub-course-actions';
   const open=make('button','開啟課程');open.type='button';open.onclick=()=>{if(busy||mic||mediaPromise)return;$('units').value=u.id;$('reopen').click()};
   const send=make('button','安排發放');send.type='button';send.onclick=()=>{if(busy||mic||mediaPromise)return;showStage(scope||(savedCourseTarget==='exam'?'exam':'study'));savedCourseTarget='';$('units').value=u.id;$('units').onchange();$('publish-class').focus()};
-  if(scope==='slides'){open.textContent='開啟核准簡報';open.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'materials')};send.textContent='分享給學生';send.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'deck-share')};}
+  if(scope==='slides'){open.textContent='開啟核准簡報';open.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'materials')};send.textContent='發放簡報';send.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'deck-share')};}
   else if(scope){send.textContent='發放'+label(scope);const go=open.onclick;open.onclick=()=>{if(busy||mic||mediaPromise)return;savedCourseTarget=scope;go()};}actions.append(open,send);
   if(d.versionArchive){
    const archive=make('button','封存版本');archive.type='button';
@@ -16943,7 +16947,7 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
  let route=[];
 
  let localCapture=null,quietAids=false;
- let content,curriculumOpen=false,practiceLanding=entryMode==='practice',screenIndex=Number.isInteger(initialState?.screen)?Math.max(0,initialState.screen):0,activeDialog=null,glossLang='en',wordGlossVisible=false;const glossClients=[];
+ let content,curriculumOpen=false,practiceLanding=entryMode==='practice',screenIndex=Number.isInteger(initialState?.screen)?Math.max(0,initialState.screen):0,activeDialog=null,glossLang=studyGlossDefault(),wordGlossVisible=false;const glossClients=[];
  let bookmark=sectionId?{sectionId,blockIndex}:null,showHome=practiceLanding||!(startAtBookmark&&sectionId&&initialState?.showHome===false),py=false,tr=false,slow=false,audio=null;
  const names={vocabulary:'詞彙',structure:'結構',dialogue:'對話',text:'篇章',task:'綜合任務'};
  const categories=Object.keys(names).map(id=>sections.find(s=>s.id===id)||{id,blocks:[],subtitle:id==='dialogue'?'本教材未提供獨立原對話。':'本教材沒有可用的'+names[id]+'學習段落。'});
@@ -17264,7 +17268,7 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
   const summary=el('div','','j-chunk j-step-review'),status=el('p','','j-muted');summary.append(el('h3','這一段，學會了什麼？'),status);
   if(str(block.reference)){const d=el('details');d.append(el('summary','回看參考說法'),el('p',block.reference,'j-micro-reference'));summary.append(d);}
   if(list(block.selfCheck).length)summary.append(checklist(block.selfCheck,'自我核對'));
-  summary.append(el('p','理解核對、老師設計的對應練習與自評完成是不同紀錄。自評不等於正式成績。','j-muted'),bar,steps.querySelector('[data-journey-complete]'));
+  summary.append(el('p','這是你自己的檢查，不算成績。','j-muted'),bar,steps.querySelector('[data-journey-complete]'));
   page('feedback','回顧與自評',summary);
   // Prior/next real block actions are retained at the boundary. Inside the block
   // a single fixed footer is the only next-page action.
@@ -17320,7 +17324,7 @@ function mountHuayuJourney(host,model,{onPractice,onState,initialState,onPlay,on
  function render(focus){stop();if(activeDialog?.open)activeDialog.close();activeDialog=null;glossClients.length=0;host.replaceChildren();host.classList.add('huayu-journey');host.dataset.pinyin=String(py);host.dataset.translation=String(tr);
   const currentSection=sections.find(x=>x.id===sectionId);quietAids=!showHome&&currentSection?.id!=='vocabulary'&&!!currentSection?.blocks?.[blockIndex]?.unit;const layout=el('div','','j-learning-layout');content=el('div','','j-learning-content');layout.classList.add('j-single-home');layout.append(content);const glossBar=el('div','','j-bar');
   if(entries.length&&!quietAids){const pyButton=btn('關鍵詞拼音',()=>{py=!py;host.dataset.pinyin=String(py);attr(pyButton,'aria-pressed',String(py));paintAids();},'pinyin');attr(pyButton,'aria-pressed',String(py));const groupTerms=currentSection?.id==='vocabulary'&&currentSection?.blocks?.[blockIndex]?.unit?currentSection.blocks[blockIndex].terms:null;
-   if(groupTerms?.length){const label=el('label','關鍵詞翻譯'),picker=el('select');attr(picker,'aria-label','詞義語言');picker.append(new Option('不顯示','off'));for(const [lang,name] of Object.entries(STUDY_GLOSS_LANGS))if(groupTerms.some(term=>studyGlossText(term.gloss?.values?.[lang],lang,term.word)||(lang==='en'&&studyGlossText(term.tr,'en',term.word))))picker.append(new Option(name,lang));picker.value=wordGlossVisible&&[...picker.options].some(o=>o.value===glossLang)?glossLang:'off';wordGlossVisible=picker.value!=='off';picker.onchange=()=>{wordGlossVisible=picker.value!=='off';if(wordGlossVisible)glossLang=picker.value;for(const fn of glossClients)fn();};label.append(picker);glossBar.append(pyButton,label);}
+   if(groupTerms?.length){const label=el('label','關鍵詞翻譯'),picker=el('select');attr(picker,'aria-label','詞義語言');picker.append(new Option('不顯示','off'));for(const [lang,name] of Object.entries(STUDY_GLOSS_LANGS))if(groupTerms.some(term=>studyGlossText(term.gloss?.values?.[lang],lang,term.word)||(lang==='en'&&studyGlossText(term.tr,'en',term.word))))picker.append(new Option(name,lang));picker.value=wordGlossVisible&&[...picker.options].some(o=>o.value===glossLang)?glossLang:'off';wordGlossVisible=picker.value!=='off';picker.dataset.studyGlossSync='';picker.onchange=()=>{wordGlossVisible=picker.value!=='off';if(wordGlossVisible){glossLang=picker.value;studyGlossManual=picker.value;}for(const fn of glossClients)fn();};picker._syncStudyGloss=code=>{glossLang=code;if(wordGlossVisible&&[...picker.options].some(o=>o.value===code)){picker.value=code;for(const fn of glossClients)fn();}};label.append(picker);glossBar.append(pyButton,label);}
    else glossBar.append(pyButton,studyGlossPicker(glossLang,lang=>{glossLang=lang;for(const fn of glossClients)fn();},entries.some(x=>x.gloss?.values?.ko)));}
   host.append(glossBar,layout);
   const s=sections.find(x=>x.id===sectionId);if(showHome||!s){glossBar.hidden=true;unitHome();paintAids();if(focus){const h=host.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}}else{
@@ -18240,7 +18244,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false,guestDemo=fal
   mountStudyHelp($('dialogue-language-settings'),guides,Array.from($('dialogue-drill').querySelectorAll('[data-language-line]')));
   if(!journeyAvailable&&reader){
    const words=A(reader.vocab).map(v=>({word:v.w,gloss:studyGlossClean(v,reader.lines)})).filter(v=>v.gloss?.context),updates=[];
-   let lang='en';if(words.length){
+   let lang=studyGlossDefault();if(words.length){
     $('dialogue-language-settings').append(studyGlossPicker(lang,value=>{lang=value;updates.forEach(fn=>fn());},words.some(x=>x.gloss?.values?.ko)));
     Array.from($('dialogue-drill').querySelectorAll('[data-language-line]')).forEach((sentence,i)=>{
      const line=dialogue[i],pointWords=new Set(words.filter(x=>x.gloss.context===line.zh).map(x=>x.word));if(!pointWords.size)return;
@@ -18421,7 +18425,7 @@ function student(data,{preview=false,onClose=null,resumeSeat=false,guestDemo=fal
   if(missing.length){i=missing[0]-1;page();status('第 '+missing.join('、')+' 題尚未完成。');return;}
   const titles={reading:'閱讀',listening:'聽力',speaking:'口語'};
   const summary=items.map((x,k)=>'<li>第 '+(k+1)+' 題 '+titles[x.type]+'：'+(x.type==='speaking'?'錄音已確認':'已選答')+'</li>').join('');
-  view('確認交卷','<p data-ui-key="uiInstruction2">交卷後不能修改作答。'+(guestDemo?'本次只供示範，不會上傳作答或錄音。':'確認送出後，才會將答案和錄音交給老師。')+'</p><ol id="exam-review">'+summary+'</ol><div class="flexrow">'+(guestDemo?'':button('return-answer','返回作答',''))+button('exam-submit','確認送出')+'</div>','exam');
+  view('確認交卷',(guestDemo?'<p data-ui-key="guestSubmitNotice">交卷後不能修改作答。本次只供示範，不會上傳作答或錄音。</p>':'<p data-ui-key="uiInstruction2">交卷後不能修改作答。確認送出後，才會將答案和錄音交給老師。</p>')+'<ol id="exam-review">'+summary+'</ol><div class="flexrow">'+(guestDemo?'':button('return-answer','返回作答',''))+button('exam-submit','確認送出')+'</div>','exam');
   assessmentFrame({footer:[$('exam-submit').parentElement]});
   if($('return-answer'))on('return-answer',()=>{if(!busy)page()});
   on('exam-submit',()=>work('正在交卷…',async()=>finishAssessment(await progress(true))));
