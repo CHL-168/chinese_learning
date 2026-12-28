@@ -51,8 +51,8 @@ const rowFor=r=>{const b=banks.find(x=>x.bank===r.bank),row=b.rows.find(x=>x.ind
  for(const b of banks)await d.getByLabel('勾選教材 '+b.title).check();
  const inputs=d.locator('input[type=number]');await inputs.nth(0).fill('50');await inputs.nth(1).fill('0');await inputs.nth(2).fill('0');
  await d.getByLabel('評量名稱').fill('已審核教材總複習');await d.getByRole('button',{name:'用已審核題目組卷'}).click();await d.getByText(/50 題已組好/).waitFor();
- await d.getByRole('button',{name:'另存為總複習評量'}).click();await d.getByLabel('總複習發放班級').selectOption(classId);
- if(teacherTimed)await d.locator('[data-exam-time-minutes]').selectOption('60');await d.getByRole('button',{name:'核准並發放 50 題總複習'}).click();await d.getByText(/已發給指定班級/).waitFor();
+ await d.getByRole('button',{name:'另存為總複習評量'}).click();
+ if(teacherTimed)await d.locator('[data-exam-time-minutes]').selectOption('60');await d.getByRole('button',{name:'核准內容',exact:true}).click();await d.getByText(/已核准總複習；尚未發放/).waitFor();assert.ok(!issued);await d.getByLabel('總複習發放班級').selectOption(classId);await d.getByRole('button',{name:'發放給學生',exact:true}).click();await d.getByText(/已發給指定班級/).waitFor();
  assert.ok(issued);assert.deepEqual(te,[]);
  if(teacherTimed){console.log('PASS teacher timed 50 review: exact 60 minute snapshot and unchanged questions');return;}
  const student=await browser.newPage({viewport:{width:390,height:844}}),se=await setup(student,false);

@@ -89,8 +89,13 @@ async function scenario(browser,viewport){
  const open=p.locator('#independent-release-study'),dlg=p.locator('#independent-release-dialog');
  await open.click();await dlg.waitFor();
  assert.equal(await dlg.locator('.release-class-picker input').count(),3);
+ assert.equal(await dlg.locator('.release-class-picker').isVisible(),false);
+ assert.equal(calls.publish.length,0);
+ await dlg.getByRole('button',{name:'核准內容',exact:true}).click();
+ await dlg.getByText(/已獨立儲存核准自學/).first().waitFor();
+ assert.equal(calls.snapshot.length,1);assert.equal(calls.publish.length,0);
  await dlg.locator('.release-class-picker input[value="'+b+'"]').check();await dlg.locator('.release-class-picker input[value="'+c+'"]').check();
- await dlg.getByRole('button',{name:'核准並發給所選班級'}).click();
+ await dlg.getByRole('button',{name:'發放給學生',exact:true}).click();
  await dlg.getByText(/已確認 1／3 班的活動開放/).first().waitFor();
  assert.equal(calls.snapshot.length,1);assert.equal(calls.publish.length,3);assert.equal(links.length,2);
  assert.equal(await dlg.locator('[data-release-status=ready]').count(),1);
@@ -121,12 +126,12 @@ async function scenario(browser,viewport){
  assert.equal(unavailable.code,'failed');assert.equal(unavailable.url,'');assert.equal(calls.publish.length,5,'unavailable class never writes');
  // Verified source and goals survived edits of unrelated evaluation.
  await p.evaluate(()=>{unit.exam[0].prompt='他週末去哪裡？';});
- await open.click();await dlg.waitFor();assert.equal(await dlg.getByRole('button',{name:'只儲存這份核准自學'}).isVisible(),false);
+ await open.click();await dlg.waitFor();assert.equal(await dlg.getByRole('button',{name:'核准內容',exact:true}).isVisible(),false);
  await dlg.getByRole('button',{name:'返回草稿'}).click();await dlg.waitFor({state:'detached'});
  assert.equal(calls.snapshot.length,1);
  // Edit actual study; save independent second version, leave previous class links unchanged.
  await p.locator('#study-edits [data-study-author-prompt]').fill('你星期六想去哪裡？');
- await open.click();await dlg.waitFor();await dlg.getByRole('button',{name:'只儲存這份核准自學'}).click();
+ await open.click();await dlg.waitFor();await dlg.getByRole('button',{name:'核准內容',exact:true}).click();
  await dlg.getByText(/已獨立儲存核准自學/).first().waitFor();
  assert.equal(saved.size,2);assert.equal(links.length,3);
  await dlg.getByRole('button',{name:'返回草稿'}).click();await dlg.waitFor({state:'detached'});
@@ -142,9 +147,9 @@ async function scenario(browser,viewport){
  // Assessment has same approval and class picker workflow.
  await p.getByRole('link',{name:/學習評量/}).click();
  await p.locator('#independent-release-exam').click();await dlg.waitFor();
- await dlg.getByRole('button',{name:'只儲存這份核准評量'}).click();
+ await dlg.getByRole('button',{name:'核准內容',exact:true}).click();
  await dlg.getByText(/已獨立儲存核准評量/).first().waitFor();assert.equal(saved.size,3);
- await dlg.getByRole('button',{name:/發給所選班級/}).click();
+ await dlg.getByRole('button',{name:'發放給學生',exact:true}).click();
  await dlg.getByText(/已確認 1／1 班的活動開放；1 班已取得共用座號入口/).first().waitFor();
  assert.equal(calls.snapshot.length,3);assert.equal(links.length,4);
  await dlg.getByRole('button',{name:'返回草稿'}).click();await dlg.waitFor({state:'detached'});

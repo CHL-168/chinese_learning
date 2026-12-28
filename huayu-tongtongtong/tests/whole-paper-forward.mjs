@@ -1,5 +1,6 @@
 import { readFileSync,existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
 const PGlite = (await import(process.env.PGLITE_FILE || '@electric-sql/pglite')).PGlite;
 const db=new PGlite();
 const src=readFileSync(process.argv[2] || new URL('../supabase/huayu_study_audio_snapshot_phase2.sql',import.meta.url),'utf8');
@@ -94,6 +95,7 @@ await db.exec(batch.slice(batch.indexOf('create or replace function public.huayu
 const scoreOnly=readFileSync(new URL('../supabase/huayu_exam_score_only.sql',import.meta.url),'utf8');
 await db.exec(scoreOnly);await db.exec(scoreOnly);
 const twice=readFileSync(new URL("../supabase/huayu_unit_listening_twice.sql",import.meta.url),"utf8");await db.exec(twice);await db.exec(twice);
+const r98=readFileSync(new URL('../supabase/huayu_exam_receipt_recording_r98.sql',import.meta.url),'utf8');await db.exec(r98);await db.exec(r98);
 assert.match((await db.query("select pg_get_functiondef('huayu_launch.activity_media_grant_readable(text,text)'::regprocedure) d")).rows[0].d,/x.deadline_at/);
 
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
@@ -105,7 +107,9 @@ const speaking=Array.from({length:2},(_,i)=>({type:'speaking',tocflType:'a-speak
 const items=[...group,...readTail,...listening,...speaking];
 const tail=readTail.map(({authorNotes,...x})=>x);
 // Non-playable header sentinel tests only validation/state, never audible media.
-const clipSentinel='data:audio/mpeg;base64,SUQzMDEyMzQ1Njc4OTAxMjM0NTY=';
+// Synthetic nonplayable data with valid ID3 header. 270 KB × 2 proves the
+// old 220 KB per-clip/600 KB aggregate ceiling no longer blocks full speech.
+const clipSentinel='data:audio/mpeg;base64,'+Buffer.concat([Buffer.from('ID3'),randomBytes(269997)]).toString('base64');
 const snapshot=async(req,kind,data)=>(await q("select public.huayu_launch_snapshot($1::uuid,$2::text,$3::jsonb) d",[req,kind,data]))[0].d;
 await q("insert into huayu_launch.teacher_material_library(id,owner,title,material) values($1,$2,$3,$4)",[uuid(90),t1,shell.title,{source:shell.source}]);
 shell.examBand='A';shell.tbcl='3';
@@ -181,7 +185,7 @@ const readVideo=async(idx)=>(await q("select public.huayu_launch_activity_media_
 const canReadVideo=async(path)=>{await db.exec("set test.storage_op='object.get_authenticated'");return (await q("select name from storage.objects where name=$1",[path])).length;};
 if(withVideo){
  const open=(await q("select public.huayu_launch_open($1) r",[et]))[0].r;
- assert.deepEqual(open.items[19],{type:'speaking'});assert.ok(open.items.every(x=>Object.keys(x).length===1));
+ assert.equal(open.level,'A2');assert.deepEqual(open.items[19],{type:'speaking'});assert.ok(open.items.every(x=>Object.keys(x).length===1));
  await assert.rejects(readVideo(19),/current|unavailable|not available|authoriz|Assessment/i);
  assert.equal(await canReadVideo(videoPath),0);
 }
@@ -192,7 +196,7 @@ for(let i=18;i<20;i++){
 if(withVideo){assert.equal(await canReadVideo(videoPath),0);console.log('PASS integrated video: 20-item a-speak-video approval, private owner, no script/ID at open, exact-current access and revocation.');}else console.log('NOTE video companion migration not present on standalone assessment branch; integrated test runs when companion is merged.');
 
 const result=await forward('submit');assert.equal((await play('review',null)).items[9].stimulus,'錄音內容');assert.equal(result.score,18);assert.equal(result.total,18);
-assert.ok(result.notes.every(x=>!('reason' in x)));assert.equal(result.notes[0].selected,'六');assert.equal(result.notes[0].selectedIndex,5);assert.equal(result.notes[0].correctIndex,5);assert.equal(result.notes[0].answered,true);
+assert.ok(result.notes.every(x=>!('reason' in x)));assert.equal(result.notes[0].review.options.length,6);assert.ok(result.notes[0].review.prompt);assert.ok(result.notes[0].review.reason);assert.equal(result.notes[9].review.stimulus,'錄音內容');assert.ok(result.notes[18].review.prompt);assert.equal(result.notes[18].review.reason,undefined);assert.equal(result.notes[18].review.options,undefined);if(withVideo)assert.equal(result.notes[19].review.stimulus,undefined);assert.ok(result.notes.every(x=>!('authorNotes' in x.review)&&!('audio' in x.review)&&!('voiceId' in x.review)));assert.equal(result.notes[0].selected,'六');assert.equal(result.notes[0].selectedIndex,5);assert.equal(result.notes[0].correctIndex,5);assert.equal(result.notes[0].answered,true);
 const review=async(act,idx=null,feedback=null,score=null,token=null)=>(await q('select public.huayu_launch_item_review($1,$2,$3,$4,null,$5,$6) r',[act,token,work,idx,feedback,score]))[0].r;
 assert.equal((await review('student_clip',18,null,null,et)).voice,clipSentinel);
 await who(t2);await assert.rejects(review('teacher_clip',18),/Work not available/);

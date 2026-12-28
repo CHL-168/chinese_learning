@@ -20,8 +20,9 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
   }
   await host.locator('.j-step-dialog [data-journey-home]').click();await host.locator('[data-journey-module=vocabulary]').click();
   const targets=lesson.reader.learningPlan[0].words;
-  const targetProof=await host.locator('.j-cycle-examples').evaluateAll((cards,targets)=>cards.map(c=>({text:c.querySelector('li')?.textContent,marks:[...c.querySelectorAll('.j-target-mark')].map(x=>x.textContent)})),targets);
-  assert(targetProof.some(x=>x.marks.length>0));assert(targetProof.every(x=>x.marks.every(w=>targets.includes(w))));
+  await host.locator('[data-journey-screen-next]').click();await host.locator('[data-journey-examples-open]').click();
+  const targetProof=await host.locator('[data-journey-source-screen] .j-cycle-examples').evaluateAll((cards,targets)=>cards.map(c=>({text:c.querySelector('li')?.textContent,marks:[...c.querySelectorAll('.j-target-mark')].map(x=>x.textContent)})),targets);
+  assert(targetProof.some(x=>x.marks.length>0));assert(targetProof.every(x=>x.marks.every(w=>targets.includes(w))));await host.locator('[data-journey-reference-back]').click();
   await host.locator('.j-step-dialog [data-journey-home]').click();await host.locator('[data-journey-module=structure]').click();
   const structural=await host.locator('.j-cycle-examples').evaluateAll(cards=>cards.map(c=>({text:c.querySelector('li')?.textContent,marks:[...c.querySelectorAll('.j-target-mark')].map(x=>x.textContent)})));assert(structural.some(x=>x.marks.includes('不論')&&(x.marks.includes('都')||x.marks.includes('總是'))));
   await host.locator('.j-step-dialog [data-journey-home]').click();

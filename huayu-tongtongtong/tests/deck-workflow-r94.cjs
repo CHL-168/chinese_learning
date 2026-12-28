@@ -55,8 +55,9 @@ const slides=[{title:'詞彙呈現',studentTitle:'認識交通',questions:[{prom
  acceptConfirm=false;await p.locator('#start-classroom').click();assert.equal(await p.locator('#classroom-presenter').count(),0);
  acceptConfirm=true;await p.locator('#start-classroom').click();await p.locator('#classroom-presenter').waitFor();
  assert.equal(await p.locator('#classroom-presenter [data-class-pos]').innerText(),'第 1／2 張');assert.equal(calls.length,0);
- await p.locator('[data-class-close]').click();await p.locator('#open-class-question').click();
- const dlg=p.locator('#slide-approval-dialog[open]');await dlg.waitFor();assert.match(await dlg.innerText(),/目前已有的 2 張/);await dlg.getByRole('button',{name:'確認並儲存核准簡報'}).click();await dlg.waitFor({state:'hidden'});
+ await p.locator('[data-class-close]').click();assert.equal(await p.locator('#open-class-question').isDisabled(),true);await p.locator('#approve-slide-deck').click();
+ const dlg=p.locator('#slide-approval-dialog[open]');await dlg.waitFor();assert.match(await dlg.innerText(),/目前已有的 2 張/);await dlg.getByRole('button',{name:'核准內容',exact:true}).click();await dlg.waitFor({state:'hidden'});
+ assert.equal(shares.length,0);await p.locator('#open-class-question').click();
  await p.waitForFunction(()=>document.querySelector('#classroom-question-controls fieldset input')?.disabled===false);
  assert.match(await p.locator('#slide-version').textContent(),/已核准/);
  await p.locator('#classroom-question-controls input[value="'+classes[0].id+'"]').check();await p.locator('#classroom-question-controls input[value="'+classes[1].id+'"]').check();
@@ -75,7 +76,7 @@ const slides=[{title:'詞彙呈現',studentTitle:'認識交通',questions:[{prom
  // Modify draft; new version is explicit, old version and student routes unchanged.
  await p.locator('#toggle-slide-edit').click();await p.fill('#slide-edit-title','微調後的內容');await p.getByRole('button',{name:'儲存本頁草稿'}).click();
  assert.match(await p.locator('#slide-version').textContent(),/尚未核准/);assert.equal(approved.get(id(20)).slides[0].studentTitle,'認識交通');
- await p.locator('#approve-slide-deck').click();await p.locator('#slide-approval-dialog [type=button]').filter({hasText:'確認並儲存核准簡報'}).click();await p.locator('#slide-approval-dialog').waitFor({state:'detached'});
+ await p.locator('#approve-slide-deck').click();await p.locator('#slide-approval-dialog [type=button]').filter({hasText:'核准內容'}).click();await p.locator('#slide-approval-dialog').waitFor({state:'detached'});
  assert.equal(approved.size,2);assert.equal(approved.get(id(21)).slides[0].studentTitle,'微調後的內容');assert.equal(shares.length,2);
  assert.equal(await p.evaluate(()=>unit.slides.length),2);assert.equal(await p.evaluate(()=>unit.study.length),0);
  // Reuse all 98 actual public textbook slides in the isolated teacher editor.
