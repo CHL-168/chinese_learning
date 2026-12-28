@@ -84,7 +84,7 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
   assert.equal(draft.unit.study[1].material.focus,'保留教師重點');assert.equal(draft.unit.study[1].material.transfer,'保留教師情境');assert.equal(draft.unit.study[1].material.practice,'先回答問題，再說出理由。');
   assert.equal(draft.unit.study[2].material.focus,undefined);assert.equal(tts.length,0);
   // Reload and sign back in; same-tab draft must retain the completed item.
-  await page.reload();await login();await page.getByRole('link',{name:'學生自學'}).click();
+  await page.reload();await login();{const navToggle=page.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await page.getByRole('link',{name:'學生自學'}).click();}
   assert.deepEqual(await page.evaluate(()=>unit.study[0].material),kept);
   await guideBox.check();await audioBox.check();await begin.click();
   await note.getByText(/音檔已備妥 1／3 項.*已同步暫存至教材庫/).waitFor();
@@ -106,14 +106,14 @@ const kept={focus:'教師保留重點',practice:'教師設計練習',transfer:'�
   assert.match(await detached.evaluate(id=>readActivityMedia(id),priorAudio),/^data:audio\//);
   await assert.rejects(detached.evaluate(id=>readActivityMedia(id),foreignId),/媒體不屬於/);
   await pv.locator('#teacher-preview-exit').click();await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
-  await page.getByRole('link',{name:'學習評量'}).click();
+  {const navToggle=page.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await page.getByRole('link',{name:'學習評量'}).click();}
   await page.locator('#exam-learner-preview').click();await pv.locator('#exam-preview-question').waitFor();
   assert.equal(await pv.locator('#app h2').innerText(),'他在哪裡？');
   await pv.locator('#teacher-preview-exit').click();await page.locator('#teacher-concurrent-preview').waitFor({state:'detached'});
   await page.locator('#teacher-generation-preview-deck').click();await page.locator('#classroom-presenter').waitFor();await page.locator('[data-class-close]').click();
   assert.equal(revision,lockedRev,'three pure previews must not touch the checkpoint');
   assert.equal(await page.evaluate(()=>prepBatchBusy()&&studyFullCourseRuns.has(unit)&&!!$('source')),true);
-  await page.getByRole('link',{name:'學生自學'}).click();releaseTTS();
+  {const navToggle=page.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await page.getByRole('link',{name:'學生自學'}).click();}releaseTTS();
   await note.getByText(/音檔已備妥 2／2 項.*已同步暫存至教材庫/).waitFor();
   await page.locator('#teacher-generation-status').waitFor({state:'hidden'});
   assert.equal(await page.locator('#study-generate').isDisabled(),false);
