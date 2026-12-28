@@ -7674,7 +7674,7 @@ function teacher(d,authenticatedTeacher){
   if(action==='deck-share'){openDeckSharePanel();return;}
   if(action==='study'||action==='exam'){
    const picker=$('units'), group=$('publish-class');
-   if([...picker.options].some(o=>o.value===id)){picker.value=id;picker.onchange();group.focus();group.scrollIntoView({block:'center'});status('已選用這份核准版本。請選班級；尚未發放。');}
+   if([...picker.options].some(o=>o.value===id)){revealActivityDistribution(action);picker.value=id;picker.onchange();group.focus();group.scrollIntoView({block:'center'});status('已選用這份核准版本。請選班級；尚未發放。');}
    else status('已開啟版本；發放清單尚未同步，請先重新整理班級清單。');
   }
  });
@@ -15222,6 +15222,10 @@ function studyAuthorNavigation(head,items,editRow,holding){
  prompt?.addEventListener('input',()=>{const o=select.options[studyAuthorIndex];if(o)o.textContent=(studyAuthorIndex+1)+'｜'+(T(prompt.value,50)||'尚未填寫提問')});
 }
 // Present just the next meaningful step; advanced/previously approved workflows remain discoverable.
+function revealActivityDistribution(kind){
+ if(!['study','exam'].includes(kind)||teacherStage!==kind)return;
+ const fold=$('issue-host-'+kind);if(fold)fold.open=true;
+}
 function paintTeacherActivityGate(kind){
  if(!['study','exam'].includes(kind))return;
  const pane=$(kind),source=$('source')?.value.trim()||'',items=A(unit?.[kind]);
@@ -15944,7 +15948,7 @@ function drawCourseLibrary(d){
   info.append(make('p',[version,u.level,activities.length?'開放中 '+activities.length+' 項':null].filter(Boolean).join(' · ')));
   const actions=make('div');actions.className='hub-course-actions';
   const open=make('button','開啟課程');open.type='button';open.onclick=()=>{if(busy||mic||mediaPromise)return;$('units').value=u.id;$('reopen').click()};
-  const send=make('button','安排發放');send.type='button';send.onclick=()=>{if(busy||mic||mediaPromise)return;showStage(scope||(savedCourseTarget==='exam'?'exam':'study'));savedCourseTarget='';$('units').value=u.id;$('units').onchange();$('publish-class').focus()};
+  const send=make('button','安排發放');send.type='button';send.onclick=()=>{if(busy||mic||mediaPromise)return;const kind=scope||(savedCourseTarget==='exam'?'exam':'study');showStage(kind);revealActivityDistribution(kind);savedCourseTarget='';$('units').value=u.id;$('units').onchange();$('publish-class').focus()};
   if(scope==='slides'){open.textContent='開啟核准簡報';open.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'materials')};send.textContent='發放簡報';send.onclick=()=>{if(!busy&&!mic&&!mediaPromise)$('reopen').openPackage(u.id,null,'deck-share')};}
   else if(scope){send.textContent='發放'+label(scope);const go=open.onclick;open.onclick=()=>{if(busy||mic||mediaPromise)return;savedCourseTarget=scope;go()};}actions.append(open,send);
   if(d.versionArchive){
@@ -16732,7 +16736,7 @@ function historyAdmin(target,d,link){
   target.append(f,b);return;
  }
  const f=make('label','班級名稱'),x=make('input'),b=make('button','建立班級');x.type='text';x.maxLength=80;b.type='button';
- b.onclick=()=>work('正在建立班級…',async()=>{const name=x.value.trim();if(!name)throw Error('請輸入班級名稱。');const c=await api('history',{p_action:'create',p_label:name});if(!c?.id)throw Error('班級未建立。');await updateDash();const select=$('publish-class');if(select){select.value=c.id;select.onchange();showStage(savedCourseTarget==='exam'?'exam':'study');$('units').focus()}status('班級已建立並選取。請選課程再發放。')});
+ b.onclick=()=>work('正在建立班級…',async()=>{const name=x.value.trim();if(!name)throw Error('請輸入班級名稱。');const c=await api('history',{p_action:'create',p_label:name});if(!c?.id)throw Error('班級未建立。');await updateDash();const select=$('publish-class');if(select){select.value=c.id;select.onchange();showStage(savedCourseTarget==='exam'?'exam':'study');revealActivityDistribution(teacherStage);$('units').focus()}status('班級已建立並選取。請選課程再發放。')});
  f.append(x);target.replaceChildren(f,b,make('p',A(d.classes).map(c=>c.label).join('、')||'尚未建立班級。'));
 }
 
