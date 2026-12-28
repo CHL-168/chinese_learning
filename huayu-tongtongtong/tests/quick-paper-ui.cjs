@@ -130,7 +130,7 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   await p.locator('#note').filter({hasText:'已讀回'}).waitFor();
   A.equal(await p.evaluate(()=>staleExamSourceRows(unit).length),20);
   A.match(await p.evaluate(()=>{try{assertExamReleaseReady(unit)}catch(e){return e.message}}),/來源未確認|教材、教學目標已變更/);
-  await p.getByRole('button',{name:'核准並發放單元評量',exact:true}).click();
+  await p.getByRole('button',{name:'發放評量',exact:true}).click();
   const release=p.getByRole('dialog',{name:'確認發放評量'});
   await release.getByText(/來源未確認|教材、教學目標已變更/).waitFor();
   A.equal(await release.getByRole('button',{name:'核准並發給此班'}).count(),0);
@@ -161,7 +161,7 @@ const course={title,source:'週末計畫\n小安：週末去哪裡？\n小林：
   A.deepEqual(await p.evaluate(()=>unit.exam.map(({sourceBinding,sourceLevel,sourceTbcl,...row})=>row)),originalRows);
   A.equal(await p.evaluate(()=>new Set(unit.exam.map(q=>q.sourceBinding)).size),1);
   A.match(await p.evaluate(()=>{try{assertExamReleaseReady(unit)}catch(e){return e.message}}),/圖音|圖片|影片/);
-  await p.getByRole('button',{name:'核准並發放單元評量',exact:true}).click();
+  await p.getByRole('button',{name:'發放評量',exact:true}).click();
   await p.getByRole('dialog',{name:'確認發放評量'}).getByText(/圖音|圖片|影片/).first().waitFor();
   A.equal(await p.getByRole('dialog',{name:'確認發放評量'}).getByRole('button',{name:'核准並發給此班'}).count(),0);
   await p.getByRole('dialog',{name:'確認發放評量'}).getByRole('button',{name:'返回草稿'}).click();

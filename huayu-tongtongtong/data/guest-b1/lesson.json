@@ -592,11 +592,11 @@
           "answerTr": "She found the teacher’s video and can obtain the information she needs to study."
         },
         {
-          "prompt": "影片旁的向下箭頭提示什麼動作？找到需要的資訊之後，她其次會做什麼？",
+          "prompt": "影片旁的向下箭頭提示什麼動作？請用「首先……，其次……」說明她怎麼準備複習。",
           "answer": "首先，她找到需要的資訊；其次，她把影片下載到電腦，準備複習。",
           "promptPy": "",
           "answerPy": "",
-          "promptTr": "What does the downward arrow suggest? What would she do next after finding the information?",
+          "promptTr": "What does the downward arrow suggest? Use 「首先……，其次……」 to explain how she prepares for review.",
           "answerTr": "First she finds the information she needs; next she downloads the video to her computer for review."
         }
       ],

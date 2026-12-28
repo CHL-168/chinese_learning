@@ -30,9 +30,10 @@ const slides=[
    else if(op.includes('huayu-')||op==='save'||['save','discard','publish'].includes(a.p_action)){writes.push([op,a.p_action]);throw Error('No AI or private writes in this fixture');}
    return r.fulfill({headers,json});
   });
-  await p.goto(origin);await p.locator('#who').fill('teacher@example.test');await p.locator('#pass').fill('fixture');await p.locator('#form button').click();await p.locator('#prep-steps').waitFor();
+  await p.goto(origin);await p.locator('#who').fill('teacher@example.test');await p.locator('#pass').fill('fixture');await p.locator('#form button').click();await p.locator('#prep-steps').waitFor();assert.equal(await p.locator('#tbcl').inputValue(),'');
   await p.evaluate(source=>{newSource(source,'週末原創教材');sourceReview.checked=sourceReview.parts.map(()=>true);drawSourceReview();$('tbcl').value='3';adjustGoals(['能安排週末活動']);$('method').value='構式型';takeHeader();},source);
   await p.locator('[data-prep-next="2"]').first().click();await p.locator('#prep-step-2').waitFor({state:'visible'});
+  await p.locator('#tbcl').selectOption('');await p.locator('#approval').click();assert.equal(await p.locator('#approval').isChecked(),false);assert.match(await p.locator('#approval-hint').innerText(),/選擇.*級別/);await p.locator('#tbcl').selectOption('3');
   await p.locator('#prep-step-2 [data-prep-next="3"]').click();
   assert.equal(await p.evaluate(()=>document.activeElement.id),'approval');assert.equal(await p.locator('#goal-confirmation').getAttribute('data-state'),'required');assert.match(await p.locator('#approval-hint').innerText(),/先勾選/);assert.equal(await p.evaluate(()=>prepAt),2);
   if(process.env.HUAYU_PREP_SHOTS)await p.screenshot({path:path.join(process.env.HUAYU_PREP_SHOTS,'goal-confirm-'+viewport.width+'.png')});
