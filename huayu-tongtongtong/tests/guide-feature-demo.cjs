@@ -18,7 +18,7 @@ const mapping=[['loop','overview','開啟完整示範總覽','#public-b1-deck'],
    }
    unexpected.push(q.method()+' '+u.href);return r.abort();
   });
-  await p.goto(site+'launch.html');await p.locator('#who').fill('teacher@fixture.test');await p.locator('#pass').fill('teacher-fixture');await p.getByRole('button',{name:'登入',exact:true}).click();await p.locator('[data-staff-tab="guide"]').waitFor();
+  await p.goto(site+'launch.html');await p.locator('#who').fill('teacher@fixture.test');await p.locator('#pass').fill('teacher-fixture');await p.getByRole('button',{name:'登入',exact:true}).click();await p.locator('[data-staff-tab="guide"]').waitFor({state:'attached'});const navToggle=p.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await p.locator('[data-staff-tab="guide"]').waitFor();
   await p.evaluate(()=>{unit.title='未儲存的教師私有草稿';unit.source='僅原工作台可見的測試內容';syncHeader(true)});
   await p.locator('[data-staff-tab="guide"]').click();await p.locator('#guide-page').waitFor();await p.waitForTimeout(250);allowLogin=false;
   const before=await p.evaluate(()=>({unit:JSON.stringify(unit),jwt,stage:teacherStage})),rpcCount=rpc.length;
