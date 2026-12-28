@@ -39,10 +39,19 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
     }
     if(q.type==='speaking'){
      assert(await page.locator('#go').isDisabled());assert(await page.locator('#voice-confirm').isDisabled());
+     assert.match(await page.locator('#assessment-scroll').innerText(),/錄音最長 60 秒/);
      if(i===19){await page.locator('#voice-file').setInputFiles({name:'empty.webm',mimeType:'audio/webm',buffer:Buffer.alloc(0)});await page.waitForFunction(()=>!mediaPromise&&!busy);assert(await page.locator('#voice-confirm').isDisabled());assert(await page.locator('#go').isDisabled());}
      if(viewport.width===1440&&i===18){
       await page.locator('#record').click();await page.locator('#record[data-recording=true]').waitFor();assert.equal(await page.locator('#record').evaluate(x=>getComputedStyle(x).backgroundColor),'rgb(186, 37, 41)');
-      assert(await page.locator('#stop').isEnabled());await page.waitForTimeout(1300);await page.locator('#stop').click();await page.locator('#playback').waitFor();
+      assert(await page.locator('#stop').isEnabled());
+      if(process.env.HUAYU_R98_FULL_RECORD){
+       const started=Date.now();await page.waitForTimeout(24000);
+       assert.equal(await page.locator('#record').getAttribute('data-recording'),'true','supports recording beyond 23 seconds');
+       await page.locator('#playback').waitFor({timeout:50000});
+       assert(Date.now()-started>=59000,'automatic stop at 60s rather than 23s');
+       const clip=await page.locator('#playback').getAttribute('src');assert(clip.length<=460040&&clip.length>100000,'long recorded clip within backend-compatible size');
+      }else{await page.waitForTimeout(1300);await page.locator('#stop').click();await page.locator('#playback').waitFor();}
+
       assert(await page.locator('#record[data-recording=false]').count());counts.recorded++;
       // A zero position at the start is normal; prove the captured clip
       // actually advances before confirming rather than trusting metadata.
@@ -95,8 +104,12 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
    assert.equal(await page.locator('.exam-answer-receipt li[data-result=correct]').count(),total);assert.equal(await page.locator('.exam-answer-receipt li[data-result=incorrect]').count(),18-total);
    assert.equal(await page.locator('.exam-answer-receipt li').count(),18);assert.equal(await page.locator('.exam-answer-reason').count(),18);
    assert.deepEqual(await page.locator('.exam-answer-reason').allTextContents(),lesson.exam.filter(q=>q.type!=='speaking').map(q=>'解析：'+q.reason));
-   const receipts=await page.locator('.exam-answer-receipt li').allTextContents();for(let i=0;i<18;i++){const q=lesson.exam[i];assert(receipts[i].includes('我的答案：'+String.fromCharCode(65+selected[i])+'．'+q.options[selected[i]]));assert(receipts[i].includes('正確答案：'+String.fromCharCode(65+q.answer)+'．'+q.options[q.answer]));}
-   assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);assert.equal(await page.locator('#check-feedback').count(),0);
+   const receipts=await page.locator('.exam-answer-receipt li').allTextContents();
+   for(let i=0;i<18;i++){const q=lesson.exam[i];const row=page.locator('.exam-answer-receipt li').nth(i);assert.equal(await row.locator('h3').innerText(),q.prompt);assert.equal(await row.locator('.exam-receipt-stem').innerText(),q.stimulus);assert.deepEqual(await row.locator('.exam-receipt-options p').allTextContents(),q.options.map((v,k)=>String.fromCharCode(65+k)+'．'+v));assert(receipts[i].includes('我的答案：'+String.fromCharCode(65+selected[i])+'．'+q.options[selected[i]]));assert(receipts[i].includes('正確答案：'+String.fromCharCode(65+q.answer)+'．'+q.options[q.answer]));}
+   assert.equal(await page.getByText('教師評分',{exact:true}).count(),0);
+   assert.equal(await page.locator('#student-item-feedback h3').count(),2);
+   for(const q of lesson.exam.slice(18))assert.equal(await page.locator('#student-item-feedback').getByText(q.prompt,{exact:true}).count(),1);
+   assert.equal(await page.locator('#student-item-feedback audio').count(),2);assert.equal(await page.locator('#check-feedback').count(),0);
    if(process.env.HUAYU_EXAM_SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.HUAYU_EXAM_SCREENSHOT_DIR,'result-detail-'+viewport.width+'.png')});
    assert.deepEqual(remote,[]);assert.deepEqual(writes,[]);assert.deepEqual(errs,[]);
    console.log('PASS actual public assessment '+viewport.width+'px',JSON.stringify({counts,frameHeights,overflows,objective:total+'/18',reading,listening,oral:'未評分',remote,writes}));await page.close();

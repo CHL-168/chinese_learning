@@ -139,10 +139,10 @@ async function run(browser, viewport){
  await page.locator('[data-slide-guide-mode="tr"]').selectOption('none');
  await page.locator('.slide-guide summary').click();
  if(viewport.width>=1280){
-  const railTitle=await page.locator('.staff-rail .navjump a b').first().evaluate(el=>{const s=getComputedStyle(el);return {text:el.textContent,wrap:s.whiteSpace,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};});
+  const railTitle=await page.locator('.staff-main-tabs [data-staff-tab=prepare]').evaluate(el=>{const s=getComputedStyle(el);return {text:el.textContent,wrap:s.whiteSpace,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};});
   assert.equal(railTitle.text,'教師備課');
-  assert.equal(railTitle.wrap,'nowrap');
-  assert.ok(railTitle.height<28,'rail title wrapped: '+JSON.stringify(railTitle));
+  assert.equal(await page.locator('nav[aria-label=教師工作台導覽]').count(),1);
+  assert.ok(railTitle.height>=44&&railTitle.height<58,'rail title wrapped: '+JSON.stringify(railTitle));
  }
  await page.locator('#slide-stage').hover();
  assert.equal(await page.locator('#slide-stage').evaluate(el=>el.classList.contains('laser-on')),true);

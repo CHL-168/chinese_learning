@@ -10,7 +10,7 @@ for(const [value,hash,name] of [
  [lesson.reader.sourceSections,'2aa119cacbbe726884fd3567c1f86b2bc8c1877e96cc537104ad817be6472519','41 original examples/exercise sections'],
  [lesson.study,'3be61445c44fe61fece528b631d4543f968e6513829ab119baa94c0f2a011bff','32 approved study units with exact audio references'],
  [lesson.exam,'14a39a18977039edb38c5e548668b91e3d9661115c7b77da051df793292b8185','20 approved assessment questions'],
- [lesson.assets,'61cfce3c3549926e2c9e270bfde36e5f10c90c2aad6f3f21c968da358b5a60ad','229 immutable public assets']
+ [Object.fromEntries(Object.entries(lesson.assets).filter(([id])=>!new Set((lesson.reader.pronunciation||[]).map(x=>x.assetId)).has(id))),'61cfce3c3549926e2c9e270bfde36e5f10c90c2aad6f3f21c968da358b5a60ad','229 original immutable public assets']
 ]) assert.equal(sha(value),hash,name);
 assert.equal(lesson.reader.sourceSections.length,41);
 assert.equal(lesson.reader.textParagraphs.length,4);

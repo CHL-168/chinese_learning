@@ -174,9 +174,15 @@ async function make(width,{offlineProgress=false}={}){const p=await b.newPage({v
  },{classId,releaseId});
  assert.equal(await p.locator('#tbcl').inputValue(),'','new material requires explicit teacher level');
  assert.equal(await p.evaluate(()=>readTBCLThemes().length),0);
+ assert.equal(await p.locator('#issue-host-study').evaluate(e=>e.open),false,'empty generation screen starts compact');
+ // From the class course library, selecting an existing approved version must
+ // explicitly reveal the collapsed distribution panel, even with an empty draft.
+ await p.evaluate(()=>{showStage('courses');drawCourseLibrary(teacherView);});
+ await p.locator('#saved-courses').getByRole('button',{name:'發放自學',exact:true}).click();
+ assert.equal(await p.locator('#issue-host-study').evaluate(e=>e.open),true);
+ assert.equal(await p.locator('#units').inputValue(),releaseId);
  await p.locator('#publish-class').selectOption(classId);
- await p.locator('#units').selectOption(releaseId);
- const issue=p.getByRole('button',{name:'開放學生自學',exact:true});
+ const issue=p.getByRole('button',{name:'發放給所選班級',exact:true});
  await issue.waitFor({state:'visible'});assert.equal(await issue.isEnabled(),true);
  await p.locator('#units').selectOption('44444444-4444-4444-8444-444444444444');
  await p.getByRole('button',{name:'開啟已核准內容，確認自學後發放',exact:true}).waitFor({state:'visible'});

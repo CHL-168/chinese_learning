@@ -35,7 +35,8 @@ try{
  await p.getByRole('button',{name:'儲存本頁草稿',exact:true}).click();await p.waitForFunction(()=>document.querySelector('#slide-version')?.textContent.includes('本頁已存入此分頁草稿'));
  const saved=await p.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),setup.key);assert.equal(saved.unit.slides[1].questions[1].prompt,'你想去公園嗎？');assert.equal(saved.unit.slides[0].questions[0].prompt,'週末去哪裡？');
  assert.equal(await p.evaluate(()=>currentReleaseEditorState()),'draft');
- await p.getByRole('button',{name:'發放簡報',exact:true}).click();
+ assert.equal(await p.locator('#open-class-question').isDisabled(),true);
+ await p.locator('#approve-slide-deck').click();
  const approval=p.locator('#slide-approval-dialog[open]');await approval.waitFor();assert.match(await approval.innerText(),/核准目前簡報/);assert.equal(await p.locator('#classroom-question').evaluate(x=>x.open),false);
  assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);console.log('PASS: jump to exact second-slide question; page draft saves via session with snapshot unchanged elsewhere; QR distinguishes draft and approval without cloud writes.');
 }finally{await b.close()}

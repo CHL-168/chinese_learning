@@ -13884,7 +13884,721 @@
         ]
       }
     ],
-    "classroomRevision": 3
+    "classroomRevision": 3,
+    "pronunciation": [
+      {
+        "text": "科技",
+        "assetId": "d4b5db9e-264a-4edb-87f1-3dea520f6e04",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "成為",
+        "assetId": "45a81067-57cf-43f6-a633-6b27ad6fc008",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "缺少",
+        "assetId": "1eace394-7d9e-40fe-b607-d883cd8adf1f",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不論",
+        "assetId": "7aa5ad7c-ac0c-4af8-87ca-2a0586ec175c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "便利",
+        "assetId": "7c592009-f8ec-499b-ad8b-da852c4199bf",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著",
+        "assetId": "c2fa4f82-6cdf-4758-bc33-d9f563a8a8ce",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "依賴",
+        "assetId": "7698819f-a145-4c2b-8728-9320520ccd2a",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "獲得",
+        "assetId": "13d96500-616a-4b28-9796-f2fdaec4662d",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "資訊",
+        "assetId": "b1e9fde9-5aaa-40bc-849c-eea50d06777c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "教學",
+        "assetId": "4726e066-9cd4-4328-aeb1-f6ed849b59d6",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "影片",
+        "assetId": "80ae4a99-44fc-4ca9-bec2-af5ae2c20f13",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "甚至",
+        "assetId": "c07e9519-953c-4931-8228-7c580d65d006",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "解決",
+        "assetId": "e31aa23b-30a4-45c1-a182-4210927307c2",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "思考",
+        "assetId": "4f34607d-e4f0-44e2-bcc5-c16a3bcbccc5",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "弱",
+        "assetId": "90177dfd-72dc-4760-85e4-f48162de913b",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "其次",
+        "assetId": "b6df19bd-fe50-47ba-9ed0-28eec3c632b1",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "價格",
+        "assetId": "b2b22d94-750e-4457-b914-7126507b7cec",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "負擔",
+        "assetId": "e6881de9-3df6-4393-906f-c29100f284dd",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "經濟",
+        "assetId": "5dcb7a3c-86f6-4550-9c8c-d2f86f8d6713",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "升級",
+        "assetId": "294da09e-532f-4edf-8039-8611928fbffa",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "造成",
+        "assetId": "2567052e-e98b-4b06-b79b-4b8b131dd8cb",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "資源",
+        "assetId": "8758e8af-d0ac-4d78-a49f-028924dc795c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "浪費",
+        "assetId": "43704ddc-61bf-4692-9ba9-b6c938b95327",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "挑戰",
+        "assetId": "57414935-8326-4be4-9f7e-f3cc2520a379",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "因此",
+        "assetId": "702e5029-e556-406d-b5cb-6d708c9b47cc",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "保持",
+        "assetId": "1f4ada55-b648-4237-ba57-044c9ed080fe",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "並",
+        "assetId": "4f93f68b-eb7a-4a4b-b34f-c974a9f70ac3",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "合理",
+        "assetId": "cb89f42f-c74f-4134-a1b8-ec803713b900",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "適應",
+        "assetId": "5d3ef530-62d8-478b-bd8b-578e35b708fc",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "變化",
+        "assetId": "4ad349a5-4f4c-46d4-b07f-2a1cef410f1c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "下載",
+        "assetId": "86bd17af-441d-406f-879f-8e3139e33baf",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "科技改變了我們的生活方式，人們可以利用網路做很多事。",
+        "assetId": "15bd4486-666a-43dc-9031-a0c9fc6e20d7",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他希望成為一位優秀的電腦工程師。",
+        "assetId": "040792c0-54f0-45a4-afce-bfc5ee0d8d30",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "在現代生活中，網路已經成為我們工作和學習中不可缺少的工具。",
+        "assetId": "0ee2321b-b5c1-4ca8-999f-044fe835310d",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不論你住在哪裡，只要有網路，就可以參加線上課程學習新知識。",
+        "assetId": "28731e40-5ff3-4ea2-bdf8-1b95f5bcf237",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著科技的發展，生活變得更方便。",
+        "assetId": "4e094dd8-554d-40ab-a683-3ee2d205deb4",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他太依賴手機，幾乎每時每刻都在使用。",
+        "assetId": "86e0a47f-65c6-42d6-9cf4-4905dbf46d59",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "她努力學習，因此獲得了獎學金。",
+        "assetId": "7642ccf8-7037-4eb0-bea3-b85eed5a4f58",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "我們可以從網路上獲得最新的資訊。",
+        "assetId": "667dbc38-e5db-4803-85ec-5b3bf313952a",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "老師錄製了教學影片，幫助學生在下課後也能複習學過的內容。",
+        "assetId": "9c78d754-b6a9-42d2-8c5c-7d2ebc69eda0",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "我們在課堂上看了一段影片，了解了網路科技發展的過程。",
+        "assetId": "4b4967f5-89be-4d74-9140-72270ec35de1",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "這本書太有趣了，我忍不住一直看，甚至看到了半夜還捨不得放下。。",
+        "assetId": "ca61cce4-6f2d-43dd-bf42-ef8167230524",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "為了避免交通堵塞，市政府正在討論如何解決上下班時間的交通問題。",
+        "assetId": "05bdc09e-cd38-4001-b2d1-7217a0b2cc0d",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "面對緊急情況時，一定要冷靜思考。",
+        "assetId": "c3e527d4-3b58-4fd9-ab52-260efc790dea",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他的中文閱讀能力比較弱，需要加強練習。",
+        "assetId": "34fd8757-1d0e-44e0-be4f-360d5ff0817e",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "在產品發表會上，手機公司首先展示新款手機的外型，其次是功能介紹，最後才公布價格。",
+        "assetId": "ca01fa7c-990d-4f78-a0d1-872d80f16604",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "科技產品的價格比日常生活用品貴許多。",
+        "assetId": "37ef7363-3414-4ebf-882f-09047421c45f",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "每個月三多萬塊的房屋貸款，是一個不小的負擔。許多人負擔不起房屋貸款，只好選擇租房子。",
+        "assetId": "a7bf3aff-97f5-43ca-8c37-8bbf93886f8b",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "因為他家裡的經濟情況不好，所以得申請貸款才能念大學。",
+        "assetId": "3bb3a3ab-e3d4-4b28-82fc-458f9ba7c847",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "我的手機需要升級才能使用新功能。",
+        "assetId": "51815701-2920-4f31-a538-762afb56c8d5",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "這次颱風造成了嚴重的農業損失。",
+        "assetId": "39a6aa33-04ab-44b2-b68e-7f07a40fe6e3",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "手機的通訊軟體非常便利，讓我們隨時隨地都能與他人聯絡。",
+        "assetId": "77a18347-7af8-4947-a9d7-3fc29330e6f2",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "我們應該珍惜地球的資源。",
+        "assetId": "bd79b2b6-658a-4d47-acd6-be3ebd3d7c18",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不要浪費食物，吃多少拿多少。",
+        "assetId": "100cf87d-cc9e-4380-b82c-b317adbd8456",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "用中文演講對外國學生來說是一個很大的挑戰。",
+        "assetId": "cccc715f-d491-43d3-90d4-2ddfc34e0f91",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他經常熬夜，因此，白天總是精神不好。",
+        "assetId": "f410d8e4-bec9-42a6-b677-da7aa7e40414",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "保持良好的運動習慣有助於身體健康。",
+        "assetId": "4a3ce31a-9133-430f-977e-685c251e8ede",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他報名了中文課程並一次付清了所有的費用。",
+        "assetId": "30457ed0-eb7f-4b03-9538-4142bb7c17bc",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "合理地使用網路資源，可以學到很多新知識。",
+        "assetId": "1c55706b-efad-4cd2-b715-191ac4c57c38",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他來新公司工作不到一個月，很快就適應了新環境。",
+        "assetId": "f67b04e0-0c51-47ef-9c54-089dad541bd2",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "最近氣溫的變化很大，記得多加件衣服，免得感冒。",
+        "assetId": "988f3d9c-a9a9-4722-8fc3-41205eba66fd",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不論是工作日還是週末，他總是很早起床。",
+        "assetId": "23d05e30-f11b-40cc-956a-885498c861fc",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不論他怎麼做，我們都應該尊重他的選擇。",
+        "assetId": "af54f9f3-8e2c-4872-805b-3c49b1472851",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "買東西的時候，不論價格高低，他都會仔細比較再做決定。",
+        "assetId": "b9c3076c-1f04-46a8-a601-d69d044f7d54",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "不論遇到多大的困難，他總是充滿信心，從不輕易放棄。",
+        "assetId": "347e04c7-83fa-487a-bd7a-18c4e086e2df",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著夏天的到來，氣溫一天比一天高。",
+        "assetId": "d85da269-830a-41bd-a360-5ce7621ee8c7",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著年齡的增長，他開始更加注重身體健康。",
+        "assetId": "3db71ae0-e2be-4895-b311-41d7b679fc46",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著人口增加，城市的交通問題也越來越嚴重。",
+        "assetId": "89da8f79-7669-4604-9af8-e850af59138c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "隨著網路技術的進步，遠距學習變得越來越普遍。",
+        "assetId": "2125c007-da40-43bb-8497-68745a473379",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "運動以前，首先，你得選擇合適的服裝和運動鞋；其次，做好熱身運動，這樣可以避免在運動過程中受傷。",
+        "assetId": "f52970ee-730e-44e1-b90a-2537d5357056",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "出門旅行前，需要先做好準備。首先，先檢查所有需要的行李是否帶齊，避免忘東忘西；其次，確認交通時間和路線，才能使行程更順利。",
+        "assetId": "c2a17ef3-acfb-4302-8d3a-34f8344b1d80",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "學做菜時，首先，準備好所有需要的食材和工具；其次，按照食譜一步一步地進行，才不會手忙腳亂。",
+        "assetId": "a05042c9-f11b-4864-b26c-1b964de6e2b2",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "參加面試前，有許多準備工作。首先，要了解公司和職位的相關資料；其次，準備好自己的履歷和作品，這樣面試時才能順利面對面試官的各種提問。",
+        "assetId": "8eb6eab7-3008-41ea-9a50-0eb03ad402db",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他工作非常認真，經常加班到深夜，甚至連假日也不休息。",
+        "assetId": "dc4a8076-9693-4a39-a732-6e8d0f08310b",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "她的中文說得非常流利，甚至連本地人都聽不出來她是外國人。",
+        "assetId": "b30a2c01-6e65-44df-ab76-5608c743899a",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "這家餐廳的菜太好吃了，甚至有人專程從外地來品嚐。",
+        "assetId": "668f64ec-44da-43f2-b784-45d408a1635f",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他熱愛音樂，不僅會彈鋼琴，甚至還喜歡自己作曲。",
+        "assetId": "3885c31a-9164-4ea8-81dc-6d6b7f174401",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "對父母來說，孩子的健康是最重要的事。",
+        "assetId": "26c5ed9a-e3e7-470c-a81f-f6775969d8ec",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "對中文學習者來說，多練習口說和聽力是提高語言能力最有效的方法。",
+        "assetId": "39a50758-098d-42f1-ad9d-6347a4574a8b",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "對醫生來說，治好病人的疾病比什麼都重要。",
+        "assetId": "6a21f38a-e122-4eb7-9049-da54ea5e7992",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "對老師來說，看到學生的學習進步了，有很大的成就感。",
+        "assetId": "d2a1947e-7e36-4804-82b5-aae0efb15f1f",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "最近的天氣變化很大，有時候是晴天，有時候又突然下大雨。總之，出門時最好還是帶把傘比較安心。",
+        "assetId": "8081eb30-e72e-4ac0-b7a2-0727276ca957",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "這道菜的做法雖然看起來簡單，但要掌握好時間和味並不容易。總之，你得多練習幾次才能煮出理不的味道。",
+        "assetId": "8d1fc483-f5bd-4908-a939-5690f2b8fb6f",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "健身雖然對身體有好處，但如果方法不正確，反而可能會受傷。總之，開始運動前最好先向專業教練請教正確的動作和訓練方式。",
+        "assetId": "ddc620cc-0008-4d66-b648-3b34f4bddcc9",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "最近的房價持續上漲，租金也越來越高，許多人買不起房子，也覺得房租是一個不小的負擔。總之，現在不論是租房子還是買房子，都令人煩惱。",
+        "assetId": "395671d1-e097-4d5a-8322-6b72feaa275c",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "這家餐廳的菜色豐富，價格也合理，因此，吸引了很多人來用餐。",
+        "assetId": "502d8415-760f-43ed-b787-8ed16d28f9e9",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "他每天花時間練習口說和聽力，因此，進步得很快，口語表達也越來越流利。",
+        "assetId": "ceda852c-4a80-4bd3-a72d-7a8d7143d336",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "她最近在減肥，每天都控制飲食並且堅持運動，因此，體重減輕了不少。",
+        "assetId": "9fc11e7b-c40a-4dc5-90d1-0ea369c4219a",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      },
+      {
+        "text": "最近物價上漲，尤其是食品和日用品，因此，家庭的生活開支變得更多了。",
+        "assetId": "3aed1ed1-51d7-4bd0-a0e8-e7dc98249f2b",
+        "voice": "female",
+        "voiceName": "zh-TW-HsiaoChenNeural",
+        "rate": "-5%",
+        "provider": "azure"
+      }
+    ]
   },
   "exam": [
     {
@@ -15561,6 +16275,540 @@
       "mime": "image/png",
       "sha256": "b5faf34d1232b74ce8eee9ecee92067fcb09ffe944007ac5fd2b977f3f7e54c4",
       "bytes": 16213
+    },
+    "d4b5db9e-264a-4edb-87f1-3dea520f6e04": {
+      "path": "media/03416704ddfcdfb97afcf9d6.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "03416704ddfcdfb97afcf9d65401cd1cfdbfa328377eb65e7ed990c027bc3afa",
+      "bytes": 22464
+    },
+    "45a81067-57cf-43f6-a633-6b27ad6fc008": {
+      "path": "media/87d2ca0092517f40213e9d29.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "87d2ca0092517f40213e9d297ef13dfc230deb86583a85ebcbf814187ed8b44f",
+      "bytes": 22464
+    },
+    "1eace394-7d9e-40fe-b607-d883cd8adf1f": {
+      "path": "media/78ff9ff603149ace008d5d23.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "78ff9ff603149ace008d5d238e1c3caab36486ef25869bbf976038607fa7b1a6",
+      "bytes": 22464
+    },
+    "7c592009-f8ec-499b-ad8b-da852c4199bf": {
+      "path": "media/5c18a4eee03879b9a45007f4.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "5c18a4eee03879b9a45007f440cdd612512ccb45b0b6cf403506e6d684944468",
+      "bytes": 22464
+    },
+    "7aa5ad7c-ac0c-4af8-87ca-2a0586ec175c": {
+      "path": "media/3682e61b4435722630b3df68.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "3682e61b4435722630b3df6888b02969a40b7264802d618900a647b733df7183",
+      "bytes": 22464
+    },
+    "13d96500-616a-4b28-9796-f2fdaec4662d": {
+      "path": "media/df48ed45077afae43fad2dfa.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "df48ed45077afae43fad2dfa0eb089ed5b5ec4578ed6b262c520e721090a552e",
+      "bytes": 22464
+    },
+    "b1e9fde9-5aaa-40bc-849c-eea50d06777c": {
+      "path": "media/b5792710e825382f6700785c.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "b5792710e825382f6700785c3622d760e69234ad7b81d6341f31fdc80af74dad",
+      "bytes": 22464
+    },
+    "86bd17af-441d-406f-879f-8e3139e33baf": {
+      "path": "media/c0e83ff767f0c2269d814624.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "c0e83ff767f0c2269d814624ebda5d486aa7f90d33c1ab22acfe7af889f32989",
+      "bytes": 22464
+    },
+    "b6df19bd-fe50-47ba-9ed0-28eec3c632b1": {
+      "path": "media/0ce1d04b858ab37388a63a4f.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "0ce1d04b858ab37388a63a4fd9fc4e0bb9b8040f71f0a1b3dfb5e53db471e0bc",
+      "bytes": 22464
+    },
+    "4726e066-9cd4-4328-aeb1-f6ed849b59d6": {
+      "path": "media/6571ce24b80f25e9c27f3a2f.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "6571ce24b80f25e9c27f3a2fe9f31c271c970e81c2b16257fe3291b399c5e191",
+      "bytes": 22464
+    },
+    "80ae4a99-44fc-4ca9-bec2-af5ae2c20f13": {
+      "path": "media/5971b461ac17b317c35d7537.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "5971b461ac17b317c35d75370852f141d2498893910732adef88ec94716fdbb0",
+      "bytes": 22464
+    },
+    "c07e9519-953c-4931-8228-7c580d65d006": {
+      "path": "media/5c31dcdb18457927407f99be.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "5c31dcdb18457927407f99be90e5e50b2c4e7922ba7420ece585e740f7855c2e",
+      "bytes": 22464
+    },
+    "e31aa23b-30a4-45c1-a182-4210927307c2": {
+      "path": "media/8bd998b3f374b08f843b7b3b.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8bd998b3f374b08f843b7b3bc4ff8e5b6be4503ec886e2ece5a4c543d76338d8",
+      "bytes": 22464
+    },
+    "7698819f-a145-4c2b-8728-9320520ccd2a": {
+      "path": "media/85d387e360bfbdf0d08ca6db.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "85d387e360bfbdf0d08ca6dbf8a2357c149e4ef36a300b09797f90f3c4d5586c",
+      "bytes": 22464
+    },
+    "4f34607d-e4f0-44e2-bcc5-c16a3bcbccc5": {
+      "path": "media/7cc01a8603f9034882f38ad5.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "7cc01a8603f9034882f38ad516a15c5c1b4dde0dc86c49ff2691bafd2104a941",
+      "bytes": 22464
+    },
+    "90177dfd-72dc-4760-85e4-f48162de913b": {
+      "path": "media/0740758f32df7c0d0fa4af3c.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "0740758f32df7c0d0fa4af3c67fc599014b00f2aecd6d02aa201c827bcb5e14f",
+      "bytes": 22464
+    },
+    "b2b22d94-750e-4457-b914-7126507b7cec": {
+      "path": "media/42c5595f8e389e55d58283c1.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "42c5595f8e389e55d58283c1d4653842c23ef604a9e0e96694891e590b1c1fd0",
+      "bytes": 22464
+    },
+    "5dcb7a3c-86f6-4550-9c8c-d2f86f8d6713": {
+      "path": "media/df5bc6ae14b5f248c00d5b77.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "df5bc6ae14b5f248c00d5b7786d5bf325b6437baef85ad65122e0a9bc2c913aa",
+      "bytes": 22464
+    },
+    "e6881de9-3df6-4393-906f-c29100f284dd": {
+      "path": "media/963fbea26bd7cfb51f52ad86.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "963fbea26bd7cfb51f52ad86f430a737324eadd2c3ac5bba543547c345122e9e",
+      "bytes": 22464
+    },
+    "294da09e-532f-4edf-8039-8611928fbffa": {
+      "path": "media/33161dbb0f45bae9b606a1ab.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "33161dbb0f45bae9b606a1ab7ca271f5ba98d74baeab6de08dbf537c8c41caa2",
+      "bytes": 22464
+    },
+    "2567052e-e98b-4b06-b79b-4b8b131dd8cb": {
+      "path": "media/4ccfb858ba267786090c1ecb.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "4ccfb858ba267786090c1ecb2b8bc50d7a4958ff614a669030043a3d50d15288",
+      "bytes": 22464
+    },
+    "8758e8af-d0ac-4d78-a49f-028924dc795c": {
+      "path": "media/5f379de7c2e36d3fbcb0b41a.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "5f379de7c2e36d3fbcb0b41aa581a689f1e61f46ec90568e52ef5a1c662f30ba",
+      "bytes": 22464
+    },
+    "43704ddc-61bf-4692-9ba9-b6c938b95327": {
+      "path": "media/333fd92e1eef6d5dba920806.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "333fd92e1eef6d5dba92080652b7d5c8a4196e87627399a893ddaf59950d549d",
+      "bytes": 22464
+    },
+    "c2fa4f82-6cdf-4758-bc33-d9f563a8a8ce": {
+      "path": "media/308339d7ff5d01e05d12e426.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "308339d7ff5d01e05d12e426e65c54524e628e13d95e9f8b37c37d113c831882",
+      "bytes": 22464
+    },
+    "4ad349a5-4f4c-46d4-b07f-2a1cef410f1c": {
+      "path": "media/7bf6494f5faa66a5172ca3cd.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "7bf6494f5faa66a5172ca3cd9f963d0a8cae5167548386dc8af1b5f6fa5df9dd",
+      "bytes": 22464
+    },
+    "5d3ef530-62d8-478b-bd8b-578e35b708fc": {
+      "path": "media/44b1a23ba9dfc0f7403c44c7.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "44b1a23ba9dfc0f7403c44c782a09299fd5c29135b3320adeddaadbf86a30318",
+      "bytes": 22464
+    },
+    "57414935-8326-4be4-9f7e-f3cc2520a379": {
+      "path": "media/449daa40477de9275f7b8c82.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "449daa40477de9275f7b8c82de43a65207fc9eaf6980d838a10007080fa43263",
+      "bytes": 22464
+    },
+    "1f4ada55-b648-4237-ba57-044c9ed080fe": {
+      "path": "media/d1af89999d345b15c24a2253.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "d1af89999d345b15c24a2253fd5de441389193909262d061122d083ebd84e0c6",
+      "bytes": 22464
+    },
+    "4f93f68b-eb7a-4a4b-b34f-c974a9f70ac3": {
+      "path": "media/9a0fd96f73e23defa6c49012.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "9a0fd96f73e23defa6c49012ebd17c969e2e1a2ba6d94f9cfca3e6135e5dfad7",
+      "bytes": 22464
+    },
+    "cb89f42f-c74f-4134-a1b8-ec803713b900": {
+      "path": "media/432cb00c9548169af49460af.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "432cb00c9548169af49460af85b2591577391a46eb6aa83dccbf36a8293fab2e",
+      "bytes": 22464
+    },
+    "702e5029-e556-406d-b5cb-6d708c9b47cc": {
+      "path": "media/33d2525ca02d9923014a143f.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "33d2525ca02d9923014a143fd2d9d1b74edfc0c2ee6a2a57706ef89f84ba7ab6",
+      "bytes": 22464
+    },
+    "15bd4486-666a-43dc-9031-a0c9fc6e20d7": {
+      "path": "media/55af379099517ee2072d851e.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "55af379099517ee2072d851e480ac0ada562ced4f875812cfda361ed373b41d1",
+      "bytes": 71136
+    },
+    "040792c0-54f0-45a4-afce-bfc5ee0d8d30": {
+      "path": "media/470167ebfad1d887073b59f1.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "470167ebfad1d887073b59f167e8fda3dd322aedcae35e1de2a92ac837f36266",
+      "bytes": 50400
+    },
+    "0ee2321b-b5c1-4ca8-999f-044fe835310d": {
+      "path": "media/2b90f8e2ed79dbf8a3606cf7.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "2b90f8e2ed79dbf8a3606cf76e9144923a701d64685f867f0b8a91755c8ae686",
+      "bytes": 81504
+    },
+    "28731e40-5ff3-4ea2-bdf8-1b95f5bcf237": {
+      "path": "media/e57c8e9233af6c5f431ae182.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "e57c8e9233af6c5f431ae1823600316910280fee9dac9f7f2519ab8cfd959419",
+      "bytes": 81792
+    },
+    "4e094dd8-554d-40ab-a683-3ee2d205deb4": {
+      "path": "media/37609041bd48c49f5b796a95.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "37609041bd48c49f5b796a9539dfe924a1ca410ed048901d87d27fa7fe37472c",
+      "bytes": 52128
+    },
+    "86e0a47f-65c6-42d6-9cf4-4905dbf46d59": {
+      "path": "media/1924ed89b4c92b18680cb55e.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "1924ed89b4c92b18680cb55ec8c4051efb90087cb3af5c3490a81c054928d56d",
+      "bytes": 56736
+    },
+    "7642ccf8-7037-4eb0-bea3-b85eed5a4f58": {
+      "path": "media/e3400000010b00bb84066b35.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "e3400000010b00bb84066b355b43492aa89bfbe7d6c1fb65f14cb2aac379f30c",
+      "bytes": 48672
+    },
+    "667dbc38-e5db-4803-85ec-5b3bf313952a": {
+      "path": "media/576c79a5a38a5f6675adeab3.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "576c79a5a38a5f6675adeab30929c128de22a3c3e75f3d416e67eb258fc7a90c",
+      "bytes": 46656
+    },
+    "9c78d754-b6a9-42d2-8c5c-7d2ebc69eda0": {
+      "path": "media/8960838e9abe662cf245d14d.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8960838e9abe662cf245d14da02bb42f196819e157a29ce37ddfe9dab65150aa",
+      "bytes": 82944
+    },
+    "4b4967f5-89be-4d74-9140-72270ec35de1": {
+      "path": "media/afadd98854613aa542b9874e.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "afadd98854613aa542b9874ef6a096ce744f995997e6414f8b729d0972f538cf",
+      "bytes": 71712
+    },
+    "ca61cce4-6f2d-43dd-bf42-ef8167230524": {
+      "path": "media/7e52d15b6a767d987723a095.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "7e52d15b6a767d987723a095058db9a65e7adaded49ec0c8169f5992820949c9",
+      "bytes": 82944
+    },
+    "05bdc09e-cd38-4001-b2d1-7217a0b2cc0d": {
+      "path": "media/fd291412db3a6074786dd7c7.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "fd291412db3a6074786dd7c763d2c047f4913a177e57495961b570bcda6da908",
+      "bytes": 86688
+    },
+    "c3e527d4-3b58-4fd9-ab52-260efc790dea": {
+      "path": "media/f5d5fda3fdca450585bc5182.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "f5d5fda3fdca450585bc5182a173ab48222a2f569382cf2e7334bd1ff4d06b9d",
+      "bytes": 51840
+    },
+    "34fd8757-1d0e-44e0-be4f-360d5ff0817e": {
+      "path": "media/aaef7812acfa8efc3eb63312.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "aaef7812acfa8efc3eb633128cd844d5b239b30118c89a8b51300a1249649d3c",
+      "bytes": 59616
+    },
+    "ca01fa7c-990d-4f78-a0d1-872d80f16604": {
+      "path": "media/6a4b0a0b8c34e27acb2087b7.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "6a4b0a0b8c34e27acb2087b737feef18ee89249b9af3e90e794c8dd89a674747",
+      "bytes": 116064
+    },
+    "37ef7363-3414-4ebf-882f-09047421c45f": {
+      "path": "media/6ae0a679d368962144e54bb2.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "6ae0a679d368962144e54bb2eadbe530cfbb63674156613fcbad2e4e5511b58f",
+      "bytes": 55008
+    },
+    "a7bf3aff-97f5-43ca-8c37-8bbf93886f8b": {
+      "path": "media/9b29fe69d68c62e1ccaf8fec.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "9b29fe69d68c62e1ccaf8fec41795cc95b68cab72a0c45dad37d3f40e5ad3409",
+      "bytes": 120960
+    },
+    "3bb3a3ab-e3d4-4b28-82fc-458f9ba7c847": {
+      "path": "media/48e3bb86e65d8e6777d9ee0a.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "48e3bb86e65d8e6777d9ee0a326cd446d76222027cc4277bdd0a50ee7c56c312",
+      "bytes": 74304
+    },
+    "51815701-2920-4f31-a538-762afb56c8d5": {
+      "path": "media/70a00cb109e4365a26c3df30.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "70a00cb109e4365a26c3df3038295a70a5b9d524300ce97f098492c1d2093e4b",
+      "bytes": 49824
+    },
+    "39a6aa33-04ab-44b2-b68e-7f07a40fe6e3": {
+      "path": "media/2613376dffd4f200134a4a50.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "2613376dffd4f200134a4a503bb031a1913697770b0adb5115cc3ba70c857de5",
+      "bytes": 47808
+    },
+    "77a18347-7af8-4947-a9d7-3fc29330e6f2": {
+      "path": "media/97591ddcbf048c978fa2140b.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "97591ddcbf048c978fa2140b57153114eda75f3bd8981bd3bcae040f8baa5779",
+      "bytes": 77472
+    },
+    "bd79b2b6-658a-4d47-acd6-be3ebd3d7c18": {
+      "path": "media/16a6702c5303c22b348e1795.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "16a6702c5303c22b348e1795ecb21a9d40cc14bbf02cc43aa3aadfa4a7f9f445",
+      "bytes": 38016
+    },
+    "100cf87d-cc9e-4380-b82c-b317adbd8456": {
+      "path": "media/08b18f27932a2b4559325c5a.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "08b18f27932a2b4559325c5aace5aad8f5011944d357418beb1806eacfb60bb3",
+      "bytes": 46656
+    },
+    "cccc715f-d491-43d3-90d4-2ddfc34e0f91": {
+      "path": "media/a2e2c4f67fd6d67fea75e2fb.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "a2e2c4f67fd6d67fea75e2fb72ca3cc3af15838990b47a2361c119eccae4b658",
+      "bytes": 62208
+    },
+    "f410d8e4-bec9-42a6-b677-da7aa7e40414": {
+      "path": "media/d9a85dcf3db3508e23165348.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "d9a85dcf3db3508e23165348b24d140e4d1a169f1e5ca0fe7aef47fad575d02c",
+      "bytes": 59616
+    },
+    "4a3ce31a-9133-430f-977e-685c251e8ede": {
+      "path": "media/5954c6b4f6cc1616bc52cd57.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "5954c6b4f6cc1616bc52cd574a6456cc910fead98117a13a1e17608e84662f4c",
+      "bytes": 52128
+    },
+    "30457ed0-eb7f-4b03-9538-4142bb7c17bc": {
+      "path": "media/2eb1fedf8384f07dbb5099c2.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "2eb1fedf8384f07dbb5099c2fd7be7043aec07d8de167e6590a0308f878c922d",
+      "bytes": 57312
+    },
+    "1c55706b-efad-4cd2-b715-191ac4c57c38": {
+      "path": "media/fe091f1ba8c6f4207889a6bc.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "fe091f1ba8c6f4207889a6bcd66e515583c6d3b0b81f4fbfaf72ef1bd8ea7a07",
+      "bytes": 59616
+    },
+    "f67b04e0-0c51-47ef-9c54-089dad541bd2": {
+      "path": "media/ad9e84699861d76f7de6f973.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "ad9e84699861d76f7de6f973072c01f7f6cce4c3386202132e104471583fa871",
+      "bytes": 66240
+    },
+    "988f3d9c-a9a9-4722-8fc3-41205eba66fd": {
+      "path": "media/6d577c7916b370b299c80498.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "6d577c7916b370b299c80498576109c2e63b1694b98f72929520d118c291c85e",
+      "bytes": 67104
+    },
+    "23d05e30-f11b-40cc-956a-885498c861fc": {
+      "path": "media/30910a6fdb45e0413db20afd.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "30910a6fdb45e0413db20afd8937d0aff20ce3262a9f9b4a8d10e307edc19a1e",
+      "bytes": 59328
+    },
+    "af54f9f3-8e2c-4872-805b-3c49b1472851": {
+      "path": "media/e6f44e12d27c873e95d4f02c.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "e6f44e12d27c873e95d4f02cf0b01e7c4b73a90ff3c1624ecbc2de2f333d8dcc",
+      "bytes": 56736
+    },
+    "b9c3076c-1f04-46a8-a601-d69d044f7d54": {
+      "path": "media/c65eb05fc16067c3e8f22b02.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "c65eb05fc16067c3e8f22b02fe29e8a85abf653c21ad4bb8d24eab9cd2e90e62",
+      "bytes": 74592
+    },
+    "347e04c7-83fa-487a-bd7a-18c4e086e2df": {
+      "path": "media/c5325e353adf92e89a06aa08.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "c5325e353adf92e89a06aa0828cc3ad5eddd906ff0342cdb34b79d22a073250d",
+      "bytes": 74592
+    },
+    "d85da269-830a-41bd-a360-5ce7621ee8c7": {
+      "path": "media/cbb6455af5a97280f348f463.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "cbb6455af5a97280f348f463dd5a3ed918b30806ca3711411ae143ca50c4ea3b",
+      "bytes": 53568
+    },
+    "3db71ae0-e2be-4895-b311-41d7b679fc46": {
+      "path": "media/8c70730eec907c4a2d0baa23.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8c70730eec907c4a2d0baa23f57c047d8e5b820e6ca0d9d8443cc6e115688ad8",
+      "bytes": 61056
+    },
+    "89da8f79-7669-4604-9af8-e850af59138c": {
+      "path": "media/9ba7abf4679a30bc5a009ff3.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "9ba7abf4679a30bc5a009ff37e530e53d7193d66d4541bf3b764ed580e2dd73c",
+      "bytes": 64800
+    },
+    "2125c007-da40-43bb-8497-68745a473379": {
+      "path": "media/2a1f297e17e43e2f7e2559da.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "2a1f297e17e43e2f7e2559da83e174fdc5e7c438968dfb5ada7338d3bf178b27",
+      "bytes": 63936
+    },
+    "f52970ee-730e-44e1-b90a-2537d5357056": {
+      "path": "media/37bdc847363eb17093b9cecc.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "37bdc847363eb17093b9ceccaf83867624d945e6f61cf4fafc3a5a11ac4a2d6a",
+      "bytes": 133344
+    },
+    "c2a17ef3-acfb-4302-8d3a-34f8344b1d80": {
+      "path": "media/4af4e48ebc8883e7428453a0.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "4af4e48ebc8883e7428453a00b48908344b0b1a041dcbbe47f8fa171c5faac85",
+      "bytes": 189216
+    },
+    "a05042c9-f11b-4864-b26c-1b964de6e2b2": {
+      "path": "media/8d63fd0452486f0464318a41.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8d63fd0452486f0464318a410d137594fafba63c76c73993ffc9ac978a88d0d3",
+      "bytes": 132768
+    },
+    "8eb6eab7-3008-41ea-9a50-0eb03ad402db": {
+      "path": "media/a9db5df74eafa662604fa4b6.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "a9db5df74eafa662604fa4b6efc1e181f1ff24dc648d4904a7be2527ed2e62cb",
+      "bytes": 192960
+    },
+    "dc4a8076-9693-4a39-a732-6e8d0f08310b": {
+      "path": "media/e227faa9b0a35b86be07463f.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "e227faa9b0a35b86be07463f8bf65e957070e27dd36aeb26afe0067431b62e11",
+      "bytes": 81792
+    },
+    "b30a2c01-6e65-44df-ab76-5608c743899a": {
+      "path": "media/be69a1617883465a9fbb6a21.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "be69a1617883465a9fbb6a214a3e3fbad96c9b011d6fb3dbc23d1e0a4e7b2381",
+      "bytes": 80064
+    },
+    "668f64ec-44da-43f2-b784-45d408a1635f": {
+      "path": "media/f790c6c1a12f253ae2770736.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "f790c6c1a12f253ae2770736ea03b256dbb9bace14af09991558b7360be61d67",
+      "bytes": 72288
+    },
+    "3885c31a-9164-4ea8-81dc-6d6b7f174401": {
+      "path": "media/7144ddab5f26c8dc6ba5f7ac.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "7144ddab5f26c8dc6ba5f7ac8719c4f9bb7b5cdc55f2021630ed200cd761cca4",
+      "bytes": 70272
+    },
+    "26c5ed9a-e3e7-470c-a81f-f6775969d8ec": {
+      "path": "media/621dffc67de07a6e7d5cc980.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "621dffc67de07a6e7d5cc9809cf7d90a583b37b024203a40a80cdf42817b9791",
+      "bytes": 56736
+    },
+    "39a50758-098d-42f1-ad9d-6347a4574a8b": {
+      "path": "media/8fd82b8e98a7cc81d306a5d4.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8fd82b8e98a7cc81d306a5d4fb527fdc73ad02380b7c56a5a3382ea61c87be06",
+      "bytes": 88704
+    },
+    "6a21f38a-e122-4eb7-9049-da54ea5e7992": {
+      "path": "media/7c9416f4fe0c621938003d00.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "7c9416f4fe0c621938003d00e7c4abd38635296636e70ca57458bf5d2e8cd774",
+      "bytes": 59040
+    },
+    "d2a1947e-7e36-4804-82b5-aae0efb15f1f": {
+      "path": "media/b65e9cb375fc63013f8f7de3.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "b65e9cb375fc63013f8f7de36be8c0504c9bdd784e1c1f6c3827793dc8663673",
+      "bytes": 73728
+    },
+    "8081eb30-e72e-4ac0-b7a2-0727276ca957": {
+      "path": "media/8b67cf9627612a4129e4c060.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "8b67cf9627612a4129e4c06096f5af007ea4d657f7619261dbed5effc1fe2e5c",
+      "bytes": 136224
+    },
+    "8d1fc483-f5bd-4908-a939-5690f2b8fb6f": {
+      "path": "media/9f36f4b6fea1e4e4a5dc2c53.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "9f36f4b6fea1e4e4a5dc2c533b87fa34e18a3826fbd248083936c294babebcf2",
+      "bytes": 138816
+    },
+    "ddc620cc-0008-4d66-b648-3b34f4bddcc9": {
+      "path": "media/dfb40cfeffdd8a3958888a59.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "dfb40cfeffdd8a3958888a5914a4c09642fcca065b1b7fa59bc8cdd32c716335",
+      "bytes": 169344
+    },
+    "395671d1-e097-4d5a-8322-6b72feaa275c": {
+      "path": "media/556d8e0a687f71dd6ce05727.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "556d8e0a687f71dd6ce05727a1a4e7eca3800a6c425714eaea3a3fed7bd9c880",
+      "bytes": 182304
+    },
+    "502d8415-760f-43ed-b787-8ed16d28f9e9": {
+      "path": "media/fe25a40677d02110a4390f19.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "fe25a40677d02110a4390f1970a870beb73c42ff1996965482b5b4d0c7632c66",
+      "bytes": 85536
+    },
+    "ceda852c-4a80-4bd3-a72d-7a8d7143d336": {
+      "path": "media/687d7c4ea79c9d290ebba9d4.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "687d7c4ea79c9d290ebba9d4d1e5db2d07178256df656ccbbd6f71b4abe4add5",
+      "bytes": 99648
+    },
+    "9fc11e7b-c40a-4dc5-90d1-0ea369c4219a": {
+      "path": "media/3d52c799b08d23020104f87b.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "3d52c799b08d23020104f87b4bcb8716261bce892c49ac8064cd67a9b2cb8770",
+      "bytes": 95040
+    },
+    "3aed1ed1-51d7-4bd0-a0e8-e7dc98249f2b": {
+      "path": "media/c686740396e0da3da6c782fa.mp3",
+      "mime": "audio/mpeg",
+      "sha256": "c686740396e0da3da6c782fa4b5cde635d013289d310f0e9b7d92bbe0b776d10",
+      "bytes": 97056
     }
   },
   "retainedMedia": []

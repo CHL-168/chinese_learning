@@ -1,0 +1,710 @@
+{
+  "version": 1,
+  "lessonTitle": "現代社會與科技",
+  "vocab": {
+    "科技": {
+      "en": "technology",
+      "vi": "công nghệ",
+      "id": "teknologi",
+      "ja": "科学技術（かがくぎじゅつ）"
+    },
+    "成為": {
+      "en": "to become",
+      "vi": "trở thành",
+      "id": "menjadi",
+      "ja": "〜になる"
+    },
+    "缺少": {
+      "en": "to lack",
+      "vi": "thiếu",
+      "id": "kekurangan",
+      "ja": "〜が不足する（ふそくする）"
+    },
+    "不論": {
+      "en": "regardless of",
+      "vi": "bất kể",
+      "id": "tak peduli",
+      "ja": "〜にかかわらず"
+    },
+    "便利": {
+      "en": "convenient; convenience",
+      "vi": "tiện lợi",
+      "id": "praktis; kemudahan",
+      "ja": "便利な（べんりな）"
+    },
+    "隨著": {
+      "en": "as; along with",
+      "vi": "cùng với",
+      "id": "seiring dengan",
+      "ja": "〜につれて"
+    },
+    "依賴": {
+      "en": "to rely on",
+      "vi": "phụ thuộc vào",
+      "id": "bergantung pada",
+      "ja": "〜に頼る（たよる）"
+    },
+    "獲得": {
+      "en": "to obtain",
+      "vi": "thu được; có được",
+      "id": "memperoleh",
+      "ja": "得る（える）"
+    },
+    "資訊": {
+      "en": "information",
+      "vi": "thông tin",
+      "id": "informasi",
+      "ja": "情報（じょうほう）"
+    },
+    "教學": {
+      "en": "teaching",
+      "vi": "giảng dạy",
+      "id": "pengajaran",
+      "ja": "教えること"
+    },
+    "影片": {
+      "en": "video",
+      "vi": "video; đoạn phim",
+      "id": "video",
+      "ja": "動画（どうが）"
+    },
+    "甚至": {
+      "en": "even",
+      "vi": "thậm chí",
+      "id": "bahkan",
+      "ja": "さらには"
+    },
+    "解決": {
+      "en": "to solve",
+      "vi": "giải quyết",
+      "id": "menyelesaikan",
+      "ja": "解決する（かいけつする）"
+    },
+    "思考": {
+      "en": "to think",
+      "vi": "suy nghĩ",
+      "id": "berpikir",
+      "ja": "考える（かんがえる）"
+    },
+    "弱": {
+      "en": "weak",
+      "vi": "yếu",
+      "id": "lemah",
+      "ja": "弱い（よわい）"
+    },
+    "其次": {
+      "en": "next",
+      "vi": "tiếp theo",
+      "id": "selanjutnya",
+      "ja": "次に（つぎに）"
+    },
+    "價格": {
+      "en": "price",
+      "vi": "giá cả",
+      "id": "harga",
+      "ja": "価格（かかく）"
+    },
+    "負擔": {
+      "en": "burden; to bear",
+      "vi": "gánh nặng; gánh vác",
+      "id": "beban; menanggung",
+      "ja": "負担（ふたん）する"
+    },
+    "經濟": {
+      "en": "economy; economic",
+      "vi": "kinh tế",
+      "id": "ekonomi",
+      "ja": "経済（けいざい）"
+    },
+    "升級": {
+      "en": "to upgrade",
+      "vi": "nâng cấp",
+      "id": "meningkatkan versi",
+      "ja": "アップグレードする"
+    },
+    "造成": {
+      "en": "to cause",
+      "vi": "gây ra",
+      "id": "menyebabkan",
+      "ja": "引き起こす（ひきおこす）"
+    },
+    "資源": {
+      "en": "resources",
+      "vi": "tài nguyên",
+      "id": "sumber daya",
+      "ja": "資源（しげん）"
+    },
+    "浪費": {
+      "en": "to waste",
+      "vi": "lãng phí",
+      "id": "memboroskan",
+      "ja": "無駄にする（むだにする）"
+    },
+    "挑戰": {
+      "en": "challenge",
+      "vi": "thách thức",
+      "id": "tantangan",
+      "ja": "課題（かだい）・挑戦"
+    },
+    "因此": {
+      "en": "therefore",
+      "vi": "vì vậy",
+      "id": "oleh karena itu",
+      "ja": "そのため"
+    },
+    "保持": {
+      "en": "to maintain",
+      "vi": "duy trì",
+      "id": "mempertahankan",
+      "ja": "保つ（たもつ）"
+    },
+    "並": {
+      "en": "and; also",
+      "vi": "và; đồng thời",
+      "id": "dan; juga",
+      "ja": "そして・また"
+    },
+    "合理": {
+      "en": "reasonable",
+      "vi": "hợp lý",
+      "id": "wajar; masuk akal",
+      "ja": "合理的な（ごうりてきな）"
+    },
+    "適應": {
+      "en": "to adapt",
+      "vi": "thích nghi với",
+      "id": "menyesuaikan diri",
+      "ja": "適応する（てきおうする）"
+    },
+    "變化": {
+      "en": "change",
+      "vi": "sự thay đổi",
+      "id": "perubahan",
+      "ja": "変化（へんか）"
+    },
+    "下載": {
+      "en": "to download",
+      "vi": "tải xuống",
+      "id": "mengunduh",
+      "ja": "ダウンロードする"
+    }
+  },
+  "tasks": {
+    "圖中的學生和工作者都需要什麼工具？": {
+      "en": "What tools do both the student and the worker in the picture need?",
+      "vi": "Học sinh và người đi làm trong hình đều cần những công cụ gì?",
+      "id": "Alat apa yang dibutuhkan oleh pelajar dan pekerja pada gambar?",
+      "ja": "絵の学生と働く人は、どちらもどんな道具を必要としていますか。"
+    },
+    "這兩個人做的事不同，科技的作用有什麼共同點？": {
+      "en": "These two people do different things. What role does technology play in common?",
+      "vi": "Hai người làm những việc khác nhau. Công nghệ có vai trò chung gì?",
+      "id": "Kedua orang ini melakukan hal yang berbeda. Apa kesamaan peran teknologi?",
+      "ja": "二人は違うことをしています。技術の役割にどんな共通点がありますか。"
+    },
+    "科技對她的學習有什麼作用？": {
+      "en": "What role does technology play in her learning?",
+      "vi": "Công nghệ có tác dụng gì đối với việc học của cô ấy?",
+      "id": "Apa peran teknologi dalam kegiatan belajarnya?",
+      "ja": "技術は彼女の学習にどんな役割を果たしていますか。"
+    },
+    "同學怎麼獲得報告需要的資訊？": {
+      "en": "How do the students obtain the information needed for their report?",
+      "vi": "Các bạn học sinh lấy thông tin cần thiết cho bài báo cáo bằng cách nào?",
+      "id": "Bagaimana para siswa memperoleh informasi untuk laporan mereka?",
+      "ja": "学生は発表に必要な情報をどうやって得ますか。"
+    },
+    "隨著科技發展，同學查資料的習慣有何改變？": {
+      "en": "As technology develops, how have students' research habits changed?",
+      "vi": "Cùng với sự phát triển của công nghệ, thói quen tra cứu tài liệu của học sinh thay đổi thế nào?",
+      "id": "Seiring perkembangan teknologi, bagaimana kebiasaan siswa mencari informasi berubah?",
+      "ja": "技術の発展につれて、学生の情報収集の習慣はどう変わりましたか。"
+    },
+    "科技普及後，不同年齡的人取得資訊的方式怎麼變了？": {
+      "en": "After technology became widespread, how did the ways people of different ages obtain information change?",
+      "vi": "Sau khi công nghệ trở nên phổ biến, cách người ở các độ tuổi khác nhau tiếp nhận thông tin thay đổi ra sao?",
+      "id": "Setelah teknologi meluas, bagaimana cara orang dari berbagai usia memperoleh informasi berubah?",
+      "ja": "技術が普及してから、年齢の異なる人々の情報入手方法はどう変わりましたか。"
+    },
+    "老師正在做什麼？學生怎麼使用這些材料？": {
+      "en": "What is the teacher doing? How do students use these materials?",
+      "vi": "Giáo viên đang làm gì? Học sinh sử dụng những tài liệu này như thế nào?",
+      "id": "Apa yang sedang dilakukan guru? Bagaimana siswa menggunakan materi ini?",
+      "ja": "先生は何をしていますか。学生はこれらの教材をどのように使いますか。"
+    },
+    "如果學生第一次沒有聽懂，影片怎麼幫助他？": {
+      "en": "If a student does not understand the first time, how can the video help?",
+      "vi": "Nếu lần đầu học sinh chưa hiểu, video có thể giúp bạn ấy như thế nào?",
+      "id": "Jika siswa belum memahami pada kali pertama, bagaimana video dapat membantunya?",
+      "ja": "学生が一度聞いて理解できなかった場合、動画はどのように役立ちますか。"
+    },
+    "如果新同事還不會使用軟體，你會怎麼幫他？": {
+      "en": "How would you help a new colleague who cannot use the software yet?",
+      "vi": "Nếu đồng nghiệp mới chưa biết sử dụng phần mềm, bạn sẽ giúp họ thế nào?",
+      "id": "Bagaimana Anda membantu rekan kerja baru yang belum bisa menggunakan perangkat lunak?",
+      "ja": "新しい同僚がまだソフトを使えないなら、どうやって手助けしますか。"
+    },
+    "買科技產品以前，學生應該先思考什麼？": {
+      "en": "What should students consider before buying technology products?",
+      "vi": "Trước khi mua sản phẩm công nghệ, học sinh nên cân nhắc điều gì?",
+      "id": "Apa yang sebaiknya dipertimbangkan siswa sebelum membeli produk teknologi?",
+      "ja": "技術製品を買う前に、学生はまず何を考えるべきですか。"
+    },
+    "如果只靠手機找現成答案，會發生什麼事？": {
+      "en": "What could happen if someone only relies on a phone to find ready-made answers?",
+      "vi": "Điều gì có thể xảy ra nếu chỉ dựa vào điện thoại để tìm câu trả lời có sẵn?",
+      "id": "Apa yang mungkin terjadi jika seseorang hanya mengandalkan ponsel untuk mencari jawaban siap pakai?",
+      "ja": "スマートフォンで既成の答えを探すことだけに頼ると、何が起こり得ますか。"
+    },
+    "如果有人只看網路答案，你想給他哪兩個建議？": {
+      "en": "What two suggestions would you give someone who only looks at online answers?",
+      "vi": "Bạn muốn đưa ra hai lời khuyên nào cho người chỉ xem câu trả lời trên mạng?",
+      "id": "Dua saran apa yang akan Anda berikan kepada orang yang hanya melihat jawaban daring?",
+      "ja": "ネット上の答えを見るだけの人に、どんな助言を二つしますか。"
+    },
+    "經濟情況不好的家庭，要換新手機容易嗎？": {
+      "en": "Is it easy for a family in a difficult financial situation to replace a phone?",
+      "vi": "Gia đình có hoàn cảnh kinh tế khó khăn có dễ thay điện thoại mới không?",
+      "id": "Apakah mudah bagi keluarga dengan keadaan ekonomi sulit untuk mengganti ponsel?",
+      "ja": "経済状況が厳しい家庭では、新しいスマートフォンに買い替えるのは簡単ですか。"
+    },
+    "如果舊手機還能用，一有新產品就升級會怎樣？": {
+      "en": "If the old phone still works, what happens if people upgrade whenever a new product appears?",
+      "vi": "Nếu điện thoại cũ vẫn dùng được, việc nâng cấp mỗi khi có sản phẩm mới sẽ thế nào?",
+      "id": "Jika ponsel lama masih berfungsi, apa yang terjadi bila selalu menggantinya saat produk baru muncul?",
+      "ja": "古いスマートフォンがまだ使えるのに、新製品が出るたびに買い替えるとどうなりますか。"
+    },
+    "你會怎麼決定是否購買新產品？": {
+      "en": "How would you decide whether to buy a new product?",
+      "vi": "Bạn sẽ quyết định có mua sản phẩm mới hay không như thế nào?",
+      "id": "Bagaimana Anda memutuskan apakah akan membeli produk baru?",
+      "ja": "新しい製品を買うかどうか、どのように判断しますか。"
+    },
+    "對這個在家學習的人來說，科技有哪些便利？": {
+      "en": "What conveniences does technology provide for this person studying at home?",
+      "vi": "Đối với người đang học tại nhà này, công nghệ mang lại những tiện ích gì?",
+      "id": "Kemudahan apa yang diberikan teknologi kepada orang yang belajar di rumah ini?",
+      "ja": "この在宅学習者にとって、技術はどんな便利さをもたらしますか。"
+    },
+    "舊電子產品越來越多，會帶來什麼挑戰？": {
+      "en": "What challenges arise as used electronic products accumulate?",
+      "vi": "Thiết bị điện tử cũ ngày càng nhiều sẽ mang lại thách thức gì?",
+      "id": "Tantangan apa yang muncul ketika produk elektronik lama semakin banyak?",
+      "ja": "古い電子製品が増えると、どんな課題が生じますか。"
+    },
+    "工作時怎麼享受科技的便利，又避免浪費資源？": {
+      "en": "When working, how can we enjoy technology's conveniences while avoiding wasting resources?",
+      "vi": "Khi làm việc, làm thế nào tận hưởng sự tiện lợi của công nghệ mà vẫn tránh lãng phí tài nguyên?",
+      "id": "Saat bekerja, bagaimana menikmati kemudahan teknologi sekaligus menghindari pemborosan sumber daya?",
+      "ja": "働く際、技術の便利さを享受しながら資源の無駄をどう防ぎますか。"
+    },
+    "為什麼學生先做筆記，而不直接照抄網路上的內容？": {
+      "en": "Why does the student take notes first instead of copying online content directly?",
+      "vi": "Vì sao học sinh ghi chú trước thay vì chép nguyên nội dung trên mạng?",
+      "id": "Mengapa siswa mencatat terlebih dahulu alih-alih langsung menyalin isi dari internet?",
+      "ja": "なぜ学生はネット上の内容をそのまま写さず、先にメモを取るのですか。"
+    },
+    "他可以怎麼確認自己合理使用資訊？": {
+      "en": "How can he check whether he is using information reasonably?",
+      "vi": "Bạn ấy có thể kiểm tra việc sử dụng thông tin hợp lý bằng cách nào?",
+      "id": "Bagaimana ia memastikan bahwa informasi digunakan secara wajar?",
+      "ja": "情報を適切に利用しているか、彼はどのように確認できますか。"
+    },
+    "如果假日一直滑手機，該怎麼安排時間？": {
+      "en": "If someone spends the whole holiday scrolling on a phone, how should they arrange their time?",
+      "vi": "Nếu ngày nghỉ cứ lướt điện thoại mãi, nên sắp xếp thời gian như thế nào?",
+      "id": "Jika terus menggulir layar ponsel saat libur, bagaimana sebaiknya mengatur waktu?",
+      "ja": "休日にずっとスマートフォンを見ているなら、時間をどう配分すべきですか。"
+    },
+    "旅客現在找路的方式有哪些變化？": {
+      "en": "How have travelers' ways of finding directions changed?",
+      "vi": "Cách khách du lịch tìm đường hiện nay có những thay đổi gì?",
+      "id": "Bagaimana cara wisatawan menemukan jalan telah berubah?",
+      "ja": "旅行者の道の探し方は現在どのように変わりましたか。"
+    },
+    "不熟悉手機地圖的人可以怎麼適應？": {
+      "en": "How can people unfamiliar with phone maps adapt?",
+      "vi": "Người chưa quen dùng bản đồ trên điện thoại có thể thích nghi thế nào?",
+      "id": "Bagaimana orang yang belum terbiasa dengan peta di ponsel dapat menyesuaikan diri?",
+      "ja": "スマートフォンの地図に不慣れな人は、どう慣れていけますか。"
+    },
+    "面對城市交通的變化，居民可以怎麼做？": {
+      "en": "What can residents do in response to changes in urban transportation?",
+      "vi": "Trước những thay đổi về giao thông đô thị, người dân có thể làm gì?",
+      "id": "Apa yang dapat dilakukan warga dalam menghadapi perubahan transportasi kota?",
+      "ja": "都市交通の変化に対して、住民は何ができますか。"
+    },
+    "圖中的學生正在做什麼？": {
+      "en": "What is the student in the picture doing?",
+      "vi": "Học sinh trong hình đang làm gì?",
+      "id": "Apa yang sedang dilakukan siswa pada gambar?",
+      "ja": "絵の学生は何をしていますか。"
+    },
+    "下載影片後，如果網路連不上，還能複習嗎？": {
+      "en": "After downloading a video, can a student still review it if the internet is unavailable?",
+      "vi": "Sau khi tải video xuống, nếu không kết nối được mạng thì vẫn có thể ôn tập không?",
+      "id": "Setelah mengunduh video, apakah siswa masih bisa belajar ulang jika internet tidak tersambung?",
+      "ja": "動画をダウンロードした後、ネットにつながらなくても復習できますか。"
+    },
+    "出門前，她可以怎麼準備複習資料？": {
+      "en": "How can she prepare her review materials before leaving?",
+      "vi": "Trước khi ra ngoài, cô ấy có thể chuẩn bị tài liệu ôn tập thế nào?",
+      "id": "Bagaimana ia mempersiapkan bahan belajar ulang sebelum keluar rumah?",
+      "ja": "外出前に、彼女は復習資料をどう準備できますか。"
+    },
+    "這個人工作和休閒時都會帶什麼？": {
+      "en": "What does this person carry both when working and during leisure time?",
+      "vi": "Người này mang theo gì cả khi làm việc lẫn lúc giải trí?",
+      "id": "Apa yang dibawa orang ini baik saat bekerja maupun bersantai?",
+      "ja": "この人は仕事のときも余暇のときも、何を持ち歩きますか。"
+    },
+    "他在咖啡館不同場合，如何保持聯繫？": {
+      "en": "How does he stay in touch in different situations at the cafe?",
+      "vi": "Anh ấy giữ liên lạc trong những tình huống khác nhau ở quán cà phê bằng cách nào?",
+      "id": "Bagaimana ia menjaga komunikasi dalam situasi berbeda di kafe?",
+      "ja": "カフェでさまざまな状況にあるとき、彼はどう連絡を保ちますか。"
+    },
+    "你怎麼形容她平日、假日的學習習慣？": {
+      "en": "How would you describe her study habits on weekdays and holidays?",
+      "vi": "Bạn sẽ miêu tả thói quen học tập của cô ấy vào ngày thường và ngày nghỉ thế nào?",
+      "id": "Bagaimana Anda menggambarkan kebiasaan belajarnya pada hari biasa dan hari libur?",
+      "ja": "彼女の平日と休日の学習習慣をどのように表しますか。"
+    },
+    "人口變多後，街道有什麼變化？": {
+      "en": "How do streets change after the population increases?",
+      "vi": "Sau khi dân số tăng, đường phố thay đổi thế nào?",
+      "id": "Bagaimana jalan-jalan berubah setelah jumlah penduduk meningkat?",
+      "ja": "人口が増えると、通りはどう変化しますか。"
+    },
+    "城市擴大時，交通的需求又有什麼改變？": {
+      "en": "How does demand for transportation change as a city expands?",
+      "vi": "Khi thành phố mở rộng, nhu cầu giao thông thay đổi ra sao?",
+      "id": "Bagaimana kebutuhan transportasi berubah ketika kota berkembang?",
+      "ja": "都市が拡大するにつれて、交通の需要はどう変わりますか。"
+    },
+    "季節改變後，人們的生活方式有什麼變化？": {
+      "en": "How do people's lifestyles change when the season changes?",
+      "vi": "Sau khi mùa thay đổi, lối sống của mọi người thay đổi ra sao?",
+      "id": "Bagaimana gaya hidup orang berubah saat musim berganti?",
+      "ja": "季節が変わると、人々の生活の仕方はどう変わりますか。"
+    },
+    "出門旅行以前，她應該怎麼整理行李？": {
+      "en": "How should she pack her luggage before traveling?",
+      "vi": "Trước khi đi du lịch, cô ấy nên sắp xếp hành lý như thế nào?",
+      "id": "Bagaimana ia sebaiknya menata barang bawaan sebelum bepergian?",
+      "ja": "旅行に出かける前に、彼女はどのように荷物をまとめるべきですか。"
+    },
+    "行李整理好後，她還需要做什麼？": {
+      "en": "What else does she need to do after packing?",
+      "vi": "Sau khi xếp xong hành lý, cô ấy còn cần làm gì?",
+      "id": "Apa lagi yang perlu ia lakukan setelah mengemas barang bawaan?",
+      "ja": "荷物をまとめた後、彼女はさらに何をする必要がありますか。"
+    },
+    "請用兩個步驟說明怎麼開始做晚餐。": {
+      "en": "Use two steps to explain how to start preparing dinner.",
+      "vi": "Hãy dùng hai bước để giải thích cách bắt đầu nấu bữa tối.",
+      "id": "Jelaskan dalam dua langkah cara mulai menyiapkan makan malam.",
+      "ja": "夕食の準備をどう始めるか、二つの手順で説明してください。"
+    },
+    "線上教學對學生有什麼幫助？請說明兩個不同程度的用途。": {
+      "en": "How does online teaching help students? Explain two uses at different levels.",
+      "vi": "Việc dạy học trực tuyến giúp học sinh thế nào? Hãy giải thích hai công dụng với mức độ khác nhau.",
+      "id": "Bagaimana pengajaran daring membantu siswa? Jelaskan dua kegunaan dengan tingkat yang berbeda.",
+      "ja": "オンライン授業は学生にどう役立ちますか。程度の異なる二つの用途を説明してください。"
+    },
+    "科技的進步讓老師還可以做什麼？": {
+      "en": "What else can teachers do thanks to technological advances?",
+      "vi": "Tiến bộ công nghệ còn giúp giáo viên có thể làm gì nữa?",
+      "id": "Apa lagi yang dapat dilakukan guru berkat kemajuan teknologi?",
+      "ja": "技術の進歩によって、先生はさらに何ができるようになりましたか。"
+    },
+    "科技讓長者與家人聯絡的方式有什麼變化？": {
+      "en": "How has technology changed the ways older people contact their families?",
+      "vi": "Công nghệ đã thay đổi cách người cao tuổi liên lạc với gia đình như thế nào?",
+      "id": "Bagaimana teknologi mengubah cara lansia berhubungan dengan keluarga?",
+      "ja": "技術は高齢者が家族と連絡する方法をどう変えましたか。"
+    },
+    "學生與上班族各自最需要科技做什麼？": {
+      "en": "What do students and office workers respectively need technology for most?",
+      "vi": "Học sinh và người đi làm mỗi nhóm cần công nghệ nhất để làm gì?",
+      "id": "Untuk keperluan apa siswa dan pekerja kantoran masing-masing paling membutuhkan teknologi?",
+      "ja": "学生と会社員はそれぞれ何をするために技術を一番必要としていますか。"
+    },
+    "圖中的長者可能有什麼需要？": {
+      "en": "What might the elderly person in the picture need?",
+      "vi": "Người cao tuổi trong hình có thể cần gì?",
+      "id": "Apa yang mungkin dibutuhkan lansia pada gambar?",
+      "ja": "絵の高齢者にはどんな必要がありそうですか。"
+    },
+    "從兩個家庭成員的立場說說這個情境。": {
+      "en": "Describe this situation from the perspectives of two family members.",
+      "vi": "Hãy nói về tình huống này từ góc nhìn của hai thành viên gia đình.",
+      "id": "Ceritakan situasi ini dari sudut pandang dua anggota keluarga.",
+      "ja": "二人の家族の立場からこの状況について話してください。"
+    },
+    "公司可以更快開會，但工作資料仍很多。你會怎麼總結？": {
+      "en": "The company can hold meetings more quickly, but there is still a lot of work material. How would you summarize this?",
+      "vi": "Công ty có thể họp nhanh hơn, nhưng tài liệu công việc vẫn rất nhiều. Bạn sẽ tổng kết thế nào?",
+      "id": "Perusahaan dapat mengadakan rapat lebih cepat, tetapi materi pekerjaan masih banyak. Bagaimana Anda merangkum hal ini?",
+      "ja": "会社はより早く会議を開けますが、仕事の資料はまだ多いです。どうまとめますか。"
+    },
+    "同事省下交通時間，卻還要安排很多工作。你會怎麼總結這些變化？": {
+      "en": "Colleagues save commuting time yet still have lots of work to organize. How would you summarize these changes?",
+      "vi": "Đồng nghiệp tiết kiệm thời gian đi lại, nhưng vẫn phải sắp xếp nhiều công việc. Bạn sẽ tổng kết những thay đổi này thế nào?",
+      "id": "Rekan kerja menghemat waktu perjalanan, tetapi masih harus mengatur banyak pekerjaan. Bagaimana Anda merangkum perubahan ini?",
+      "ja": "同僚は通勤時間を節約できても、多くの仕事を調整する必要があります。この変化をどうまとめますか。"
+    },
+    "綜合這兩個發現，請作一句總結。": {
+      "en": "Combine these two findings into a one-sentence summary.",
+      "vi": "Hãy tổng hợp hai phát hiện này thành một câu kết luận.",
+      "id": "Gabungkan kedua temuan ini menjadi satu kalimat rangkuman.",
+      "ja": "二つの発見を合わせて、一文でまとめてください。"
+    },
+    "同學可以快速找到資料，所以報告準備有什麼變化？": {
+      "en": "Students can find information quickly, so how has preparing reports changed?",
+      "vi": "Học sinh có thể tìm tài liệu nhanh chóng, vậy việc chuẩn bị báo cáo thay đổi thế nào?",
+      "id": "Siswa dapat menemukan informasi dengan cepat. Jadi, bagaimana persiapan laporan berubah?",
+      "ja": "学生は資料をすぐに見つけられます。それで発表の準備はどのように変わりましたか。"
+    },
+    "他們在電腦上互相分享資料，有什麼結果？": {
+      "en": "What is the result of sharing information with each other on computers?",
+      "vi": "Việc họ chia sẻ tài liệu với nhau trên máy tính mang lại kết quả gì?",
+      "id": "Apa hasilnya ketika mereka berbagi informasi melalui komputer?",
+      "ja": "彼らがコンピューターで資料を共有すると、どんな結果になりますか。"
+    },
+    "長者學會操作視訊後，生活可能有什麼變化？": {
+      "en": "How might an older person's life change after learning to use video calls?",
+      "vi": "Sau khi học cách sử dụng cuộc gọi video, cuộc sống của người cao tuổi có thể thay đổi thế nào?",
+      "id": "Bagaimana kehidupan lansia mungkin berubah setelah belajar menggunakan panggilan video?",
+      "ja": "高齢者がビデオ通話の使い方を覚えると、生活はどう変わる可能性がありますか。"
+    },
+    "看較長的學習影片時，筆電比手機有哪些優點？": {
+      "en": "What advantages does a laptop have over a phone when watching longer educational videos?",
+      "vi": "Khi xem video học tập dài hơn, máy tính xách tay có ưu điểm gì so với điện thoại?",
+      "id": "Apa kelebihan laptop dibandingkan ponsel saat menonton video pembelajaran yang lebih panjang?",
+      "ja": "長めの学習動画を見る場合、ノートパソコンにはスマートフォンと比べてどんな利点がありますか。"
+    },
+    "如果需要出門攜帶，手機有哪些優點？": {
+      "en": "What advantages does a phone have if you need to carry it outside?",
+      "vi": "Nếu cần mang theo khi ra ngoài, điện thoại có những ưu điểm gì?",
+      "id": "Apa kelebihan ponsel jika perlu dibawa ke luar rumah?",
+      "ja": "外出時に持ち運ぶ必要がある場合、スマートフォンにはどんな利点がありますか。"
+    },
+    "請比較這兩種學習方式。": {
+      "en": "Compare these two ways of learning.",
+      "vi": "Hãy so sánh hai cách học này.",
+      "id": "Bandingkan kedua cara belajar ini.",
+      "ja": "二つの学習方法を比べてください。"
+    },
+    "第一句把科技看成生活中的什麼？": {
+      "en": "What does the first sentence regard technology as in daily life?",
+      "vi": "Câu đầu tiên coi công nghệ là gì trong cuộc sống?",
+      "id": "Sebagai apakah teknologi dipandang dalam kehidupan pada kalimat pertama?",
+      "ja": "最初の文では技術を生活の中の何として捉えていますか。"
+    },
+    "第二句說明它的好處，第三句用「不過」轉向什麼？": {
+      "en": "The second sentence explains its benefits. What does the third sentence turn to with 「不過」?",
+      "vi": "Câu thứ hai nói về lợi ích. Câu thứ ba dùng 「不過」 để chuyển sang điều gì?",
+      "id": "Kalimat kedua menjelaskan manfaatnya. Kalimat ketiga beralih ke apa dengan 「不過」?",
+      "ja": "第二文は利点を述べています。第三文は「不過」で何へ話題を転じていますか。"
+    },
+    "請學原文先概括共同現象，再提出一個需要注意的問題。": {
+      "en": "Follow the passage: first summarize the shared phenomenon, then raise a matter that requires attention.",
+      "vi": "Hãy làm theo văn bản gốc: trước hết khái quát hiện tượng chung, sau đó nêu một vấn đề cần chú ý.",
+      "id": "Ikuti pola teks: rangkum fenomena yang sama terlebih dahulu, lalu kemukakan satu masalah yang perlu diperhatikan.",
+      "ja": "原文にならい、まず共通する現象をまとめ、その後注意が必要な問題を一つ提起してください。"
+    },
+    "作者首先提出科技的哪一項好處？接著舉哪些例子？": {
+      "en": "What benefit of technology does the author mention first? What examples follow?",
+      "vi": "Tác giả trước hết nêu lợi ích nào của công nghệ? Sau đó đưa ra những ví dụ gì?",
+      "id": "Manfaat teknologi apa yang pertama-tama dikemukakan penulis? Contoh apa yang diberikan selanjutnya?",
+      "ja": "著者はまず技術のどんな利点を述べていますか。その後どんな例を挙げていますか。"
+    },
+    "「但是」後面提到什麼可能的問題？": {
+      "en": "What possible problem is mentioned after 「但是」?",
+      "vi": "Sau 「但是」, vấn đề nào có thể xảy ra được đề cập?",
+      "id": "Masalah apa yang mungkin terjadi dan disebut setelah 「但是」?",
+      "ja": "「但是」の後には、どんな問題が起こり得ると述べられていますか。"
+    },
+    "請用同樣的「好處—例子—問題」組織方式描述這個情境。": {
+      "en": "Describe this situation using the same benefit–example–problem structure.",
+      "vi": "Hãy miêu tả tình huống này theo cùng cấu trúc lợi ích – ví dụ – vấn đề.",
+      "id": "Jelaskan situasi ini dengan susunan manfaat–contoh–masalah yang sama.",
+      "ja": "同じ「利点―例―問題」という構成で、この状況を説明してください。"
+    },
+    "作者先指出科技產品的什麼特性？對家庭有何影響？": {
+      "en": "What characteristic of technology products does the author point out first? What effect does it have on families?",
+      "vi": "Trước hết tác giả chỉ ra đặc điểm gì của sản phẩm công nghệ? Đặc điểm đó ảnh hưởng thế nào đến gia đình?",
+      "id": "Karakteristik produk teknologi apa yang pertama kali ditunjukkan penulis? Apa dampaknya bagi keluarga?",
+      "ja": "著者はまず技術製品のどんな特徴を指摘していますか。家庭への影響は何ですか。"
+    },
+    "「特別是」補充了哪些情況？": {
+      "en": "What situations does 「特別是」 add?",
+      "vi": "「特別是」 bổ sung những tình huống nào?",
+      "id": "Situasi apa yang ditambahkan oleh 「特別是」?",
+      "ja": "「特別是」はどんな事情を補足していますか。"
+    },
+    "「此外」又增加哪一項不同的問題？": {
+      "en": "What other problem does 「此外」 introduce?",
+      "vi": "「此外」 còn bổ sung vấn đề khác nào?",
+      "id": "Masalah lain apa yang ditambahkan oleh 「此外」?",
+      "ja": "「此外」はさらにどんな別の問題を加えていますか。"
+    },
+    "請借用原文順序說明兩個購買和使用科技產品的考量。": {
+      "en": "Follow the order of the passage to explain two considerations when buying and using technology products.",
+      "vi": "Hãy dựa vào trình tự của văn bản gốc để giải thích hai điều cần cân nhắc khi mua và sử dụng sản phẩm công nghệ.",
+      "id": "Gunakan urutan teks asli untuk menjelaskan dua pertimbangan dalam membeli dan menggunakan produk teknologi.",
+      "ja": "原文の順序にならって、技術製品を買い、使う際の二つの考慮点を説明してください。"
+    },
+    "「總之」總結了前面哪兩種影響？": {
+      "en": "Which two effects discussed earlier are summarized by 「總之」?",
+      "vi": "「總之」 tổng kết hai ảnh hưởng nào đã được nói ở trước?",
+      "id": "Dua dampak sebelumnya apa yang dirangkum oleh 「總之」?",
+      "ja": "「總之」は前に述べたどの二つの影響をまとめていますか。"
+    },
+    "「因此」和「同時」分別提出哪些建議？": {
+      "en": "What suggestions are presented respectively by 「因此」 and 「同時」?",
+      "vi": "「因此」 và 「同時」 lần lượt đưa ra những đề xuất nào?",
+      "id": "Saran apa yang masing-masing diberikan dengan 「因此」 dan 「同時」?",
+      "ja": "「因此」と「同時」はそれぞれどのような提案を述べていますか。"
+    },
+    "請用原文的總結和建議方式，說明怎麼合理使用工作設備。": {
+      "en": "Use the passage's structure for summary and suggestions to explain how to use work equipment reasonably.",
+      "vi": "Hãy dùng cách tổng kết và đề xuất của văn bản gốc để giải thích cách sử dụng thiết bị làm việc hợp lý.",
+      "id": "Gunakan cara teks asli merangkum dan memberi saran untuk menjelaskan penggunaan perangkat kerja secara wajar.",
+      "ja": "原文のまとめと提案の仕方を用い、仕事の設備を適切に使う方法を説明してください。"
+    },
+    "請觀察三張教室圖片，說出一項教學設備的變化。": {
+      "en": "Look at the three classroom pictures and describe one change in teaching equipment.",
+      "vi": "Hãy quan sát ba hình lớp học và nói một thay đổi về thiết bị dạy học.",
+      "id": "Amati tiga gambar ruang kelas dan sebutkan satu perubahan pada peralatan pengajaran.",
+      "ja": "三枚の教室の絵を見て、授業設備の変化を一つ述べてください。"
+    },
+    "你認為這些改變會怎麼影響學習？": {
+      "en": "How do you think these changes will affect learning?",
+      "vi": "Theo bạn, những thay đổi này sẽ ảnh hưởng thế nào đến việc học?",
+      "id": "Menurut Anda, bagaimana perubahan ini akan memengaruhi pembelajaran?",
+      "ja": "これらの変化は学習にどう影響すると思いますか。"
+    },
+    "比較兩種學習方式，說出一個優點和一項需要注意的地方。": {
+      "en": "Compare two learning methods and mention one advantage and one matter to watch out for.",
+      "vi": "Hãy so sánh hai cách học, nêu một ưu điểm và một điểm cần lưu ý.",
+      "id": "Bandingkan dua cara belajar, lalu sebutkan satu kelebihan dan satu hal yang perlu diperhatikan.",
+      "ja": "二つの学習方法を比べ、利点一つと注意点一つを述べてください。"
+    },
+    "閱讀原教材段落，文章開頭已經提出什麼主題？": {
+      "en": "Read the original passage. What topic has its opening introduced?",
+      "vi": "Hãy đọc đoạn văn gốc. Phần mở đầu đã nêu chủ đề gì?",
+      "id": "Bacalah paragraf asli. Topik apa yang telah diperkenalkan pada bagian awal?",
+      "ja": "教材原文の段落を読んでください。冒頭でどんな主題が示されていますか。"
+    },
+    "根據「除了日常的休閒生活以外」和「科技也改變」的線索，接下來的內容如何組織？": {
+      "en": "Using the clues 「除了日常的休閒生活以外」 and 「科技也改變」, how is the following content organized?",
+      "vi": "Dựa vào các dấu hiệu 「除了日常的休閒生活以外」 và 「科技也改變」, nội dung tiếp theo được tổ chức như thế nào?",
+      "id": "Berdasarkan petunjuk 「除了日常的休閒生活以外」 dan 「科技也改變」, bagaimana isi selanjutnya disusun?",
+      "ja": "「除了日常的休閒生活以外」と「科技也改變」を手掛かりに、続く内容はどのように構成されていますか。"
+    },
+    "請用開頭、優點、挑戰和總結四個部分組織一小段。": {
+      "en": "Organize a short passage into four parts: introduction, benefits, challenges and conclusion.",
+      "vi": "Hãy tổ chức một đoạn ngắn thành bốn phần: mở đầu, ưu điểm, thách thức và tổng kết.",
+      "id": "Susun teks pendek menjadi empat bagian: pembuka, kelebihan, tantangan, dan rangkuman.",
+      "ja": "導入、利点、課題、まとめの四つの部分で短い文章を組み立ててください。"
+    },
+    "手機上的社群媒體讓同學的日常生活有什麼變化？": {
+      "en": "How has social media on phones changed students' daily lives?",
+      "vi": "Mạng xã hội trên điện thoại thay đổi cuộc sống hằng ngày của các bạn học sinh thế nào?",
+      "id": "Bagaimana media sosial di ponsel mengubah kehidupan sehari-hari siswa?",
+      "ja": "スマートフォンのSNSは学生の日常生活をどう変えましたか。"
+    },
+    "如果聚在一起卻很少說話，你有什麼建議？": {
+      "en": "If people gather but rarely talk, what would you suggest?",
+      "vi": "Nếu mọi người tụ họp nhưng ít nói chuyện với nhau, bạn có đề xuất gì?",
+      "id": "Jika orang berkumpul tetapi jarang berbicara, apa saran Anda?",
+      "ja": "一緒に集まってもほとんど話さない場合、どんな提案をしますか。"
+    },
+    "你會怎麼向長者介紹社群媒體的優點與注意事項？": {
+      "en": "How would you introduce the advantages of social media and precautions to older adults?",
+      "vi": "Bạn sẽ giới thiệu ưu điểm và những điều cần lưu ý khi dùng mạng xã hội cho người cao tuổi thế nào?",
+      "id": "Bagaimana Anda memperkenalkan kelebihan media sosial dan hal-hal yang perlu diperhatikan kepada lansia?",
+      "ja": "高齢者にSNSの利点と注意点をどう紹介しますか。"
+    },
+    "這些智慧家電如何幫助家人完成日常家務？": {
+      "en": "How do these smart appliances help family members complete daily housework?",
+      "vi": "Những thiết bị gia dụng thông minh này giúp gia đình hoàn thành việc nhà hằng ngày thế nào?",
+      "id": "Bagaimana peralatan rumah tangga pintar ini membantu keluarga menyelesaikan pekerjaan rumah sehari-hari?",
+      "ja": "これらのスマート家電は家族の日々の家事にどう役立ちますか。"
+    },
+    "對不熟悉科技的長者來說，這些設備可能有什麼挑戰？": {
+      "en": "What challenges might these devices present to older people unfamiliar with technology?",
+      "vi": "Đối với người cao tuổi chưa quen công nghệ, các thiết bị này có thể gây ra thách thức gì?",
+      "id": "Tantangan apa yang mungkin dihadapi lansia yang belum terbiasa dengan teknologi saat menggunakan perangkat ini?",
+      "ja": "技術に不慣れな高齢者にとって、これらの設備にはどんな課題がありますか。"
+    },
+    "你會怎麼建議社區選擇合適的智慧設備？": {
+      "en": "What advice would you give a community about choosing suitable smart devices?",
+      "vi": "Bạn sẽ khuyên cộng đồng lựa chọn thiết bị thông minh phù hợp như thế nào?",
+      "id": "Apa saran Anda bagi komunitas untuk memilih perangkat pintar yang sesuai?",
+      "ja": "地域社会に、適切なスマート機器の選び方をどのように助言しますか。"
+    },
+    "遠距工作和線上學習各有哪些便利？": {
+      "en": "What conveniences do remote work and online learning each provide?",
+      "vi": "Làm việc từ xa và học trực tuyến mỗi việc mang lại những tiện ích gì?",
+      "id": "Kemudahan apa yang masing-masing ditawarkan kerja jarak jauh dan belajar daring?",
+      "ja": "リモートワークとオンライン学習には、それぞれどんな便利さがありますか。"
+    },
+    "在家工作或學習可能遇到什麼挑戰？可以怎麼處理？": {
+      "en": "What challenges may arise when working or studying at home? How can they be handled?",
+      "vi": "Làm việc hoặc học ở nhà có thể gặp thách thức gì? Có thể xử lý thế nào?",
+      "id": "Tantangan apa yang mungkin muncul ketika bekerja atau belajar di rumah? Bagaimana cara menanganinya?",
+      "ja": "自宅で仕事や学習をする際、どんな課題が起こり得ますか。どう対処できますか。"
+    },
+    "請說明線上課程的一項優點、一項挑戰和一個改進方法。": {
+      "en": "Explain one advantage of online classes, one challenge, and one way to improve them.",
+      "vi": "Hãy giải thích một ưu điểm, một thách thức và một cách cải thiện khóa học trực tuyến.",
+      "id": "Jelaskan satu kelebihan kelas daring, satu tantangan, dan satu cara memperbaikinya.",
+      "ja": "オンライン授業の利点一つ、課題一つ、改善方法一つを説明してください。"
+    },
+    "如果訪問學生，你會問什麼問題才能知道科技如何影響他的學習？": {
+      "en": "If interviewing a student, what would you ask to find out how technology affects their learning?",
+      "vi": "Nếu phỏng vấn một học sinh, bạn sẽ hỏi câu gì để biết công nghệ ảnh hưởng đến việc học của bạn ấy như thế nào?",
+      "id": "Jika mewawancarai seorang siswa, apa yang akan Anda tanyakan untuk mengetahui pengaruh teknologi terhadap belajarnya?",
+      "ja": "学生にインタビューするなら、技術が学習にどう影響するか知るためにどんな質問をしますか。"
+    },
+    "如果改訪問工作者或長者，怎麼調整問題？": {
+      "en": "If interviewing a worker or an older adult instead, how would you adjust your question?",
+      "vi": "Nếu chuyển sang phỏng vấn người đi làm hoặc người cao tuổi, bạn sẽ điều chỉnh câu hỏi thế nào?",
+      "id": "Jika yang diwawancarai adalah pekerja atau lansia, bagaimana Anda menyesuaikan pertanyaannya?",
+      "ja": "働く人や高齢者にインタビューする場合は、質問をどう調整しますか。"
+    },
+    "請設計一個問題，了解他們科技使用方式的差異。": {
+      "en": "Design one question to understand differences in how they use technology.",
+      "vi": "Hãy soạn một câu hỏi để tìm hiểu sự khác biệt trong cách họ sử dụng công nghệ.",
+      "id": "Rancang satu pertanyaan untuk memahami perbedaan cara mereka menggunakan teknologi.",
+      "ja": "技術の使い方の違いを理解するための質問を一つ作ってください。"
+    },
+    "科技怎樣改變了你的日常生活？": {
+      "en": "How has technology changed your daily life?",
+      "vi": "Công nghệ đã thay đổi cuộc sống hằng ngày của bạn như thế nào?",
+      "id": "Bagaimana teknologi telah mengubah kehidupan sehari-hari Anda?",
+      "ja": "技術はあなたの日常生活をどのように変えましたか。"
+    },
+    "科技如何改變了我們的生活？": {
+      "en": "How has technology changed our lives?",
+      "vi": "Công nghệ đã thay đổi cuộc sống của chúng ta như thế nào?",
+      "id": "Bagaimana teknologi telah mengubah kehidupan kita?",
+      "ja": "技術は私たちの生活をどのように変えましたか。"
+    },
+    "手機系統常常需要做什麼才能有新功能？": {
+      "en": "What often needs to be done to a mobile phone system to obtain new features?",
+      "vi": "Hệ thống điện thoại thường cần làm gì để có chức năng mới?",
+      "id": "Apa yang sering perlu dilakukan pada sistem ponsel agar memiliki fitur baru?",
+      "ja": "スマートフォンのシステムに新機能を追加するには、よく何をする必要がありますか。"
+    },
+    "根據文章，電子設備多但哪種能力仍不可缺？": {
+      "en": "According to the passage, even with many electronic devices, what ability is still indispensable?",
+      "vi": "Theo bài viết, dù có nhiều thiết bị điện tử, năng lực nào vẫn không thể thiếu?",
+      "id": "Menurut bacaan, meskipun terdapat banyak perangkat elektronik, kemampuan apa yang tetap tidak boleh kurang?",
+      "ja": "本文によると、電子機器が多くても、どんな能力が欠かせませんか。"
+    }
+  }
+}
