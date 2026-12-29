@@ -101,6 +101,7 @@ async function run(browser, viewport){
  assert.equal(await preview.locator('[data-answer-content]').isVisible(),false);
  await preview.locator('[data-class-answer]').click();assert.equal(await preview.locator('[data-answer-content]').isVisible(),true);
  await preview.locator('[data-class-close]').click();
+ const navToggle=page.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();
  assert.equal(await page.locator('[data-staff-tab="guide"]').innerText(),'設計理念與使用說明');
  await page.locator('[data-staff-tab="tbcl"]').click();
  assert.equal(await page.locator('#staff-tbcl').isVisible(),true);

@@ -28,6 +28,16 @@ try{for(const width of [1440,820,390]){
   return r.fulfill({headers,json});
  });
  await p.goto(origin);await p.locator('#who').fill('teacher@example.test');await p.locator('#pass').fill('fixture');await p.locator('#form button').click();await p.locator('#prep-steps').waitFor();
+ const mgmt=p.locator('.teacher-management'),cards=mgmt.locator('.teacher-management-card');assert.equal(await cards.count(),3);
+ const checkCards=async()=>{await p.mouse.move(0,0);const g=await mgmt.evaluate(e=>{const c=[...e.querySelectorAll('.teacher-management-card')].map(x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,background:getComputedStyle(x).backgroundColor,overflow:x.scrollWidth>x.clientWidth+1}});return {c,bottom:e.getBoundingClientRect().bottom,prep:document.querySelector('.prep-overview').getBoundingClientRect().top,width:innerWidth,docWidth:document.documentElement.scrollWidth}});assert(g.bottom<=g.prep);assert.equal(g.c[0].background,g.c[1].background);assert.notEqual(g.c[0].background,g.c[2].background);assert(g.c.every(x=>x.height>=60&&!x.overflow&&x.left>=0&&x.right<=g.width+1));assert(g.docWidth<=g.width+1);assert.equal(g.c[0].top,g.c[1].top);if(width===390){assert(g.c[2].top>=g.c[0].bottom);assert(g.c[2].right>=g.c[1].right-1);}else assert.equal(g.c[0].top,g.c[2].top);};
+ if(width===390){assert.equal(await p.locator('#staff-navigation-toggle').getAttribute('aria-expanded'),'false');assert.equal(await p.locator('#staff-primary-nav').isVisible(),false);}
+ await checkCards();if(process.env.HUAYU_R99_SCREEN_DIR){await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:path.join(process.env.HUAYU_R99_SCREEN_DIR,width+'.png')});}
+ for(const [locale,expected] of [['en','Course management'],['vi','Quản lý khóa học'],['id','Pengelolaan kursus'],['ja','コース管理']]){await p.locator('#aom-interface-language').selectOption(locale);await p.getByRole('button',{name:expected,exact:true}).waitFor();await checkCards();}
+ await p.locator('#aom-interface-language').selectOption('zh-Hant');
+ await p.locator('#prep-material-library').click();assert.equal(await p.locator('#panel-material-library').evaluate(e=>e.open),true);assert.equal(await p.locator('#prep-material-library').getAttribute('aria-current'),'page');
+ await p.locator('#prep-accounts').click();assert.equal(await p.locator('#panel-accounts').evaluate(e=>e.open),true);assert.equal(await p.locator('#prep-accounts').getAttribute('aria-current'),'page');assert.equal(await p.locator('#prep-material-library').getAttribute('aria-current'),null);
+ if(width===390)await p.locator('#staff-navigation-toggle').click();
+ await p.locator('[data-staff-tab=prepare]').click();assert.equal(await p.locator('#prep-accounts').getAttribute('aria-current'),null);
  assert.equal(await p.locator('#tbcl').inputValue(),'');
  assert.equal(await p.locator('#tbcl').getAttribute('required'),'');
  assert.equal(await p.locator('nav[aria-label="教師工作台導覽"]').count(),1);
@@ -51,8 +61,8 @@ try{for(const width of [1440,820,390]){
  await p.locator('[data-staff-tab=history]').click();assert.ok(await p.locator('#history').isVisible());
  await p.locator('[data-staff-tab=tbcl]').click();assert.ok(await p.locator('#staff-tbcl').isVisible());
  await p.locator('[data-staff-tab=prepare]').click();
- assert.ok(await p.getByRole('button',{name:'開啟教材庫',exact:true}).isVisible());
- assert.ok(await p.getByRole('button',{name:'開啟班級課程',exact:true}).isVisible());
+ assert.ok(await p.getByRole('button',{name:'教材庫',exact:true}).isVisible());
+ assert.ok(await p.getByRole('button',{name:'課程管理',exact:true}).isVisible());
  await p.locator('#prep-library').click();await p.getByRole('button',{name:'開啟課程',exact:true}).first().click();
  await p.waitForFunction(()=>unit.title==='既有 B1 教材'&&$('tbcl').value==='4');
  assert.equal(await p.locator('#tbcl').inputValue(),'4');

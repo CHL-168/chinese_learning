@@ -66,7 +66,7 @@ async function scenario(browser,viewport){
  // Mock that interface only if absent; the integrated checkout uses actual helper.
  await p.evaluate(()=>{if(typeof classSeatInvite!=='function')window.classSeatInvite=async(classId)=>{const x=await api('class_seat_manage',{p_action:'issue',p_class:classId});return new URL(location.pathname+'#class-seat='+x.token,location.origin).href;};});
  await p.getByRole('button',{name:'開啟課程',exact:true}).first().click();
- await p.getByRole('link',{name:/學生自學/}).click();
+ {const navToggle=p.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await p.getByRole('link',{name:/學生自學/}).click();}
  assert.equal(await p.evaluate(()=>planOK&&sourceReview.checked.every(Boolean)),true);
  await p.locator('#publish-class').selectOption(a);
  // Exact historic no-focus rejected seat issue, while preserving true result.
@@ -145,7 +145,7 @@ async function scenario(browser,viewport){
  assert.equal(await p.evaluate(()=>teacherStage),'study');
  await dlg.getByRole('button',{name:'返回草稿'}).click();await dlg.waitFor({state:'detached'});
  // Assessment has same approval and class picker workflow.
- await p.getByRole('link',{name:/學習評量/}).click();
+ {const navToggle=p.locator('#staff-navigation-toggle');if(await navToggle.isVisible()&&await navToggle.getAttribute('aria-expanded')==='false')await navToggle.click();await p.getByRole('link',{name:/學習評量/}).click();}
  await p.locator('#independent-release-exam').click();await dlg.waitFor();
  await dlg.getByRole('button',{name:'核准內容',exact:true}).click();
  await dlg.getByText(/已獨立儲存核准評量/).first().waitFor();assert.equal(saved.size,3);

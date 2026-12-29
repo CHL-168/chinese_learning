@@ -3,6 +3,14 @@
   'use strict';
   const messages = {
   "zh-Hant": {
+    "r99ManagementTitle": "教材與班級管理",
+    "r99ManagementIntro": "從既有教材直接開始",
+    "r99MaterialTitle": "教材庫",
+    "r99MaterialHint": "開啟、複製、編輯教材",
+    "r99CourseTitle": "課程管理",
+    "r99CourseHint": "核准版本、班級發放",
+    "r99AccountTitle": "班級與學生",
+    "r99AccountHint": "名冊、座號、學生入口",
     "loginLandingTitle": "登入與示範",
     "loginLandingIntro": "建立互動簡報、自學與評量活動。",
     "loginDemoIntro": "免帳號體驗完整簡報、自學與 20 題評量。",
@@ -106,6 +114,14 @@
     "journeySourceTbclSupplement": "TBCL 補充"
   },
   "en": {
+    "r99ManagementTitle": "Materials and class management",
+    "r99ManagementIntro": "Start with existing materials",
+    "r99MaterialTitle": "Material library",
+    "r99MaterialHint": "Open, copy, edit materials",
+    "r99CourseTitle": "Course management",
+    "r99CourseHint": "Approved versions and class release",
+    "r99AccountTitle": "Classes and students",
+    "r99AccountHint": "Roster, seat numbers, student access",
     "loginLandingTitle": "Sign in & demo",
     "loginLandingIntro": "Create interactive slides, self-study lessons and assessments.",
     "loginDemoIntro": "Try the complete slides, self-study and 20-question assessment without an account.",
@@ -209,6 +225,14 @@
     "journeySourceTbclSupplement": "TBCL supplement"
   },
   "vi": {
+    "r99ManagementTitle": "Quản lý tài liệu và lớp học",
+    "r99ManagementIntro": "Bắt đầu từ tài liệu hiện có",
+    "r99MaterialTitle": "Kho tài liệu",
+    "r99MaterialHint": "Mở, sao chép, chỉnh sửa tài liệu",
+    "r99CourseTitle": "Quản lý khóa học",
+    "r99CourseHint": "Bản đã duyệt và phát cho lớp",
+    "r99AccountTitle": "Lớp và học viên",
+    "r99AccountHint": "Danh sách, số báo danh, lối vào",
     "loginLandingTitle": "Đăng nhập và trải nghiệm",
     "loginLandingIntro": "Tạo bài trình chiếu tương tác, bài tự học và hoạt động đánh giá.",
     "loginDemoIntro": "Trải nghiệm đầy đủ bài trình chiếu, bài tự học và bài đánh giá 20 câu mà không cần tài khoản.",
@@ -312,6 +336,14 @@
     "journeySourceTbclSupplement": "Bổ sung TBCL"
   },
   "id": {
+    "r99ManagementTitle": "Pengelolaan materi dan kelas",
+    "r99ManagementIntro": "Mulai dari materi yang ada",
+    "r99MaterialTitle": "Pustaka materi",
+    "r99MaterialHint": "Buka, salin, edit materi",
+    "r99CourseTitle": "Pengelolaan kursus",
+    "r99CourseHint": "Versi disetujui dan pembagian kelas",
+    "r99AccountTitle": "Kelas dan siswa",
+    "r99AccountHint": "Daftar, nomor kursi, akses siswa",
     "loginLandingTitle": "Masuk & demo",
     "loginLandingIntro": "Buat slide interaktif, kegiatan belajar mandiri, dan penilaian.",
     "loginDemoIntro": "Coba slide lengkap, belajar mandiri, dan penilaian 20 soal tanpa akun.",
@@ -415,6 +447,14 @@
     "journeySourceTbclSupplement": "Tambahan TBCL"
   },
   "ja": {
+    "r99ManagementTitle": "教材・クラス管理",
+    "r99ManagementIntro": "既存教材から始める",
+    "r99MaterialTitle": "教材ライブラリ",
+    "r99MaterialHint": "教材を開く・複製・編集",
+    "r99CourseTitle": "コース管理",
+    "r99CourseHint": "承認済み版・クラスへの配布",
+    "r99AccountTitle": "クラス・学習者",
+    "r99AccountHint": "名簿・出席番号・学習者入口",
     "loginLandingTitle": "ログインとデモ",
     "loginLandingIntro": "インタラクティブなスライド、自習教材、評価活動を作成します。",
     "loginDemoIntro": "アカウントなしで完全版スライド、自習教材、20問の評価を体験できます。",
@@ -522,6 +562,9 @@
   // Selector- and source-specific operational strings; no text scanning in learning
   // content or user-entered fields. Match only direct text nodes of known UI elements.
   const interfaceRows = [
+  ["#study-course,#exam-course", "從課程管理選擇", "Choose in course management", "Chọn trong quản lý khóa học", "Pilih di pengelolaan kursus", "コース管理から選択"],
+  ["#material-library-results button", "到課程管理查找", "Find in course management", "Tìm trong quản lý khóa học", "Cari di pengelolaan kursus", "コース管理で検索"],
+  ["#prep-step-status", "課程管理：開啟核准版本。", "Course management: open an approved version.", "Quản lý khóa học: mở bản đã duyệt.", "Pengelolaan kursus: buka versi disetujui.", "コース管理：承認済み版を開きます。"],
   ["#staff-navigation-toggle", "收合工作台導覽", "Collapse navigation", "Thu gọn điều hướng", "Tutup navigasi", "ナビゲーションを折りたたむ"],
   ["#staff-navigation-toggle", "展開工作台導覽", "Expand navigation", "Mở điều hướng", "Buka navigasi", "ナビゲーションを展開"],
   [".exam-answer-receipt h2", "題目與答案", "Questions & answers", "Câu hỏi và đáp án", "Soal dan jawaban", "問題と解答"],

@@ -1054,12 +1054,43 @@ body.exam:has(#assessment-frame) #teacher-preview-exit{font:inherit;font-weight:
 #prepare .prep-stage-card:has(#prep-step-1[hidden]):has(#prep-step-2[hidden]):has(#prep-step-3[hidden]):has(#prep-step-4[hidden]){display:none}
 #prepare .prep-overview-head{display:flex;justify-content:space-between;gap:.45rem 1rem;align-items:center;flex-wrap:wrap}
 #prepare .prep-overview-head h2{margin:0;font-size:clamp(1.15rem,3vw,1.45rem);line-height:1.3;color:#173e30}
-#prepare .prep-overview .course-paths{margin:0;padding-top:.6rem;border-top:1px solid #d5e4de}
-#prepare .prep-overview .workspace-secondary{border:0;padding:0;gap:.15rem}
-#prepare .library-entry{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:0}#prepare .library-entry small{padding:0 .48rem .22rem;font-size:.72rem;color:#45665a;line-height:1.3;white-space:normal}
-#prepare .prep-overview .course-paths button{background:transparent;color:#235646;border:1px solid transparent;min-height:40px;padding:.32rem .48rem;font-size:.87rem;box-shadow:none;flex:0 1 auto}
-#prepare .prep-overview .course-paths button:hover,#prepare .prep-overview .course-paths button:focus-visible{background:#fff;border-color:#a3beaf}
-#prepare .prep-overview #prep-quick{background:white;border-color:#a3beaf}
+#prepare .teacher-management{background:#fff;border:1px solid #d0dfd5;border-radius:16px;padding:clamp(.8rem,2.3vw,1.3rem);margin-bottom:1rem;min-width:0}
+#prepare .teacher-management-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.85rem}
+#prepare .teacher-management-head h2{margin:0;font-size:clamp(1.1rem,2.8vw,1.4rem);line-height:1.3;color:#173e30}
+#prepare .teacher-management-head>span{font-size:.82rem;color:#496b55;text-align:end}
+#prepare .teacher-management-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+#prepare button.teacher-management-card{position:relative;display:flex;align-items:center;text-align:start;gap:.85rem;margin:0;min-height:92px;min-width:0;padding:.85rem 1rem;background:#20564a;color:#fff;border:1px solid #20564a;border-radius:11px;box-shadow:none;white-space:normal;text-decoration:none;line-height:1.25}
+#prepare button.teacher-management-card.secondary{background:#e8f0e7;color:#173a2f;border-color:#bbd0c0}
+#prepare .teacher-management-card .teacher-management-icon{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#ffffff20;color:inherit}
+#prepare .teacher-management-card.secondary .teacher-management-icon{background:#d5e5d6}
+#prepare .teacher-management-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#prepare .teacher-management-copy{display:flex;flex-direction:column;min-width:0;gap:.36rem;flex:1 1 auto}
+#prepare .teacher-management-copy strong{font-size:clamp(1rem,1.65vw,1.25rem);font-weight:800;overflow-wrap:anywhere}
+#prepare .teacher-management-copy small{font-size:.82rem;line-height:1.4;color:#e4f1e9;white-space:normal;overflow-wrap:anywhere}
+#prepare .teacher-management-card.secondary small{color:#45665a}
+#prepare .teacher-management-arrow{font-size:1.55rem;font-weight:700;line-height:1;flex:0 0 auto}
+#prepare button.teacher-management-card:hover{background:#18493d;border-color:#18493d}
+#prepare button.teacher-management-card.secondary:hover{background:#d9e9da;border-color:#94b79c}
+#prepare button.teacher-management-card:focus-visible{outline:3px solid #b1842d;outline-offset:3px}
+#prepare button.teacher-management-card[aria-current=page]{box-shadow:0 0 0 3px #c4a763}
+#prepare .prep-overview-actions{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;min-width:0}
+#prepare .prep-overview-actions button{min-height:42px;margin:0}
+#prepare .prep-overview-actions #prep-quick{background:#20564a;color:#fff;border-color:#20564a}
+@media(min-width:701px) and (max-width:980px){#prepare button.teacher-management-card{gap:.5rem;padding:.75rem .7rem}#prepare .teacher-management-card .teacher-management-icon{flex:0 0 32px;width:32px;height:32px}#prepare .teacher-management-icon svg{width:23px;height:23px}}
+@media(max-width:700px){
+ #prepare .teacher-management-head>span{display:none}
+ #prepare .teacher-management-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+ #prepare button.teacher-management-card{flex-direction:column;align-items:flex-start;gap:.5rem;min-height:100px;padding:.75rem}
+ #prepare button.teacher-management-card.secondary{grid-column:1/-1;flex-direction:row;align-items:center;min-height:60px}
+ #prepare .teacher-management-card .teacher-management-icon{flex:0 0 30px;width:30px;height:30px}
+ #prepare .teacher-management-icon svg{width:22px;height:22px}
+ #prepare .teacher-management-card .teacher-management-arrow{position:absolute;inset-inline-end:.75rem;top:.75rem;font-size:1.3rem}
+ #prepare .teacher-management-card.secondary .teacher-management-arrow{position:static;margin-inline-start:auto}
+ #prepare .teacher-management-copy strong{font-size:1.03rem}
+ #prepare .teacher-management-copy small{font-size:.76rem}
+ #prepare .prep-overview-actions{justify-content:flex-start;flex:1 1 100%}
+ #prepare .prep-overview-actions button{font-size:.84rem}
+}
 #prepare #prep-local{margin:0;padding:.2rem .55rem;border-radius:999px;background:white;border:1px solid #a3beaf;color:#285342;font-size:.79rem;line-height:1.45}
 #prepare #prep-local[data-save-state=blocked]{background:#fff3dc;color:#6d4307;border-color:#d6a44d}
 #prepare #prep-step-status{margin:.6rem 0 0;color:#285342}
@@ -1078,8 +1109,6 @@ body.exam:has(#assessment-frame) #teacher-preview-exit{font:inherit;font-weight:
 #prepare #slide-plan-meter{display:block;max-width:100%;width:18rem}
 #prepare #slide-plan-meter[hidden]{display:none}
 @media(max-width:600px){
- #prepare .prep-overview .course-paths{align-items:flex-start}
- #prepare .prep-overview .workspace-secondary{flex:1 1 100%}
  #prepare #prep-steps button{min-height:44px;font-size:.83rem;padding:.4rem .38rem}
  #prepare #prep-steps button span{flex-basis:1.2rem;height:1.2rem}
 }
@@ -4761,10 +4790,13 @@ function prepPanels(n){
   if(i===n)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
  }
 }
+function prepManagementCurrent(which){
+ for(const [key,id] of [['material-library','prep-material-library'],['courses','prep-library'],['accounts','prep-accounts']]){const node=$(id);if(!node)continue;if(key===which)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');}
+}
 function prepExtra(which){
- prepPanels(0);
+ prepPanels(0);prepManagementCurrent(which);
  for(const part of ['courses','accounts','material-library'])$('panel-'+part).open=part===which;
- $('prep-step-status').textContent=which==='courses'?'班級課程：開啟核准版本。':which==='material-library'?'教材庫：繼續未完成的備課，或取用已核對的教材。':'班級與學生帳號設定。';
+ $('prep-step-status').textContent=which==='courses'?'課程管理：開啟核准版本。':which==='material-library'?'教材庫：繼續未完成的備課，或取用已核對的教材。':'班級與學生帳號設定。';
 }
 function prepShow(n,focus=true){
  if(!Number.isInteger(n)||n<1||n>4||!$('prep-step-'+n))return;
@@ -4780,7 +4812,7 @@ function prepShow(n,focus=true){
    return;
   }
  }
- prepAt=n;prepPanels(n);
+ prepAt=n;prepPanels(n);prepManagementCurrent(null);
  if(n===4&&$('materials'))$('materials').open=true;
  for(const part of ['courses','accounts','material-library'])$('panel-'+part).open=false;
  $('prep-step-status').textContent='';
@@ -7221,12 +7253,17 @@ function renderExamGroupChoices(rows,options,unique,namePrefix,answers={}){
 function teacher(d,authenticatedTeacher){
  classInviteCache.clear();lastClassRelease.clear();savedCourseTarget='';releaseEditorSnapshot=null;explicitReleaseVersion='';teacherView=d;
  const navItems=[['prepare','教師備課'],['deck','課堂簡報'],['study','學生自學'],['exam','學習評量'],['history','學習歷程'],['tbcl','TBCL 學習分析'],['guide','設計理念與使用說明']];
- const navigation='<div class="staff-rail staff-nav-shell" data-expanded="true"><div class="staff-nav-toolbar"><button type="button" id="staff-navigation-toggle" aria-controls="staff-primary-nav" aria-expanded="true">收合工作台導覽</button>'+button('exit','登出','link')+'</div><nav id="staff-primary-nav" class="staff-main-tabs" aria-label="教師工作台導覽">'+navItems.map(([id,title])=>'<a href="#'+(id==='deck'?'materials':id)+'" data-staff-tab="'+id+'">'+title+'</a>').join('')+'</nav></div>';
+ const navInitiallyOpen=!matchMedia('(max-width:620px)').matches;
+ const navigation='<div class="staff-rail staff-nav-shell" data-expanded="'+navInitiallyOpen+'"><div class="staff-nav-toolbar"><button type="button" id="staff-navigation-toggle" aria-controls="staff-primary-nav" aria-expanded="'+navInitiallyOpen+'">'+(navInitiallyOpen?'收合工作台導覽':'展開工作台導覽')+'</button>'+button('exit','登出','link')+'</div><nav id="staff-primary-nav" class="staff-main-tabs" aria-label="教師工作台導覽">'+navItems.map(([id,title])=>'<a href="#'+(id==='deck'?'materials':id)+'" data-staff-tab="'+id+'">'+title+'</a>').join('')+'</nav></div>';
  view('教師工作台','<header class="staff-banner"><p class="kicker">備課 · 自學 · 評量</p><h1 id="h" tabindex="-1">教師工作台</h1><p>選教材 → 確認目標 → 產生草稿 → 預覽。要給學生練習時，再選班級發放。</p></header>'+navigation+'<div class="staff-layout"><div class="staff-main">'+
  '<section class="pane" id="guide" hidden></section>'+
  '<section class="pane" id="staff-tbcl" hidden><p class="tbcl-kicker">臺灣華語文能力基準 TBCL</p><h2>TBCL 學習分析</h2><p data-ui-key="uiInstruction11">從備課定級、課中句內色標、無輔助評量，到 Can-do 達標與補救，都對齊同一套分級。</p><p id="staff-tbcl-note">備課草稿可先依本課原文核對詞彙分級；核准後可再開啟完整覆蓋分析。</p><div id="staff-tbcl-local" class="tbcl-demo"></div><div class="flexrow"><button type="button" id="staff-tbcl-open">開啟本課 TBCL 分析</button><button type="button" class="guide-help" data-guide-help="exam" data-ui-key="guideHelp">使用說明</button></div></section>'+
- '<section class="pane" id="prepare"><div class="prep-overview" role="region" aria-labelledby="prep-overview-title"><div class="prep-overview-head"><h2 id="prep-overview-title">備課進度總覽</h2><button type="button" id="prep-save-leave">暫存並離開</button><p id="prep-local" aria-live="polite" title="核准儲存後才會加入班級課程。">尚未暫存</p></div>'+
- '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><div class="course-paths" role="group" aria-label="備課入口與管理"><div class="workspace-primary">'+button('prep-quick','新增教材／開始備課')+'</div><div class="workspace-secondary"><span>管理</span>'+'<span class="library-entry">'+button('prep-material-library','開啟教材庫','')+'<small data-ui-key="materialLibraryHint">原教材、備課草稿與可複製版本</small></span><span class="library-entry">'+button('prep-library','開啟班級課程','')+'<small data-ui-key="courseLibraryHint">已核准版本與班級發放管理</small></span>'+button('prep-accounts','班級與學生','')+'</div></div><p id="prep-step-status" class="small" aria-live="polite"></p></div><div class="prep-stage-card">'+
+ '<section class="pane" id="prepare"><section class="teacher-management" aria-labelledby="teacher-management-title"><div class="teacher-management-head"><h2 id="teacher-management-title" data-ui-key="r99ManagementTitle">教材與班級管理</h2><span data-ui-key="r99ManagementIntro">從既有教材直接開始</span></div><div class="teacher-management-grid">'+
+ '<button type="button" id="prep-material-library" class="teacher-management-card" aria-controls="panel-material-library" aria-labelledby="r99-material-title" aria-describedby="r99-material-hint"><span class="teacher-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h7v15H3zM10 5h7v15h-7M18 6l3-1 3 14-3 1z"/></svg></span><span class="teacher-management-copy"><strong id="r99-material-title" data-ui-key="r99MaterialTitle">教材庫</strong><small id="r99-material-hint" data-ui-key="r99MaterialHint">開啟、複製、編輯教材</small></span><span class="teacher-management-arrow" aria-hidden="true">›</span></button>'+
+ '<button type="button" id="prep-library" class="teacher-management-card" aria-controls="panel-courses" aria-labelledby="r99-course-title" aria-describedby="r99-course-hint"><span class="teacher-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M7 13h4M14 13h3M7 16h4"/></svg></span><span class="teacher-management-copy"><strong id="r99-course-title" data-ui-key="r99CourseTitle">課程管理</strong><small id="r99-course-hint" data-ui-key="r99CourseHint">核准版本、班級發放</small></span><span class="teacher-management-arrow" aria-hidden="true">›</span></button>'+
+ '<button type="button" id="prep-accounts" class="teacher-management-card secondary" aria-controls="panel-accounts" aria-labelledby="r99-account-title" aria-describedby="r99-account-hint"><span class="teacher-management-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v1"/></svg></span><span class="teacher-management-copy"><strong id="r99-account-title" data-ui-key="r99AccountTitle">班級與學生</strong><small id="r99-account-hint" data-ui-key="r99AccountHint">名冊、座號、學生入口</small></span><span class="teacher-management-arrow" aria-hidden="true">›</span></button></div></section>'+
+ '<div class="prep-overview" role="region" aria-labelledby="prep-overview-title"><div class="prep-overview-head"><h2 id="prep-overview-title">備課進度總覽</h2><div class="prep-overview-actions"><p id="prep-local" aria-live="polite" title="核准儲存後才會加入班級課程。">尚未暫存</p><button type="button" id="prep-save-leave">暫存並離開</button>'+button('prep-quick','新增教材／開始備課')+'</div></div>'+
+ '<nav id="prep-steps" aria-label="教師備課步驟">'+PREP_LABELS.map((label,i)=>'<button type="button" data-prep-page="'+(i+1)+'" aria-controls="prep-step-'+(i+1)+'"><span aria-hidden="true">'+(i+1)+'</span> '+label+'</button>').join('')+'</nav><p id="prep-step-status" class="small" aria-live="polite"></p></div><div class="prep-stage-card">'+
  '<section id="prep-step-1" aria-labelledby="prep-h-1"><h3 id="prep-h-1" tabindex="-1">教材與分區核對</h3>'+
  '<div class="import-zone"><p id="material-loaded-note" role="status" hidden></p><button type="button" id="material-replace-file" hidden>更換教材</button><div id="material-upload-entry"><label class="field">上傳教材（PDF、Word (.docx)、TXT、Markdown (.md)）<input id="upload" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"></label><p class="small">也可直接貼上文本。舊版 .doc 請先另存為 .docx。</p></div><p id="file-name" class="small"></p><div id="material-info" class="small" aria-live="polite"></div></div>'+
  '<details id="material-source-editor" class="advanced material-source-editor"><summary id="material-source-summary">教材來源（選填）</summary><p class="small">只填可提供學生查看的來源。未知欄位留白即可，不影響備課、暫存或核准；請勿填寫學生個資、帳號密碼或私人存取連結。</p><div id="material-source-fields"></div><p class="small" id="material-source-status" role="status" aria-live="polite"></p></details>'+
@@ -7240,14 +7277,14 @@ function teacher(d,authenticatedTeacher){
  '<section id="prep-step-3" aria-labelledby="prep-h-3" hidden><h3 id="prep-h-3" tabindex="-1">教學策略</h3><p class="small" data-ui-key="uiInstruction13">先核對目標，再選適合的教學法。簡報依教材完整度與各單元 3P 規劃，不限制授課時間或分堂。</p><div class="material-config"><input id="minutes" type="hidden" value=""><input id="session-minutes" type="hidden" value="">'+sel('method','主教學法',['任務型','溝通型','構式型'])+'</div><div id="prep-pace"></div><div class="prep-step-actions"><button type="button" data-prep-next="2">← 上一步：目標與程度</button><button type="button" data-prep-next="4">確認教學內容架構 → 教案與簡報</button></div></section>'+
  '<section id="prep-step-4" aria-labelledby="prep-h-4" hidden><h3 id="prep-h-4" tabindex="-1">教案與互動簡報</h3><div class="prep-step-actions"><button type="button" data-prep-next="3">← 上一步：教學策略</button>'+button('generate','依序生成全部未完成階段')+'<button type="button" id="cancel-slide-plan" hidden>停止生成</button></div>'+slideWorkbenchMarkup()+'<div class="prep-illustration-status"><progress id="slide-plan-meter" class="slide-plan-meter" aria-label="簡報生成進度" hidden></progress><p id="slide-plan-progress" class="small" aria-live="polite"></p><p id="slide-feedback" role="status" class="small" hidden></p><button type="button" id="slide-feedback-fix" hidden></button></div><button type="button" id="resume-slide-plan" hidden>續跑未完成段落</button><details id="slide-plan-partial" hidden></details><section id="slide-scene-board" class="tile workflow-fold" aria-labelledby="slide-scene-title" hidden><h4 id="slide-scene-title">分階段處理情境圖</h4><p class="small" data-ui-key="uiInstruction14">文字簡報可先編修、預覽和暫存。一次只處理你選擇的階段，每批最多生成 3 組新圖；已有圖片不覆蓋。</p><p id="slide-scene-note" class="small" role="status"></p><button type="button" id="slide-scene-stop" hidden>停止本批生圖</button><div id="slide-scene-phases"></div></section><div id="prep-lesson-plan"></div>'+
  '<details class="tile workflow-fold" id="materials" open><summary>互動簡報</summary><div class="flexrow">'+button('prev-slide','上一張','')+button('next-slide','下一張','')+button('preview-classroom','預覽簡報','')+button('start-classroom','開始投影')+button('download-slides','匯出互動 HTML','')+'</div><p id="slide-version" aria-live="polite"></p><div id="slide-english-repair" class="flexrow"></div><div class="deck-viewer" id="slide-viewer" data-outline="collapsed" data-outline-width="wide"><dialog id="slide-outline-dialog" aria-label="完整簡報大綱"><header><h3>完整簡報大綱</h3><button type="button" id="slide-outline-toggle" autofocus>返回簡報</button></header><details class="deck-outline" id="slide-thumbnails" open><summary>簡報內容架構</summary><div id="slide-thumb-list" role="group" aria-label="選擇投影片"></div></details></dialog><div class="deck-main"><div class="deck-stage-tools"><button type="button" id="slide-outline-expand">完整簡報大綱</button><button type="button" id="slide-present-toggle">投影放大／全螢幕預覽</button><span id="slide-theme-picker"></span><span id="slide-share-controls"><button type="button" id="approve-slide-deck">核准內容</button><button type="button" id="open-class-question" class="primary">發放給學生</button></span></div><nav id="slide-editor-nav" aria-label="簡報快速導覽"><label>單元<select data-class-module aria-label="選擇簡報單元"></select></label><label>組別<select data-class-group aria-label="選擇簡報組別"></select></label><label>階段<select data-class-phase aria-label="選擇簡報階段"></select></label><label>頁面<select data-class-jump aria-label="選擇簡報頁碼"></select></label><span class="slide-editor-position" aria-live="polite"></span></nav><div class="slide-stage-chrome" id="slide-stage-chrome"></div><div class="slide-composer deck-stage laser-on" id="slide-stage" data-slide-theme="forest"><div id="deck" class="slide"></div><div id="slide-edits"></div></div><details class="deck-tools" id="slide-teacher-tools"><summary>教師帶課指引與頁面管理</summary><div id="slide-page-tools" class="slide-page-tools" aria-label="增減與調整頁面"></div></details><section id="slide-prep-verify" class="tile" hidden></section></div></div><details id="classroom-question"><summary>班級簡報分享與開放狀態</summary><div id="classroom-question-controls"></div></details></details><div id="prep-save-host"></div></section></div>'+
- '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary>班級課程</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
+ '<details class="tile workflow-fold" id="panel-material-library"><summary>教材庫</summary><h3>教材與備課草稿</h3><p class="small">開啟完整課程會載入已儲存的簡報、自學與評量。要從教材另做一份，請選「重新備課」。</p><div id="material-library-results" aria-live="polite"></div></details>'+ '<details class="tile workflow-fold" id="panel-courses"><summary data-ui-key="r99CourseTitle">課程管理</summary><h3>班級課程安排</h3><div id="course-assignment-results" aria-live="polite"></div><h3>已核准教學版本</h3><p class="small">開啟課程不會重新生成或發放。同一核准版本可以安排給不同班級。新增教材請到教材庫。</p><label class="field hub-search">搜尋課程<input id="course-search" type="search" placeholder="輸入課程名稱"></label><div id="saved-courses"></div><div hidden>'+button('reopen','讀回已存單元','')+'</div></details>'+
  '<details class="tile workflow-fold" id="panel-accounts"><summary>管理班級與學生帳號</summary><div class="hub-settings"><div><h3>班級</h3><div id="history-classes"></div></div><div><h3>學生帳號</h3><details open><summary>依班級批次建立固定帳密</summary><div id="fixed-class-accounts"></div></details><div id="learner-list"></div><details><summary>個別新增既有類型的帳號</summary>'+field('student-label','學生顯示代號（勿用真名）')+button('student-new','建立學習者')+'</details><div id="credential"></div></div></div></details></section>'+
  '<section class="pane publish-hub" id="study" data-activity-state="empty"><button type="button" class="guide-help" data-guide-help="study" data-ui-key="guideHelp">使用說明</button>'+stageHead('02','學生自學','以完整教材、教師選定級別與已核准簡報為基礎，轉化成可獨立學習、即時練習的內容。')+
- '<section class="teacher-activity-entry" aria-label="自學的下一步"><h3 data-activity-heading>先選擇教材</h3><p data-activity-hint role="status">請先建立或開啟教材。</p><div class="flexrow"><button type="button" id="study-prep-entry" class="primary">前往教師備課</button>'+button('study-material-entry','從教材庫選擇','')+button('study-course','從班級課程選擇','')+'</div></section>'+
+ '<section class="teacher-activity-entry" aria-label="自學的下一步"><h3 data-activity-heading>先選擇教材</h3><p data-activity-hint role="status">請先建立或開啟教材。</p><div class="flexrow"><button type="button" id="study-prep-entry" class="primary">前往教師備課</button>'+button('study-material-entry','從教材庫選擇','')+button('study-course','從課程管理選擇','')+'</div></section>'+
  '<div class="teacher-activity-main"><div class="flexrow activity-primary-actions">'+button('study-generate','依核對教材生成自學草稿')+button('study-learner-preview','用學生畫面預覽','')+'</div><label class="inline"><input id="study-use-slides" type="checkbox" checked>優先沿用已核准的課堂簡報（含情境圖、提問與示範）</label><p id="study-reference-state" class="small" aria-live="polite"></p><p id="study-generation-note" class="small" role="status"></p></div>'+
  '<details class="teacher-activity-more"><summary>其他自學操作（手動新增或私人草稿）</summary><div class="flexrow">'+button('study-new-activity','新增自學活動','')+button('study-save-private','儲存私人自學草稿','')+button('study-load-private','讀回私人自學草稿','')+'</div></details><div id="study-edits" class="teacher-activity-editor"></div><button type="button" data-course-save>儲存核准單元</button><details id="issue-host-study" class="teacher-distribution-fold"><summary>已核准版本與班級發放</summary></details></section>'+
  '<section class="pane publish-hub" id="exam" data-activity-state="empty"><button type="button" class="guide-help" data-guide-help="exam" data-ui-key="guideHelp">使用說明</button>'+stageHead('03','學習評量','先選 Band 與適用題型，再用本單元的教材設計、核對及發放。')+
- '<section class="teacher-activity-entry" aria-label="評量的下一步"><h3 data-activity-heading>先選擇教材</h3><p data-activity-hint role="status">請先建立或開啟教材。</p><div class="flexrow"><button type="button" id="exam-prep-entry" class="primary">前往教師備課</button>'+button('exam-material-entry','從教材庫選擇','')+button('exam-course','從班級課程選擇','')+'</div></section>'+
+ '<section class="teacher-activity-entry" aria-label="評量的下一步"><h3 data-activity-heading>先選擇教材</h3><p data-activity-hint role="status">請先建立或開啟教材。</p><div class="flexrow"><button type="button" id="exam-prep-entry" class="primary">前往教師備課</button>'+button('exam-material-entry','從教材庫選擇','')+button('exam-course','從課程管理選擇','')+'</div></section>'+
  '<div class="teacher-activity-main"><div class="flexrow activity-primary-actions">'+button('exam-generate','生成單元評量')+button('exam-learner-preview','用學生畫面預覽','')+'</div><div id="exam-recovery" class="goal-block" role="status" hidden></div></div><details class="teacher-activity-more"><summary>其他評量操作</summary><div class="flexrow">'+button('exam-review-paper','跨教材總複習 · 50 題','')+'</div></details><div id="exam-edits" class="teacher-activity-editor"></div><button type="button" data-course-save>儲存核准單元</button><details id="issue-host-exam" class="teacher-distribution-fold"><summary>已核准版本與班級發放</summary></details></section>'+
  '<section class="pane" id="history"><div id="works" class="hist"></div></section>'+
  '<div id="edits" hidden></div><details id="save-dialog" class="tile workflow-fold"><summary>核准與儲存</summary><p class="small">儲存包含簡報、自學和評量的新版本，不會覆蓋之前已核准或已發放的內容。</p><label class="inline"><input type="checkbox" id="reviewed">已核對簡報、自學活動、評量題與聽力音檔</label>'+button('save','儲存核准版本')+'</details>'+
@@ -8223,7 +8260,7 @@ async function loadMaterialLibrary(){
     actions.append(enter);
    }else{
     desc.textContent=Array.isArray(packages)?'目前只有核對教材，尚未連結完整課程。':'暫時無法確認完整課程，請至班級課程查找。';
-    const find=document.createElement('button');find.type='button';find.textContent='到班級課程查找';find.onclick=()=>$('prep-library').click();actions.append(find);
+    const find=document.createElement('button');find.type='button';find.textContent='到課程管理查找';find.onclick=()=>$('prep-library').click();actions.append(find);
    }
    open.textContent=linked.length?'重新備課':'從教材備課';
    open.onclick=()=>{
