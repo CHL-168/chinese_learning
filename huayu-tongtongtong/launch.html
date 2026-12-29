@@ -1375,6 +1375,13 @@ html:has(#classroom-presenter[open]),body:has(#classroom-presenter[open]){overfl
 @media(prefers-reduced-motion:reduce){.huayu-classroom-layout *{scroll-behavior:auto!important}}
 </style>
 <style id="teacher-r98-single-nav">
+/* R100: keep the learner's language selector on the fixed-height tool row. */
+@media(max-width:410px){
+ .huayu-journey .j-step-top .j-bar{flex-wrap:nowrap;min-width:0}
+ .huayu-journey .j-step-top .j-bar>button{flex:0 0 auto;white-space:nowrap}
+ .huayu-journey .j-step-top .j-bar>label:has(>select[data-study-gloss-sync]){display:flex;flex:1 1 0;flex-wrap:nowrap;min-width:0;font-size:0;gap:0;padding:0 .35rem}
+ .huayu-journey .j-step-top .j-bar>label>select[data-study-gloss-sync]{flex:1 1 auto;min-width:0;width:100%;min-height:26px;font-size:.85rem}
+}
 .staff .staff-nav-shell{position:static;display:grid;gap:7px;padding:9px 12px;margin:0 0 14px;min-width:0}
 .staff .staff-nav-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .staff #staff-navigation-toggle{display:none}
